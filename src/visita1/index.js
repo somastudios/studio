@@ -9,7 +9,7 @@ import { portada, acuerdo, suele } from './apertura.js'
 import { conEspacios } from './espacios.js'
 import { diagnostico } from './diagnostico.js'
 import { ronda, alcance, expediente, agenda, despedida } from './cierre.js'
-import premisa from '../scenes/01-premisa.js'
+import { premisaDe } from '../scenes/01-premisa.js'
 import metodo from '../scenes/04-metodo.js'
 
 // La primera visita, de principio a fin. Once escenas: abrir sin vender, dejar que el cliente
@@ -33,7 +33,7 @@ export function vistaVisita1({ id }) {
   }
 
   const scenes = conEspacios(
-    [portada(E), acuerdo(E), premisa, suele(E), diagnostico(E), ronda(E), metodo, alcance(E), expediente(E), agenda(E), despedida(E, { alLlegar: () => finalizar('terminada') })],
+    [portada(E), acuerdo(E), premisaDe(E.nicho.familia), suele(E), diagnostico(E), ronda(E), metodo, alcance(E), expediente(E), agenda(E), despedida(E, { alLlegar: () => finalizar('terminada') })],
     [
       [metodo.id, 'trabajo', 'ink'],
       [metodo.id, 'casos', 'paper'],

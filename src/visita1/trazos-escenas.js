@@ -362,44 +362,114 @@ const PALO = abierta([[0, -34], [0, 26]], NQ)
 const ZOOM = 3.2 // cuánto se acerca el plano de detalle
 const RL = 90 // el radio de la lente cuando llena el cuadro
 const GRIETA = [286, 100]
-const CHARCO = [286, 176]
+const PISO = 172 // donde cae la moneda
+const COLADERA = [307, 177]
 
-/** El local: piso, pared, toldo, letrero, puerta, ventana y, a la derecha, la gotera. */
-const local = (k) =>
-  T(P.linea(132, 177, 316, 177, 6), { cls: 'ln fino', amp: 0.5 }) +
-  T(P.rect(170, 84, 132, 93, 2), { cls: 'blq', amp: 0.6 }) +
-  T(P.rect(164, 78, 132, 99, 2), { cls: 'ln tapa', amp: 0.6 }) +
-  T(P.poli([[156, 80], [304, 80], [294, 56], [166, 56]], true), { cls: 'ln tapa', amp: 0.5 }) +
-  T([0, 1, 2, 3, 4].map((i) => P.arco(170.8 + i * 29.6, 80, 14.8, 0, 180, 7)), { cls: 'ln tapa', amp: 0.4 }) +
-  T([1, 2, 3, 4].map((i) => P.linea(166 + i * 25.6 + 2, 57, 156 + i * 29.6, 80, 3)), { cls: 'ln fino tenue', amp: 0.3 }) +
-  G(k + 'letrero', T([P.linea(214, 30, 214, 22, 2), P.linea(246, 30, 246, 22, 2)], { cls: 'ln fino', amp: 0.2 }) + T(P.rect(200, 30, 60, 18, 3), { cls: 'ln tapa', amp: 0.4 }) + T(P.suave([[210, 40], [218, 36], [226, 42], [234, 37], [242, 41], [250, 38]]), { cls: 'ln fino', amp: 0.3 })) +
-  T(P.rect(180, 118, 30, 59, 2), { cls: 'ln', amp: 0.5 }) +
-  '<circle class="lleno" cx="204" cy="150" r="2.2"/>' +
-  T(P.rect(224, 114, 52, 38, 2), { cls: 'ln', amp: 0.5 }) +
-  T([P.linea(250, 114, 250, 152, 3), P.linea(224, 133, 276, 133, 3)], { cls: 'ln fino tenue', amp: 0.3 }) +
-  T([P.linea(231, 121, 238, 128, 2), P.linea(257, 139, 266, 148, 2)], { cls: 'ln fino tenue', amp: 0.2, n: k + 'brillo' }) +
-  G(
-    k + 'fuga',
-    T(P.poli([[288, 84], [284, 90], [289, 95], [285, 100]]), { cls: 'ln fino', amp: 0.4 }) +
-      G(k + 'gota', T(P.suave([[0, -5], [2.6, -0.4], [2.2, 2.6], [0, 3.8], [-2.2, 2.6], [-2.6, -0.4]], true), { cls: 'ln fino tapa', amp: 0.15 })) +
-      T(D(elipseAb(CHARCO[0], CHARCO[1], 7, 1.8), true), { cls: 'ln fino', amp: 0.2, n: k + 'onda0' }) +
-      T(D(elipseAb(CHARCO[0], CHARCO[1], 7, 1.8), true), { cls: 'ln fino', amp: 0.2, n: k + 'onda1' }),
-  )
-function elipseAb(cx, cy, rx, ry, n = 12) {
-  return Array.from({ length: n }, (_, i) => [cx + rx * Math.cos((i / n) * TAU), cy + ry * Math.sin((i / n) * TAU)])
+const fino2 = (formas, amp = 0.25) => T(formas, { cls: 'ln fino', amp })
+const tenue = (formas, amp = 0.25) => T(formas, { cls: 'ln fino tenue', amp })
+// Lo que cambia con el giro: el dibujo del letrero, lo que se ve por la ventana y lo que hay
+// afuera. Así el local es el del cliente y no uno cualquiera.
+const GIROS = {
+  // la fonda: un plato hondo que humea, cortina de media ventana y una mesita con su taza
+  comida: {
+    rotulo: () => fino2([P.arco(230, 34, 7.5, 0, 180, 7), P.linea(221, 34, 239, 34, 3), P.suave([[226, 30], [224.6, 27.5], [226.4, 25.4]]), P.suave([[232, 30], [230.6, 27.5], [232.4, 25.4]])]),
+    vitrina: () => fino2([0, 1, 2, 3].map((i) => P.arco(230.5 + i * 13, 114, 6.5, 0, 180, 5))) + tenue([P.linea(224, 138, 276, 138, 3)]) + fino2([P.arco(250, 138, 6, 180, 360, 6), P.linea(243, 138, 257, 138, 2)]),
+    afuera: () => T(P.elipse(147, 150, 10, 2.8, 10), { cls: 'ln fino tapa', amp: 0.2 }) + fino2([P.linea(147, 153, 147, 176, 3), P.linea(140, 177, 154, 177, 2), P.arco(147, 146.5, 3, 0, 180, 5), P.linea(143.6, 146.5, 150.4, 146.5, 2)]),
+  },
+  // la tienda: una bolsa en el letrero, el aparador con su repisa y un huacal afuera
+  tiendas: {
+    rotulo: () => fino2([P.rect(223.5, 31, 13, 11.5, 1.5), P.arco(230, 31, 3.8, 180, 360, 6)]),
+    vitrina: () => tenue([P.linea(224, 134, 276, 134, 3)]) + fino2([P.rect(230, 122, 5, 12, 1), P.rect(240, 125, 9, 9, 1), P.circ(259, 129.5, 4.4, 8), P.rect(232, 141, 10, 9, 1), P.circ(252, 146, 4, 8), P.rect(262, 139, 5, 11, 1)]),
+    afuera: () => T(P.rect(137, 160, 20, 17, 1.5), { cls: 'ln fino tapa', amp: 0.25 }) + tenue([P.linea(137, 166, 157, 166, 2), P.linea(137, 171.5, 157, 171.5, 2)]) + fino2([P.circ(142.5, 156.5, 3.6, 7), P.circ(150.5, 156, 3.8, 7)]),
+  },
+  // la barbería: tijeras, un espejo ovalado y el poste de rayas
+  cuidado: {
+    rotulo: () => fino2([P.circ(224.5, 40, 2.6, 6), P.circ(231.5, 41, 2.6, 6), P.linea(226.4, 38.2, 238, 28.5, 3), P.linea(230.6, 38.6, 226.5, 28, 3)]),
+    vitrina: () => fino2([P.elipse(250, 131, 12, 14, 12)]) + tenue([P.linea(244, 124, 249, 129, 2), P.linea(250, 135, 256, 141, 2)]),
+    afuera: () => T(P.rect(143, 124, 9, 44, 4), { cls: 'ln fino tapa', amp: 0.2 }) + tenue([0, 1, 2, 3].map((i) => P.linea(143, 134 + i * 9, 152, 128 + i * 9, 2))) + fino2([P.circ(147.5, 120.5, 3.2, 7), P.linea(147.5, 168, 147.5, 177, 2), P.linea(142, 177, 153, 177, 2)]),
+  },
+  // el consultorio: una cruz, persianas y una maceta
+  salud: {
+    rotulo: () => T([P.linea(230, 28, 230, 43, 3), P.linea(222.5, 35.5, 237.5, 35.5, 3)], { cls: 'ln', amp: 0.2 }),
+    vitrina: () => tenue([0, 1, 2, 3, 4].map((i) => P.linea(226, 120 + i * 6.5, 274, 120 + i * 6.5, 3))),
+    afuera: () => T(P.poli([[139, 162], [156, 162], [153, 177], [142, 177]], true), { cls: 'ln fino tapa', amp: 0.2 }) + fino2([P.suave([[147.5, 162], [142, 152], [143, 145]]), P.suave([[147.5, 162], [148, 150], [147, 141]]), P.suave([[147.5, 162], [153, 153], [153, 146]])]),
+  },
+  // el hotel: una cama en el letrero, cortinas recogidas y una maleta
+  estancia: {
+    rotulo: () => fino2([P.linea(221.5, 43, 221.5, 30, 2), P.linea(221.5, 39, 239, 39, 3), P.linea(239, 39, 239, 43, 2), P.rect(223.5, 34.5, 5.5, 3.6, 1), P.arco(233.5, 39, 5, 180, 360, 5)]),
+    vitrina: () => fino2([P.suave([[224, 114], [236, 126], [226, 150]]), P.suave([[276, 114], [264, 126], [274, 150]])]) + tenue([P.linea(228, 132, 234, 132, 2), P.linea(266, 132, 272, 132, 2)]),
+    afuera: () => T(P.rect(138, 158, 19, 19, 3), { cls: 'ln fino tapa', amp: 0.25 }) + fino2([P.arco(147.5, 158, 4.4, 180, 360, 6)]) + tenue([P.linea(143, 158, 143, 177, 2), P.linea(152, 158, 152, 177, 2)]),
+  },
+  // cualquier otro negocio: un rótulo con su nombre, la ventana de cruz y una maceta
+  otro: {
+    rotulo: () => fino2([P.suave([[212, 37], [219, 32], [226, 38], [233, 33], [240, 37], [248, 34]])], 0.3),
+    vitrina: () => tenue([P.linea(250, 114, 250, 152, 3), P.linea(224, 133, 276, 133, 3)], 0.3),
+    afuera: () => T(P.poli([[139, 162], [156, 162], [153, 177], [142, 177]], true), { cls: 'ln fino tapa', amp: 0.2 }) + fino2([P.suave([[147.5, 162], [142, 152], [143, 145]]), P.suave([[147.5, 162], [153, 153], [153, 146]])]),
+  },
 }
-/** La gota: crece en la grieta, se suelta, cae y hace ondas en el charco. `u` va de 0 a 1.4. */
+
+/**
+ * El local del cliente: piso, pared, toldo de rayas, letrero, puerta y ventana, con lo propio
+ * de su giro. A la derecha la grieta, en rojo, por donde se le va el dinero, y la coladera.
+ */
+const local = (k, giro = 'otro') => {
+  const g = GIROS[giro] || GIROS.otro
+  const raya = (i) => [[166 + i * 25.6, 56], [166 + (i + 1) * 25.6, 56], [156 + (i + 1) * 29.6, 80], [156 + i * 29.6, 80]]
+  return (
+    T(P.linea(132, 177, 318, 177, 6), { cls: 'ln fino', amp: 0.5 }) +
+    g.afuera() +
+    T(P.rect(170, 84, 132, 93, 2), { cls: 'blq', amp: 0.6 }) +
+    T(P.rect(164, 78, 132, 99, 2), { cls: 'ln tapa', amp: 0.6 }) +
+    // el toldo: una raya sí y una no con tinte
+    T(P.poli([[156, 80], [304, 80], [294, 56], [166, 56]], true), { cls: 'tapa', amp: 0.5 }) +
+    T([0, 2, 4].map((i) => P.poli(raya(i), true)), { cls: 'tinte', amp: 0.4 }) +
+    T(P.poli([[156, 80], [304, 80], [294, 56], [166, 56]], true), { cls: 'ln', amp: 0.5 }) +
+    T([1, 2, 3, 4].map((i) => P.linea(166 + i * 25.6, 57, 156 + i * 29.6, 80, 3)), { cls: 'ln fino', amp: 0.3 }) +
+    T([0, 1, 2, 3, 4].map((i) => P.arco(170.8 + i * 29.6, 80, 14.8, 0, 180, 7)), { cls: 'ln tapa', amp: 0.4 }) +
+    T([0, 2, 4].map((i) => ({ pts: [...P.arco(170.8 + i * 29.6, 80, 14.8, 0, 180, 7).pts], closed: true })), { cls: 'tinte', amp: 0.4 }) +
+    T([0, 1, 2, 3, 4].map((i) => P.arco(170.8 + i * 29.6, 80, 14.8, 0, 180, 7)), { cls: 'ln', amp: 0.4 }) +
+    // el letrero cuelga de dos alambres
+    G(k + 'letrero', T([P.linea(214, 22, 214, 15, 2), P.linea(246, 22, 246, 15, 2)], { cls: 'ln fino', amp: 0.2 }) + T(P.rect(198, 22, 64, 27, 4), { cls: 'ln tapa', amp: 0.4 }) + g.rotulo()) +
+    // la puerta, con su vidrio
+    T(P.rect(180, 118, 30, 59, 2), { cls: 'ln tapa', amp: 0.5 }) +
+    T(P.rect(185, 123, 20, 18, 2), { cls: 'tinte', amp: 0.3 }) +
+    T(P.rect(185, 123, 20, 18, 2), { cls: 'ln fino', amp: 0.3 }) +
+    '<circle class="lleno" cx="204" cy="152" r="2.2"/>' +
+    // la ventana
+    T(P.rect(224, 114, 52, 38, 2), { cls: 'tinte', amp: 0.5 }) +
+    g.vitrina() +
+    T(P.rect(224, 114, 52, 38, 2), { cls: 'ln', amp: 0.5 }) +
+    T(P.linea(221, 153.5, 279, 153.5, 3), { cls: 'ln fino', amp: 0.3 }) +
+    T([P.linea(231, 121, 238, 128, 2), P.linea(257, 139, 266, 148, 2)], { cls: 'ln fino tenue', amp: 0.2, n: k + 'brillo' }) +
+    // la coladera
+    T(P.rect(COLADERA[0] - 8, COLADERA[1] - 1.5, 16, 5, 1.5), { cls: 'ln fino tapa', amp: 0.2 }) +
+    tenue([-4, 0, 4].map((d) => P.linea(COLADERA[0] + d, COLADERA[1], COLADERA[0] + d, COLADERA[1] + 2.4, 2)), 0.1) +
+    G(
+      k + 'fuga',
+      T(P.poli([[288, 84], [284, 90], [289, 95], [285, 100]]), { cls: 'ln ln-rojo', amp: 0.5, n: k + 'grieta' }) +
+        // la moneda: de canto se ve como raya; de frente, redonda con su marca
+        G(k + 'gota', T(P.circ(0, 0, 4.6, 10), { cls: 'ln fino tapa', amp: 0.15 }) + T(P.linea(0, -2, 0, 2, 2), { cls: 'ln fino', amp: 0.08 })) +
+        rayos(k + 'plin', [[-5, -3, -9, -8], [0, -4, 0, -10], [5, -3, 9, -8]]),
+    )
+  )
+}
+/**
+ * La moneda: se asoma por la grieta, se suelta, cae girando, rebota, rueda y se va por la
+ * coladera. `u` va de 0 a 1.5. Devuelve dónde va, para que la cámara pueda seguirla.
+ */
 function gotea(q, k, u) {
-  const crece = rebota(tramo(u, 0, 0.45))
-  const cae = acelera(tramo(u, 0.5, 0.92))
-  const y = mezcla(GRIETA[1] + 5, CHARCO[1] - 3, cae)
-  pon(q(k + 'gota'), { x: GRIETA[0] - 0.5, y, sx: crece * (1 - 0.25 * cae), sy: crece * (1 + 0.45 * cae), o: u > 0.92 || u < 0 ? 0 : 1 })
-  ;[0, 1].forEach((i) => {
-    const o = tramo(u, 0.92 + i * 0.12, 1.4)
-    forma(q(k + 'onda' + i), elipseAb(CHARCO[0], CHARCO[1], 3 + 14 * frena(o), 0.8 + 3 * frena(o)))
-    ve(q(k + 'onda' + i), o > 0 && o < 1 ? 1 - o : 0)
-  })
-  return y
+  const asoma = rebota(tramo(u, 0, 0.42))
+  const cae = acelera(tramo(u, 0.48, 0.86))
+  const bota = salto(tramo(u, 0.86, 1.04))
+  const rueda = suave(tramo(u, 0.9, 1.18))
+  const seva = acelera(tramo(u, 1.16, 1.3))
+  const x = mezcla(GRIETA[0] - 0.5, COLADERA[0], rueda)
+  const y = mezcla(GRIETA[1] + 5, PISO, cae) - 5 * bota + 9 * seva
+  // en el aire gira sobre su canto; en el piso rueda de frente
+  const canto = u < 0.86 ? Math.abs(Math.cos(Math.max(0, u - 0.48) * 22)) : 1
+  pon(q(k + 'gota'), { x, y, r: 360 * rueda, sx: Math.max(0, asoma) * Math.max(0.16, canto) * (1 - 0.8 * seva), sy: Math.max(0, asoma) * (1 - 0.3 * seva), o: u < 0 || u > 1.3 ? 0 : 1 })
+  pon(q(k + 'plin'), { x: COLADERA[0], y: COLADERA[1] - 2, sx: 0.7 + 0.6 * frena(tramo(u, 1.26, 1.5)), o: golpe(u, 1.26, 0.24) })
+  return [x, y]
 }
 
 /**
@@ -408,20 +478,21 @@ function gotea(q, k, u) {
  *                     mete al gancho, el gancho se cierra y queda una lupa. Se acerca al local
  *                     y la lente crece hasta llenar el cuadro: entramos a lo que ve.
  *   2 · Busca         Detalle, a través de la lente. Sube al letrero, baja a la ventana, y de
- *                     pronto la grieta: se frena en seco. Una gota crece, se suelta, la sigue
- *                     hasta el charco y salpica.
+ *                     pronto la grieta, en rojo: se frena en seco. Una moneda se asoma, cae,
+ *                     rueda y se va por la coladera. Por ahí se le va el dinero.
  *   3 · Aquí está     General. Salimos de la lente. La lupa se hace a un lado, el punto brinca
  *                     a la grieta y la marca con un aro. El local se sacude. La lupa se abre,
- *                     se endereza y queda un «!»: la pregunta ya tiene respuesta.
- * Devuelve { desde(t) }. El <svg> lleva viewBox="0 0 320 200".
+ *                     se endereza y queda un «!» rojo, grueso y latiendo: ya hay respuesta.
+ * `giro` es la familia del negocio (comida, tiendas, cuidado, salud, estancia, otro): el local
+ * es el del cliente. Devuelve { desde(t) }. El <svg> lleva viewBox="0 0 320 200".
  */
-export function premisaVivo(svg) {
+export function premisaVivo(svg, giro = 'otro') {
   const SALE = [70, 80]
   const FRENTE = [238, 112]
   const A = [232, 48] // el letrero
   const B = [250, 133] // la ventana
   const Cg = [284, 98] // la grieta
-  const Dg = [286, 158] // el charco
+  const Dg = [297, 164] // la coladera
   const ASIDE = [124, 92] // a dónde se hace la lupa en el plano 3: al claro, para que el «!» se lea
   const fino = (el, z) => el.style.setProperty('--z', z.toFixed(3))
   const mascara = (n) => `<circle class="mascara" data-n="${n}" cx="160" cy="100" r="${RL + 100}"/>`
@@ -436,7 +507,7 @@ export function premisaVivo(svg) {
       {
         nombre: 'La pregunta',
         dur: 3.5,
-        svg: () => G('p1mundo', local('p1')) + mascara('p1mas') + aro('p1') + punto(6.5, 'p1pt'),
+        svg: () => G('p1mundo', local('p1', giro)) + mascara('p1mas') + aro('p1') + punto(6.5, 'p1pt'),
         paso(q, t) {
           // 0.3 brinca el punto · 0.75 toma vuelo · 0.95 se cierra · 1.6 se acerca · 2.7 entra
           const lupa = elastico(tramo(t, 0.95, 1.6))
@@ -461,7 +532,7 @@ export function premisaVivo(svg) {
           // el local: el letrero se mece cuando la lupa llega; la gotera apenas se nota
           pon(q('p1letrero'), { ox: 230, oy: 22, r: 5 * golpe(t, 2.3, 1.1) * Math.sin((t - 2.3) * 9) })
           ve(q('p1fuga'), 0.22)
-          gotea(q, 'p1', (t % 1.7) - 0.1)
+          gotea(q, 'p1', (t % 2.1) - 0.2)
           // la cámara se mete: el mundo crece y su línea se adelgaza lo mismo, para que no engorde
           const z = mezcla(1, ZOOM, entra)
           camara(q('p1mundo'), mezcla(160, FRENTE[0] + 12, entra), mezcla(100, FRENTE[1] - 7, entra), z)
@@ -473,25 +544,25 @@ export function premisaVivo(svg) {
         nombre: 'Busca',
         dur: 4.0,
         svg: () =>
-          G('p2mundo', local('p2')) +
+          G('p2mundo', local('p2', giro)) +
           mascara('p2mas') +
           G('p2rim', T(P.circ(160, 100, RL, 36), { cls: 'ln rim', amp: 0.9 }) + T(P.arco(160, 100, RL - 13, 196, 236, 8), { cls: 'ln fino tenue', amp: 0.4 })) +
           corona('p2ray', 9, 16, 30) +
           punto(9, 'p2pt'),
         paso(q, t) {
           // 0.1 sube al letrero · 1.0 baja a la ventana · 1.95 se va a la grieta · 2.45 la encuentra
-          // 2.55 crece la gota · 3.05 se suelta y la sigue · 3.5 salpica
+          // 2.55 se asoma la moneda · 3.03 se suelta y la sigue · 3.8 se va por la coladera
           const p1 = suave(tramo(t, 0.1, 0.7))
           const p2 = rebota(tramo(t, 1.0, 1.7))
           const p3 = rebota(tramo(t, 1.95, 2.45))
-          const sigue = suave(tramo(t, 3.07, 3.5))
+          const sigue = suave(tramo(t, 3.02, 3.62))
           let c = [mezcla(FRENTE[0] + 12, A[0], p1), mezcla(FRENTE[1] - 7, A[1], p1)]
           c = [mezcla(c[0], B[0], p2), mezcla(c[1], B[1], p2)]
           c = [mezcla(c[0], Cg[0], p3), mezcla(c[1], Cg[1], p3)]
           c = [mezcla(c[0], Dg[0], sigue), mezcla(c[1], Dg[1], sigue)]
           const halla = golpe(t, 2.45, 0.45)
-          const salpica = golpe(t, 3.5, 0.4)
-          camara(q('p2mundo'), c[0] + sacude(t, 2.45, 0.9) + sacude(t, 3.5, 0.5), c[1] + 0.5 * Math.sin(t * 2.2), ZOOM)
+          const salpica = golpe(t, 3.81, 0.4)
+          camara(q('p2mundo'), c[0] + sacude(t, 2.45, 0.9) + sacude(t, 3.81, 0.5), c[1] + 0.5 * Math.sin(t * 2.2), ZOOM)
           fino(q('p2mundo'), ZOOM)
           // lo que se va encontrando
           pon(q('p2letrero'), { ox: 230, oy: 22, r: 4 * Math.sin(t * 3.1) * (1 - p2) })
@@ -511,10 +582,10 @@ export function premisaVivo(svg) {
         nombre: 'Aquí está',
         dur: 4.2,
         svg: () =>
-          G('p3mundo', local('p3') + G('p3onda', T(P.circ(0, 0, 13, 12), { cls: 'ln fino', amp: 0.3 })) + G('p3marca', T(P.circ(0, 0, 13, 14), { cls: 'ln ln-azul tz', amp: 0.4, n: 'p3mk' }))) +
+          G('p3mundo', local('p3', giro) + G('p3onda', T(P.circ(0, 0, 13, 12), { cls: 'ln fino', amp: 0.3 })) + G('p3marca', T(P.circ(0, 0, 13, 14), { cls: 'ln ln-azul tz', amp: 0.4, n: 'p3mk' }))) +
           mascara('p3mas') +
           aro('p3') +
-          '<circle class="lleno" data-n="p3punto" cx="0" cy="0" r="4.6"/>' +
+          '<circle class="rojo" data-n="p3punto" cx="0" cy="0" r="5.4"/>' +
           corona('p3ray', 8, 18, 30) +
           punto(6.5, 'p3pt'),
         paso(q, t) {
@@ -526,7 +597,7 @@ export function premisaVivo(svg) {
           fino(q('p3mundo'), z)
           ve(q('p3mas'), 1 - sale)
           ve(q('p3fuga'), 1)
-          gotea(q, 'p3', ((t + 0.6) % 1.6) - 0.1)
+          gotea(q, 'p3', ((t + 0.6) % 1.9) - 0.1)
           // la lupa: de llenar el cuadro a su tamaño, sobre la grieta; luego se hace a un lado
           const aside = rebota(tramo(t, 0.85, 1.35))
           const c = [mezcla(mezcla(160, Cg[0] - 6, sale), ASIDE[0], aside), mezcla(mezcla(100, Cg[1] + 16, sale), ASIDE[1], aside)]
@@ -535,13 +606,16 @@ export function premisaVivo(svg) {
           const R = mezcla(RL, RQ, Math.pow(sale, 0.7))
           const pts = sale < 1 ? lente(R) : recta > 0 ? mezclaPts(GANCHO, PALO, recta) : mezclaPts(LENTE, GANCHO, abre)
           forma(q('p3aro'), pts)
-          q('p3aro').style.strokeWidth = String(mezcla(5, 3.1, sale))
+          const rojo = suave(tramo(t, 2.35, 2.8))
+          const late = 1 + 0.16 * Math.sin(t * 7)
+          q('p3aro').style.strokeWidth = String(mezcla(mezcla(5, 3.1, sale), 6.6 * late, rojo))
+          q('p3aro').style.stroke = rojo > 0.5 ? 'var(--problema)' : ''
           agita(q('p3aro'), 1 + 1.5 * salto(tramo(t, 1.9, 2.9)))
           traza(q('p3mango'), suave(tramo(t, 0.5, 0.85)) * (1 - suave(tramo(t, 1.8, 2.05))))
           const gusto = brinco(tramo(t, 3.0, 3.45), 9)
           pon(q('p3'), { x: c[0], y: c[1] + gusto.dy, r: -8 * salto(tramo(t, 0.85, 1.2)) + 4 * golpe(t, 2.9, 0.5) * Math.sin((t - 2.9) * 22), sx: gusto.sx, sy: gusto.sy })
           // el punto negro del «!» nace cuando el palo ya está derecho
-          pon(q('p3punto'), { x: c[0], y: c[1] + 40 + gusto.dy, sx: rebota(tramo(t, 2.7, 3.0)) })
+          pon(q('p3punto'), { x: c[0], y: c[1] + 41 + gusto.dy, sx: Math.max(0, rebota(tramo(t, 2.7, 3.0))) * late })
           // el punto azul sale de la lente, brinca a la grieta y la marca
           const brinca = tramo(t, 1.25, 1.7)
           const b = brinco(brinca, 46)

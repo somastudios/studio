@@ -6,7 +6,7 @@ import { premisaVivo } from '../visita1/trazos-escenas.js'
 
 // Solo el punto, sin anillo: primero el problema, la solución viene después.
 // El punto es el punto final del titular.
-export default {
+const premisa = (giro) => ({
   id: 'premisa',
   theme: 'paper',
   title: C.s1.nav,
@@ -37,10 +37,14 @@ export default {
     fade(tl, $(el, '.s1-ours'), 1.45)
     fade(tl, $(el, '.s1-body'), 1.7)
     const svg = $(el, '.s1-tv svg')
-    const vivo = premisaVivo(svg)
+    const vivo = premisaVivo(svg, giro)
     svg._vivo = vivo
     tl.call(() => vivo.desde(), null, 0.6)
     tl.fromTo($(el, '.s1-tv'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.6)
     return { enter: tl, anchor: () => $(el, '.period') }
   },
-}
+})
+
+/** La lámina con el local de una familia de giro (comida, tiendas, cuidado, salud, estancia). */
+export const premisaDe = (giro) => premisa(giro)
+export default premisa()
