@@ -10,7 +10,7 @@ import { DUENO, parpadea } from './trazos.js'
 // nudo se vuelve los renglones de su expediente. Cómo se hace y cómo se revisa: skill
 // soma-animation.
 
-const { P, D, T, G, monta, remuestra, corre, capsula, madeja, corona, rayos, manoSvg, mezclaPts, tramo, mezcla, suave, frena, acelera, salto, golpe, campana, elastico, rebota, brinco, sacude, pon, camara, traza, ve, forma, agita, punto } = Trazo
+const { P, D, T, G, monta, remuestra, corre, capsula, madeja, corona, rayos, manoSvg, manoLapiz, lapiz, mezclaPts, tramo, mezcla, suave, frena, acelera, salto, golpe, campana, elastico, rebota, brinco, sacude, pon, camara, traza, ve, forma, agita, punto } = Trazo
 
 const ahora = () => performance.now() / 1000
 const HEBRAS = 4
@@ -931,14 +931,14 @@ export function alcanceVivo(svg, inicial = 0) {
 
 /**
  * La libreta, en detalle. Una mano con lápiz espera a un lado, golpeteando. Cada respuesta
- * trae la mano a su renglón: escribe, y luego palomea si «también le pasa» o tacha si no.
- * La goma del lápiz es el punto azul. `valores` es lo ya contestado: true, false o null por
+ * trae la mano a su renglón: levanta la punta, escribe meciendo la muñeca, y luego palomea si
+ * «también le pasa» o tacha si no. La goma del lápiz es el punto azul. `valores` es lo ya contestado: true, false o null por
  * renglón. Devuelve { pon(i, valor, t) }. viewBox="0 0 240 200".
  */
 export function rondaVivo(svg, valores = []) {
   const N = Math.max(1, Math.min(3, valores.length || 3))
   const Y = [68, 108, 148]
-  const REPOSO = [196, 176]
+  const REPOSO = [168, 172]
   const est = Array.from({ length: N }, (_, i) => ({ v: valores[i] ?? null, t: -9 }))
   const garabato = (y) => P.suave(Array.from({ length: 9 }, (_, k) => [78 + k * 12.5, y + (k % 2 ? -2.6 : 2.2) * (k && k < 8 ? 1 : 0.3)]))
   let ultima = -1
@@ -967,20 +967,15 @@ export function rondaVivo(svg, valores = []) {
               )
             }).join(''),
         ) +
-          // la mano con el lápiz: el origen es la punta
-          G(
-            'mano',
-            T(D(capsula([34, 14], [150, 150], 19)), { cls: 'ln tapa', amp: 0.5 }) +
-              T(D(capsula([3, -5], [29, -50], 6.4, 3)), { cls: 'ln tapa', amp: 0.25 }) +
-              T(P.poli([[3.6, -8.2], [0, 0], [6.6, -4.4]], true), { cls: 'ln lleno', amp: 0.1 }) +
-              `<g transform="translate(30 12) rotate(-58)">${manoSvg('lm')}</g>` +
-              T(P.linea(24.6, -45.4, 30.2, -42.2, 2), { cls: 'ln fino', amp: 0.1 }) +
-              '<circle class="azul" cx="30" cy="-51.5" r="4.6"/>',
-          ),
+          // la mano que escribe: el origen es la punta del lápiz
+          manoLapiz('lm'),
       ),
     paso(q, t) {
-      let punta = [REPOSO[0], REPOSO[1] - 5 * (salto(tramo(t % 2.6, 0.2, 0.42)) + salto(tramo(t % 2.6, 0.46, 0.68)))]
+      // en reposo la mano no se mueve: los dedos hacen de bisagra y solo la punta golpetea
+      let punta = REPOSO
+      let sube = 0.8 * (salto(tramo(t % 2.6, 0.2, 0.42)) + salto(tramo(t % 2.6, 0.46, 0.68)))
       let aprieta = 0
+      let mece = 1.5 * Math.sin(t * 1.7)
       let tacha = 0
       est.forEach((e, i) => {
         const k = t - e.t
@@ -996,22 +991,32 @@ export function rondaVivo(svg, valores = []) {
         const escribe = tramo(k, 0.3, 0.82)
         const marca = e.v ? [[52, y], [56.5, y + 5], [67, y - 8]] : [[72, y + 5], [110, y - 5], [146, y + 4], [184, y - 5]]
         let p = [mezcla(sale[0], 78, va), mezcla(sale[1], y, va)]
-        if (k >= 0.3) p = [mezcla(78, 178, suave(escribe)) + 0, y + 2.4 * Math.sin(k * 46) * (escribe < 1 ? 1 : 0)]
-        if (k >= 0.82) {
-          const b = brinco(tramo(k, 0.82, 0.97), 9)
-          p = [mezcla(178, marca[0][0], suave(tramo(k, 0.82, 0.97))), mezcla(y, marca[0][1], suave(tramo(k, 0.82, 0.97))) + b.dy]
+        sube = salto(tramo(k, 0, 0.3))
+        if (k >= 0.3) {
+          p = [mezcla(78, 178, suave(escribe)), y + 2.4 * Math.sin(k * 46) * (escribe < 1 ? 1 : 0)]
+          sube = 0
         }
-        if (k >= 0.97) p = sobre(abierta(marca, 16), suave(tramo(k, 0.97, 1.21)))
+        if (k >= 0.82) {
+          p = [mezcla(178, marca[0][0], suave(tramo(k, 0.82, 0.97))), mezcla(y, marca[0][1], suave(tramo(k, 0.82, 0.97)))]
+          sube = salto(tramo(k, 0.82, 0.97))
+        }
+        if (k >= 0.97) {
+          p = sobre(abierta(marca, 16), suave(tramo(k, 0.97, 1.21)))
+          sube = 0
+        }
         if (k >= 1.25) {
           const r = suave(tramo(k, 1.25, 1.65))
           const fin = marca[marca.length - 1]
-          p = [mezcla(fin[0], REPOSO[0], r), mezcla(fin[1], REPOSO[1], r) - 12 * salto(r)]
+          p = [mezcla(fin[0], REPOSO[0], r), mezcla(fin[1], REPOSO[1], r)]
+          sube = salto(r)
         }
         punta = p
-        aprieta = k >= 0.3 && k < 1.22 ? 1 : 0
+        aprieta = suave(tramo(k, 0.2, 0.32)) * (1 - suave(tramo(k, 1.22, 1.35)))
+        // la muñeca se mece con cada trazo
+        mece = -3 * aprieta + 2.6 * aprieta * Math.sin(k * 23)
         if (e.v === false) tacha = golpe(k, 1.0, 0.3)
       })
-      pon(q('mano'), { x: punta[0], y: punta[1], r: -4 * aprieta + 2 * Math.sin(t * 1.7) * (1 - aprieta) })
+      lapiz(q, 'lm', punta[0], punta[1], { r: mece, sube, aprieta })
       pon(q('hoja'), { ox: 120, oy: 104, r: -3 + 1.2 * tacha * Math.sin(t * 40) })
       camara(q('cam'), 120 + 2.2 * tacha * Math.sin(t * 70), 100, 1, 120, 100)
     },

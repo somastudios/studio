@@ -304,6 +304,52 @@
     )
   }
 
+  // ═══════════════ La mano que escribe ═══════════════
+  // Una mano derecha con lápiz, vista desde arriba y un poco de lado. El origen es la punta
+  // del lápiz: se coloca diciendo dónde escribe. El índice baja sobre el lápiz, el pulgar
+  // cierra la pinza y los otros tres dedos van doblados sobre el papel. La goma es el punto.
+  const L_INDICE = (ap) => [[33, -19], [24 - 1.2 * ap, -27.5 + 1.4 * ap], [14.4, -18.6 + 0.6 * ap]]
+  const L_PULGAR = (ap) => [[34, 1], [23.5, -4 - 0.8 * ap], [13.8, -11.4 - 0.6 * ap]]
+  function manoLapiz(k) {
+    const i = L_INDICE(0)
+    const p = L_PULGAR(0)
+    return G(
+      k,
+      // el antebrazo, hasta fuera del cuadro (el <svg> lleva overflow: hidden)
+      T(D(capsula([52, 8], [150, 132], 21)), { cls: 'ln tapa', amp: 0.5 }) +
+        // los tres dedos doblados, apoyados en el papel
+        T(P.suave([[14, 2.5], [17.5, -3.5], [24, -4], [27.5, 0.5], [32, -0.5], [36, 3.5], [40.5, 4.5], [43, 9.5], [40, 14], [31, 13.5], [22, 11], [15.5, 7.5]], true), { cls: 'ln tapa', amp: 0.3 }) +
+        T([P.linea(26.5, 1.2, 25, 8.6, 3), P.linea(35, 4.4, 33.4, 11.2, 3)], { cls: 'ln fino', amp: 0.15 }) +
+        // el dorso y la muñeca
+        T(P.suave([[31, -21], [41, -19], [50.5, -11], [57, 0], [56, 12], [47, 17], [40, 12], [36, 2], [30, -8]], true), { cls: 'ln tapa', amp: 0.4 }) +
+        // la pinza: pulgar, lápiz e índice. Gira sobre los nudillos para levantar la punta.
+        G(
+          k + 'p',
+          T(D(capsula(p[0], p[1], 8.6, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'p1' }) +
+            T(D(capsula(p[1], p[2], 7.8, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'p2' }) +
+            T(D(capsula([4.6, -7.4], [31, -52], 6.6, 3)), { cls: 'ln tapa', amp: 0.2 }) +
+            T(P.poli([[2.2, -9.4], [0, 0], [7.4, -5.2]], true), { cls: 'ln tapa', amp: 0.1 }) +
+            T(P.poli([[0.9, -3.6], [0, 0], [2.9, -2]], true), { cls: 'lleno', amp: 0.05 }) +
+            T(P.linea(26.2, -47.2, 32.2, -43.6, 2), { cls: 'ln fino', amp: 0.1 }) +
+            '<circle class="azul" cx="32.4" cy="-54.4" r="4.7"/>' +
+            T(D(capsula(i[0], i[1], 8.4, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'i1' }) +
+            T(D(capsula(i[1], i[2], 7.6, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'i2' }),
+        ),
+    )
+  }
+  /** Pone la mano de `manoLapiz` con la punta en (x, y). `sube` (0 a 1) levanta la punta sin
+   *  mover la mano, `aprieta` (0 a 1) cierra la pinza y `r` mece la muñeca. */
+  function lapiz(q, k, x, y, { r = 0, sube = 0, aprieta = 0 } = {}) {
+    pon(q(k), { x, y, r })
+    pon(q(k + 'p'), { ox: 34, oy: -8, r: 9 * sube })
+    const i = L_INDICE(aprieta)
+    const p = L_PULGAR(aprieta)
+    forma(q(k + 'i1'), capsula(i[0], i[1], 8.4, 4))
+    forma(q(k + 'i2'), capsula(i[1], i[2], 7.6, 4))
+    forma(q(k + 'p1'), capsula(p[0], p[1], 8.6, 4))
+    forma(q(k + 'p2'), capsula(p[1], p[2], 7.8, 4))
+  }
+
   // ═══════════════ Proyector ═══════════════
   // Cada <svg> montado es un lienzo. Un solo bucle de animación los mueve a todos; lo que no
   // está a la vista no se calcula.
@@ -405,7 +451,7 @@
     // mover
     pon, camara, traza, ve, forma, agita, ojo,
     // piezas hechas
-    punto, rayos, corona, manoSvg, indice,
+    punto, rayos, corona, manoSvg, indice, manoLapiz, lapiz,
     // utilería
     TAU, F, grados,
     monta,

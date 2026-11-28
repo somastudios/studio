@@ -16,7 +16,7 @@ Lo que las hace buenas no es el temblor: es que **le pasa algo a alguien y que l
 | `trazo.js` | El motor. Se carga con un `<script>` y deja todo en `window.Trazo`. |
 | `trazo.css` | Los estilos del dibujo y sus seis colores, en claro y en oscuro. |
 | `ejemplo.html` | Lo mínimo que funciona: un bucle y un corto de dos planos. Empieza copiándolo. |
-| `galeria.html` | La referencia completa, en un solo archivo: tres cortos de tres planos (una persona que piensa, una puerta que se vuelve expediente, un cobro que se vuelve recibo), cuatro bucles e iconos. Lee el corto que más se parezca a lo que vas a hacer antes de escribir. |
+| `galeria.html` | La referencia completa, en un solo archivo: tres cortos de tres planos (una persona que piensa, una puerta que se vuelve expediente, un cobro que se vuelve recibo), cuatro bucles, una libreta que responde a un formulario e iconos. Lee el corto que más se parezca a lo que vas a hacer antes de escribir. |
 | `reparto.js` | Las personas: `persona` (Alex), `gente` (cualquier otra), `actua` para ponerlas en una pose y `mezclaPose` para pasar de una pose a otra. Se carga después de `trazo.js` y deja todo en `window.Reparto`. |
 | `scripts/tira.cjs` | Detiene la animación en varios instantes y junta las fotos en una hoja. Es la única manera de revisarla. |
 
@@ -103,7 +103,7 @@ Todo se arma con `tramo(t, a, b)`, que va de 0 a 1 entre el segundo `a` y el `b`
 | `camara(el, x, y, z)` | Pone `(x, y)` al centro de un cuadro de cine, con acercamiento `z` |
 | `ojo(el, x, y, rx, ry)` | Coloca una `<ellipse>`: un ojo que mira, se abre o parpadea |
 
-Piezas hechas: `punto(r, n)`, `rayos(n, líneas)`, `corona(n, cuántos, r0, r1)`, `manoSvg(k)` con `indice(e)`, `madeja(cx, cy, R, e, fase)` (un enredo que con `e = 0` es un círculo) y `nube(cx, cy, r)`.
+Piezas hechas: `punto(r, n)`, `rayos(n, líneas)`, `corona(n, cuántos, r0, r1)`, `manoSvg(k)` con `indice(e)`, `manoLapiz(k)` con `lapiz(q, k, x, y, opciones)`, `madeja(cx, cy, R, e, fase)` (un enredo que con `e = 0` es un círculo) y `nube(cx, cy, r)`.
 
 Modos: `Trazo.modo('suave' | 'treses' | 'quieto')`. «Treses» es el hervor clásico de 8 dibujos por segundo.
 
@@ -121,7 +121,8 @@ Esto no es teoría, es lo que Alex dijo al ver cada animación. Antes de planear
 | Dibujitos chicos en una esquina de la lámina | No | No se veían. Una animación que acompaña a un texto ocupa su mitad de la pantalla |
 | Un objeto solo que se mueve (una etiqueta, un reloj, un globo) | «Hay que pulirlas» | Se lee como icono. Se arregló poniendo al lado a la persona que reacciona al objeto |
 | Las dos visitas completas, hechas en una tarde (28 nov): un dibujo por lámina, casi todos de un solo encuadre | «La idea ya la tienes», pero «hay partes donde nomás se ve el gerente y no te demuestra nada» | Un busto que parpadea no cuenta nada. Pidió objetos, morphing y escenas distintas, y que se construyera como su galería |
-| La segunda vuelta (28 nov): la madeja y el carrete, «Primero el problema» en tres planos, la libreta con mano y lápiz, el local que se construye | Pendiente de veredicto | Se anota aquí cuando Alex las vea moverse |
+| La libreta de «Antes de cerrar»: una mano con lápiz anota cada respuesta del formulario | «Me encantó el concepto», «está muy bueno» | El dibujo cambia cada vez que él contesta: lo que hace tiene consecuencia a la vista. Lo único raro era la mano (un puño de frente pegado a un lápiz); se rehízo como `manoLapiz` |
+| El resto de la segunda vuelta (28 nov): la madeja, «Primero el problema» en tres planos, el local que se construye | «Les hace falta una pasada grave» | Pendiente: Alex va a decir cuáles y qué |
 
 De ahí salen siete reglas. Van en orden de importancia:
 
@@ -171,16 +172,20 @@ q('mundo').style.setProperty('--z', z)            // la línea mide 3.1 / z
 
 Cuando hace falta alguien pero no su cara: una mano con su herramienta. El origen del grupo es la punta de la herramienta (la punta del lápiz, la base del sello), así se mueve diciendo dónde toca.
 
+Para escribir ya está hecha: `manoLapiz(k)` dibuja una mano con lápiz y `lapiz(q, k, x, y, { r, sube, aprieta })` la pone con la punta en `(x, y)`.
+
 ```js
-G('mano',
-  T(D(capsula([34, 14], [150, 150], 19)), { cls: 'ln tapa' }) +     // el brazo, hasta fuera del cuadro
-  T(D(capsula([3, -5], [29, -50], 6.4, 3)), { cls: 'ln tapa' }) +   // el lápiz
-  `<g transform="translate(30 12) rotate(-58)">${manoSvg('m')}</g>` +
-  '<circle class="azul" cx="30" cy="-51.5" r="4.6"/>')              // la goma es el punto
-pon(q('mano'), { x: punta[0], y: punta[1] })
+manoLapiz('m')                                              // en el svg del plano
+lapiz(q, 'm', punta[0], punta[1], { sube, aprieta, r: mece })
 ```
 
-El brazo sale del cuadro, así que ese `<svg>` también lleva `overflow: hidden`.
+- `sube` (0 a 1) levanta la punta sin mover la mano: los dedos hacen de bisagra. Sirve para golpetear en reposo y para despegar antes de cambiar de renglón.
+- `aprieta` (0 a 1) cierra la pinza mientras escribe.
+- `r` mece la muñeca: `-3 + 2.6 * Math.sin(k * 23)` mientras escribe.
+
+**No pegues un puño a una herramienta.** `manoSvg` es un puño visto de frente: sirve para señalar con el índice o para empuñar algo vertical (el sello). Girado junto a un lápiz se ve raro, y Alex lo notó a la primera. Una mano que agarra algo se dibuja agarrándolo: el índice baja sobre el lápiz, el pulgar cierra la pinza, los otros tres dedos van doblados sobre el papel.
+
+El brazo sale del cuadro, así que ese `<svg>` lleva `overflow: hidden`.
 
 ### Que el dibujo caiga sobre la interfaz de verdad
 
@@ -235,6 +240,30 @@ const nv = mezcla(desde, n, suave(tramo(t - tk, 0, 0.55)))
 - Cada cambio lleva su golpe: un susto al marcar, un suspiro al desmarcar.
 - Para revisar, las funciones aceptan el segundo del reloj (`vivo.pon(3, 100)`) y se detienen con `Trazo.fija(100.4)`.
 - Si el dibujo va **antes** del contenido (la maraña que se vuelve la ficha), dura menos de tres segundos y se quita solo.
+
+### Un dibujo que lleva la cuenta
+
+Es lo que más le ha gustado a Alex de las láminas con formulario: una libreta donde una mano anota cada respuesta. Funciona porque cada toque del usuario deja una marca que se queda. La receta sirve para cualquier lista de respuestas (encuestas, pendientes, pasos):
+
+```js
+const est = filas.map(() => ({ v: null, t: -9 }))          // qué se contestó y cuándo
+// cada renglón se pinta con su propio reloj
+est.forEach((e, i) => {
+  const k = t - e.t
+  traza(q('re' + i), e.v !== null ? suave(tramo(k, 0.3, 0.82)) : 0)   // se escribe
+  traza(q('ok' + i), e.v === true ? suave(tramo(k, 0.97, 1.22)) : 0)  // palomita
+  traza(q('ta' + i), e.v === false ? suave(tramo(k, 0.97, 1.2)) : 0)  // tache
+})
+// la mano va al último renglón que cambió y regresa a su reposo
+return { pon(i, v, t) { est[i] = { v, t }; ultima = i } }
+```
+
+- **Un estado por renglón**, no un estado global: así dos respuestas seguidas no se pisan y cada marca queda donde se hizo.
+- **La mano tiene un reposo** con vida propia (el lápiz golpetea) y un viaje de ida y vuelta de 1.6 s: llega, escribe, marca y se va.
+- **Lo que se queda es la marca**, no la animación. Si alguien contesta rápido, las marcas igual terminan todas.
+- **Cambiar de respuesta** vuelve a escribir el renglón: es otro `pon` con otro valor.
+- Con movimiento reducido la marca aparece ya hecha: se manda `t = -9`.
+- Está completa en `galeria.html`, sección «Responden».
 
 ### Una figura por paso
 
@@ -337,6 +366,7 @@ forma(q('hoja'), mezclaPts(PUERTA, CARPETA, elastico(tramo(t, 2.3, 3.4))))
 ### Manos y personas
 
 - **Una mano nunca es un círculo.** `manoSvg(k)` dibuja un puño de frente: la palma, las tres rayas entre los dedos, la línea donde se doblan, el pulgar cruzado y un índice que se estira con `forma(q(k + 'i'), indice(e))`. Se coloca con `pon(q(k), { x, y, r })` en la muñeca. Unos dedos sueltos (agarrando un canto) son cápsulas: `capsula(a, b, ancho)`.
+- **Una mano que escribe** es `manoLapiz(k)`: el origen es la punta del lápiz y se mueve con `lapiz(…)`. Las manos se revisan en un acercamiento a escala 3, que es donde se ve si parecen garra.
 - **Una persona** sale de `reparto.js`: `persona(k)` dibuja a Alex, `gente(k, { pelo, pecho, ropa })` a cualquier otra (tú le das el pelo o el gorro y lo que lleva en el pecho) y `actua(q, k, { gira, mira, abre, cejas, boca, brazo, dedo, mano, pelo, lentes, … })` la pone en una pose. `mezclaPose(A, B, p)` pasa de una pose a otra sin brinco. Un oficio se dice con una prenda: gorro de cocinero, cuello de camisa, mandil.
 - Para que se parezca a alguien bastan **tres rasgos**: la silueta del pelo, lo que lleva en la cara (lentes, barba) y la ropa. El resto queda igual de simple.
 - Los ojos son elipses (`ojo`), las cejas una raya cada una, la boca un trazo cerrado que se abre. Con eso alcanza para dudar, suspirar, sorprenderse, sonreír y guiñar.
