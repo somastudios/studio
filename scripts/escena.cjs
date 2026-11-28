@@ -83,16 +83,26 @@ const ESCENAS = {
       }
     },
     sel: '.vg-tv',
-    cuadros: (api) => [
-      ['busca 0.4', () => api.fija(0.4)],
-      ['busca 0.9', () => api.fija(0.9)],
-      ['elige 9 · 0.25', async () => (await api.fija(0.9), await api.vivo('elige', 9, 100), api.fija(100.25))],
-      ['0.55', () => api.fija(100.55)],
-      ['0.8', () => api.fija(100.8)],
-      ['1.5', () => api.fija(101.5)],
-      ['listo · 0.1', async () => (await api.vivo('listo', 200), api.fija(200.1))],
-      ['listo · 0.6', () => api.fija(200.6)],
-    ],
+    cuadros: (api) => {
+      const c = [['reposo', () => api.fija(20.5)]]
+      const paso = (rot, t0, campo, v, us) => us.forEach((u, i) => c.push([`${rot} · ${u}`, async () => (i ? 0 : await api.vivo('pon', campo, v, t0), api.fija(t0 + u))]))
+      paso('día 9', 100, 'dia', 9, [0.2, 0.32, 0.5, 0.75, 1.0, 3.2])
+      paso('hora 17', 200, 'hora', 17, [0.3, 0.6, 1.0, 3.2])
+      paso('día 24', 300, 'dia', 24, [0.32, 0.6, 0.9, 3.2])
+      paso('hora 19', 400, 'hora', 19, [0.5, 3.2])
+      paso('nombre 4', 500, 'nombre', 4, [0.12, 0.6])
+      paso('nombre 11', 501, 'nombre', 11, [0.12, 0.6])
+      paso('puesto 7', 502, 'puesto', 7, [0.5])
+      paso('tel 6', 503, 'tel', 6, [0.3])
+      paso('tel 10', 504, 'tel', 10, [0.15, 0.4, 0.62, 3.4])
+      paso('decide sí', 600, 'decide', 'si', [0.2, 0.5, 3.2])
+      paso('decide no', 700, 'decide', 'no', [0.15, 0.32, 0.6])
+      paso('decisor 8', 701, 'decisor', 8, [0.6, 3.4])
+      c.push(['listo · 0.2', async () => (await api.vivo('listo', 800), api.fija(800.2))], ['0.4', () => api.fija(800.4)], ['0.7', () => api.fija(800.7)], ['2', () => api.fija(802)])
+      paso('mensaje', 900, 'mensaje', true, [0.25, 0.6, 3.2])
+      c.push(['msj listo · 0.5', async () => (await api.vivo('listo', 1000), api.fija(1000.5))], ['2', () => api.fija(1002)])
+      return c
+    },
   },
   gracias: {
     flechas: 6,

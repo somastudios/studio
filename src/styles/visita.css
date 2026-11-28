@@ -2569,3 +2569,18 @@ textarea.v-in {
 .hilo-c svg {
   height: calc(var(--bar) * 1.5);
 }
+
+/* «El siguiente paso»: la cita se va llenando con cada dato. El antebrazo sale del cuadro. */
+.vg-tv {
+  width: calc(var(--u) * 27);
+}
+
+.vg-tv svg {
+  overflow: hidden;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .vg-tv {
+    width: calc(var(--u) * 25);
+  }
+}

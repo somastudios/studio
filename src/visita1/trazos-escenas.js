@@ -1319,69 +1319,405 @@ export function rondaVivo(svg, valores = []) {
 
 // ── «El siguiente paso» ─────────────────────────────────────────────────────────────────────
 
+// Los números, escritos a mano en una caja de 10 × 16. Un punto repetido es una esquina.
+const CIFRAS = [
+  [[5, 0], [8.4, 2.5], [9.2, 8], [8.4, 13.5], [5, 16], [1.6, 13.5], [0.8, 8], [1.6, 2.5], [5, 0]],
+  [[2, 4.5], [6, 0], [6, 0], [6, 16]],
+  [[1.2, 4], [3, 0.8], [6.6, 0.4], [8.8, 3.4], [7.6, 7.6], [1, 16], [1, 16], [9.2, 16]],
+  [[1.2, 2], [5, 0], [8.6, 2.8], [5.4, 7.4], [5.4, 7.4], [8.9, 11.4], [5.2, 16], [1, 13.8]],
+  [[7.2, 16], [7.2, 0], [7.2, 0], [0.6, 11], [0.6, 11], [9.8, 11]],
+  [[8.8, 0], [2.2, 0], [2.2, 0], [1.6, 7], [1.6, 7], [5.2, 5.8], [8.9, 9.6], [7.8, 14.2], [4.2, 16], [1, 13.8]],
+  [[8, 0.8], [4, 3.2], [1.5, 9], [2.2, 14], [5.2, 16], [8.5, 13], [7.6, 9], [4.2, 8], [1.8, 11]],
+  [[1, 0], [9, 0], [9, 0], [4, 16]],
+  [[5, 7.4], [2.2, 5], [2.6, 1.6], [5, 0], [7.4, 1.6], [7.8, 5], [5, 7.4], [1.6, 11], [2.2, 14.6], [5, 16], [7.8, 14.6], [8.4, 11], [5, 7.4]],
+  [[8.5, 5], [6, 8], [3, 8], [1.2, 5], [2.5, 1.5], [5.5, 0], [8.4, 2.4], [8.5, 8], [7, 13], [4, 16]],
+]
+const cifra = (n, x, y, s) => CIFRAS[n].map(([a, b]) => [x + a * s, y + b * s])
+/** Las cifras de un número de uno o dos dígitos, centradas en x. */
+function cifras(n, cx, y, s) {
+  const d = String(n).split('').map(Number)
+  const ancho = d.length * 10 * s + (d.length - 1) * 3 * s
+  return d.map((c, i) => cifra(c, cx - ancho / 2 + i * 13 * s, y, s))
+}
+/** Un renglón de letra corrida: sube y baja según `altos`. */
+const letra = (x0, y, ancho, altos) => abierta(altos.map((a, k) => [x0 + (ancho * k) / (altos.length - 1), y + a]), 48)
+const modulo = (a, n) => ((a % n) + n) % n
+
 /**
- * Una hoja de calendario con catorce días. El punto brinca de día en día, buscando. Cuando se
- * elige uno, vuela a ese día y un aro lo aparta. Al agendar, palomita y la hoja da un saltito.
- * Devuelve { elige(i, t), listo(t) }. viewBox="18 12 204 172".
+ * La cita. Un dibujo que lleva la cuenta: cada dato del formulario la va llenando.
+ *  · día       el punto arranca la hoja del calendario y abajo queda el número, escrito
+ *  · hora      el punto es el eje del reloj; las manecillas giran hasta la hora y se pasan tantito
+ *  · nombre    la mano lo escribe en la tarjeta, más largo con cada letra (igual el puesto)
+ *  · teléfono  diez puntos se llenan uno por uno; al completarse el teléfono vibra
+ *  · decide    «yo decido» palomea la silla; «alguien más» deja caer una segunda silla
+ *  · mensaje   el calendario se vuelve un globo de chat y las manecillas se quedan colgando
+ *  · listo     sello, rayos, tres saltos en eco y el punto queda de broche
+ * La cámara se acerca a lo que está cambiando y regresa al plano general.
+ * `inicial` es lo ya contestado. Devuelve { pon(campo, valor, t), listo(t) }.
+ * viewBox="0 0 272 192". El <svg> lleva overflow: hidden (el antebrazo sale del cuadro).
  */
-export function agendaVivo(svg, { elegido = -1, hecho = false } = {}) {
-  const celda = (i) => [48 + (i % 7) * 24, 100 + Math.floor(i / 7) * 36]
-  let sel = elegido
-  let ts = -9
-  let tl = hecho ? -9 : 1e9
-  let sale = null
-  let ultimo = celda(0)
+export function citaViva(svg, inicial = {}) {
+  const CL = [190, 54] // el eje del reloj
+  const GENERAL = [136, 96, 1]
+  const F_CAL = [92, 64, 1.42]
+  const F_REL = [178, 62, 1.42]
+  const F_TAR = [170, 130, 1.4]
+  const F_SIL = [92, 130, 1.4]
+  const REPOSO = [209, 184]
+  const ESPERA = 1.3 // cuánto se queda la mano en el renglón antes de regresar
+  const BRINCOS = [[36, 62], [56, 80], [76, 62]]
+  const ESQ = [90, 91] // la esquina de la hoja, donde pega el punto
+  const CAL_F = remuestra([[20, 18], [92, 18], [98, 24], [98, 92], [92, 98], [20, 98], [14, 92], [14, 24]], 72)
+  const GLOBO_F = remuestra([[24, 22], [88, 22], [98, 32], [98, 74], [88, 84], [52, 84], [35, 101], [38, 84], [24, 84], [14, 74], [14, 32]], 72)
+  const NOMBRE = letra(132, 126, 82, [-8, 2, -3.5, 2.4, -4, 2, -6.5, 2.2, -3, 2.6, -3.6, 2, -7, 2.4, -2.5, 1.5])
+  const PUESTO = letra(132, 142.5, 58, [-3.4, 1.4, -2.4, 1.6, -3.2, 1.4, -2.2, 1.6, -3, 1.2])
+  const DECISOR = letra(50, 183, 38, [-5, 1.4, -2.6, 1.6, -3, 1.4, -4, 1.4, -2])
+  const LUNA = [...Array.from({ length: 8 }, (_, i) => enAro(7, 55 + i * 35.7)), ...Array.from({ length: 5 }, (_, i) => [4.4 + enAro(5.6, 245 - i * 32.5)[0], enAro(5.6, 245 - i * 32.5)[1]])]
+  const XD = (i) => 131 + i * 9.3
+  const TOPE = { nom: 14, pue: 14, dnom: 10 }
+
+  const S = {
+    dia: { v: inicial.dia ?? null, antes: inicial.dia ?? null, t: -9 },
+    hora: { v: inicial.hora ?? null, t: -9 },
+    msj: { v: !!inicial.mensaje, t: -9 },
+    nom: { v: inicial.nombre || 0, antes: inicial.nombre || 0, t: -9 },
+    pue: { v: inicial.puesto || 0, antes: inicial.puesto || 0, t: -9 },
+    tel: { v: Math.min(10, inicial.tel || 0), antes: Math.min(10, inicial.tel || 0), t: -9 },
+    dec: { v: inicial.decide || '', antes: inicial.decide || '', t: -9 },
+    dnom: { v: inicial.decisor || 0, antes: inicial.decisor || 0, t: -9 },
+    listo: { v: !!inicial.hecho, t: -9 },
+  }
+  const astroDe = () => (S.msj.v || S.hora.v == null ? '' : S.hora.v >= 18 ? 'luna' : 'sol')
+  let astro = { v: astroDe(), antes: '', t: -9 }
+  // las manecillas: 'libre' (giran solas), 'hora' (van a la hora y se pasan) o 'cuelga'
+  let H = S.msj.v ? { modo: 'cuelga', t: -9, h0: 180, m0: 180, h1: 180, m1: 180 } : S.hora.v != null ? { modo: 'hora', t: -9, h0: 0, m0: 0, h1: (S.hora.v % 12) * 30, m1: 0 } : { modo: 'libre', t: 0, h0: 200, m0: 0 }
+  let mano = { campo: '', de: REPOSO, t: -9, lejos: false }
+  let cam = { de: GENERAL, a: GENERAL, t: -9, hasta: 0 }
+  let pt = { de: BRINCOS[0], t: -9, via: '' }
+  let ultimo = BRINCOS[0]
+  let pintado // el número que tiene puesto la hoja
+  let volado // y el que se llevó la hoja arrancada
+  let serie = 0
+
+  const fr = (c, tope, t) => Math.min(1, mezcla(c.antes, c.v, suave(tramo(t - c.t, 0, 0.16))) / tope)
+  const manecillas = (t) => {
+    const k = t - H.t
+    if (H.modo === 'hora') {
+      const p = elastico(tramo(k, 0.12, 1.15))
+      return [mezcla(H.h0, H.h1, p), mezcla(H.m0, H.m1, p)]
+    }
+    if (H.modo === 'cuelga') {
+      const p = rebota(tramo(k, 0, 0.7))
+      return [mezcla(H.h0, H.h1, p) + 5 * Math.sin(t * 2.1) * p, mezcla(H.m0, H.m1, p) + 7 * Math.sin(t * 2.6 + 1) * p]
+    }
+    const g = Math.max(0, k)
+    return [H.h0 + 3 * g, H.m0 + 36 * g]
+  }
+  const modoManos = () => (S.msj.v ? 'cuelga' : S.hora.v != null ? 'hora' : 'libre')
+  const modoPunto = () => (S.listo.v ? 'broche' : S.msj.v ? 'escribe' : S.dia.v == null ? 'hoja' : 'eje')
+  const meta = (t) => {
+    if (mano.campo === 'tel') return [XD(Math.max(0, Math.min(9, S.tel.v - 1))), 156]
+    if (mano.campo === 'nom') return sobre(NOMBRE, fr(S.nom, TOPE.nom, t))
+    if (mano.campo === 'pue') return sobre(PUESTO, fr(S.pue, TOPE.pue, t))
+    if (mano.campo === 'dnom') return sobre(DECISOR, fr(S.dnom, TOPE.dnom, t))
+    return REPOSO
+  }
+  const manoEn = (t) => {
+    const k = t - mano.t
+    // en reposo la mano no se mueve: solo la punta golpetea
+    if (!mano.campo || k > ESPERA + 0.55) return { p: REPOSO, sube: 0.8 * (salto(tramo(t % 2.6, 0.2, 0.42)) + salto(tramo(t % 2.6, 0.46, 0.68))), aprieta: 0, mece: 1.5 * Math.sin(t * 1.7) }
+    const a = meta(t)
+    const toca = mano.campo === 'tel'
+    if (k < 0.2) {
+      const p = suave(k / 0.2)
+      return { p: [mezcla(mano.de[0], a[0], p), mezcla(mano.de[1], a[1], p)], sube: mano.lejos || toca ? salto(p) : 0, aprieta: mano.lejos ? p : 1, mece: -3 * (mano.lejos ? p : 1) }
+    }
+    if (k < ESPERA) return { p: [a[0], a[1] + (!toca && k < 0.55 ? 1.5 * Math.sin(k * 40) : 0)], sube: 0, aprieta: 1, mece: -3 + 2.2 * Math.sin(k * 23) * (k < 0.7 ? 1 : 0.25) }
+    const r = suave(tramo(k, ESPERA, ESPERA + 0.55))
+    return { p: [mezcla(a[0], REPOSO[0], r), mezcla(a[1], REPOSO[1], r)], sube: salto(r), aprieta: 1 - r, mece: -3 * (1 - r) }
+  }
+  const camEn = (t) => {
+    const k = t - cam.t
+    const va3 = (A, B, p) => [mezcla(A[0], B[0], p), mezcla(A[1], B[1], p), mezcla(A[2], B[2], p)]
+    return k < cam.hasta ? va3(cam.de, cam.a, suave(tramo(k, 0, 0.45))) : va3(cam.a, GENERAL, suave(tramo(k, cam.hasta, cam.hasta + 0.7)))
+  }
+  const silla = (n, extra) =>
+    G(
+      n,
+      T([P.linea(5, 24, 5, 27, 2), P.linea(21, 24, 21, 27, 2), P.linea(2, 35, 0, 56, 3), P.linea(24, 35, 26, 56, 3)], { cls: 'ln', amp: 0.25 }) +
+        T(P.rect(2, 0, 22, 24, 5), { cls: 'ln tapa', amp: 0.4 }) +
+        T(P.rect(-1, 27, 28, 8, 3), { cls: 'ln tapa', amp: 0.3 }) +
+        extra,
+    )
+  const rejas = (n) => T([P.linea(10, 6, 10, 18, 2), P.linea(16, 6, 16, 18, 2)], { cls: 'ln fino tenue', amp: 0.15, n })
 
   monta(svg, {
     dur: Infinity,
     cartel: 2,
     svg: () =>
       G(
-        'hoja',
-        T(P.rect(36, 36, 180, 138, 5), { cls: 'blq', amp: 0.5 }) +
-          T(P.rect(30, 30, 180, 138, 5), { cls: 'ln tapa', amp: 0.6 }) +
-          T(P.linea(30, 66, 210, 66, 6), { cls: 'ln', amp: 0.5 }) +
-          T([P.linea(78, 20, 78, 42, 3), P.linea(162, 20, 162, 42, 3)], { cls: 'ln', amp: 0.3 }) +
-          T(P.linea(48, 50, 108, 50, 4), { cls: 'ln fino tenue', amp: 0.4 }) +
-          T(Array.from({ length: 14 }, (_, i) => P.circ(...celda(i), 6.5, 8)), { cls: 'ln fino tenue', amp: 0.3 }) +
-          G('aro', T(P.circ(0, 0, 13, 12), { cls: 'ln ln-azul tz', amp: 0.4, n: 'aro-l' })) +
-          T(P.poli([[176, 44], [184, 54], [200, 38]]), { cls: 'ln ln-azul tz', amp: 0.3, n: 'ok' }),
-      ) + punto(6.5),
+        'cam',
+        // el calendario de taco, que también sabe ser globo de chat
+        G(
+          'calg',
+          T(D(corre(CAL_F, 5, 5)), { cls: 'blq', amp: 0.5, n: 'calb' }) +
+            T(D(CAL_F), { cls: 'ln tapa', amp: 0.6, n: 'cal' }) +
+            G('cab', T(P.linea(14, 38, 98, 38, 5), { cls: 'ln', amp: 0.4 }) + T([P.linea(36, 9, 36, 27, 3), P.linea(76, 9, 76, 27, 3)], { cls: 'ln', amp: 0.3 }) + T(P.linea(45, 30, 67, 30, 3), { cls: 'ln fino tenue', amp: 0.3 })) +
+            T([P.linea(30, 60, 82, 60, 4), P.linea(30, 76, 66, 76, 4)], { cls: 'ln fino tenue', amp: 0.3, n: 'bl' }) +
+            T(D(cifra(0, 30, 50, 2.3), false), { cls: 'ln tz', amp: 0.5, n: 'd0' }) +
+            T(D(cifra(0, 60, 50, 2.3), false), { cls: 'ln tz', amp: 0.5, n: 'd1' }) +
+            T(P.circ(56, 68, 27, 16), { cls: 'ln ln-azul tz', amp: 0.5, n: 'aro' }) +
+            T(P.poli([[80, 27], [85, 33], [94, 21]]), { cls: 'ln ln-azul tz', amp: 0.3, n: 'ok' }) +
+            G('tp', G('tp0', '<circle class="lleno" r="4.4"/>') + G('tp1', '<circle class="lleno" r="4.4"/>')) +
+            T([P.poli([[36, 54], [43, 62], [57, 44]]), P.poli([[53, 59], [56, 62], [70, 44]])], { cls: 'ln ln-azul tz', amp: 0.3, n: 'ok2' }),
+        ) +
+          // el reloj
+          G(
+            'relg',
+            T(P.circ(CL[0] + 5, CL[1] + 5, 38, 20), { cls: 'blq', amp: 0.5 }) +
+              T(P.circ(CL[0], CL[1], 38, 20), { cls: 'ln tapa', amp: 0.6 }) +
+              T(
+                Array.from({ length: 12 }, (_, i) => {
+                  const [c, s] = enAro(1, i * 30 - 90)
+                  const r0 = i % 3 ? 31.5 : 28
+                  return P.linea(CL[0] + c * r0, CL[1] + s * r0, CL[0] + c * 33.5, CL[1] + s * 33.5, 2)
+                }),
+                { cls: 'ln fino', amp: 0.12 },
+              ) +
+              G('hh', T(P.linea(0, 5, 0, -18, 3), { cls: 'ln', amp: 0.2 })) +
+              G('mh', T(P.linea(0, 6, 0, -27, 3), { cls: 'ln fino', amp: 0.2 })) +
+              `<circle class="lleno" cx="${CL[0]}" cy="${CL[1]}" r="3"/>`,
+          ) +
+          G('sol', T(P.circ(0, 0, 4.6, 9), { cls: 'ln fino', amp: 0.2 }) + corona('solr', 8, 7.6, 11)) +
+          G('luna', T(P.suave(LUNA, true), { cls: 'ln fino', amp: 0.2 })) +
+          // la tarjeta: quién, qué hace y a qué número
+          G(
+            'targ',
+            T(P.rect(101, 113, 132, 60, 6), { cls: 'blq', amp: 0.5 }) +
+              T(P.rect(96, 108, 132, 60, 6), { cls: 'ln tapa', amp: 0.6 }) +
+              T([P.circ(113, 123, 4.6, 8), P.arco(113, 138.5, 8.5, 205, 335, 6)], { cls: 'ln fino', amp: 0.2 }) +
+              T(P.linea(130, 131, 218, 131, 5), { cls: 'ln fino tenue', amp: 0.3 }) +
+              T(P.suave(NOMBRE), { cls: 'ln tz', amp: 0.4, n: 'nom' }) +
+              T(P.suave(PUESTO), { cls: 'ln fino tz', amp: 0.3, n: 'pue' }) +
+              G('ondas', T([P.arco(111, 156, 12.5, 148, 212, 4), P.arco(111, 156, 12.5, -32, 32, 4)], { cls: 'ln fino ln-azul', amp: 0.2 })) +
+              G('tel', T(P.rect(105.5, 148, 11, 16, 2.5), { cls: 'ln fino tapa', amp: 0.15 }) + T(P.linea(109, 160.6, 113, 160.6, 2), { cls: 'ln fino', amp: 0.1 })) +
+              T(Array.from({ length: 10 }, (_, i) => P.circ(XD(i), 156, 2.7, 7)), { cls: 'ln fino tenue', amp: 0.12 }) +
+              Array.from({ length: 10 }, (_, i) => G('td' + i, `<circle class="lleno" cx="${XD(i)}" cy="156" r="3.2"/>`)).join(''),
+          ) +
+          // quién se sienta en la segunda visita
+          T(P.linea(12, 171, 88, 171, 5), { cls: 'ln fino tenue', amp: 0.3 }) +
+          silla('si1', rejas('sil1')) +
+          silla('si0', rejas('sil0') + T(P.poli([[7, 12], [11.5, 17.5], [19.5, 6]]), { cls: 'ln ln-azul tz', amp: 0.25, n: 'sich' })) +
+          T(P.suave(DECISOR), { cls: 'ln fino tz', amp: 0.3, n: 'dec' }) +
+          // la hoja que se arranca
+          G(
+            'vuela',
+            T(P.rect(14, 38, 84, 60, 5), { cls: 'ln tapa', amp: 0.5 }) +
+              T([P.linea(30, 60, 82, 60, 4), P.linea(30, 76, 66, 76, 4)], { cls: 'ln fino tenue', amp: 0.3, n: 'vbl' }) +
+              T(D(cifra(0, 30, 50, 2.3), false), { cls: 'ln', amp: 0.5, n: 'v0' }) +
+              T(D(cifra(0, 60, 50, 2.3), false), { cls: 'ln', amp: 0.5, n: 'v1' }),
+          ) +
+          corona('ray', 11, 50, 61) +
+          manoLapiz('lm') +
+          punto(5.5),
+      ),
     paso(q, t) {
-      const u = t - ts
-      const v = t - tl
-      let pos
-      if (sel < 0) {
-        const k = Math.floor(t / 0.62) % 14
-        pos = arco(celda(k), celda((k + 1) % 14), tramo((t / 0.62) % 1, 0.3, 1), 11)
-      } else if (u < 0.5 && sale) pos = arco(sale, celda(sel), tramo(u, 0, 0.5), 24)
-      else {
-        const g = golpe(u, 0.5, 0.25)
-        const [x, y] = celda(sel)
-        pos = { x, y, sx: 1 + 0.3 * g, sy: 1 - 0.25 * g }
+      const kd = S.dia.v == null ? 9 : t - S.dia.t
+      const kh = t - S.hora.t
+      const km = t - S.msj.t
+      const kl = S.listo.v ? t - S.listo.t : -1
+      const L = kl >= 0
+      const m = S.msj.v ? suave(tramo(km, 0, 0.5)) : 1 - suave(tramo(km, 0, 0.5))
+      // tres saltos en eco cuando se aparta la fecha: calendario, reloj, tarjeta
+      const eco = (c) => (L ? -6 * salto(tramo(kl, c, c + 0.3)) : 0)
+
+      // ── calendario ──
+      const cuerpo = mezclaPts(CAL_F, GLOBO_F, m)
+      forma(q('cal'), cuerpo)
+      forma(q('calb'), corre(cuerpo, 5, 5))
+      ve(q('cab'), 1 - m)
+      const visto = kd < 0.28 ? S.dia.antes : S.dia.v
+      if (visto !== pintado) {
+        pintado = visto
+        if (visto != null) cifras(visto, 56, 50, 2.3).forEach((c, i) => forma(q('d' + i), c))
       }
+      const dos = visto != null && visto > 9
+      ve(q('bl'), visto == null ? 1 - m : 0)
+      ve(q('d0'), visto != null ? 1 - m : 0)
+      ve(q('d1'), dos ? 1 - m : 0)
+      traza(q('d0'), kd < 0.28 ? 1 : suave(tramo(kd, 0.36, 0.66)))
+      traza(q('d1'), kd < 0.28 ? 1 : suave(tramo(kd, 0.52, 0.84)))
+      agita(q('d0'), 1 + 1.4 * golpe(kd, 0.36, 0.6))
+      const golpeHoja = golpe(kd, 0.28, 0.6)
+      pon(q('calg'), { ox: 56, oy: 12, r: 3 * golpeHoja * Math.sin((kd - 0.28) * 27), y: eco(0.12) })
+      // la hoja arrancada cuelga un instante de la esquina y cae girando
+      if (kd >= 0.28 && kd < 1.12) {
+        if (volado !== serie) {
+          volado = serie
+          const viejo = S.dia.antes
+          ve(q('vbl'), viejo == null ? 1 : 0)
+          ve(q('v0'), viejo != null ? 1 : 0)
+          ve(q('v1'), viejo != null && viejo > 9 ? 1 : 0)
+          if (viejo != null) cifras(viejo, 56, 50, 2.3).forEach((c, i) => forma(q('v' + i), c))
+        }
+        const cae = acelera(tramo(kd, 0.42, 1.12))
+        pon(q('vuela'), { ox: 14, oy: 38, x: 52 * cae, y: 118 * cae, r: 17 * frena(tramo(kd, 0.28, 0.46)) + 78 * tramo(kd, 0.42, 1.12), o: 1 - tramo(kd, 0.92, 1.12) })
+      } else ve(q('vuela'), 0)
+      // por mensaje: los puntos de «escribiendo…» (el tercero es el punto azul)
+      ve(q('tp'), m * (L ? 1 - tramo(kl, 0, 0.2) : 1))
+      const tecla = (i) => 54 - 5 * salto(tramo((t * 1.15 - i * 0.16) % 1, 0, 0.42))
+      pon(q('tp0'), { x: 40, y: tecla(0) })
+      pon(q('tp1'), { x: 56, y: tecla(1) })
+      // el sello
+      traza(q('aro'), L && !S.msj.v ? suave(tramo(kl, 0.12, 0.5)) : 0)
+      traza(q('ok'), L && !S.msj.v ? suave(tramo(kl, 0.42, 0.66)) : 0)
+      traza(q('ok2'), L && S.msj.v ? suave(tramo(kl, 0.15, 0.6)) : 0)
+      pon(q('ray'), { x: 56, y: 60, sx: 0.82 + 0.4 * frena(tramo(kl, 0.12, 0.62)), r: 14 * tramo(kl, 0.12, 0.62), o: L ? golpe(kl, 0.12, 0.6) : 0 })
+
+      // ── reloj ──
+      const [ah, am] = manecillas(t)
+      pon(q('hh'), { x: CL[0], y: CL[1], r: ah })
+      pon(q('mh'), { x: CL[0], y: CL[1], r: am })
+      pon(q('relg'), { y: eco(0.22), o: 1 - 0.55 * m })
+      const ka = t - astro.t
+      for (const a of ['sol', 'luna']) {
+        const s = astro.v === a ? rebota(tramo(ka, 0.2, 0.55)) : astro.antes === a ? 1 - suave(tramo(ka, 0, 0.2)) : 0
+        pon(q(a), { x: 126, y: 24, sx: s, r: a === 'sol' ? t * 24 : -14 + 5 * Math.sin(t * 1.3), o: s > 0.02 ? 1 : 0 })
+      }
+
+      // ── tarjeta ──
+      traza(q('nom'), fr(S.nom, TOPE.nom, t))
+      traza(q('pue'), fr(S.pue, TOPE.pue, t))
+      agita(q('nom'), 1 + 1.2 * golpe(t, S.nom.t, 0.4))
+      const kt = t - S.tel.t
+      for (let i = 0; i < 10; i++) {
+        const s = i < Math.min(S.tel.antes, S.tel.v) ? 1 : i < S.tel.v ? rebota(tramo(kt - (i - S.tel.antes) * 0.04, 0, 0.22)) : 0
+        pon(q('td' + i), { ox: XD(i), oy: 156, sx: s, o: s > 0 ? 1 : 0 })
+      }
+      const completo = S.tel.v >= 10 && S.tel.antes < 10
+      const zumba = completo ? golpe(kt, 0.25, 0.95) : 0
+      pon(q('tel'), { ox: 111, oy: 156, r: 14 * zumba * Math.sin(kt * 58), y: -2 * zumba })
+      pon(q('ondas'), { ox: 111, oy: 156, sx: 1 + 0.25 * zumba, o: completo ? Math.max(golpe(kt, 0.25, 0.24), golpe(kt, 0.52, 0.24), golpe(kt, 0.79, 0.24)) : 0 })
+      pon(q('targ'), { y: eco(0.32) })
+
+      // ── sillas ──
+      const kc = t - S.dec.t
+      const otra = S.dec.v === 'no'
+      const junta = otra ? suave(tramo(kc, 0, 0.3)) : S.dec.antes === 'no' ? 1 - suave(tramo(kc, 0, 0.3)) : 0
+      const si = S.dec.v === 'si'
+      pon(q('si0'), { x: mezcla(37, 20, junta), y: 114 - (si ? 8 * salto(tramo(kc, 0, 0.32)) : 0), ox: 13, oy: 56, sy: 1 - (si ? 0.1 * golpe(kc, 0.32, 0.2) : 0) })
+      traza(q('sich'), si ? suave(tramo(kc, 0.12, 0.42)) : 0)
+      ve(q('sil0'), si ? 1 - tramo(kc, 0, 0.2) : 1)
+      pon(q('si1'), {
+        x: 56,
+        y: 114 - (otra ? 64 * (1 - acelera(tramo(kc, 0, 0.3))) : 0),
+        ox: 13,
+        oy: 56,
+        sy: 1 - (otra ? 0.2 * golpe(kc, 0.3, 0.25) : 0),
+        r: otra ? 5 * golpe(kc, 0.3, 0.4) * Math.sin(kc * 30) : 0,
+        o: otra ? tramo(kc, 0, 0.1) : S.dec.antes === 'no' ? 1 - tramo(kc, 0, 0.2) : 0,
+      })
+      traza(q('dec'), otra ? fr(S.dnom, TOPE.dnom, t) : 0)
+
+      // ── la mano ──
+      const M = manoEn(t)
+      lapiz(q, 'lm', M.p[0], M.p[1], { r: M.mece, sube: M.sube, aprieta: M.aprieta })
+
+      // ── el punto: brinca en la hoja, es el eje del reloj, escribe en el chat o queda de broche ──
+      const modo = modoPunto()
+      let casa
+      if (modo === 'broche') casa = { x: 56, y: mezcla(18, 22, m) + eco(0.12), sx: 1 + 0.3 * golpe(kl, 0.45, 0.3) }
+      else if (modo === 'escribe') casa = { x: 72, y: tecla(2) }
+      else if (modo === 'hoja') {
+        const i = Math.floor(t / 0.7) % 3
+        casa = arco(BRINCOS[i], BRINCOS[(i + 1) % 3], tramo((t / 0.7) % 1, 0.35, 1), 10)
+      } else {
+        const g = golpe(kh, 0.12, 0.3)
+        casa = { x: CL[0], y: CL[1] + eco(0.22), sx: 1 + 0.32 * g + 0.05 * Math.sin(t * 3) }
+      }
+      const kp = t - pt.t
+      let pos = casa
+      if (pt.via === 'hoja' && kp < 0.9) {
+        if (kp < 0.28) pos = arco(pt.de, ESQ, kp / 0.28, 16)
+        else if (kp < 0.36) pos = { x: ESQ[0], y: ESQ[1], sx: 1.35, sy: 0.7 }
+        else pos = arco(ESQ, [casa.x, casa.y], tramo(kp, 0.36, 0.9), 30)
+      } else if (!pt.via && kp < 0.45) pos = arco(pt.de, [casa.x, casa.y], kp / 0.45, 22)
       ultimo = [pos.x, pos.y]
-      const salta = golpe(v, 0, 0.35)
-      pon(q('hoja'), { ox: 120, oy: 168, y: -7 * salta, r: 2 * salta * Math.sin(v * 26), sy: 1 + 0.04 * salta })
-      pon(q('pt'), { ...pos, y: pos.y - 7 * salta })
-      if (sel >= 0) pon(q('aro'), { x: celda(sel)[0], y: celda(sel)[1] })
-      traza(q('aro-l'), sel < 0 ? 0 : suave(tramo(u, 0.45, 0.9)))
-      traza(q('ok'), suave(tramo(v, 0.1, 0.45)))
+      pon(q('pt'), pos)
+
+      // ── cámara ──
+      const c = camEn(t)
+      const tiembla = sacude(kd, 0.28, 2) + (L ? sacude(kl, 0.12, 2.6) : 0)
+      camara(q('cam'), c[0] + tiembla, c[1], c[2] * (1 + (L ? 0.05 * golpe(kl, 0.12, 0.4) : 0)), 136, 96)
     },
   })
 
   return {
-    /** Se eligió el día `i` (0 a 13), o ninguno con -1. */
-    elige(i, t) {
-      if (i === sel) return
-      sale = [...ultimo]
-      sel = i
-      ts = t ?? ahora()
-      tl = 1e9
+    /**
+     * Cambió un dato. `campo` es 'dia' (el número, o null), 'hora' (0 a 23, o null), 'mensaje'
+     * (true o false), 'nombre', 'puesto' o 'decisor' (cuántas letras lleva), 'tel' (cuántos
+     * dígitos) o 'decide' ('si', 'no' o '').
+     */
+    pon(campo, v, t) {
+      const te = t ?? ahora()
+      const punto0 = modoPunto()
+      const mano0 = manoEn(te).p
+      const cam0 = camEn(te)
+      const [h0, m0] = manecillas(te)
+      let foco = null
+      let dur = 1.3
+      let escribe = ''
+      let via = null
+      if (campo === 'dia') {
+        if (S.dia.v === v) return
+        S.dia = v == null ? { v, antes: null, t: -9 } : { v, antes: S.dia.v, t: te }
+        if (v != null) {
+          foco = F_CAL
+          via = 'hoja'
+          serie++
+        }
+        S.listo.v = false
+      } else if (campo === 'hora') {
+        if (S.hora.v === v) return
+        S.hora = { v, t: te }
+        if (v != null) foco = F_REL
+        S.listo.v = false
+      } else if (campo === 'mensaje') {
+        if (S.msj.v === !!v) return
+        S.msj = { v: !!v, t: te }
+        foco = F_CAL
+        S.listo.v = false
+      } else if (campo === 'decide') {
+        if (S.dec.v === v) return
+        S.dec = { v, antes: S.dec.v, t: te }
+        foco = F_SIL
+      } else {
+        const k = { nombre: 'nom', puesto: 'pue', tel: 'tel', decisor: 'dnom' }[campo]
+        if (!k) return
+        const n = k === 'tel' ? Math.min(10, v) : v
+        if (S[k].v === n) return
+        S[k] = { v: n, antes: S[k].v, t: te }
+        escribe = k
+        foco = k === 'dnom' ? F_SIL : F_TAR
+        dur = 1.7
+      }
+      if (escribe) mano = { campo: escribe, de: mano0, t: te, lejos: Math.hypot(mano0[0] - meta(te)[0], mano0[1] - meta(te)[1]) > 16 }
+      if (foco) cam = { de: cam0, a: foco, t: te, hasta: dur }
+      const a = astroDe()
+      if (a !== astro.v) astro = { v: a, antes: astro.v, t: te }
+      const mm = modoManos()
+      if (mm === 'hora' && (campo === 'hora' || H.modo !== 'hora')) H = { modo: mm, t: te, h0, m0, h1: h0 + modulo((S.hora.v % 12) * 30 - h0, 360), m1: m0 + modulo(-m0, 360) + 360 }
+      else if (mm === 'cuelga' && H.modo !== 'cuelga') H = { modo: mm, t: te, h0, m0, h1: h0 + modulo(180 - h0 + 180, 360) - 180, m1: m0 + modulo(180 - m0 + 180, 360) - 180 }
+      else if (mm === 'libre' && H.modo !== 'libre') H = { modo: mm, t: te, h0, m0 }
+      if (via) pt = { de: [...ultimo], t: te, via }
+      else if (modoPunto() !== punto0) pt = { de: [...ultimo], t: te, via: '' }
     },
     /** La cita quedó apartada. */
     listo(t) {
-      tl = t ?? ahora()
+      const te = t ?? ahora()
+      cam = { de: camEn(te), a: GENERAL, t: te, hasta: 0.1 }
+      S.listo = { v: true, t: te }
+      pt = { de: [...ultimo], t: te, via: '' }
     },
   }
 }

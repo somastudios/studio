@@ -9,7 +9,7 @@ import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
 import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { fichaViva, alcanceVivo, rondaVivo, agendaVivo } from './trazos-escenas.js'
+import { fichaViva, alcanceVivo, rondaVivo, citaViva } from './trazos-escenas.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista, la fecha de la siguiente visita y la despedida.
@@ -258,7 +258,7 @@ export const agenda = (E) =>
 
       el.innerHTML = `
         <div class="scene-inner vg">
-          <header class="vg-cab"><div class="vg-tv"><svg class="tv cine" viewBox="18 12 204 172" aria-hidden="true"></svg></div>${titular(T.titulo, 'vg-h')}<p class="t-body vg-intro">${tx(T.intro, { negocio: E.negocio })}</p><p class="vg-estado" aria-live="polite"></p></header>
+          <header class="vg-cab"><div class="vg-tv"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>${titular(T.titulo, 'vg-h')}<p class="t-body vg-intro">${tx(T.intro, { negocio: E.negocio })}</p><p class="vg-estado" aria-live="polite"></p></header>
           <form class="vg-cuerpo" novalidate>
             <div class="vg-bloque"><p class="t-label vg-k vg-k-dia">${esc(T.dia)}</p>
               <div class="vg-dias">${dias
@@ -290,7 +290,23 @@ export const agenda = (E) =>
       horas()
       pintaDecisor()
       const cualDia = () => $$(el, '.vg-dia').findIndex((x) => x.getAttribute('aria-pressed') === 'true')
-      const vivo = agendaVivo($(el, '.vg-tv svg'), { elegido: cualDia(), hecho: !!previa })
+      const numDia = () => (selDia ? Number(selDia.slice(8, 10)) : null)
+      const digitos = (v) => v.replace(/\D/g, '').length
+      const F = $(el, '.vg-cuerpo')
+      const vivo = citaViva($(el, '.vg-tv svg'), {
+        dia: numDia(),
+        hora: selHora,
+        mensaje: porMensaje,
+        nombre: F.contacto.value.trim().length,
+        puesto: F.puesto.value.trim().length,
+        tel: digitos(F.telefono.value),
+        decide: decisor.decide,
+        decisor: decisor.nombre.trim().length,
+        hecho: !!previa,
+      })
+      F.contacto.addEventListener('input', (e) => vivo.pon('nombre', e.target.value.trim().length))
+      F.puesto.addEventListener('input', (e) => vivo.pon('puesto', e.target.value.trim().length))
+      F.telefono.addEventListener('input', (e) => vivo.pon('tel', digitos(e.target.value)))
       $(el, '.vg-tv svg')._vivo = vivo
       if (previa) estado(previa.por_mensaje ? T.listoMsg : listo(previa.inicio), true)
 
@@ -302,12 +318,14 @@ export const agenda = (E) =>
         decisor.decide = decisor.decide === b.dataset.decide ? '' : b.dataset.decide
         pintaDecisor()
         guardaDecisor()
+        vivo.pon('decide', decisor.decide)
         if (decisor.decide === 'no') $(el, '[name="decisor"]').focus()
       })
       $(el, '[name="decisor"]').addEventListener('input', (e) => {
         decisor.nombre = e.target.value
         pintaDecisor()
         guardaDecisor()
+        vivo.pon('decisor', decisor.nombre.trim().length)
       })
 
       on('[data-dia]', (b) => {
@@ -315,13 +333,16 @@ export const agenda = (E) =>
         porMensaje = false
         if (selHora != null && ocupadas(selDia).has(selHora)) selHora = null
         $$(el, '.vg-dia').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-        vivo.elige(cualDia())
+        vivo.pon('mensaje', false)
+        vivo.pon('hora', selHora)
+        vivo.pon('dia', numDia())
         $(el, '.vg-msj').setAttribute('aria-pressed', 'false')
         horas()
         if (!deck.busy) dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
       })
       on('[data-hora]', (b) => {
         selHora = +b.dataset.hora
+        vivo.pon('hora', selHora)
         horas()
       })
       on('[data-mensaje]', (b) => {
@@ -330,9 +351,11 @@ export const agenda = (E) =>
         if (porMensaje) {
           selDia = selHora = null
           $$(el, '.vg-dia').forEach((x) => x.setAttribute('aria-pressed', 'false'))
-          vivo.elige(-1)
+          vivo.pon('dia', null)
+          vivo.pon('hora', null)
           if (!deck.busy) dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
         }
+        vivo.pon('mensaje', porMensaje)
         horas()
       })
       const guardar = () => {
