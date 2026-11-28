@@ -836,106 +836,176 @@ const F_PANTALLA = remuestra([[160, 46], [244, 46], [252, 54], [252, 152], [244,
 const F_HOJA = remuestra([[160, 26], [198, 26], [226, 54], [226, 192], [94, 192], [94, 26]], NF)
 const F_LOCAL = remuestra([[160, 40], [236, 40], [248, 78], [236, 78], [236, 192], [84, 192], [84, 78], [72, 78], [84, 40]], NF)
 const MINI = marana(160, 104, 17).flat()
-const RUTAS = [
-  [[160, 162], [150, 138], [128, 118], [112, 100]],
-  [[160, 162], [160, 130], [160, 100], [160, 72]],
-  [[160, 162], [170, 138], [192, 118], [208, 100]],
-]
+// 02 · tres rutas que salen del mismo nudo: una topa con pared, otra da demasiadas vueltas
+const NUDO = [160, 166]
+const RUTA_A = abierta([NUDO, [146, 146], [126, 128], [112, 113]], 24)
+const RUTA_B = abierta([NUDO, [160, 142], [160, 118], [160, 98], [169, 86], [178, 92], [174, 103], [163, 101], [160, 90]], 34)
+const RUTA_C = abierta([NUDO, [174, 146], [194, 128], [206, 114]], 24)
+const META = [212, 107]
 const FIRMA = [[112, 170], [122, 158], [130, 172], [140, 156], [150, 172], [162, 160], [174, 170], [188, 164]]
-const cabeza = ([x, y], g) => {
-  const [a, b] = [enAro(9, g + 150), enAro(9, g - 150)]
-  return P.poli([[x + a[0], y + a[1]], [x, y], [x + b[0], y + b[1]]])
-}
+const RUBRICA = [[108, 180], [136, 176], [170, 181], [198, 174]]
+// 05 · el local de «Primero el problema», ya atendido
+const GRIETA_L = [[226, 94], [222, 102], [228, 108], [223, 117]]
+const PARCHE = [225, 106]
+const LLAVE = [98, 152] // el interruptor
+const MEDIDOR = [160, 30]
 
 const METODO = [
   {
-    // Diagnóstico: una lupa sobre la maraña. El punto la rodea, buscando de dónde sale.
+    // Diagnóstico: una lupa sobre la maraña. El punto la rodea, buscando de dónde sale: el
+    // hilo rojo es la causa.
     dur: (Math.PI * 2) / 1.5,
     forma: F_LENTE,
     giro: (L) => ({ ox: 160, oy: 104, r: 4 * Math.sin(L * 1.5) }),
     svg: () =>
       T(P.linea(160 + 56 * Math.cos(2.13), 104 + 56 * Math.sin(2.13), 160 + 96 * Math.cos(2.13), 104 + 96 * Math.sin(2.13), 4), { cls: 'ln', amp: 0.5 }) +
       T(P.arco(160, 104, 44, 196, 246, 6), { cls: 'ln fino tenue', amp: 0.3 }) +
-      T(D(MINI, false), { cls: 'ln fino', amp: 1.2, n: 'mini' }),
+      T(D(MINI, false), { cls: 'ln fino', amp: 1.2, n: 'mini' }) +
+      T(D(MINI, false), { cls: 'ln ln-rojo tz', amp: 1.2, n: 'causa' }),
     detalle(q, L) {
       agita(q('mini'), 1.4 + 0.8 * Math.sin(L * 3))
+      agita(q('causa'), 1.4 + 0.8 * Math.sin(L * 3))
+      // el hilo rojo late cuando el punto pasa cerca
+      traza(q('causa'), 0.2)
+      ve(q('causa'), 0.55 + 0.45 * Math.sin(L * 1.5 - 1.2))
     },
     punto: (L) => ({ x: 160 + 34 * Math.cos(L * 1.5 - 1.2), y: 104 + 30 * Math.sin(L * 1.5 - 1.2), sx: 1, sy: 1 }),
   },
   {
-    // Soluciones: tres rutas salen del mismo lugar. El punto duda, elige una y la recorre.
-    dur: 5,
+    // Soluciones: tres rutas salen del nudo. El punto prueba la primera y topa con pared,
+    // regresa; la segunda da demasiadas vueltas y lo marea; la tercera llega, y se pinta de azul.
+    dur: 7.2,
     forma: F_ROMBO,
-    giro: (L) => ({ ox: 160, oy: 110, r: 2 * Math.sin(L * 1.3) }),
+    giro: (L) => ({ ox: 160, oy: 110, r: 1.6 * Math.sin(L * 1.3) + 3 * golpe(L, 1.6, 0.4) * Math.sin((L - 1.6) * 24) }),
     svg: () =>
-      RUTAS.map((r, i) => T([P.suave(r), cabeza(r[3], [-125, -90, -55][i])], { cls: 'ln fino tz', amp: 0.4, n: 'ru' + i })).join('') +
-      T([P.suave(RUTAS[2]), cabeza(RUTAS[2][3], -55)], { cls: 'ln ln-azul tz', amp: 0.4, n: 'elegida' }),
+      T(D(RUTA_A, false), { cls: 'ln fino tz', amp: 0.4, n: 'ruA' }) +
+      T(D(RUTA_B, false), { cls: 'ln fino tz', amp: 0.4, n: 'ruB' }) +
+      T(D(RUTA_C, false), { cls: 'ln fino tz', amp: 0.4, n: 'ruC' }) +
+      T(D(RUTA_C, false), { cls: 'ln ln-azul tz', amp: 0.4, n: 'elegida' }) +
+      G('muro', T(P.linea(-8, 7, 8, -7, 3), { cls: 'ln', amp: 0.3 })) +
+      rayos('choque', [[-4, -6, -9, -13], [2, -7, 4, -15], [-8, -1, -16, -3]]) +
+      T(P.circ(META[0], META[1], 9, 10), { cls: 'ln fino tz', amp: 0.3, n: 'meta' }) +
+      corona('logro', 7, 13, 21) +
+      '<circle class="rojo" cx="160" cy="166" r="3.4"/>',
     detalle(q, L) {
-      const fin = 1 - suave(tramo(L, 4.4, 4.9))
-      ;[0, 1, 2].forEach((i) => traza(q('ru' + i), suave(tramo(L, 0.1 + i * 0.22, 0.7 + i * 0.22)) * fin))
-      traza(q('elegida'), suave(tramo(L, 2.4, 3.05)) * fin)
+      const fin = 1 - suave(tramo(L, 6.5, 7.1))
+      traza(q('ruA'), suave(tramo(L, 0.1, 0.6)) * fin)
+      traza(q('ruB'), suave(tramo(L, 0.3, 0.9)) * fin)
+      traza(q('ruC'), suave(tramo(L, 0.5, 1.0)) * fin)
+      traza(q('meta'), suave(tramo(L, 0.8, 1.1)) * fin)
+      pon(q('muro'), { x: 108, y: 109, r: 9 * golpe(L, 1.6, 0.45) * Math.sin((L - 1.6) * 30), sx: rebota(tramo(L, 0.5, 0.8)) * fin })
+      pon(q('choque'), { x: 112, y: 113, sx: 0.8 + 0.7 * frena(tramo(L, 1.6, 2.0)), o: golpe(L, 1.6, 0.45) })
+      // las dos que no sirvieron se apagan
+      ve(q('ruA'), 1 - 0.65 * suave(tramo(L, 2.0, 2.4)))
+      ve(q('ruB'), 1 - 0.65 * suave(tramo(L, 3.7, 4.0)))
+      traza(q('elegida'), suave(tramo(L, 4.0, 4.7)) * fin)
+      pon(q('logro'), { x: META[0], y: META[1], sx: mezcla(0.6, 1.2, frena(tramo(L, 4.7, 5.2))), o: golpe(L, 4.7, 0.5) })
     },
     punto(L) {
-      const base = RUTAS[0][0]
-      if (L < 2.2) return { x: base[0] - 7 * salto(tramo(L, 1.1, 1.6)) + 7 * salto(tramo(L, 1.6, 2.15)), y: base[1], sx: 1, sy: 1 }
-      if (L < 2.4) {
-        const v = salto(tramo(L, 2.2, 2.4))
-        return { x: base[0] - 3 * v, y: base[1] + 4 * v, sx: 1 + 0.15 * v, sy: 1 - 0.15 * v }
+      if (L < 1.0) return { x: NUDO[0], y: NUDO[1] - 9 * salto(tramo(L, 0.55, 0.95)), sx: 1, sy: 1 }
+      if (L < 1.6) {
+        const [x, y] = sobre(RUTA_A, acelera(tramo(L, 1.0, 1.6)))
+        return { x, y, sx: 1.15, sy: 0.9 }
       }
-      if (L < 3.05) {
-        const [x, y] = sobre(abierta(RUTAS[2], 24), suave(tramo(L, 2.4, 3.05)))
-        return quieto(x, y)
+      if (L < 2.2) {
+        // topa: se aplasta contra la pared y regresa de un rebote
+        const g = golpe(L, 1.6, 0.2)
+        const [x, y] = sobre(RUTA_A, 1 - frena(tramo(L, 1.72, 2.2)))
+        return { x, y: y - 10 * salto(tramo(L, 1.72, 2.2)), sx: 1 - 0.35 * g, sy: 1 + 0.3 * g }
       }
-      if (L < 4.4) {
-        const g = golpe(L, 3.05, 0.3)
-        return { x: RUTAS[2][3][0], y: RUTAS[2][3][1], sx: 1 + 0.3 * g, sy: 1 + 0.3 * g }
+      if (L < 3.3) {
+        const [x, y] = sobre(RUTA_B, suave(tramo(L, 2.35, 3.3)))
+        return { x, y, sx: 1, sy: 1 }
       }
-      return arco(RUTAS[2][3], base, tramo(L, 4.4, 5), 22)
+      if (L < 3.95) {
+        // regresa mareado, de lado a lado
+        const p = suave(tramo(L, 3.4, 3.95))
+        const [x, y] = va2(RUTA_B[RUTA_B.length - 1], NUDO, p)
+        return { x: x + 5 * Math.sin(L * 26) * (1 - p), y, sx: 1 - 0.1 * Math.sin(L * 26), sy: 1 + 0.1 * Math.sin(L * 26) }
+      }
+      if (L < 4.7) {
+        const [x, y] = va2(sobre(RUTA_C, suave(tramo(L, 4.0, 4.6))), META, suave(tramo(L, 4.55, 4.7)))
+        return { x, y, sx: 1, sy: 1 }
+      }
+      if (L < 6.5) {
+        const g = golpe(L, 4.7, 0.25)
+        return { x: META[0], y: META[1], sx: 1 + 0.35 * g, sy: 1 + 0.35 * g }
+      }
+      return arco(META, NUDO, tramo(L, 6.5, 7.1), 24)
     },
   },
   {
-    // Demostración: una pantalla. El punto oprime «reproducir» y aparece el sistema andando.
-    dur: 5.2,
+    // Demostración: la pantalla con su «reproducir». El punto lo oprime y el sistema se arma
+    // solo: entran tres tarjetas, crecen las barras. El punto da un clic y termina de corona.
+    dur: 6.8,
     forma: F_PANTALLA,
     giro: (L) => ({ ox: 160, oy: 104, r: 1.6 * golpe(L, 1.42, 0.4) * Math.sin((L - 1.42) * 22) }),
     svg: () =>
       T([P.linea(160, 160, 160, 184, 3), P.linea(126, 186, 194, 186, 4)], { cls: 'ln', amp: 0.4 }) +
+      T(P.linea(70, 62, 250, 62, 6), { cls: 'ln fino tenue tz', amp: 0.3, n: 'barra' }) +
       G('play', T(P.poli([[-16, -22], [22, 0], [-16, 22]], true), { cls: 'ln tapa', amp: 0.4 })) +
-      [0, 1, 2].map((i) => T([P.rect(88, 66 + i * 28, 16, 16, 3), P.linea(114, 74 + i * 28, [214, 190, 204][i], 74 + i * 28, 4)], { cls: 'ln fino tz', amp: 0.35, n: 'fi' + i })).join('') +
-      T(P.poli([[91, 74], [95, 79], [102, 69]]), { cls: 'ln ln-azul tz', amp: 0.2, n: 'ok' }),
+      [0, 1, 2].map((i) => G('tj' + i, T(P.rect(80, 70 + i * 28, 72, 22, 5), { cls: 'tinte', amp: 0.3, n: 'tjf' + i }) + T(P.rect(80, 70 + i * 28, 72, 22, 5), { cls: 'ln fino', amp: 0.3 }) + T(P.linea(88, 81 + i * 28, [136, 124, 132][i], 81 + i * 28, 3), { cls: 'ln fino tenue', amp: 0.2 }))).join('') +
+      T(P.linea(166, 150, 242, 150, 4), { cls: 'ln fino tz', amp: 0.3, n: 'base' }) +
+      [0, 1, 2].map((i) => G('ba' + i, T(P.rect(174 + i * 22, 150 - [26, 44, 64][i], 14, [26, 44, 64][i], 2), { cls: 'ln fino tapa', amp: 0.3 }))).join('') +
+      T(P.poli([[86, 80], [90, 85], [98, 75]]), { cls: 'ln ln-azul tz', amp: 0.2, n: 'ok' }),
     detalle(q, L) {
-      const fin = 1 - suave(tramo(L, 4.5, 5))
+      const fin = 1 - suave(tramo(L, 6.1, 6.7))
       const anda = suave(tramo(L, 1.45, 1.7)) * fin
       pon(q('play'), { x: 160, y: 104, sx: (1 - 0.25 * golpe(L, 1.4, 0.2)) * (1 - anda), o: 1 - anda })
-      ;[0, 1, 2].forEach((i) => traza(q('fi' + i), suave(tramo(L, 1.7 + i * 0.25, 2.3 + i * 0.25)) * fin))
-      traza(q('ok'), suave(tramo(L, 3.25, 3.5)) * fin)
+      traza(q('barra'), anda)
+      ;[0, 1, 2].forEach((i) => {
+        // las tarjetas entran por la izquierda, una tras otra, y se pasan tantito
+        const e = rebota(tramo(L, 1.6 + i * 0.16, 2.05 + i * 0.16))
+        pon(q('tj' + i), { x: -34 * (1 - e), o: Math.max(0, Math.min(1, e * 2)) * fin })
+        ve(q('tjf' + i), i === 0 ? golpe(L, 3.4, 0.9) : 0)
+        // y las barras crecen desde su base
+        pon(q('ba' + i), { ox: 181 + i * 22, oy: 150, sy: Math.max(0.001, rebota(tramo(L, 2.1 + i * 0.2, 2.6 + i * 0.2))), o: L < 2.1 + i * 0.2 ? 0 : fin })
+      })
+      traza(q('base'), suave(tramo(L, 1.9, 2.3)) * fin)
+      traza(q('ok'), suave(tramo(L, 3.45, 3.7)) * fin)
     },
     punto(L) {
-      const espera = [226, 136]
+      const espera = [228, 136]
+      const tope = [225, 81]
       if (L < 1.0) return { x: espera[0], y: espera[1] + 2 * Math.sin(L * 5), sx: 1, sy: 1 }
       if (L < 1.4) return arco(espera, [160, 104], tramo(L, 1.0, 1.4), 26)
-      if (L < 1.7) {
+      if (L < 2.9) {
         const g = golpe(L, 1.4, 0.25)
         return { x: 160, y: 104, sx: 1 + 0.35 * g, sy: 1 - 0.3 * g }
       }
-      if (L < 3.2) return arco([160, 104], [96, 74], tramo(L, 2.7, 3.2), 16)
-      if (L < 4.5) return { x: 96 + 30 * suave(tramo(L, 3.5, 3.9)) * 4.2, y: 74 + 44 * suave(tramo(L, 3.5, 3.9)), sx: 1, sy: 1 }
-      return arco([222, 118], espera, tramo(L, 4.5, 5.1), 14)
+      if (L < 3.4) return arco([160, 104], [92, 81], tramo(L, 2.9, 3.4), 16)
+      if (L < 3.9) {
+        const g = golpe(L, 3.4, 0.22)
+        return { x: 92, y: 81, sx: 1 + 0.3 * g, sy: 1 - 0.25 * g }
+      }
+      if (L < 4.5) return arco([92, 81], tope, tramo(L, 3.9, 4.5), 30)
+      if (L < 6.1) {
+        const g = golpe(L, 4.5, 0.25)
+        return { x: tope[0], y: tope[1] + 1.4 * Math.sin(L * 3), sx: 1 + 0.3 * g, sy: 1 - 0.25 * g }
+      }
+      return arco(tope, espera, tramo(L, 6.1, 6.7), 16)
     },
   },
   {
-    // Plano: una hoja con lo acordado. El punto firma al pie.
-    dur: 5,
+    // Plano: una hoja con lo acordado. El punto firma al pie y remata con su rúbrica.
+    dur: 5.4,
     forma: F_HOJA,
-    giro: (L) => ({ ox: 160, oy: 110, r: -2 + 1.2 * Math.sin(L * 1.2) }),
+    giro: (L) => ({ ox: 160, oy: 110, r: -2 + 1.2 * Math.sin(L * 1.2) + 1.5 * golpe(L, 3.4, 0.4) * Math.sin((L - 3.4) * 22) }),
     svg: () =>
       T(P.poli([[198, 26], [198, 54], [226, 54]]), { cls: 'ln fino', amp: 0.3 }) +
-      [0, 1, 2, 3].map((i) => T(P.linea(112, 76 + i * 20, [206, 190, 206, 168][i], 76 + i * 20, 4), { cls: 'ln fino tz', amp: 0.4, n: 're' + i })).join('') +
-      T(P.suave(FIRMA), { cls: 'ln ln-azul tz', amp: 0.5, n: 'firma' }),
+      T(P.linea(112, 54, 160, 54, 4), { cls: 'ln tz', amp: 0.4, n: 'tit' }) +
+      [0, 1, 2, 3].map((i) => T([P.rect(111, 71 + i * 20, 9, 9, 2)], { cls: 'ln fino tz', amp: 0.2, n: 'cj' + i }) + T(P.linea(128, 76 + i * 20, [206, 190, 206, 168][i], 76 + i * 20, 4), { cls: 'ln fino tz', amp: 0.4, n: 're' + i })).join('') +
+      T(P.suave(FIRMA), { cls: 'ln ln-azul tz', amp: 0.5, n: 'firma' }) +
+      T(P.suave(RUBRICA), { cls: 'ln ln-azul tz', amp: 0.5, n: 'rubrica' }),
     detalle(q, L) {
-      const fin = 1 - suave(tramo(L, 4.4, 4.9))
-      ;[0, 1, 2, 3].forEach((i) => traza(q('re' + i), suave(tramo(L, 0.15 + i * 0.22, 0.75 + i * 0.22)) * fin))
+      const fin = 1 - suave(tramo(L, 4.8, 5.3))
+      traza(q('tit'), suave(tramo(L, 0.05, 0.4)) * fin)
+      ;[0, 1, 2, 3].forEach((i) => {
+        traza(q('cj' + i), suave(tramo(L, 0.2 + i * 0.22, 0.5 + i * 0.22)) * fin)
+        traza(q('re' + i), suave(tramo(L, 0.3 + i * 0.22, 0.85 + i * 0.22)) * fin)
+      })
       traza(q('firma'), suave(tramo(L, 2.1, 3.0)) * fin)
+      traza(q('rubrica'), acelera(tramo(L, 3.1, 3.4)) * fin)
     },
     punto(L) {
       const espera = [240, 60]
@@ -945,39 +1015,87 @@ const METODO = [
         const [x, y] = sobre(abierta(FIRMA, 30), suave(tramo(L, 2.1, 3.0)))
         return quieto(x, y)
       }
-      if (L < 4.4) return quieto(196, 166)
-      return arco([196, 166], espera, tramo(L, 4.4, 5), 20)
+      if (L < 3.4) {
+        // la rúbrica: un trazo rápido de regreso y hacia adelante
+        const [x, y] = sobre(abierta([FIRMA[FIRMA.length - 1], ...RUBRICA], 20), acelera(tramo(L, 3.0, 3.4)))
+        return { x, y, sx: 1.25, sy: 0.85 }
+      }
+      if (L < 4.8) {
+        const g = golpe(L, 3.4, 0.25)
+        return { x: 204, y: 172, sx: 1 + 0.3 * g, sy: 1 - 0.25 * g }
+      }
+      return arco([204, 172], espera, tramo(L, 4.8, 5.4), 20)
     },
   },
   {
-    // Implementación: el local, ya andando. El punto sube al techo y se enciende.
-    dur: 5,
+    // Implementación: vuelve el local de «Primero el problema», ya atendido. El punto le pone
+    // un parche a la grieta y deja de fugarse; sube el interruptor y se encienden los vidrios;
+    // se sube al medidor y la aguja llega al otro lado. Lo que se prometió, medido.
+    dur: 7.8,
     forma: F_LOCAL,
-    giro: (L) => ({ ox: 160, oy: 192, r: 1.5 * golpe(L, 1.6, 0.4) * Math.sin((L - 1.6) * 24) }),
+    giro: (L) => ({ ox: 160, oy: 192, r: 1.6 * golpe(L, 1.75, 0.4) * Math.sin((L - 1.75) * 24) }),
     svg: () =>
-      T([0, 1, 2, 3].map((i) => P.arco(101 + i * 39.3, 78, 19.6, 0, 180, 7)), { cls: 'ln tz', amp: 0.4, n: 'toldo' }) +
-      T(P.poli([[112, 192], [112, 132], [146, 132], [146, 192]]), { cls: 'ln tz', amp: 0.4, n: 'puerta' }) +
-      T(P.rect(166, 126, 50, 34, 2), { cls: 'ln fino tz', amp: 0.4, n: 'vent' }) +
-      T(P.poli([[176, 144], [186, 154], [206, 132]]), { cls: 'ln ln-azul tz', amp: 0.3, n: 'listo' }) +
-      G('luz', corona('rayos', 7, 13, 23)),
+      T([0, 1, 2, 3].map((i) => P.arco(101 + i * 39.3, 78, 19.6, 0, 180, 7)), { cls: 'ln', amp: 0.4, n: 'itoldo' }) +
+      G('ipuerta', T(P.rect(113, 138, 20, 16, 2), { cls: 'azul', amp: 0.2, n: 'iluz2' }) + T(P.poli([[108, 192], [108, 132], [138, 132], [138, 192]]), { cls: 'ln', amp: 0.4 }) + T(P.rect(113, 138, 20, 16, 2), { cls: 'ln fino', amp: 0.2 })) +
+      G('ivent', T(P.rect(152, 126, 50, 34, 2), { cls: 'azul', amp: 0.3, n: 'iluz' }) + T(P.rect(152, 126, 50, 34, 2), { cls: 'ln fino', amp: 0.4 }) + T([P.linea(177, 126, 177, 160, 3), P.linea(152, 143, 202, 143, 3)], { cls: 'ln fino tenue', amp: 0.3 })) +
+      T(P.poli(GRIETA_L), { cls: 'ln ln-rojo', amp: 0.5, n: 'igrieta' }) +
+      G('imon', T(P.circ(0, 0, 4.4, 9), { cls: 'ln fino tapa', amp: 0.15 }) + T(P.linea(0, -2, 0, 2, 2), { cls: 'ln fino', amp: 0.08 })) +
+      G('iparche', T(P.rect(-10, -6.5, 20, 13, 3), { cls: 'ln tapa', amp: 0.25 }) + T([P.linea(-5, -3, -5, 3, 2), P.linea(0, -3, 0, 3, 2), P.linea(5, -3, 5, 3, 2)], { cls: 'ln fino tenue', amp: 0.1 })) +
+      rayos('izas', [[-9, -9, -15, -16], [0, -11, 0, -20], [9, -9, 15, -16]]) +
+      T(P.rect(LLAVE[0] - 6, LLAVE[1] - 10, 12, 20, 3), { cls: 'ln fino tapa', amp: 0.2, n: 'icaja' }) +
+      G('ipal', T(P.linea(0, 0, 0, -9, 2), { cls: 'ln', amp: 0.15 })) +
+      // el medidor
+      T(P.arco(MEDIDOR[0], MEDIDOR[1], 22, 180, 360, 12), { cls: 'ln tz', amp: 0.3, n: 'iarco' }) +
+      T([200, 232, 270, 308, 340].map((g) => P.linea(MEDIDOR[0] + 17 * Math.cos((g * Math.PI) / 180), MEDIDOR[1] + 17 * Math.sin((g * Math.PI) / 180), MEDIDOR[0] + 21 * Math.cos((g * Math.PI) / 180), MEDIDOR[1] + 21 * Math.sin((g * Math.PI) / 180), 2)), { cls: 'ln fino tenue tz', amp: 0.1, n: 'imarcas' }) +
+      G('iaguja', T(P.linea(0, 0, 0, -17, 3), { cls: 'ln ln-azul', amp: 0.2 })) +
+      T(P.poli([[190, 20], [196, 27], [208, 12]]), { cls: 'ln ln-azul tz', amp: 0.3, n: 'ilisto' }),
     detalle(q, L) {
-      const fin = 1 - suave(tramo(L, 4.4, 4.9))
-      traza(q('toldo'), suave(tramo(L, 0.1, 0.8)) * fin)
-      traza(q('puerta'), suave(tramo(L, 0.4, 1.0)) * fin)
-      traza(q('vent'), suave(tramo(L, 0.6, 1.2)) * fin)
-      traza(q('listo'), suave(tramo(L, 2.3, 2.7)) * fin)
-      const luz = rebota(tramo(L, 1.6, 2.0)) * fin
-      pon(q('luz'), { x: 160, y: 28, sx: luz * (1 + 0.08 * Math.sin(L * 6)), r: L * 14, o: luz })
+      const fin = 1 - suave(tramo(L, 7.1, 7.7))
+      cae(q('itoldo'), L, 0.1)
+      pon(q('ipuerta'), { ox: 123, oy: 192, sy: Math.max(0.001, rebota(tramo(L, 0.35, 0.75))) })
+      brota(q('ivent'), L, 0.6, 177, 143)
+      // la grieta y su fuga, hasta que llega el parche
+      const parche = rebota(tramo(L, 1.75, 2.05)) * fin
+      ve(q('igrieta'), suave(tramo(L, 0.8, 1.0)) * (1 - suave(tramo(L, 1.75, 1.85)) * (L < 7.1 ? 1 : 0)))
+      const f = (L * 1.5) % 1
+      pon(q('imon'), { x: 224, y: mezcla(122, 186, f * f), sx: Math.max(0.2, Math.abs(Math.cos(f * 9))), o: L > 0.9 && L < 1.75 ? 1 - tramo(f, 0.85, 1) : 0 })
+      pon(q('iparche'), { x: PARCHE[0], y: PARCHE[1], r: -18, sx: Math.max(0, parche) })
+      pon(q('izas'), { x: PARCHE[0], y: PARCHE[1], sx: 0.7 + 0.6 * frena(tramo(L, 1.75, 2.2)), o: golpe(L, 1.75, 0.45) })
+      // el interruptor y las luces: primero la ventana, luego el vidrio de la puerta
+      traza(q('icaja'), 1)
+      const sube = rebota(tramo(L, 2.75, 3.05)) * fin
+      pon(q('ipal'), { x: LLAVE[0], y: LLAVE[1] + 1, r: 180 - 180 * Math.max(0, sube) })
+      const luz = (a) => suave(tramo(L, a, a + 0.12)) * (0.75 + 0.25 * Math.sign(Math.sin(L * 50)) * (L < a + 0.35 ? 1 : 0) + (L >= a + 0.35 ? 0.25 : 0)) * fin
+      // encendidas se ven azules: las prendió el punto
+      ve(q('iluz'), 0.62 * luz(2.95))
+      ve(q('iluz2'), 0.62 * luz(3.15))
+      // el medidor: se dibuja, y la aguja cruza y se queda temblando
+      traza(q('iarco'), suave(tramo(L, 3.2, 3.6)) * fin)
+      traza(q('imarcas'), suave(tramo(L, 3.4, 3.7)) * fin)
+      const mide = rebota(tramo(L, 4.0, 4.7)) * fin
+      pon(q('iaguja'), { x: MEDIDOR[0], y: MEDIDOR[1], r: mezcla(-72, 58, mide) + 2 * Math.sin(L * 9) * (L > 4.7 ? 1 : 0), o: suave(tramo(L, 3.6, 3.8)) * fin })
+      traza(q('ilisto'), suave(tramo(L, 4.7, 5.0)) * fin)
     },
     punto(L) {
       const espera = [262, 176]
-      if (L < 1.1) return { x: espera[0], y: espera[1] + 0, sx: 1, sy: 1 }
-      if (L < 1.6) return arco(espera, [160, 28], tramo(L, 1.1, 1.6), 46)
-      if (L < 4.4) {
-        const g = golpe(L, 1.6, 0.25)
-        return { x: 160, y: 28, sx: 1 + 0.3 * g, sy: 1 - 0.25 * g }
+      if (L < 1.3) return { x: espera[0], y: espera[1] + 2 * Math.sin(L * 4), sx: 1, sy: 1 }
+      if (L < 1.75) return arco(espera, [PARCHE[0] + 12, PARCHE[1] - 2], tramo(L, 1.3, 1.75), 30)
+      if (L < 2.3) {
+        const g = golpe(L, 1.75, 0.22)
+        return { x: PARCHE[0] + 12 - 3 * g, y: PARCHE[1] - 2, sx: 1 - 0.3 * g, sy: 1 + 0.25 * g }
       }
-      return arco([160, 28], espera, tramo(L, 4.4, 5), 30)
+      if (L < 2.75) return arco([PARCHE[0] + 12, PARCHE[1] - 2], [LLAVE[0], LLAVE[1] + 14], tramo(L, 2.3, 2.75), 34)
+      if (L < 3.3) {
+        // empuja el interruptor hacia arriba
+        const e = rebota(tramo(L, 2.75, 3.05))
+        return { x: LLAVE[0], y: LLAVE[1] + 14 - 14 * Math.max(0, e), sx: 1, sy: 1 }
+      }
+      if (L < 3.9) return arco([LLAVE[0], LLAVE[1]], MEDIDOR, tramo(L, 3.3, 3.9), 40)
+      if (L < 7.1) {
+        const g = golpe(L, 3.9, 0.25)
+        return { x: MEDIDOR[0], y: MEDIDOR[1], sx: 0.8 * (1 + 0.3 * g), sy: 0.8 * (1 - 0.25 * g) }
+      }
+      return arco(MEDIDOR, espera, tramo(L, 7.1, 7.7), 30)
     },
   },
 ]
