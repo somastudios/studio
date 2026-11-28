@@ -2391,3 +2391,9 @@ textarea.v-in {
     padding-bottom: calc(var(--u) * 0.5);
   }
 }
+
+/* «Antes de empezar»: Alex entra desde fuera del cuadro y la mitad de la etiqueta cae fuera de
+   él. Lo que sale se corta, para que nada caiga encima del texto. */
+.va-tv svg {
+  overflow: hidden;
+}

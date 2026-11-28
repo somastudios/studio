@@ -172,24 +172,18 @@ ${Object.entries(todos).map(([t, fotos]) => `<h2>${t} · ${TAM[t].join(' × ')}<
     const malas = fotos.filter((x) => x.fallas.length)
     console.log(`${t}: ${fotos.length} capturas, ${malas.length} con fallas${malas.length ? ' → ' + malas.map((x) => `${x.num} ${x.titulo}: ${x.fallas.join('; ')}`).join(' | ') : ''}`)
   }
-  // un solo archivo, con las miniaturas adentro
-  await h.goto('file://' + `${raiz}/hoja-v${visita}.html`)
-  await h.evaluate(() => document.querySelectorAll('h2, .fila').forEach((x) => (x.style.display = '')))
-  await h.waitForFunction(() => [...document.images].every((i) => i.complete))
-  const completa = await h.evaluate(async () => {
-    for (const img of document.images) {
-      img.loading = 'eager'
-      await img.decode().catch(() => {})
-      const ancho = img.naturalWidth > img.naturalHeight ? 520 : 280
-      const c = document.createElement('canvas')
-      c.width = ancho
-      c.height = Math.round((img.naturalHeight / img.naturalWidth) * ancho)
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height)
-      img.src = c.toDataURL('image/jpeg', 0.72)
-      img.removeAttribute('loading')
-    }
-    return '<!doctype html>' + document.documentElement.outerHTML
-  })
+  // un solo archivo, con las miniaturas adentro (se fotografía cada miniatura ya dibujada)
+  const g = await b.newPage({ viewport: { width: 1500, height: 900 }, deviceScaleFactor: 2 })
+  await g.goto('file://' + `${raiz}/hoja-v${visita}.html`)
+  await g.waitForFunction(() => [...document.images].every((i) => i.complete))
+  const imgs = g.locator('figure img')
+  const cuantas = await imgs.count()
+  let completa = html
+  for (let i = 0; i < cuantas; i++) {
+    const src = await imgs.nth(i).getAttribute('src')
+    const jpg = await imgs.nth(i).screenshot({ type: 'jpeg', quality: 70 })
+    completa = completa.replace(`loading="lazy" src="${src}"`, `src="data:image/jpeg;base64,${jpg.toString('base64')}"`)
+  }
   fs.writeFileSync(`${raiz}/hoja-v${visita}-completa.html`, completa)
   console.log('errores de consola:', errores.length ? [...new Set(errores)].join(' | ') : 0)
   await b.close()
