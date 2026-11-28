@@ -2037,3 +2037,41 @@
 .s1-tv svg {
   overflow: hidden;
 }
+
+/* «Cómo trabajamos»: con nombres largos (Implementación) el número, el texto y el dibujo deben
+   caber en el ancho. El texto cede antes que el dibujo. */
+.s4-stage {
+  gap: calc(var(--u) * 3);
+  min-width: 0;
+}
+
+.s4-num {
+  font-size: calc(var(--u) * 22);
+}
+
+.s4-copy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.s4-name {
+  font-size: calc(var(--u) * 5);
+}
+
+.s4-tv {
+  width: calc(var(--u) * 28);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .s4-num {
+    font-size: calc(var(--u) * 15);
+  }
+
+  .s4-name {
+    font-size: calc(var(--u) * 5.6);
+  }
+
+  .s4-tv {
+    width: 100%;
+  }
+}

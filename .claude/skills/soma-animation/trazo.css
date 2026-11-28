@@ -144,3 +144,19 @@
   stroke: var(--lamina);
   stroke-width: 200;
 }
+
+/* Un segundo color, con un solo significado: el problema. Y un tinte suave del acento para
+   dar color a superficies (un toldo, un vidrio). El acento sigue siendo de quien resuelve. */
+.rojo {
+  fill: var(--problema, #e5352b);
+  stroke: none;
+}
+
+.ln-rojo {
+  stroke: var(--problema, #e5352b);
+}
+
+.tinte {
+  fill: color-mix(in srgb, var(--acento) 20%, var(--lamina));
+  stroke: none;
+}

@@ -2343,3 +2343,51 @@ textarea.v-in {
   --p-pri-tx: #050506;
   --p-pri-borde: #fff;
 }
+
+/* ───────────────────────── Dos colores con significado ─────────────────────────
+   Azul es Soma (el punto y lo que resuelve). Rojo es el problema: la grieta, el hilo que se
+   examina, el «!». El tinte es un azul muy lavado para dar color a toldos y vidrios. */
+.tv {
+  --problema: #e5352b;
+  --tinte: color-mix(in srgb, var(--color-blue) 20%, var(--lamina));
+}
+
+.tv .rojo {
+  fill: var(--problema);
+  stroke: none;
+}
+
+.tv .ln-rojo {
+  stroke: var(--problema);
+}
+
+.tv .tinte {
+  fill: var(--tinte);
+  stroke: none;
+}
+
+/* «El siguiente paso»: el formulario cabe sobre el pie en laptops de 720 y 810 de alto. */
+@media (min-aspect-ratio: 1/1) {
+  .vg-cuerpo {
+    gap: calc(var(--u) * 1.3);
+    align-content: center;
+  }
+
+  .vg-dia {
+    padding: calc(var(--u) * 0.5) 0 calc(var(--u) * 0.4);
+  }
+
+  .vg-dn {
+    font-size: calc(var(--u) * 2.1);
+  }
+
+  .vg .v-chip {
+    min-height: calc(var(--u) * 2.9);
+    font-size: max(12px, calc(var(--u) * 1.05));
+  }
+
+  .vg .vg-campos .v-in {
+    padding-top: calc(var(--u) * 0.5);
+    padding-bottom: calc(var(--u) * 0.5);
+  }
+}
