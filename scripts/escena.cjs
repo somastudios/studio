@@ -110,13 +110,16 @@ const ESCENAS = {
     sel: '.vs-tv',
     cuadros: (api) => {
       const c = []
-      for (const k of [0, 1, 2, 3, 4, 6]) {
+      c.push(['0 · reposo', () => api.fija(40.6)])
+      c.push(['0 · brinca', () => api.fija(44.5)])
+      for (const k of [1, 3, 5, 7, 9]) {
         c.push([`${k} · 0.2`, async () => (await api.vivo('pon', k, 100 * k + 50), api.fija(100 * k + 50.2))])
         c.push([`${k} · 0.36`, () => api.fija(100 * k + 50.36)])
         c.push([`${k} · 1.6`, () => api.fija(100 * k + 51.6)])
       }
-      c.push(['6→3 · 0.5', async () => (await api.vivo('pon', 3, 900), api.fija(900.5))])
-      c.push(['3 · 2.2', () => api.fija(902.2)])
+      c.push(['9 · 2.6', () => api.fija(952.6)])
+      c.push(['9→2 · 0.5', async () => (await api.vivo('pon', 2, 1200), api.fija(1200.5))])
+      c.push(['2 · 2.2', () => api.fija(1202.2)])
       return c
     },
     antesDeFoto: async (p) => {

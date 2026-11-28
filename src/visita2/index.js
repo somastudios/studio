@@ -72,7 +72,7 @@ export function vistaVisita2({ id }) {
                 hallazgos
                   .map((h, i) => {
                     const s = SOL[h.elegida]
-                    return `<li class="ve-item"><span class="t-label ve-n">${pad(i + 1)}</span><div><p class="ve-t">${esc(h.titulo)}</p><p class="ve-r">${esc(T.resuelve)}: ${s ? esc(s.nombre) : esc(T.medida)}</p>${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}</div></li>`
+                    return `<li class="ve-item" data-ok="${s ? 1 : 0}"><span class="t-label ve-n">${pad(i + 1)}</span><div><p class="ve-t">${esc(h.titulo)}</p><p class="ve-r">${esc(T.resuelve)}: ${s ? esc(s.nombre) : esc(T.medida)}</p>${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}</div></li>`
                   })
                   .join('') || `<li class="ve-item"><span></span><p class="t-body">${esc(T.vacio)}</p></li>`
               }

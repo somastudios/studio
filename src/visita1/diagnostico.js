@@ -111,8 +111,8 @@ export const diagnostico = (E) =>
             <div class="vd-acc">
               ${conDemo ? ringBtn(T.demo, { cls: 'vd-demo', attrs: 'data-demo' }) : ''}
               <div class="vd-voto">
-                <button type="button" class="vd-v" data-voto="interesa" aria-pressed="${re === 'interesa'}">${esc(T.interesa)}</button>
-                <button type="button" class="vd-v" data-voto="no" aria-pressed="${re === 'no'}">${esc(T.no)}</button>
+                <button type="button" class="vd-v" data-voto="interesa" aria-pressed="${re === 'interesa'}">${esc(T.interesa)}<kbd>I</kbd></button>
+                <button type="button" class="vd-v" data-voto="no" aria-pressed="${re === 'no'}">${esc(T.no)}<kbd>X</kbd></button>
               </div>
             </div>
           </div>`
@@ -182,6 +182,8 @@ export const diagnostico = (E) =>
         if (!r) return
         const nuevo = reaccion(r.sol) === valor ? null : valor
         ponReaccion(r.sol, nuevo)
+        E.hilo?.actualiza()
+        if (nuevo === 'no') E.hilo?.latigazo()
         if (nuevo === 'interesa') dot.pulse(1.3)
         // Si no le convenció, se le ofrece la siguiente ruta que aún no ha visto.
         if (nuevo === 'no' && !todasNo()) {
@@ -201,6 +203,7 @@ export const diagnostico = (E) =>
         const r = { ...respuestas(), [b.dataset.m]: b.dataset.v === '1' }
         const x = p()
         E.ponHallazgo(x.id, { matices: r, etiquetas: x.matices.filter((m) => m.id in r).map((m) => (r[m.id] ? m.si : m.no)) })
+        E.hilo?.jalon()
         foco = 0
         izquierda()
         derecha()
@@ -236,6 +239,16 @@ export const diagnostico = (E) =>
           if (e.key === 'ArrowDown') return irRuta(foco + 1), true
           if (e.key === 'ArrowUp') return irRuta(foco - 1), true
           if (e.key === 'd' || e.key === 'D') return demo(), true
+          // S y N contestan la primera pregunta que falta; I y X votan la ruta que está a la vista
+          const k = e.key.toLowerCase()
+          if (k === 's' || k === 'n') {
+            const r = respuestas()
+            const falta = (p()?.matices || []).find((m) => !(m.id in r))
+            const b = falta && $(el, `[data-m="${CSS.escape(falta.id)}"][data-v="${k === 's' ? 1 : 0}"]`)
+            return b ? (b.click(), true) : false
+          }
+          if (k === 'i') return votar('interesa'), true
+          if (k === 'x') return votar('no'), true
           return false
         },
         leave: () => animacion?.kill(),

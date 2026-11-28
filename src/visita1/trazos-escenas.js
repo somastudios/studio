@@ -33,15 +33,24 @@ const hebras = (H, cls) => H.map((h, k) => T(D(h, false), { cls, amp: 1.1, n: 'h
 const tramito = (x0, x1, y, n = 8) => Array.from({ length: n }, (_, i) => [mezcla(x0, x1, i / (n - 1)), y])
 
 /**
- * «Lo que suele pasar». Un carrete de hilo, limpio, con el punto al lado. Cada problema que el
- * cliente marca: el carrete se encoge, suelta un hilo que sale disparado, da un tirón y se
- * enreda arriba en una madeja que crece. El carrete brinca y adelgaza, saltan migas, la cámara
- * se sacude y el punto se asusta. Con tres, la madeja ya es un lío y le sale un «?». Si
- * desmarca, la madeja se afloja y encoge. Devuelve { pon(n, t) }. viewBox="0 0 240 260".
+ * «Lo que suele pasar». Un carrete de hilo y el punto, que no se están quietos nunca.
+ *
+ *   0        El punto está sentado en el carrete: lo mece, brinca, la punta del hilo se columpia.
+ *   1 a 2    Cada problema marcado: el carrete se encoge, suelta un hilo que da un tirón y se
+ *            enreda en una madeja. El hilo nuevo llega en rojo y se enfría. El punto brinca.
+ *   3 a 4    La madeja ya es un lío y le sale un «?».
+ *   5 a 6    Sale también el «!», azotan hilos sueltos y el punto se esconde detrás del
+ *            carrete y se asoma.
+ *   7 o más  Ya no cabe: la madeja se sale del cuadro, todo tiembla, y una vuelta laza al
+ *            punto, que forcejea y suda.
+ *
+ * Si desmarca, la madeja se afloja y encoge. Devuelve { pon(n, t) }. viewBox="0 0 300 240".
  */
 export function sueleVivo(svg, cuantos = 0) {
-  const C = [120, 96]
-  const radio = (v) => (v < 1 ? 34 * Math.max(0, v) : 26 + 8 * Math.min(v, 6))
+  const C = [190, 104] // el centro de la madeja
+  const SP = 70 // el carrete, en x
+  const PISO = 226
+  const radio = (v) => (v < 1 ? 34 * Math.max(0, v) : 26 + 8 * Math.min(v, 6) + 6 * Math.max(0, Math.min(v, 10) - 6))
   let n = cuantos
   let desde = cuantos
   let tk = -9
@@ -54,20 +63,28 @@ export function sueleVivo(svg, cuantos = 0) {
     svg: () =>
       G(
         'cam',
-        T(P.linea(12, 244, 228, 244, 6), { cls: 'ln fino', amp: 0.5 }) +
-          T(D(tramito(120, 120, 150, 10), false), { cls: 'ln fino', amp: 0.5, n: 'hilo' }) +
+        T(P.linea(10, PISO, 290, PISO, 7), { cls: 'ln fino', amp: 0.5 }) +
+          punto(7, 'ptd') +
+          T(D(tramito(SP, SP, 150, 10), false), { cls: 'ln fino', amp: 0.5, n: 'hilo' }) +
+          T(D(tramito(SP, SP, 150, 6), false), { cls: 'ln fino', amp: 0.4, n: 'cola' }) +
           G(
             'car',
-            T(P.poli([[104, 204], [144, 204], [144, 242], [104, 242]], true), { cls: 'blq', amp: 0.4, n: 'csombra' }) +
-              T(P.poli([[98, 198], [142, 198], [142, 236], [98, 236]], true), { cls: 'ln tapa', amp: 0.4, n: 'cuerpo' }) +
-              [0, 1, 2, 3].map((i) => T(D(tramito(98, 142, 204 + i * 8, 4), false), { cls: 'ln fino tenue', amp: 0.3, n: 'vu' + i })).join('') +
-              T(P.elipse(120, 236, 31, 7, 14), { cls: 'ln tapa', amp: 0.4 }) +
-              T(P.elipse(120, 198, 31, 7, 14), { cls: 'ln tapa', amp: 0.4 }) +
-              T(P.elipse(120, 198, 8, 2.2, 8), { cls: 'ln fino', amp: 0.15 }),
+            T(P.poli([[SP - 16, 186], [SP + 28, 186], [SP + 28, 224], [SP - 16, 224]], true), { cls: 'blq', amp: 0.4, n: 'csombra' }) +
+              T(P.poli([[SP - 22, 180], [SP + 22, 180], [SP + 22, 218], [SP - 22, 218]], true), { cls: 'ln tapa', amp: 0.4, n: 'cuerpo' }) +
+              [0, 1, 2, 3].map((k) => T(D(tramito(SP - 22, SP + 22, 186 + k * 8, 4), false), { cls: 'ln fino tenue', amp: 0.3, n: 'vu' + k })).join('') +
+              T(P.elipse(SP, 218, 31, 7, 14), { cls: 'ln tapa', amp: 0.4 }) +
+              T(P.elipse(SP, 180, 31, 7, 14), { cls: 'ln tapa', amp: 0.4 }) +
+              T(P.elipse(SP, 180, 8, 2.2, 8), { cls: 'ln fino', amp: 0.15 }),
           ) +
           G('migas', rayos('mig', [[-62, -38, -54, -32], [66, 44, 58, 38], [-68, 40, -60, 35], [0, -70, 0, -61], [58, -52, 52, -46]])) +
+          [0, 1, 2].map((k) => T(D(tramito(0, 10, 0, 8), false), { cls: 'ln fino', amp: 0.6, n: 'la' + k })).join('') +
           T(D(madeja(C[0], C[1], 34, 1, 0)), { cls: 'ln', n: 'lio' }) +
+          T(D(madeja(C[0], C[1], 34, 1, 0)), { cls: 'ln ln-rojo tz', n: 'nuevo' }) +
           G('duda', T(P.suave([[-7, -9], [-6, -15], [0, -18], [6, -15], [6, -9], [1, -4], [0, 2]]), { cls: 'ln', amp: 0.4, n: 'signo' }) + '<circle class="lleno" cx="0" cy="10" r="2.6"/>') +
+          G('admira', T(P.linea(0, -18, 0, 2, 3), { cls: 'ln ln-rojo', amp: 0.3 }) + '<circle class="rojo" cx="0" cy="10" r="2.8"/>') +
+          T(D(tramito(0, 10, 0, 7), false), { cls: 'ln fino', amp: 0.5, n: 'soga' }) +
+          T(P.elipse(0, 0, 12, 9.5, 10), { cls: 'ln fino', amp: 0.5, n: 'lazo' }) +
+          rayos('sudor', [[-10, -12, -15, -19], [0, -14, 0, -22], [10, -12, 15, -19]]) +
           punto(7),
       ),
     paso(q, t) {
@@ -78,41 +95,101 @@ export function sueleVivo(svg, cuantos = 0) {
       const tiron = sube ? salto(tramo(k, 0.14, 0.52)) : 0
       const afloja = sube ? 0 : salto(tramo(k, 0.05, 0.8))
       const pega = sube ? golpe(k, 0.3, 0.5) : 0
-      const R = radio(nv) * (1 - 0.14 * tiron + 0.06 * afloja)
+      const reposo = 1 - suave(tramo(nv, 0.15, 0.9)) // sin problemas
+      const mucho = suave(tramo(nv, 4.4, 5)) // ya son muchos
+      const caos = suave(tramo(nv, 6.4, 7.1)) // ya no cabe
+      // ── la madeja ──
+      const R = radio(nv) * (1 - 0.14 * tiron + 0.06 * afloja) * (1 + 0.018 * Math.sin(t * 1.7))
+      const fase = giro + t * (0.5 + 0.18 * Math.min(nv, 6) + 0.6 * caos) + 4.5 * suave(tramo(k, 0.1, 0.7)) * (sube ? 1 : -1)
+      const puntos = madeja(C[0], C[1], Math.max(0.5, R), Math.min(1, 0.42 + 0.2 * nv), fase)
       const lio = q('lio')
-      forma(lio, madeja(C[0], C[1], Math.max(0.5, R), Math.min(1, 0.42 + 0.2 * nv), giro + t * (0.5 + 0.18 * Math.min(nv, 6)) + 4.5 * suave(tramo(k, 0.1, 0.7)) * (sube ? 1 : -1)))
+      forma(lio, puntos)
       ve(lio, nv > 0.03 ? 1 : 0)
-      agita(lio, 1 + 0.25 * Math.min(nv, 5) + 1.8 * tiron)
-      // el hilo va del carrete a la madeja: flojo, y tieso con el tirón
-      const arriba = C[1] + R * 0.8
+      agita(lio, 1 + 0.25 * Math.min(nv, 5) + 1.8 * tiron + 0.8 * caos)
+      // el hilo que acaba de llegar va en rojo y se enfría
+      forma(q('nuevo'), puntos)
+      traza(q('nuevo'), 0.2)
+      ve(q('nuevo'), sube && nv > 0.03 ? 1 - suave(tramo(k, 1.1, 2.0)) : 0)
+      // hilos sueltos que azotan cuando ya son muchos
+      ;[0, 1, 2].forEach((i) => {
+        const g = ((i * 123 + 40 + 20 * Math.sin(t * 0.7 + i)) * Math.PI) / 180
+        const largo = (18 + 9 * i) * mucho + 26 * caos
+        const base = [C[0] + Math.cos(g) * R * 0.86, C[1] + Math.sin(g) * R * 0.86]
+        forma(q('la' + i), Array.from({ length: 8 }, (_, j) => {
+          const p = j / 7
+          const lat = (5 + 7 * caos) * p * Math.sin(p * 5 - t * (7 + 2 * i) + i * 2)
+          return [base[0] + Math.cos(g) * largo * p - Math.sin(g) * lat, base[1] + Math.sin(g) * largo * p + Math.cos(g) * lat]
+        }))
+        ve(q('la' + i), mucho * (i < 2 || caos > 0.5 ? 1 : 0))
+      })
+      // del carrete a la madeja: flojo, y tieso con el tirón
+      const sale = [SP, 174]
+      const llega = [C[0] - R * 0.62, C[1] + R * 0.62]
       forma(q('hilo'), Array.from({ length: 10 }, (_, i) => {
         const p = i / 9
-        return [120 + 7 * (1 - tiron) * Math.sin(p * 6.3 + t * 2.2) * Math.sin(p * Math.PI), mezcla(192, arriba, p)]
+        const cuelga = 16 * (1 - tiron) * Math.sin(p * Math.PI)
+        return [mezcla(sale[0], llega[0], p) + 4 * (1 - tiron) * Math.sin(p * 6.3 + t * 2.2) * Math.sin(p * Math.PI), mezcla(sale[1], llega[1], p) + cuelga]
       }))
       ve(q('hilo'), nv > 0.03 ? 1 : 0)
-      // el carrete: adelgaza con cada hilo que suelta, se encoge antes y brinca con el tirón
+      // en reposo, la punta del hilo cuelga del carrete y se columpia
+      forma(q('cola'), Array.from({ length: 6 }, (_, i) => {
+        const p = i / 5
+        return [SP + 20 + 20 * p + 5 * p * Math.sin(t * 2.1 + p * 2), 176 + 22 * p * p + 3 * p * Math.cos(t * 2.1)]
+      }))
+      ve(q('cola'), reposo)
+      // ── el carrete: adelgaza con cada hilo, se encoge antes y brinca con el tirón ──
       const a = 22 - 2.5 * Math.min(nv, 6)
-      forma(q('cuerpo'), [[120 - a, 198], [120 + a, 198], [120 + a, 236], [120 - a, 236]])
-      forma(q('csombra'), [[126 - a, 204], [126 + a, 204], [126 + a, 242], [126 - a, 242]])
-      const corre8 = 26 * suave(tramo(k, 0.1, 0.7)) * (sube ? 1 : -1)
+      forma(q('cuerpo'), [[SP - a, 180], [SP + a, 180], [SP + a, 218], [SP - a, 218]])
+      forma(q('csombra'), [[SP + 6 - a, 186], [SP + 6 + a, 186], [SP + 6 + a, 224], [SP + 6 - a, 224]])
+      const mece = Math.sin(t * 0.9) // el punto, sentado, lo hace girar tantito
+      const corre8 = 26 * suave(tramo(k, 0.1, 0.7)) * (sube ? 1 : -1) + 7 * reposo * mece
       ;[0, 1, 2, 3].forEach((i) => {
-        const y = 202 + ((((i * 8 + corre8 + giro * 3) % 32) + 32) % 32)
-        forma(q('vu' + i), tramito(120 - a, 120 + a, y, 4).map(([x, yy], j) => [x, yy + (j - 1.5) * 0.8]))
+        const y = 184 + ((((i * 8 + corre8 + giro * 3) % 32) + 32) % 32)
+        forma(q('vu' + i), tramito(SP - a, SP + a, y, 4).map(([x, yy], j) => [x, yy + (j - 1.5) * 0.8]))
       })
       const b = brinco(tramo(k, 0.3, 0.64), sube ? 8 : 0)
-      const sy = (1 - 0.1 * vuelo) * b.sy
-      pon(q('car'), { ox: 120, oy: 243, y: b.dy, r: 3.5 * pega * Math.sin(k * 30), sx: (1 + 0.08 * vuelo) * b.sx, sy })
-      // migas, el «?» y la sacudida
+      const tiembla = caos * 1.2 * Math.sin(t * 31)
+      pon(q('car'), { ox: SP, oy: PISO - 1, x: tiembla, y: b.dy, r: 3.5 * pega * Math.sin(k * 30) + 2 * reposo * mece, sx: (1 + 0.08 * vuelo) * b.sx, sy: (1 - 0.1 * vuelo) * b.sy })
+      // ── migas y los signos ──
       pon(q('migas'), { ox: C[0], oy: C[1], r: -t * 26, sx: Math.max(0.3, R / 52), o: 0.7 * pega })
-      const hay = rebota(tramo(nv, 2.5, 3))
       const rr = radio(nv)
-      pon(q('duda'), { x: Math.min(214, C[0] + rr * 0.92 + 12), y: Math.max(26, C[1] - rr * 0.86), r: 12 + 6 * tiron * Math.sin(t * 30), sx: Math.max(0, hay) })
-      agita(q('signo'), 1 + 2 * tiron)
-      // el punto, en el piso: mira hacia arriba y brinca hacia atrás con cada tirón
-      const s = brinco(tramo(k, 0.3, 0.72), sube ? 14 : 5)
-      const mira = Math.min(1, nv / 3)
-      pon(q('pt'), { x: 46 - 8 * (sube ? salto(tramo(k, 0.3, 0.72)) : 0), y: 236 + s.dy + 1.2 * Math.sin(t * 2.1) * (1 - mira), sx: s.sx * (1 - 0.08 * mira), sy: s.sy * (1 + 0.12 * mira) })
-      camara(q('cam'), 120 + (sube ? sacude(k, 0.3, 2.6) : 0), 130 + (sube ? sacude(k, 0.32, 1.6) : 0), 1, 120, 130)
+      const sx0 = Math.min(270, C[0] + rr * 0.74 + 10)
+      const sy0 = Math.max(26, C[1] - rr * 0.86)
+      const nervio = 6 * tiron * Math.sin(t * 30) + 5 * caos * Math.sin(t * 19)
+      pon(q('duda'), { x: sx0, y: sy0, r: 12 + nervio, sx: Math.max(0, rebota(tramo(nv, 2.5, 3))) })
+      pon(q('admira'), { x: Math.min(286, sx0 + 16), y: sy0 - 2, r: 16 - nervio, sx: Math.max(0, rebota(tramo(nv, 4.5, 5))) * (1 + 0.14 * caos * Math.sin(t * 9)) })
+      agita(q('signo'), 1 + 2 * tiron + caos)
+      // ── el punto ──
+      // sentado en el carrete, en el piso, escondido detrás del carrete o lazado
+      const susto = brinco(tramo(k, 0.3, 0.72), sube ? 14 : 5)
+      const esconde = mucho * (1 - caos)
+      const piso = 1 - reposo - esconde - caos
+      const ocio = brinco(tramo(t % 4.4, 0.3, 0.8), 11)
+      const enCarrete = [SP + 5 * mece, 166 + ocio.dy]
+      const enPiso = [134 - 9 * (sube ? salto(tramo(k, 0.3, 0.72)) : 0), 219 + susto.dy]
+      const asoma = 0.5 + 0.5 * Math.sin(t * 1.5)
+      const detras = [SP + 26 + 10 * asoma * asoma, 219]
+      const jalon = salto(tramo(t % 1.15, 0, 0.5))
+      const lazado = [140 + 9 * jalon + 2.4 * Math.sin(t * 27), 204 - 5 * jalon]
+      const px = enCarrete[0] * reposo + enPiso[0] * Math.max(0, piso) + detras[0] * esconde + lazado[0] * caos
+      const py = enCarrete[1] * reposo + enPiso[1] * Math.max(0, piso) + detras[1] * esconde + lazado[1] * caos
+      const mira = Math.min(1, nv / 3) * (1 - caos)
+      const forc = caos * Math.sin(t * 13)
+      const forma1 = { x: px, y: py, sx: (reposo > 0.5 ? ocio.sx : susto.sx) * (1 - 0.08 * mira) * (1 + 0.16 * forc), sy: (reposo > 0.5 ? ocio.sy : susto.sy) * (1 + 0.12 * mira) * (1 - 0.16 * forc) }
+      const atras = esconde > 0.5 // detrás del carrete se dibuja el punto de atrás
+      pon(q('pt'), { ...forma1, o: atras ? 0 : 1 })
+      pon(q('ptd'), { ...forma1, o: atras ? 1 : 0 })
+      // la vuelta que lo laza y la soga hasta la madeja
+      pon(q('lazo'), { x: px, y: py + 1, r: 8 * Math.sin(t * 13), o: caos })
+      const amarra = [C[0] - R * 0.5, C[1] + R * 0.7]
+      forma(q('soga'), Array.from({ length: 7 }, (_, i) => {
+        const p = i / 6
+        return [mezcla(px + 9, amarra[0], p), mezcla(py - 6, amarra[1], p) + 10 * (1 - jalon) * Math.sin(p * Math.PI)]
+      }))
+      ve(q('soga'), caos)
+      pon(q('sudor'), { x: px, y: py, sx: 0.8 + 0.3 * Math.abs(Math.sin(t * 6)), o: caos * (0.4 + 0.6 * Math.abs(Math.sin(t * 6))) })
+      // ── la cámara: se sacude con cada tirón; con el caos se abre y no deja de temblar ──
+      camara(q('cam'), 150 + (sube ? sacude(k, 0.3, 2.6) : 0) + 0.9 * caos * Math.sin(t * 43), 120 + (sube ? sacude(k, 0.32, 1.6) : 0) + 0.7 * caos * Math.cos(t * 37), 1 - 0.05 * caos, 150, 120)
     },
   })
 
@@ -131,11 +208,14 @@ export function sueleVivo(svg, cuantos = 0) {
 }
 
 /** Cuándo pasa cada cosa en «Lo que entendimos», según cuántas filas tenga la ficha. */
-export function tiemposFicha(K) {
-  const paso = Math.min(0.46, 1.5 / K)
-  const filas = Array.from({ length: K }, (_, i) => 1.6 + i * paso)
-  const sello = filas[K - 1] + 0.42
-  return { paso, filas, sello, fin: sello + 1.75 }
+export function tiemposFicha(K, listas = []) {
+  // las filas que ya tienen solución llegan hechas, casi al mismo tiempo; las demás salen de
+  // la madeja una por una
+  const pend = Array.from({ length: K }, (_, i) => i).filter((i) => !listas[i])
+  const paso = Math.min(0.46, 1.5 / Math.max(1, pend.length))
+  const filas = Array.from({ length: K }, (_, i) => (listas[i] ? 0.5 + 0.12 * i : 1.6 + pend.indexOf(i) * paso))
+  const sello = (pend.length ? 1.6 + (pend.length - 1) * paso : 0.95) + 0.42
+  return { paso, filas, pend, sello, fin: sello + 1.75 }
 }
 
 /**
@@ -143,8 +223,9 @@ export function tiemposFicha(K) {
  * sobre la ficha vacía y rebota. El punto llega, toma la punta y le da un tirón. Luego corre
  * por cada fila sacando el hilo, derecho: la madeja se va quedando sin hilo y baja a la fila
  * siguiente. Cuando ya no queda nada, baja una mano con el sello, toma vuelo y estampa.
- * `arma({ alto, filas: [[x0, y, x1]], sello: [x, y] })` le da las medidas (el ancho siempre
- * es 320) y `desde(t)` lo arranca.
+ * Las filas que ya tienen solución llegan hechas; de la madeja solo sale lo pendiente.
+ * `arma({ alto, filas: [[x0, y, x1, lista]], sello: [x, y] })` le da las medidas (el ancho
+ * siempre es 320) y `desde(t)` lo arranca.
  */
 export function entendidoVivo(svg) {
   const MAXF = 6
@@ -188,17 +269,22 @@ export function entendidoVivo(svg) {
       // 0 cae · 0.45 llega el punto · 0.9 tirón · 1.3 baja a la primera fila · luego una por una
       const cae = acelera(tramo(u, 0, 0.42))
       const pega = golpe(u, 0.42, 0.3)
-      const tiron = salto(tramo(u, 0.9, 1.3))
+      const tiron = tm.pend.length ? salto(tramo(u, 0.9, 1.3)) : 0
       // dónde está la madeja y cuánto hilo le queda
       let c = [centro[0], mezcla(-R0 * 1.4, centro[1], cae) - 9 * salto(tramo(u, 0.42, 0.7))]
       let queda = 1
+      const P = tm.pend
       for (let i = 0; i < K; i++) {
         const a = tm.filas[i]
-        const va = suave(tramo(u, a - 0.3, a))
-        const de = i === 0 ? centro : inicio(i - 1)
-        if (u >= a - 0.3) c = [mezcla(de[0], inicio(i)[0], va), mezcla(de[1], inicio(i)[1], va) - 10 * salto(tramo(u, a - 0.3, a)) * (i ? 1 : 0)]
-        const saca = suave(tramo(u, a, a + 0.36))
-        queda = Math.min(queda, 1 - (i + saca) / K)
+        const lista = cfg.filas[i][3]
+        const saca = suave(tramo(u, a, a + (lista ? 0.26 : 0.36)))
+        if (!lista) {
+          const j = P.indexOf(i)
+          const va = suave(tramo(u, a - 0.3, a))
+          const de = j === 0 ? centro : inicio(P[j - 1])
+          if (u >= a - 0.3) c = [mezcla(de[0], inicio(i)[0], va), mezcla(de[1], inicio(i)[1], va) - 10 * salto(tramo(u, a - 0.3, a)) * (j ? 1 : 0)]
+          queda = Math.min(queda, 1 - (j + saca) / P.length)
+        }
         const [x0, y, x1] = cfg.filas[i]
         forma(q('f' + i), tramito(x0, x1, y))
         traza(q('f' + i), saca)
@@ -206,6 +292,8 @@ export function entendidoVivo(svg) {
         agita(q('f' + i), mezcla(1.8, 0.5, saca))
       }
       for (let i = K; i < MAXF; i++) ve(q('f' + i), 0)
+      // si todo llegó resuelto, la madeja es apenas un nudo que se deshace solo
+      if (!P.length) queda = 0.35 * (1 - suave(tramo(u, 0.8, 1.2)))
       const R = R0 * Math.pow(Math.max(0, queda), 0.6) * (1 - 0.14 * tiron)
       const lio = q('lio')
       pon(lio, { x: c[0], y: c[1] + 4 * pega, sx: R / 40 * (1 + 0.14 * pega), sy: (R / 40) * (1 - 0.16 * pega) })
@@ -222,13 +310,14 @@ export function entendidoVivo(svg) {
         const p = tramo(u, 0.45, 0.9)
         const b = brinco(p, 26)
         pos = { x: mezcla(330, punta[0], suave(p)), y: mezcla(-14, punta[1], suave(p)) + b.dy, sx: b.sx, sy: b.sy }
-      } else if (u < tm.filas[0] - 0.3) pos = { x: punta[0] - 9 * tiron, y: punta[1] + 7 * tiron, sx: 1 + 0.2 * tiron, sy: 1 - 0.16 * tiron }
+      } else if (u < (P.length ? tm.filas[P[0]] : tm.sello) - 0.3) pos = { x: punta[0] - 9 * tiron, y: punta[1] + 7 * tiron, sx: 1 + 0.2 * tiron, sy: 1 - 0.16 * tiron }
       else {
         pos = { x: punta[0], y: punta[1], sx: 1, sy: 1 }
-        for (let i = 0; i < K; i++) {
+        for (let j = 0; j < P.length; j++) {
+          const i = P[j]
           const a = tm.filas[i]
           const [x0, y, x1] = cfg.filas[i]
-          const de = i === 0 ? punta : [cfg.filas[i - 1][2], cfg.filas[i - 1][1]]
+          const de = j === 0 ? punta : [cfg.filas[P[j - 1]][2], cfg.filas[P[j - 1]][1]]
           if (u >= a - 0.3) {
             const p = tramo(u, a - 0.3, a)
             const b = brinco(p, 16)
@@ -239,7 +328,7 @@ export function entendidoVivo(svg) {
         if (u >= tm.sello) {
           const p = tramo(u, tm.sello, tm.sello + 0.4)
           const b = brinco(p, 22)
-          const ult = cfg.filas[K - 1]
+          const ult = P.length ? cfg.filas[P[P.length - 1]] : [punta[0], punta[1], punta[0]]
           pos = { x: mezcla(ult[2], S[0], suave(p)), y: mezcla(ult[1], S[1], suave(p)) + b.dy, sx: b.sx, sy: b.sy }
         }
       }
@@ -273,7 +362,7 @@ export function entendidoVivo(svg) {
   return {
     arma(c) {
       cfg = c
-      tm = tiemposFicha(c.filas.length)
+      tm = tiemposFicha(c.filas.length, c.filas.map((x) => x[3]))
     },
     desde(t) {
       t0 = t ?? ahora()
@@ -299,7 +388,8 @@ export function fichaViva(el, tl, { reduced = false } = {}) {
   }
   const vivo = entendidoVivo(svg)
   svg._vivo = vivo
-  const tm = tiemposFicha(items.length)
+  const listas = items.map((it) => it.dataset.ok === '1')
+  const tm = tiemposFicha(items.length, listas)
   const E = 0.25 // cuándo arranca dentro de la línea de tiempo
   const medir = () => {
     const r = ficha.getBoundingClientRect()
@@ -314,7 +404,7 @@ export function fichaViva(el, tl, { reduced = false } = {}) {
       rango.selectNodeContents(tEl)
       const ancho = Math.min(b.width, rango.getBoundingClientRect().width || b.width)
       const x0 = (b.left - r.left) * k
-      return [x0, (b.top + Math.min(b.height, 30) / 2 - r.top) * k, Math.min(300, x0 + Math.max(60, ancho * k))]
+      return [x0, (b.top + Math.min(b.height, 30) / 2 - r.top) * k, Math.min(300, x0 + Math.max(60, ancho * k)), it.dataset.ok === '1']
     })
     vivo.arma({ alto, filas, sello: [286, Math.max(26, alto - 30)] })
   }
@@ -324,7 +414,7 @@ export function fichaViva(el, tl, { reduced = false } = {}) {
   }, null, E)
   tl.fromTo(caja, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, 0.05)
   tl.fromTo(ficha, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4 }, 0)
-  items.forEach((it, i) => tl.fromTo(it, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, E + tm.filas[i] + 0.44))
+  items.forEach((it, i) => tl.fromTo(it, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, E + tm.filas[i] + (listas[i] ? 0.3 : 0.44)))
   const fin = E + tm.fin
   tl.to(caja, { autoAlpha: 0, duration: 0.35 }, fin)
   return { fin, filas: tm.filas.map((x) => E + x), sello: E + tm.sello + 1.17 }

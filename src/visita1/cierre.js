@@ -176,7 +176,7 @@ export const expediente = (E) =>
                 vistos
                   .map((h, i) => {
                     const s = SOL[h.elegida]
-                    return `<li class="ve-item"><span class="t-label ve-n">${pad(i + 1)}</span>
+                    return `<li class="ve-item" data-ok="${s ? 1 : 0}"><span class="t-label ve-n">${pad(i + 1)}</span>
                       <div><p class="ve-t">${esc(h.titulo)}</p>
                         <p class="ve-r">${s ? esc(s.nombre) : h.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
                         ${h.etiquetas?.length ? `<p class="t-label ve-e">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}

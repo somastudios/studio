@@ -4,6 +4,7 @@ import { confirmar } from '../app/capas.js'
 import { ahora, duracion } from '../app/util.js'
 import { store } from '../data/store.js'
 import { crearEstado } from './estado.js'
+import { montarHilo } from './hilo.js'
 import { grabadora } from './grabadora.js'
 import { portada, acuerdo, suele } from './apertura.js'
 import { conEspacios } from './espacios.js'
@@ -58,8 +59,21 @@ export function vistaVisita1({ id }) {
     alCambiar(i) {
       E.datos.escena = i
       E.guardaDatos()
+      hiloEn(i)
     },
   })
+  // El hilo viaja con la visita: aparece después de «Lo que suele pasar» y se queda hasta que
+  // la madeja cae en la ficha de «Lo que entendimos».
+  const CON_HILO = ['diagnostico', 'ronda', 'metodo', 'alcance']
+  function hiloEn(i) {
+    if (!E.hilo) return
+    const id = scenes[i]?.id || ''
+    E.hilo.actualiza()
+    E.hilo.tema(scenes[i]?.theme)
+    E.hilo.muestra(CON_HILO.includes(id) || id.startsWith('espacio-'))
+  }
+  E.hilo = montarHilo(E)
+  hiloEn(cerrada ? 0 : E.datos.escena || 0)
 
   // Grabación: empieza con la presentación. El botón del HUD la pausa.
   let reloj = 0
@@ -81,6 +95,7 @@ export function vistaVisita1({ id }) {
 
   return () => {
     clearInterval(reloj)
+    E.hilo?.destruir()
     d.destruir()
   }
 }
