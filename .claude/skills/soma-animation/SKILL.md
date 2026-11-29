@@ -124,6 +124,7 @@ Esto no es teoría, es lo que Alex dijo al ver cada animación. Antes de planear
 | La libreta de «Antes de cerrar»: una mano con lápiz anota cada respuesta del formulario | «Me encantó el concepto», «está muy bueno» | El dibujo cambia cada vez que él contesta: lo que hace tiene consecuencia a la vista. Lo único raro era la mano (un puño de frente pegado a un lápiz); se rehízo como `manoLapiz` |
 | El resto de la segunda vuelta (28 nov): la madeja, «Primero el problema» en tres planos, el local que se construye | «Les hace falta una pasada grave», pero le gustaron los zooms de «Primero el problema», que el punto se asuste y el «?» de la madeja, y el reposo de la mano | Lo que gustó tiene en común que algo reacciona. Lo que no, era genérico (un local cualquiera) o chico |
 | Tercera vuelta (28 y 29 nov): etiqueta que se parte de verdad, Alex en «Usted marca el ritmo» y «Puede decir que no», el local del giro con monedas, el hilo que viaja por el pie, los cinco pasos con historia, la cita que se llena | Sin veredicto todavía | Se hizo con lo que pidió lámina por lámina. Cuando lo vea, su opinión va aquí y lo aprobado entra a la galería |
+| Cinco animaciones de la presentación de venta (29 nov): piezas que se acumulan en el pie, hilos que se tensan al elegir, lazos que amarran renglones, la cita que regresa sellada, aro de entrada en las demos | Sin veredicto todavía | Todas cuentan lo mismo que el texto de al lado: una pieza resuelve varios problemas, y lo que se elige se queda |
 
 De ahí salen siete reglas. Van en orden de importancia:
 
@@ -314,6 +315,43 @@ Azul es Soma: el punto y lo que resuelve. Rojo es el problema: la grieta, el hil
 ### La hoja general
 
 Antes de entregar varias láminas se corre una hoja que las recorre todas, paso por paso, en siete tamaños de pantalla, y mide si algo se sale de la lámina, si tapa el pie o si hay desplazamiento lateral. Lo que falla sale en rojo. En el repositorio de Soma es `node scripts/hoja.cjs <puerto> <carpeta> [1|2] [tamaños]`. Un dibujo más grande casi siempre empuja algo: se corre después de cada cambio de tamaño.
+
+### Un estado es una lista de medidas
+
+Cuando una cosa puede estar de tres maneras (un hilo colgando, tenso o enrollado), no se
+dibujan tres cosas: se escribe qué mide cada estado y se mezcla entre el anterior y el nuevo.
+
+```js
+// [largo, cuánto ondea, cuánto se enrolla]
+const estado = (i, elegido) => (elegido < 0 ? [100, 1, 0] : elegido === i ? [150, 0, 0] : [30, 0.4, 1])
+const A = estado(i, antes), B = estado(i, ahora)
+const largo = mezcla(A[0], B[0], p)   // y así con cada medida
+```
+
+- Cada punto de la línea se calcula dos veces (como colgaría y como iría en la espiral) y se
+  mezcla con la tercera medida. Así el hilo se enrolla sin saltos.
+- El que se elige también cambia de grosor y recibe el punto: que se note cuál es.
+- Los que no se eligen **se guardan, no desaparecen**: el dibujo dice «quedan para después».
+
+### Lo que se acumula, se ve acumulado
+
+Para decir «una pieza resuelve varios problemas» no hace falta texto: cada pieza es un aro y
+debajo cuelga un renglón por cada problema. Al llegar uno nuevo se pregunta primero si la
+pieza ya existía. Si no, nace un aro; si sí, el renglón nuevo cuelga del aro que ya estaba y
+ese aro late. El hilo que sale de la madeja va a donde le toca en los dos casos.
+
+### Un trazo que amarra lo que está en la interfaz
+
+Para unir dos renglones de una lista real, se miden (como en «Que el dibujo caiga sobre la
+interfaz de verdad») y el trazo va en una capa propia **que no se desvanece** con el resto de
+la animación. El nudo va en cada renglón amarrado, nunca a media altura: ahí puede haber otro
+renglón que no tiene nada que ver.
+
+### Entrar por una forma
+
+Una capa nueva (una demo, un diálogo grande) puede entrar con un aro: el punto lo dibuja en
+medio segundo, el aro crece hasta salirse del cuadro y por ahí aparece el contenido, que
+venía un poco más chico. Dura menos de un segundo y se salta con movimiento reducido.
 
 ### Una figura por paso
 
