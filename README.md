@@ -79,7 +79,7 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 
 **Contenido**
 - [ ] Giros que faltan: panadería, taller mecánico, lavandería, autolavado, despacho e inmobiliaria. No urgen: mientras tanto, «Otro giro» los cubre con problemas generales.
-- [ ] Demos que faltan: 10 pantallas de 52 (módulos fila, seguimiento, cotizador, órdenes, expediente y mensualidades; ninguna es de restaurante). Ya existen 42: pedidos, comandero, agenda, inventario, catálogo, WhatsApp, tablero, caja, cocina, tareas (listas, bitácora, horarios, proceso), costos, entregas (tablero, rastreo), lealtad (tarjeta, promociones, reactivar) y presencia (Google, reseñas, sitio). Las rutas sin demo se presentan igual, sin el botón «Ver cómo funciona». `node scripts/demos.cjs <puerto> <carpeta> [giros] [módulos]` las fotografía por giro.
+- [x] Demos: las 52 pantallas del catálogo existen (22 módulos en `src/demos/mod/`). Toda solución que se propone tiene «Ver cómo funciona». `node scripts/demos.cjs <puerto> <carpeta> [giros] [módulos]` las fotografía por giro, y `node scripts/humo.cjs <puerto>` abre todas en tres giros buscando errores.
 - [x] Copywriting de las dos visitas (`src/content/visita.js`), el CRM, la presala y la entrada: ya están en la voz nueva (ver «Voz» en `docs/ARQUITECTURA.md`).
 - [x] Copywriting del CRM, la presala, las dos visitas y la presentación general: revisado con la skill `soma-copywriting`.
 - [ ] Copywriting que falta revisar con la skill: el catálogo de soluciones (`src/content/soluciones.js`), los 22 giros (`src/content/nichos/`) y los textos dentro de las demos. Ahí está el conocimiento de cada giro: se lee con calma antes de reescribir.
