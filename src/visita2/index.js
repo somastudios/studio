@@ -16,7 +16,7 @@ import { escena, tx, linea } from '../visita1/base.js'
 import { portada } from '../visita1/apertura.js'
 import { despedida } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
-import { precioPlazo } from '../crm/cobranza.js'
+import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
 import { fichaViva, precioVivo, pagoVivo, decisionVivo } from '../visita1/trazos-escenas.js'
 
 // La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio.
@@ -149,6 +149,8 @@ if (!fichaViva(el, tl, { reduced })) {
       const T = V2.precio
       const pr = propuesta()
       const hay = pr && (pr.precio_contado || pr.precio_mensual)
+      // «Hacerlo suyo»: cuánto le quedaría comprarlo después de un año de membresía
+      const alAnio = pr?.precio_contado && pr?.precio_mensual ? calculaCompra(pr.precio_contado, pr.precio_mensual * 12).total : 0
       let plazo = 1
       const pintaPlazo = () => {
         const x = precioPlazo(pr, plazo)
@@ -164,14 +166,14 @@ if (!fichaViva(el, tl, { reduced })) {
             hay
               ? `<div class="wp-cuerpo">
                   <div class="wp-ops">
-                    ${pr.precio_contado ? `<article class="wp-op"><p class="t-label">${esc(T.contadoT)}</p><p class="t-display wp-n">${dinero(pr.precio_contado)}</p><p class="t-body wp-d">${esc(T.contadoD)}</p>${pr.mantenimiento ? `<p class="t-label wp-k">${esc(T.mantenimiento)}</p><p class="t-body wp-d">${esc(pr.mantenimiento)}</p>` : ''}</article>` : ''}
                     ${
                       pr.precio_mensual
                         ? `<article class="wp-op wp-op--m"><p class="t-label">${esc(T.membT)}</p><p class="t-display wp-n"><span class="wp-mensual"></span><span class="wp-al">${esc(T.alMes)}</span></p>
                             <div class="wp-plazos">${T.plazos.map((x) => `<button type="button" class="v-chip" data-plazo="${x.meses}" aria-pressed="false">${esc(x.t)}</button>`).join('')}</div>
-                            <p class="t-label wp-total"></p><p class="t-body wp-d">${esc(T.membD)}</p></article>`
+                            <p class="t-label wp-total"></p><p class="t-body wp-d">${esc(T.membD)}</p>${alAnio ? `<p class="t-body wp-d wp-suyo">${tx(T.suyo, { monto: dinero(alAnio) })}</p>` : ''}</article>`
                         : ''
                     }
+                    ${pr.precio_contado ? `<article class="wp-op"><p class="t-label">${esc(T.contadoT)}</p><p class="t-display wp-n">${dinero(pr.precio_contado)}</p><p class="t-body wp-d">${tx(T.contadoD, { meses: reglasCompra().meses })}</p>${pr.mantenimiento ? `<p class="t-label wp-k">${esc(T.mantenimiento)}</p><p class="t-body wp-d">${esc(pr.mantenimiento)}</p>` : ''}</article>` : ''}
                   </div>
                   ${pr.incluye?.length ? `<div class="wp-inc"><p class="t-label">${esc(T.incluye)}</p><ul>${pr.incluye.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
                 </div>`

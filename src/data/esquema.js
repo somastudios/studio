@@ -88,6 +88,10 @@ export const AJUSTES_BASE = {
   // Estado de la conexión con Stripe. Lo escribe el servidor al conectar; aquí nunca vive la llave.
   stripe: { conectado: false },
   dias_aviso: 7,
+  // «Hacerlo suyo»: quien paga membresía puede comprar el sistema cuando quiera. Se le toma a
+  // cuenta `abono`% de lo que lleve pagado, sin pasar de `tope`% del precio de contado. La compra
+  // incluye `meses` de hospedaje y soporte.
+  compra: { abono: 50, tope: 40, meses: 12 },
   plantillas: {
     por_vencer:
       'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} vence el {vence}. ¿Le comparto el enlace de pago o prefiere transferencia? Cualquier duda, aquí estoy.',
@@ -95,6 +99,8 @@ export const AJUSTES_BASE = {
       'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} venció el {vence} y queremos evitar que el sistema se pause. ¿Le ayudo a ponerla al corriente hoy? Son {monto}.',
     pago_recibido: 'Hola, {contacto}. Recibimos su pago de {monto}. La membresía de {negocio} queda al corriente hasta el {vence}. Gracias por su confianza.',
     cita: 'Hola, {contacto}. Le escribe {quien} de Soma. Le confirmo nuestra visita a {negocio} el {fecha} a las {hora}. Llevamos la demostración que preparamos para usted.',
+    compra:
+      'Hola, {contacto}. Le escribe {quien} de Soma. Si quiere hacer suyo el sistema de {negocio}, hoy le quedaría en {monto}, porque tomamos a cuenta parte de lo que ya pagó en membresía. Incluye {meses} meses de hospedaje y soporte. ¿Le comparto el enlace de pago o prefiere transferencia?',
     seguimiento: 'Hola, {contacto}. Le escribe {quien} de Soma. Seguimos trabajando en lo que platicamos para {negocio}. ¿Qué día le queda bien para mostrarle el avance?',
   },
 }

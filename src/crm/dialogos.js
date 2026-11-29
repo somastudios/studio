@@ -6,7 +6,7 @@ import { esc, dia, fecha, dinero, uid, copiar, enlaceWhatsApp, enlaceCorreo, aho
 import { ETAPAS, MODALIDADES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
-import { registrarPago, mensaje, tipoAviso, nombreModalidad, estadoMembresia, precioPlazo, montoModalidad, siguienteVencimiento } from './cobranza.js'
+import { registrarPago, mensaje, tipoAviso, nombreModalidad, estadoMembresia, precioPlazo, montoModalidad, siguienteVencimiento, precioCompra, hacerloSuyo, reglasCompra } from './cobranza.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
 // porque escucha los cambios del almacén.
@@ -102,13 +102,15 @@ export async function editarCita(c = null, prospecto_id = null) {
 // ───────────────────────── Aviso al cliente ─────────────────────────
 
 /** Mensaje listo para WhatsApp o correo. Queda registrado en avisos y en la bitácora. */
-export async function avisar({ prospecto, membresia = null, cita = null, tipo = null }) {
+export async function avisar({ prospecto, membresia = null, cita = null, tipo = null, texto: textoPropio = null }) {
   const t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : 'seguimiento')
-  const texto = mensaje(t, { prospecto, membresia, cita })
+  // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
+  const enlace = membresia && t !== 'compra' ? store.lista('pagos', (p) => p.membresia_id === membresia.id && p.estado === 'pendiente' && p.enlace)[0]?.enlace : null
+  const texto = (textoPropio || mensaje(t, { prospecto, membresia, cita })) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
   await dialogo({
     titulo: `Avisar a ${prospecto.negocio}`,
     html: `
-      <p class="dlg-texto">El mensaje saldrá desde tu WhatsApp o tu correo, puedes ajustarlo antes.</p>
+      <p class="dlg-texto">El mensaje saldrá desde tu WhatsApp o tu correo, puedes ajustarlo antes.${enlace ? ' Ya lleva el enlace de pago con tarjeta.' : membresia && t !== 'compra' ? ' Si quiere pagar con tarjeta, crea primero el enlace en «Registrar pago» y saldrá aquí.' : ''}</p>
       <label class="a-campo" style="margin-top:14px"><span>Mensaje</span><textarea class="a-in" name="mensaje" rows="6">${esc(texto)}</textarea></label>
       ${prospecto.telefono ? '' : '<p class="a-error" style="margin-top:10px">Este prospecto no tiene WhatsApp registrado, puedes copiar el mensaje.</p>'}
       <div class="a-fila" style="margin-top:16px">
@@ -131,6 +133,51 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
       })
     },
   })
+}
+
+// ───────────────────────── Hacerlo suyo ─────────────────────────
+
+/**
+ * El cliente de membresía compra su sistema. Enseña la cuenta (precio, lo pagado, el abono y
+ * lo que queda) y, al aceptar, la membresía pasa a pago único por cobrar y se abre el cobro.
+ */
+export async function dlgHacerloSuyo({ prospecto, membresia }) {
+  const r = reglasCompra()
+  let cuenta = precioCompra(membresia)
+  const filas = () => `
+    <div class="crm-suma-f"><span>Lleva pagado en membresía</span><b class="a-num">${dinero(cuenta.pagado)}</b></div>
+    <div class="crm-suma-f"><span>Se toma a cuenta (${r.abono}%${cuenta.topado ? `, con tope de ${r.tope}% del precio` : ''})</span><b class="a-num">− ${dinero(cuenta.abono)}</b></div>
+    <div class="crm-suma-f crm-suma-t"><span>Lo hace suyo por</span><b class="a-num">${dinero(cuenta.total)}</b></div>`
+  const id = await dialogo({
+    titulo: 'Hacerlo suyo',
+    ancho: 560,
+    html: `
+      <p class="dlg-texto">${esc(prospecto.negocio)} deja la membresía y compra su sistema. Incluye ${r.meses} meses de hospedaje y soporte.</p>
+      <div class="a-campos" style="margin-top:14px">${campo('Precio de contado', 'contado', cuenta.contado || '', 'type="number" min="0" step="1" required')}</div>
+      <div class="crm-suma" data-cuenta>${filas()}</div>
+      <p class="a-ayuda" style="margin-top:10px">Al aceptar, la membresía queda como pago único pendiente por ese monto, después podrás registrar el pago.</p>`,
+    acciones: [
+      { id: 'no', texto: 'Cancelar' },
+      { id: 'msj', texto: 'Enviarle la oferta' },
+      { id: 'ok', texto: 'Hacerlo suyo', pri: true },
+    ],
+    alAbrir(dlg) {
+      dlg.querySelector('[name="contado"]').addEventListener('input', (e) => {
+        cuenta = precioCompra(membresia, Number(e.target.value) || 0)
+        dlg.querySelector('[data-cuenta]').innerHTML = filas()
+      })
+    },
+    antesDeCerrar(cual) {
+      if (cual === 'no' || !cual) return
+      if (!(cuenta.contado > 0)) return aviso('Falta el precio de contado.'), false
+      return cual
+    },
+  })
+  if (id === 'msj') return avisar({ prospecto, membresia, tipo: 'compra', texto: mensaje('compra', { prospecto, membresia, pago: { monto: cuenta.total } }) })
+  if (id !== 'ok') return
+  const m = hacerloSuyo(membresia, cuenta)
+  aviso('Listo, quedó como pago único pendiente.', { tipo: 'ok' })
+  return dlgPago({ prospecto, membresia: m })
 }
 
 // ───────────────────────── Pagos ─────────────────────────

@@ -114,6 +114,52 @@ export function activarMembresia({ prospecto, propuesta, modalidad, sistema_id =
   return m
 }
 
+// ───────────────────────── Hacerlo suyo ─────────────────────────
+// Quien paga membresía puede comprar el sistema cuando quiera. Parte de lo que lleva pagado se
+// le toma a cuenta, con un tope, y la compra incluye unos meses de hospedaje y soporte. Los
+// tres números se cambian en Ajustes, en «Cobro».
+
+export function reglasCompra() {
+  const r = store.ajuste('compra') || {}
+  const num = (v, base) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : base)
+  return { abono: num(r.abono, 50), tope: num(r.tope, 40), meses: num(r.meses, 12) }
+}
+
+/** La cuenta de una compra: { contado, pagado, abono, total, topado, reglas }. */
+export function calculaCompra(contado, pagado, reglas = reglasCompra()) {
+  const c = Math.max(0, Number(contado) || 0)
+  const p = Math.max(0, Number(pagado) || 0)
+  const porPagos = Math.round((p * reglas.abono) / 100)
+  const tope = Math.round((c * reglas.tope) / 100)
+  const abono = Math.min(porPagos, tope)
+  return { contado: c, pagado: p, abono, total: Math.max(0, c - abono), topado: porPagos > tope, reglas }
+}
+
+/** Lo que este cliente lleva pagado, confirmado, en una membresía. */
+export const pagadoEn = (m) => store.lista('pagos', (p) => p.membresia_id === m.id && p.estado === 'confirmado').reduce((s, p) => s + (Number(p.monto) || 0), 0)
+
+/** ¿Se le puede ofrecer comprarlo? Solo a quien paga una membresía que sigue viva. */
+export const puedeComprar = (m) => !!m && ['mensual', 'semestral', 'anual'].includes(m.modalidad) && !['cancelada'].includes(m.estado)
+
+/** Lo que le costaría hoy hacer suyo el sistema de esta membresía. */
+export function precioCompra(m, contado = null) {
+  const propuesta = m.propuesta_id ? store.uno('propuestas', m.propuesta_id) : null
+  return calculaCompra(contado ?? propuesta?.precio_contado, pagadoEn(m))
+}
+
+/**
+ * Convierte la membresía en compra: queda como pago único por cobrar, por el precio ya con el
+ * abono, y con el hospedaje y soporte incluidos hasta `vence`. Al registrar ese pago queda
+ * «Pagado, es suyo». Devuelve la membresía guardada.
+ */
+export function hacerloSuyo(m, cuenta) {
+  const hasta = dia(sumaMeses(dia(), cuenta.reglas.meses))
+  const nota = `Compra con abono: precio de contado ${dinero(cuenta.contado)}, se tomaron a cuenta ${dinero(cuenta.abono)} de ${dinero(cuenta.pagado)} pagados en membresía (${nombreModalidad(m.modalidad)}). Hospedaje y soporte incluidos hasta el ${fecha(hasta, 'completa')}.`
+  const g = store.guardar('membresias', { id: m.id, modalidad: 'contado', monto: cuenta.total, vence: hasta, estado: 'activa', auto: false, notas: [m.notas, nota].filter(Boolean).join('\n') })
+  store.anotar(m.prospecto_id, 'membresia', `Decidió hacerlo suyo por ${dinero(cuenta.total)} (abono de ${dinero(cuenta.abono)}).`, { membresia_id: m.id }, sesion.nombre)
+  return g
+}
+
 /** Mensaje listo para enviar, a partir de las plantillas de Ajustes. */
 export function mensaje(tipo, { prospecto, membresia, pago, cita } = {}) {
   const t = store.ajuste('plantillas')?.[tipo] || ''
@@ -125,6 +171,7 @@ export function mensaje(tipo, { prospecto, membresia, pago, cita } = {}) {
     monto: dinero(pago?.monto ?? membresia?.monto ?? 0),
     fecha: cita?.inicio ? fecha(cita.inicio, 'larga') : '',
     hora: cita?.inicio ? fecha(cita.inicio, 'hora') : '',
+    meses: reglasCompra().meses,
   })
 }
 

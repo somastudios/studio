@@ -66,7 +66,7 @@ export function promptDe({ p, hallazgos, propuesta, visitas }) {
       linea('Giro', giro),
       linea('Con quién tratamos', [p.contacto, p.puesto].filter(Boolean).join(', ')),
       decisor ? linea('Quién decide', decisor.decide ? 'la misma persona' : `${decisor.nombre || 'otra persona'}, que no estuvo en la primera visita`) : '',
-      linea('Hasta dónde quiere llegar', p.alcance),
+      linea('Por dónde empezar', p.alcance ? `${V1.alcance.niveles.find((n) => n.id === p.alcance)?.t || p.alcance} (nivel ${p.alcance})` : null),
       linea('Presupuesto que mencionó', p.presupuesto),
       linea('Forma de pago que prefiere', forma),
       linea('Cómo le dice a las cosas', `a sus clientes «${v.clientes}», a su personal «${v.personal}», a lo que vende «${v.productos}»`),

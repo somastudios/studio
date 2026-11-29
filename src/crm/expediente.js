@@ -12,8 +12,8 @@ import { V1 } from '../content/visita.js'
 import { marco } from './marco.js'
 import { NICHO } from '../content/nichos/index.js'
 import { emblemaGiro } from './emblemas.js'
-import { estadoMembresia, nombreModalidad, precioPlazo, activarMembresia } from './cobranza.js'
-import { editarProspecto, editarCita, avisar, dlgPago, editarMembresia, editarPropuesta, editarSistema } from './dialogos.js'
+import { estadoMembresia, nombreModalidad, precioPlazo, activarMembresia, puedeComprar } from './cobranza.js'
+import { editarProspecto, editarCita, avisar, dlgPago, dlgHacerloSuyo, editarMembresia, editarPropuesta, editarSistema } from './dialogos.js'
 import { giro, filaCita, filaSistema, accionesSistema, vacio, cab } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
 import { promptDe, decisorDe } from './prompt.js'
@@ -90,7 +90,7 @@ export function vistaExpediente({ id, consulta }) {
             </div>
             <div class="a-tarjeta"><p class="a-k">Hasta dónde quiere llegar</p>
               <dl class="a-datos" style="margin-top:8px">
-                <dt>Alcance</dt><dd>${esc(p.alcance || '—')}</dd>
+                <dt>Alcance</dt><dd>${esc(p.alcance ? `${V1.alcance.niveles.find((n) => n.id === p.alcance)?.t || p.alcance} (${p.alcance})` : '—')}</dd>
                 <dt>Presupuesto</dt><dd>${esc(p.presupuesto || '—')}</dd>
                 <dt>Forma de pago</dt><dd>${esc(forma || '—')}</dd>
               </dl>
@@ -173,8 +173,8 @@ export function vistaExpediente({ id, consulta }) {
             ? `<div class="a-lista">${membresias
                 .map((x) => {
                   const e = estadoMembresia(x)
-                  return `<div class="a-item" style="--cols:1.4fr auto auto auto auto" data-membresia="${x.id}"><span><span class="a-item-t">${esc(nombreModalidad(x.modalidad))} · ${dinero(x.monto || 0)}</span><br><span class="a-item-s">Desde ${esc(fecha(x.inicio, 'completa'))}${x.vence ? ` · vence ${esc(fecha(x.vence, 'completa'))}` : ''}${x.auto ? ' · se renueva sola con tarjeta' : ''}</span></span>
-                    <span class="a-chip a-chip--${e.chip}">${esc(e.texto)}</span><button type="button" class="a-btn a-btn--ch a-btn--fantasma" data-editar-membresia>Editar</button><button type="button" class="a-btn a-btn--ch" data-avisar>Avisar</button><button type="button" class="a-btn a-btn--ch a-btn--pri" data-pagar>Registrar pago</button></div>`
+                  return `<div class="a-item" style="--cols:1.4fr auto auto auto auto auto" data-membresia="${x.id}"><span><span class="a-item-t">${esc(nombreModalidad(x.modalidad))} · ${dinero(x.monto || 0)}</span><br><span class="a-item-s">Desde ${esc(fecha(x.inicio, 'completa'))}${x.vence ? ` · ${x.modalidad === 'contado' ? 'soporte incluido hasta el' : 'vence'} ${esc(fecha(x.vence, 'completa'))}` : ''}${x.auto ? ' · se renueva sola con tarjeta' : ''}</span></span>
+                    <span class="a-chip a-chip--${e.chip}">${esc(e.texto)}</span><button type="button" class="a-btn a-btn--ch a-btn--fantasma" data-editar-membresia>Editar</button>${puedeComprar(x) ? '<button type="button" class="a-btn a-btn--ch" data-suyo>Hacerlo suyo</button>' : '<span></span>'}<button type="button" class="a-btn a-btn--ch" data-avisar>Avisar</button><button type="button" class="a-btn a-btn--ch a-btn--pri" data-pagar>Registrar pago</button></div>`
                 })
                 .join('')}</div>`
             : `<p class="a-p" style="margin-top:12px">Todavía no tiene membresía, aparecerá cuando acepte su propuesta.</p>`
@@ -274,6 +274,7 @@ export function vistaExpediente({ id, consulta }) {
     alTocar(m.main, '[data-editar-membresia]', (b) => editarMembresia(deMembresia(b), P())),
     alTocar(m.main, '[data-avisar]', (b) => avisar({ prospecto: P(), membresia: deMembresia(b) })),
     alTocar(m.main, '[data-pagar]', (b) => dlgPago({ prospecto: P(), membresia: deMembresia(b) })),
+    alTocar(m.main, '[data-suyo]', (b) => dlgHacerloSuyo({ prospecto: P(), membresia: deMembresia(b) })),
     alTocar(m.main, '[data-pago-suelto]', () => dlgPago({ prospecto: P() })),
     alTocar(m.main, '[data-audio]', async (b) => {
       const z = b.closest('[data-visita]').querySelector('[data-reproductor]')

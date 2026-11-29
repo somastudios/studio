@@ -83,7 +83,11 @@ export const alcance = (E) =>
     title: V1.alcance.nav,
     pinta(el, { on, dot, deck }) {
       const T = V1.alcance
-      const niveles = C.s8.items
+      const niveles = T.niveles
+      // Lo que se sugiere sale del diagnóstico: de cuántos problemas marcó.
+      const marcados = E.datos.marcados.length
+      const sugerido = marcados <= 1 ? 0 : marcados >= 7 ? 2 : 1
+      const detalle = (n) => (n.dVarios && marcados > 1 ? plantilla(n.dVarios, { n: marcados }) : n.d)
       const rangos = store.ajuste('presupuestos') || []
       const pr = () => E.prospecto
       el.innerHTML = `
@@ -93,9 +97,9 @@ export const alcance = (E) =>
             <div class="vl-niveles" role="radiogroup" aria-label="${esc(T.nav)}">
               ${niveles
                 .map(
-                  (n, i) => `<button type="button" class="vl-nivel" role="radio" data-alcance="${esc(n.name)}" aria-checked="${pr().alcance === n.name}">
-                    <span class="vl-glifo">${scopeGlyph(i + 1)}<i class="vl-a"></i></span>
-                    <span><span class="t-display vl-nn">${esc(n.name)}</span><span class="t-body vl-nt">${esc(n.tag)}</span></span>
+                  (n, i) => `<button type="button" class="vl-nivel" role="radio" data-alcance="${esc(n.id)}" aria-checked="${pr().alcance === n.id}">
+                    <span class="vl-glifo">${scopeGlyph(i + 1)}<i class="vl-a"></i>${i === sugerido && marcados ? `<span class="t-label vl-sug">${esc(T.sugerido)}</span>` : ''}</span>
+                    <span><span class="t-display vl-nn">${esc(n.t)}</span><span class="t-body vl-nt">${esc(detalle(n))}</span></span>
                   </button>`,
                 )
                 .join('')}
@@ -105,11 +109,12 @@ export const alcance = (E) =>
             </div>
             <div class="vl-bloque"><p class="t-label vl-k">${esc(T.forma)}</p>
               <div class="vl-formas">${T.formas.map((f) => `<button type="button" class="vl-forma" data-forma="${f.id}" aria-pressed="${pr().modalidad_interes === f.id}"><span class="t-name vl-ft">${esc(f.t)}</span><span class="t-body vl-fd">${esc(f.d)}</span></button>`).join('')}</div>
+              <p class="t-body vl-suyo">${esc(T.suyo)}</p>
             </div>
           </div>
         </div>`
       const ancla = () => $(el, '.vl-nivel[aria-checked="true"] .vl-a') || $(el, '.period')
-      const cual = () => niveles.findIndex((n) => n.name === pr().alcance)
+      const cual = () => niveles.findIndex((n) => n.id === pr().alcance)
       const svg = $(el, '.vl-tv svg')
       const vivo = alcanceVivo(svg, Math.max(0, cual()))
       svg._vivo = vivo
@@ -160,7 +165,7 @@ export const expediente = (E) =>
       const mencionados = H.filter((h) => h.estado === 'mencionado')
       const pr = E.prospecto
       const forma = V1.alcance.formas.find((f) => f.id === pr.modalidad_interes)?.t
-      const pie = [pr.alcance, pr.presupuesto, forma].filter(Boolean)
+      const pie = [V1.alcance.niveles.find((n) => n.id === pr.alcance)?.t, pr.presupuesto, forma].filter(Boolean)
       el.innerHTML = `
         <div class="scene-inner ve">
           <header class="ve-cab">

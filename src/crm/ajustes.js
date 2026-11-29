@@ -8,11 +8,12 @@ import { marco } from './marco.js'
 import { cab } from './vistas.js'
 import { vineta } from './vinetas.js'
 import { firma, montarFirma } from './firma.js'
+import { reglasCompra } from './cobranza.js'
 
 // Ajustes: lo que cambia cómo se presenta Soma y cómo se cobra. Cada bloque se guarda por separado.
 
 const campo = (etq, nombre, valor = '', extra = '') => `<label class="a-campo"><span>${etq}</span><input class="a-in" name="${nombre}" value="${esc(valor ?? '')}" ${extra} /></label>`
-const NOMBRES = { por_vencer: 'Membresía por vencer', vencida: 'Membresía vencida', pago_recibido: 'Pago recibido', cita: 'Confirmar una cita', seguimiento: 'Seguimiento' }
+const NOMBRES = { por_vencer: 'Membresía por vencer', vencida: 'Membresía vencida', pago_recibido: 'Pago recibido', cita: 'Confirmar una cita', compra: 'Ofrecer la compra', seguimiento: 'Seguimiento' }
 
 export function vistaAjustes() {
   const m = marco('ajustes', (main) => {
@@ -21,6 +22,7 @@ export function vistaAjustes() {
     const banco = store.ajuste('banco')
     const plantillas = store.ajuste('plantillas')
     const st = store.ajuste('stripe') || {}
+    const compra = reglasCompra()
     main.innerHTML = `
       ${cab({ k: 'Cómo se presenta Soma y cómo cobra', t: 'Ajustes', emblema: vineta('ajustes') })}
 
@@ -67,6 +69,9 @@ export function vistaAjustes() {
         <p class="a-p">Los datos de la cuenta se muestran al cliente en «Formas de pago» de la segunda visita.</p>
         <div class="a-campos a-campos--2">${campo('Titular', 'titular', banco.titular)}${campo('Banco', 'banco', banco.banco)}${campo('CLABE', 'clabe', banco.clabe, 'inputmode="numeric"')}${campo('Cuenta o tarjeta', 'cuenta', banco.cuenta)}
           ${campo('Avisar cuando falten (días)', 'dias_aviso', store.ajuste('dias_aviso'), 'type="number" min="1" max="30"')}
+          ${campo('Hacerlo suyo: se toma a cuenta (% de lo pagado)', 'compra_abono', compra.abono, 'type="number" min="0" max="100"')}
+          ${campo('Hacerlo suyo: tope del abono (% del precio)', 'compra_tope', compra.tope, 'type="number" min="0" max="100"')}
+          ${campo('La compra incluye hospedaje y soporte (meses)', 'compra_meses', compra.meses, 'type="number" min="0" max="60"')}
           <label class="a-campo"><span>Rangos de presupuesto, uno por línea</span><textarea class="a-in" name="presupuestos" rows="5">${esc((store.ajuste('presupuestos') || []).join('\n'))}</textarea></label>
         </div>
         <p class="a-ayuda">Pagos con tarjeta: ${sesion.usuario ? 'los enlaces se crean desde «Registrar pago». Si Stripe no está conectado todavía, el mismo diálogo lo dice.' : 'necesitan sesión iniciada.'}</p>
@@ -118,6 +123,7 @@ export function vistaAjustes() {
     else if (b === 'cobro') {
       store.ponAjuste('banco', { titular: f.titular, banco: f.banco, clabe: f.clabe, cuenta: f.cuenta })
       store.ponAjuste('dias_aviso', f.dias_aviso || 7)
+      store.ponAjuste('compra', { abono: f.compra_abono ?? 50, tope: f.compra_tope ?? 40, meses: f.compra_meses ?? 12 })
       store.ponAjuste('presupuestos', f.presupuestos.split('\n').map((x) => x.trim()).filter(Boolean))
     } else if (b === 'plantillas') store.ponAjuste('plantillas', f)
     else if (b === 'general') store.ponAjuste('url_publica', f.url_publica)

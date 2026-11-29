@@ -61,7 +61,7 @@ const filaCita = (c) => `<button type="button" class="a-item" style="--cols:92px
 const filaMembresia = (m) => {
   const e = estadoMembresia(m)
   return `<div class="a-item" style="--cols:1.4fr 1fr auto auto" data-membresia="${m.id}">
-    <span><a class="a-item-t a-enlace" href="#/crm/prospecto/${m.prospecto_id}">${esc(negocio(m.prospecto_id))}</a><br><span class="a-item-s">${esc(nombreModalidad(m.modalidad))} · ${dinero(m.monto || 0)}${m.vence ? ` · vence ${esc(fecha(m.vence, 'corta'))}` : ''}</span></span>
+    <span><a class="a-item-t a-enlace" href="#/crm/prospecto/${m.prospecto_id}">${esc(negocio(m.prospecto_id))}</a><br><span class="a-item-s">${esc(nombreModalidad(m.modalidad))} · ${dinero(m.monto || 0)}${m.vence ? ` · ${m.modalidad === 'contado' ? 'soporte hasta el' : 'vence'} ${esc(fecha(m.vence, 'corta'))}` : ''}</span></span>
     <span class="a-chip a-chip--${e.chip}">${esc(e.texto)}</span>
     <button type="button" class="a-btn a-btn--ch" data-avisar>Avisar</button>
     <button type="button" class="a-btn a-btn--ch a-btn--pri" data-pagar>Registrar pago</button>

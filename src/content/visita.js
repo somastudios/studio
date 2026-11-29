@@ -54,15 +54,23 @@ export const V1 = {
   },
   alcance: {
     nav: 'Alcance',
-    titulo: ['¿Hasta dónde', 'quiere llegar?'],
-    intro: 'El presupuesto cambia el alcance, la calidad es la misma.',
+    titulo: ['¿Por dónde', 'empezamos?'],
+    intro: 'Usted decide cuánto resolvemos primero, la calidad es la misma.',
+    // El id es el nivel con el que se cotiza por dentro; el cliente solo lee `t` y `d`.
+    niveles: [
+      { id: 'Essential', t: 'Lo más urgente', d: 'Un solo problema, el que más le cuesta hoy.' },
+      { id: 'Advanced', t: 'Lo que marcó hoy', d: 'Lo que nos contó hoy, conectado entre sí.', dVarios: 'Los {n} problemas que nos contó, conectados entre sí.' },
+      { id: 'Enterprise', t: 'Toda la operación', d: 'Su negocio completo en un solo sistema, a la medida.' },
+    ],
+    sugerido: 'Por lo que nos contó',
     presupuesto: 'Para ubicarnos',
-    forma: '¿Cómo le acomoda pagar?',
+    forma: '¿Cómo le acomoda tenerlo?',
     formas: [
-      { id: 'contado', t: 'Un solo pago', d: 'El sistema queda a su nombre.' },
-      { id: 'mensual', t: 'Membresía Soma', d: 'Una mensualidad que incluye soporte y mejoras.' },
+      { id: 'mensual', t: 'Membresía Soma', d: 'Lo usa por una mensualidad, con soporte y mejoras incluidos.' },
+      { id: 'contado', t: 'Comprarlo', d: 'Un solo pago y el sistema es suyo.' },
       { id: 'nose', t: 'Todavía no lo sé', d: 'Lo veremos con la propuesta.' },
     ],
+    suyo: 'Con la membresía puede hacerlo suyo cuando quiera, parte de lo que lleve pagado se toma a cuenta.',
     nota: 'Los precios se verán en la próxima visita, con su sistema enfrente.',
   },
   expediente: {
@@ -136,10 +144,11 @@ export const V2 = {
     nav: 'Cómo se paga',
     titulo: ['Cómo', 'se paga'],
     intro: 'Hay dos maneras de tenerlo, el sistema es el mismo en las dos.',
-    contadoT: 'Un solo pago',
-    contadoD: 'El sistema queda a su nombre, sin mensualidades.',
+    contadoT: 'Comprarlo',
+    contadoD: 'Un solo pago y el sistema queda a su nombre, con {meses} meses de hospedaje y soporte incluidos.',
     membT: 'Membresía Soma',
     membD: 'Se paga mes a mes e incluye soporte y mejoras.',
+    suyo: 'Puede hacerlo suyo cuando quiera. Al año, por ejemplo, le quedaría en {monto}.',
     plazos: [
       { id: 'mensual', t: 'Mes a mes', meses: 1 },
       { id: 'semestral', t: '6 meses', meses: 6 },
