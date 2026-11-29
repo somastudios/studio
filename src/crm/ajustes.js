@@ -2,7 +2,8 @@ import { store } from '../data/store.js'
 import { sesion, sb, funcion } from '../app/sesion.js'
 import { alTocar } from '../app/vista.js'
 import { aviso, leerCampos, dialogo } from '../app/capas.js'
-import { esc, fecha } from '../app/util.js'
+import { esc, fecha, copiar } from '../app/util.js'
+import { FUNCIONES } from '../config.js'
 import { AJUSTES_BASE } from '../data/esquema.js'
 import { marco } from './marco.js'
 import { cab } from './vistas.js'
@@ -87,6 +88,16 @@ export function vistaAjustes() {
         <div class="a-campos">${campo('Dirección pública', 'url_publica', store.ajuste('url_publica'), 'type="url" placeholder="https://…"')}</div>
       </form>
 
+      <section class="a-seccion" id="claude"><div class="a-seccion-cab"><h2 class="a-h2">Claude</h2></div>
+        <p class="a-p">Con el conector «Soma CRM», Claude puede agregar prospectos, moverlos de etapa, agendar citas, anotar y revisar la cobranza. No puede borrar nada.</p>
+        <p class="a-ayuda" data-claude-msj style="margin-top:8px">${sesion.usuario ? '' : 'Para conectar a Claude necesitas iniciar sesión.'}</p>
+        <div class="a-fila" style="margin-top:12px">
+          <button type="button" class="a-btn a-btn--ch a-btn--pri" data-claude="generar" ${sesion.usuario ? '' : 'disabled'}>Conectar con Claude</button>
+          <button type="button" class="a-btn a-btn--ch" data-claude="anular" ${sesion.usuario ? '' : 'disabled'}>Desconectar</button>
+        </div>
+        <div data-claude-zona hidden></div>
+      </section>
+
       <section class="a-seccion"><div class="a-seccion-cab"><h2 class="a-h2">Equipo y cuenta</h2></div>
         <p class="a-p">${sesion.usuario ? `Sesión iniciada como ${esc(sesion.nombre || 'integrante')}. Lo que registras se sincroniza con el resto del equipo.` : 'Estás usando el CRM sin cuenta, deberías iniciar sesión para compartirlo con el equipo.'}</p>
         <div class="a-fila" style="margin-top:12px">
@@ -155,11 +166,39 @@ export function vistaAjustes() {
     b.disabled = false
     msj.innerHTML = r.error ? `<span class="a-error">${esc(r.error)}</span>` : r.conectado ? `Todo en orden: ${esc(r.cuenta)}, ${r.modo === 'real' ? 'cobros reales' : 'modo de prueba'}${r.webhook ? ', con avisos de pago activos' : ', sin avisos de pago'}.` : 'No hay ninguna llave guardada.'
   })
+  // Conector de Claude: la dirección lleva una llave que solo se enseña al generarla.
+  const q3 = alTocar(m.main, '[data-claude]', async (b) => {
+    const msj = m.main.querySelector('[data-claude-msj]')
+    const zona = m.main.querySelector('[data-claude-zona]')
+    b.disabled = true
+    if (b.dataset.claude === 'anular') {
+      const { error } = await sb.rpc('anular_llave_conector')
+      b.disabled = false
+      zona.hidden = true
+      msj.innerHTML = error ? '<span class="a-error">No se pudo desconectar, revisa tu conexión.</span>' : 'Claude quedó desconectado, la dirección anterior ya no sirve.'
+      return
+    }
+    const { data, error } = await sb.rpc('generar_llave_conector')
+    b.disabled = false
+    if (error || !data) {
+      msj.innerHTML = '<span class="a-error">No se pudo crear la dirección. Si es la primera vez, falta instalar el conector en el servidor.</span>'
+      return
+    }
+    const url = `${FUNCIONES}/mcp/${data}`
+    msj.textContent = 'Esta dirección es la llave: no la compartas. Solo se muestra esta vez; si la pierdes, crea otra y la anterior deja de servir.'
+    zona.hidden = false
+    zona.innerHTML = `<div class="a-sep"></div>
+      <label class="a-campo"><span>Dirección del conector</span><input class="a-in selectable" readonly value="${esc(url)}" /></label>
+      <div class="a-fila" style="margin-top:10px"><button type="button" class="a-btn a-btn--ch a-btn--pri" data-copia-claude="${esc(url)}">Copiar dirección</button><a class="a-btn a-btn--ch" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a></div>
+      <ol class="a-p" style="margin:12px 0 0 18px"><li>Abre los conectores de Claude y agrega un conector personalizado.</li><li>Ponle de nombre «Soma CRM» y pega la dirección.</li><li>Empieza una conversación nueva y pídele, por ejemplo, el resumen del CRM.</li></ol>`
+    zona.querySelector('[data-copia-claude]').addEventListener('click', async (e) => aviso((await copiar(e.currentTarget.dataset.copiaClaude)) ? 'Dirección copiada.' : 'No se pudo copiar, selecciónala a mano.'))
+  })
   if (location.hash.includes('tarjeta')) requestAnimationFrame(() => m.main.querySelector('#tarjeta')?.scrollIntoView())
   return () => {
     m.main.removeEventListener('submit', guardar)
     q()
     q2()
+    q3()
     montarFirma(null)
     m.cerrar()
   }
