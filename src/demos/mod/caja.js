@@ -6,6 +6,8 @@ import { esc, dinero, toca, hoja, relojes, hora, haceMin, porGrupo, tono, inicia
 //   fiado — teléfono: lo que cada cliente debe, con sus abonos y un recordatorio amable.
 //   link  — teléfono: se cobra a distancia con un enlace que el cliente paga desde su teléfono.
 
+const sinArt = (s) => String(s).replace(/^(los|las|el|la)\s+/i, '')
+
 export default {
   id: 'caja',
   nombre: 'Caja y cobro',
@@ -228,7 +230,7 @@ function fiado(el, { negocio, m, v, avisar }) {
       <div class="dk-cuerpo" data-rueda>
         <div class="dk-rejilla">
           <div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(total)}</p><p class="dk-cifra-e">Por cobrar</p></div>
-          <div class="dk-cifra"><p class="dk-cifra-n dk-num">${cuentas.filter((c) => saldo(c) > 0).length}</p><p class="dk-cifra-e">${esc(v.clientes)} con saldo</p></div>
+          <div class="dk-cifra"><p class="dk-cifra-n dk-num">${cuentas.filter((c) => saldo(c) > 0).length}</p><p class="dk-cifra-e">${esc(sinArt(v.clientes))} con saldo</p></div>
         </div>
         <div class="dk-lista dk-mt-g">
           ${cuentas

@@ -86,7 +86,7 @@ export default {
       titulo: 'Apartan mesa para diez y llegan cuatro, o ninguno',
       senal: 'Las mejores mesas del sábado se apartan por mensaje. A las once siguen vacías, con gente esperando afuera.',
       frecuente: true,
-      matices: [{ id: 'anticipo', pregunta: '¿Pediría anticipo o consumo mínimo para apartar mesa?', si: 'Aparta con anticipo', no: 'Aparta sin anticipo' }],
+      matices: [{ id: 'anticipo', pregunta: '¿Cobraría un anticipo para apartar mesa?', si: 'Aparta con anticipo', no: 'Aparta sin anticipo' }],
       rutas: [
         { sol: 'anticipo-reserva', para: 'La mesa del sábado se aparta con un anticipo que se abona a la cuenta. Quien aparta para diez, llega con diez.', pide: { anticipo: true } },
         { sol: 'agenda-en-linea', para: 'Las mesas libres se ven y se apartan en un enlace. Las reservaciones dejan de vivir en el chat de tres personas.' },
@@ -173,7 +173,7 @@ export default {
       titulo: 'El corte de madrugada rara vez cuadra',
       senal: 'Barra, meseros, puerta y terminal: cuatro dineros que se juntan a las tres de la mañana, con sueño y prisa.',
       frecuente: true,
-      matices: [{ id: 'meseros', pregunta: '¿Los meseros cobran y entregan al final de la noche?', si: 'Los meseros cobran', no: 'Solo se cobra en caja' }],
+      matices: [{ id: 'meseros', pregunta: '¿Los meseros cobran y entregan el dinero hasta el final de la noche?', si: 'Los meseros cobran', no: 'Solo se cobra en caja' }],
       rutas: [
         { sol: 'punto-de-venta', para: 'Cada mesero cierra sus cuentas con su usuario. Al final se sabe cuánto entrega cada uno, sin sumar comandas.', pide: { meseros: true } },
         { sol: 'corte-de-caja', para: 'El sistema dice cuánto debe haber en barra y en terminal. Se cuenta una vez y la diferencia tiene dueño.' },

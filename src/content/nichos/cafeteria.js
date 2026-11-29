@@ -247,7 +247,7 @@ export default {
       titulo: 'Piden un café y ocupan la mesa toda la tarde',
       senal: 'Vienen a trabajar con su laptop. El local se ve lleno, pero la caja no lo refleja.',
       frecuente: true,
-      matices: [{ id: 'gusto', pregunta: '¿Quiere seguir siendo un lugar para venir a trabajar?', si: 'Bienvenido quien viene a trabajar', no: 'Prefiere que la mesa rote' }],
+      matices: [{ id: 'gusto', pregunta: '¿Quiere que la gente siga viniendo a trabajar con su laptop?', si: 'Bienvenido quien viene a trabajar', no: 'Prefiere que la mesa rote' }],
       rutas: [
         { sol: 'agenda-en-linea', para: 'La mesa grande o la salita se apartan por hora, con consumo incluido. Quien necesita tres horas, las reserva.', pide: { gusto: true } },
         { sol: 'pedidos-qr', para: 'Quien trabaja pide su segundo café desde la mesa, sin recoger sus cosas. Consumir más no le cuesta el lugar.', pide: { gusto: true } },

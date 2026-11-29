@@ -263,7 +263,7 @@ export default {
       titulo: 'Sube la carne y yo sigo cobrando lo mismo',
       senal: 'La carne, el limón y la tortilla suben. El taco sigue al mismo precio porque subirlo da miedo.',
       frecuente: true,
-      matices: [{ id: 'costo', pregunta: '¿Sabe cuánto le cuesta hoy hacer un taco?', si: 'Conoce su costo por taco', no: 'El precio se puso "a ojo"' }],
+      matices: [{ id: 'costo', pregunta: '¿Sabe cuánto le cuesta hoy hacer un taco?', si: 'Conoce su costo por taco', no: 'El precio se puso a ojo' }],
       rutas: [
         { sol: 'costeo', para: 'Carne, tortilla, salsa, limón y gas: lo que cuesta de verdad un taco de pastor hoy. Con eso se decide si sube un peso o dos.', pide: { costo: false } },
         { sol: 'tablero-ventas', para: 'Qué se vende más y qué deja más: los de pastor, la gringa o las aguas. No siempre es lo mismo.' },
