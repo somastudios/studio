@@ -1135,3 +1135,41 @@ button.dk-tarjeta:active {
   color: var(--dk-ok);
   box-shadow: inset 0 1.5px 2px rgb(23 23 26 / 0.06);
 }
+
+/* La entrada de una demo: un aro de trazo que se abre y deja ver la pantalla. */
+.cd-zona {
+  position: relative;
+}
+
+.cd-zona > .dv {
+  transition:
+    opacity 0.42s,
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cd-zona.es-entrando > .dv {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.cd-entra {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition:
+    opacity 0.4s,
+    transform 0.46s cubic-bezier(0.5, 0, 0.9, 0.4);
+}
+
+.cd-entra svg {
+  width: 132px;
+  overflow: visible;
+  --tinta: var(--color-paper);
+}
+
+.cd-entra.se-va {
+  opacity: 0;
+  transform: scale(3.2);
+}

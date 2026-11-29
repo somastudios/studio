@@ -22,6 +22,9 @@ const fs = require('fs')
   const id = await p.evaluate(async (url) => {
     const { store } = await import('/src/data/store.js')
     const a = store.guardar('prospectos', { negocio: 'La Casona', nicho: 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
+    // la cita que se apartó el primer día: hoy, a las cinco
+    const hoy = new Date(); hoy.setHours(17, 0, 0, 0)
+    store.guardar('citas', { prospecto_id: a.id, tipo: 'visita2', inicio: hoy.toISOString(), minutos: 45, lugar: 'La Casona', estado: 'pendiente', por_mensaje: false })
     const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: ['dali'], estado: 'terminada' })
     store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'atencion', problema_id: 'servicio-lento', titulo: 'El servicio en mesa es lento', elegida: 'comandero', nota: 'En domingo no se dan abasto', estado: 'explorado', orden: 0 })
     store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'inventarios', problema_id: 'se-acaba-insumo', titulo: 'Se acaban ingredientes sin aviso', elegida: 'inventario-alertas', estado: 'explorado', orden: 1 })

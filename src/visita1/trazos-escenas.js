@@ -407,7 +407,20 @@ export function fichaViva(el, tl, { reduced = false } = {}) {
       return [x0, (b.top + Math.min(b.height, 30) / 2 - r.top) * k, Math.min(300, x0 + Math.max(60, ancho * k)), it.dataset.ok === '1']
     })
     vivo.arma({ alto, filas, sello: [286, Math.max(26, alto - 30)] })
+    // los renglones que resuelve una misma pieza quedan amarrados por la izquierda
+    const porSol = new Map()
+    items.forEach((it, i) => it.dataset.sol && porSol.set(it.dataset.sol, [...(porSol.get(it.dataset.sol) || []), filas[i][1]]))
+    const grupos = [...porSol.values()].filter((g) => g.length > 1)
+    der.querySelector('.ve-lazos')?.remove()
+    if (grupos.length) {
+      const z = document.createElement('div')
+      z.className = 've-vivo ve-lazos'
+      z.innerHTML = `<svg class="tv cine" viewBox="0 0 320 ${alto.toFixed(1)}" aria-hidden="true"></svg>`
+      der.appendChild(z)
+      lazos = lazosVivos(z.firstElementChild, grupos, Math.max(5, filas[0][0] - 36))
+    }
   }
+  let lazos = null
   tl.call(() => {
     medir()
     vivo.desde()
@@ -417,6 +430,7 @@ export function fichaViva(el, tl, { reduced = false } = {}) {
   items.forEach((it, i) => tl.fromTo(it, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, E + tm.filas[i] + (listas[i] ? 0.3 : 0.44)))
   const fin = E + tm.fin
   tl.to(caja, { autoAlpha: 0, duration: 0.35 }, fin)
+  tl.call(() => lazos?.desde(), null, E + tm.sello + 1.5)
   return { fin, filas: tm.filas.map((x) => E + x), sello: E + tm.sello + 1.17 }
 }
 
@@ -1313,6 +1327,121 @@ export function rondaVivo(svg, valores = []) {
       sale = REPOSO
       est[i] = { v, t: tt }
       ultima = i
+    },
+  }
+}
+
+// ── «¿Cuál le urge más?» y los lazos de la ficha ────────────────────────────────────────────
+
+/**
+ * Los problemas que marcó, colgando como hilos de una barra. Se mecen mientras nadie elige.
+ * Al elegir uno, el punto baja por él y lo tensa; los demás se enrollan arriba, guardados
+ * para después. `n` es cuántos hilos (2 a 6) y `elegido` el que ya estaba elegido, o -1.
+ * Devuelve { elige(i, t) }. viewBox="44 -22 240 232".
+ */
+export function urgeVivo(svg, n, elegido = -1) {
+  const N = Math.max(2, Math.min(6, n))
+  const X = (i) => 92 + (i * 144) / (N - 1)
+  const TOPE = 6
+  const NP = 18
+  let sel = elegido >= 0 && elegido < N ? elegido : -1
+  let antes = sel
+  let ts = -9
+  let ultimo = [X(0), TOPE - 9]
+  let sale = null
+  // lo que mide cada estado: [largo, cuánto ondea, cuánto se enrolla]
+  const estado = (i, s) => (s < 0 ? [96 + 14 * ((i * 7) % 3), 1, 0] : s === i ? [150, 0, 0] : [30, 0.4, 1])
+
+  monta(svg, {
+    dur: Infinity,
+    cartel: 2,
+    svg: () =>
+      T(P.linea(70, TOPE, 258, TOPE, 8), { cls: 'ln', amp: 0.5 }) +
+      T([P.linea(70, TOPE - 9, 70, TOPE + 9, 2), P.linea(258, TOPE - 9, 258, TOPE + 9, 2)], { cls: 'ln', amp: 0.3 }) +
+      Array.from({ length: N }, (_, i) => T(D(Array.from({ length: NP }, (_, k) => [X(i), TOPE + k * 6]), false), { cls: 'ln', amp: 0.5, n: 'h' + i }) + G('n' + i, T(P.circ(0, 0, 3.4, 8), { cls: 'ln fino tapa', amp: 0.2 }))).join('') +
+      punto(7.5),
+    paso(q, t) {
+      const k = t - ts
+      const p = suave(tramo(k, 0.18, 0.7))
+      const tiron = golpe(k, 0.55, 0.4)
+      let fin = null
+      for (let i = 0; i < N; i++) {
+        const A = estado(i, antes)
+        const B = estado(i, sel)
+        const L = mezcla(A[0], B[0], p) + (sel === i ? 7 * tiron : 0)
+        const onda = mezcla(A[1], B[1], p)
+        const rollo = mezcla(A[2], B[2], p)
+        const mece = 7 * Math.sin(t * 1.1 + i * 1.7)
+        const pts = Array.from({ length: NP }, (_, j) => {
+          const f = j / (NP - 1)
+          // colgando: se mece desde la barra; enrollado: una espiral pegada a la barra
+          const cx = X(i) + onda * f * (mece + 4 * Math.sin(f * 5 + t * 1.6 + i))
+          const cy = TOPE + L * f
+          const ang = f * 11
+          const rad = 9 * (1 - 0.55 * f)
+          return [mezcla(cx, X(i) + rad * Math.sin(ang), rollo), mezcla(cy, TOPE + 13 - rad * Math.cos(ang), rollo)]
+        })
+        forma(q('h' + i), pts)
+        agita(q('h' + i), sel === i ? 0.4 + 2 * tiron : 1)
+        q('h' + i).style.strokeWidth = sel === i ? String(mezcla(3.1, 4.4, p)) : ''
+        pon(q('n' + i), { x: pts[NP - 1][0], y: pts[NP - 1][1], o: sel === i ? 0 : 1 - rollo })
+        if (sel === i) fin = pts[NP - 1]
+      }
+      // el punto: pasea sobre la barra y, al elegir, baja por el hilo y cuelga de la punta
+      let pos
+      if (sel < 0) {
+        const i = Math.floor(t / 0.9) % N
+        pos = arco([X(i), TOPE - 9], [X((i + 1) % N), TOPE - 9], tramo((t / 0.9) % 1, 0.4, 1), 12)
+      } else if (k < 0.55 && sale) pos = arco(sale, fin, tramo(k, 0, 0.55), 26)
+      else pos = { x: fin[0], y: fin[1] + 2 * Math.sin(t * 2.4), sx: 1 + 0.3 * tiron, sy: 1 - 0.22 * tiron }
+      ultimo = [pos.x, pos.y]
+      pon(q('pt'), pos)
+    },
+  })
+  return {
+    /** Eligió el hilo `i`. */
+    elige(i, t) {
+      if (i === sel || i < 0 || i >= N) return
+      antes = sel
+      sel = i
+      sale = [...ultimo]
+      ts = t ?? ahora()
+    },
+  }
+}
+
+/**
+ * Los lazos de la ficha: cuando una misma pieza resuelve varios problemas, un trazo azul une
+ * esos renglones por la izquierda y los amarra con un nudo. `grupos` es una lista de listas de
+ * alturas (en las unidades del viewBox). Devuelve { desde(t) }.
+ */
+export function lazosVivos(svg, grupos, x = 9) {
+  let t0 = 1e9
+  monta(svg, {
+    dur: Infinity,
+    cartel: 9,
+    svg: () =>
+      grupos
+        .map((ys, g) => {
+          const a = Math.min(...ys)
+          const b = Math.max(...ys)
+          const pts = [[x + 7, a], [x, a], ...ys.slice(1, -1).flatMap((y) => [[x, y], [x + 5, y], [x, y]]), [x, b], [x + 7, b]]
+          // un nudo en cada renglón amarrado, no a media altura: ahí puede haber otro renglón
+          return T(P.poli(pts), { cls: 'ln fino ln-azul tz', amp: 0.35, n: 'lz' + g }) + G('nd' + g, ys.map((y) => `<circle class="azul" cx="${x + 7}" cy="${y}" r="2.7"/>`).join(''))
+        })
+        .join(''),
+    paso(q, t) {
+      grupos.forEach((ys, g) => {
+        const k = t - t0 - g * 0.18
+        traza(q('lz' + g), suave(tramo(k, 0, 0.55)))
+        const s = rebota(tramo(k, 0.4, 0.75))
+        pon(q('nd' + g), { ox: x, oy: (Math.min(...ys) + Math.max(...ys)) / 2, sx: s, o: s > 0 ? 1 : 0 })
+      })
+    },
+  })
+  return {
+    desde(t) {
+      t0 = t ?? ahora()
     },
   }
 }

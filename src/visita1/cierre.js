@@ -9,7 +9,7 @@ import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
 import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { fichaViva, alcanceVivo, rondaVivo, citaViva } from './trazos-escenas.js'
+import { fichaViva, alcanceVivo, urgeVivo, rondaVivo, citaViva } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
@@ -139,18 +139,22 @@ export const alcance = (E) =>
 
       el.innerHTML = `
         <div class="scene-inner vl">
-          <header class="vl-cab"><div class="vl-tv"><svg class="tv cine" viewBox="44 -22 240 232" aria-hidden="true"></svg></div>${titular(T.titulo, 'vl-h')}<p class="t-body vl-intro">${esc(T.intro)}</p><p class="t-label vl-nota">${esc(T.nota)}</p></header>
+          <header class="vl-cab"><div class="vl-tv"><svg class="tv cine vl-s-alc" viewBox="44 -22 240 232" aria-hidden="true"></svg><svg class="tv cine vl-s-urge" viewBox="44 -22 240 232" aria-hidden="true"></svg></div>${titular(T.titulo, 'vl-h')}<p class="t-body vl-intro">${esc(T.intro)}</p><p class="t-label vl-nota">${esc(T.nota)}</p></header>
           <div class="vl-cuerpo"></div>
         </div>`
       const svg = $(el, '.vl-tv svg')
       const vivo = alcanceVivo(svg, Math.max(0, cual()))
       svg._vivo = vivo
+      // mientras elige cuál le urge, el dibujo son sus problemas colgando como hilos
+      const hilos = PASOS.includes('urge') ? urgeVivo($(el, '.vl-s-urge'), marcados.length, marcados.findIndex((p) => p.id === E.datos.urgente)) : null
+      if (hilos) $(el, '.vl-s-urge')._vivo = hilos
       const ancla = () => $(el, '.vl-nivel[aria-checked="true"] .vl-a') || $(el, '.vl-pa') || $(el, '.period')
       const posar = () => !deck.busy && dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
       function pinta(animar = true) {
         const z = $(el, '.vl-cuerpo')
         z.innerHTML = cuerpo()
         z.dataset.paso = PASOS[paso]
+        $(el, '.vl-tv').dataset.ve = PASOS[paso] === 'urge' ? 'urge' : 'alc'
         if (animar) gsap.fromTo(z.children, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.07 })
         posar()
       }
@@ -167,8 +171,10 @@ export const alcance = (E) =>
         E.datos.urgente = b.dataset.urge
         E.guardaDatos()
         $$(el, '[data-urge]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+        hilos?.elige($$(el, '[data-urge]').indexOf(b))
         dot.pulse(1.2)
-        luego()
+        // se queda un momento para ver el hilo tensarse antes de la siguiente pregunta
+        setTimeout(() => irPaso(paso + 1), 1100)
       })
       const elige = (b, sigue = true) => {
         E.ponProspecto({ alcance: b.dataset.alcance })
@@ -214,7 +220,8 @@ export const expediente = (E) =>
       const mencionados = H.filter((h) => h.estado === 'mencionado')
       const pr = E.prospecto
       const forma = V1.alcance.formas.find((f) => f.id === pr.modalidad_interes)?.t
-      const pie = [V1.alcance.niveles.find((n) => n.id === pr.alcance)?.t, forma].filter(Boolean)
+      const nivel = V1.alcance.niveles.find((n) => n.id === pr.alcance)
+      const pie = [nivel?.pie || nivel?.t, forma].filter(Boolean)
       const sugerida = (h) => SOL[(h.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol]
       el.innerHTML = `
         <div class="scene-inner ve">
@@ -231,7 +238,7 @@ export const expediente = (E) =>
                 vistos
                   .map((h, i) => {
                     const s = SOL[h.elegida]
-                    return `<li class="ve-item" data-ok="${s ? 1 : 0}"><span class="t-label ve-n">${pad(i + 1)}</span>
+                    return `<li class="ve-item" data-ok="${s ? 1 : 0}" data-sol="${s ? esc(s.id) : ''}"><span class="t-label ve-n">${pad(i + 1)}</span>
                       <div><p class="ve-t">${esc(h.titulo)}${h.problema_id === E.datos.urgente ? `<span class="t-label ve-urge">${esc(T.urge)}</span>` : ''}</p>
                         <p class="ve-r">${s ? esc(s.nombre) : h.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
                         ${h.etiquetas?.length ? `<p class="t-label ve-e">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}

@@ -2814,3 +2814,33 @@ textarea.v-in {
     margin-bottom: calc(var(--u) * 1.6);
   }
 }
+
+/* «¿Cuál le urge más?»: mientras elige, el dibujo son sus problemas colgando. */
+.vl-tv[data-ve='urge'] .vl-s-alc,
+.vl-tv:not([data-ve='urge']) .vl-s-urge {
+  display: none;
+}
+
+/* Los lazos de la ficha se quedan: no se van con la madeja. */
+.ve-lazos {
+  pointer-events: none;
+}
+
+/* Segunda visita: la cita del primer día regresa, ya sellada. */
+.wr-cita {
+  width: calc(var(--u) * 17);
+  margin-top: calc(var(--u) * 1.4);
+  pointer-events: none;
+}
+
+.wr-cita svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .wr-cita {
+    display: none;
+  }
+}

@@ -4,6 +4,7 @@ import { toast } from './kit.js'
 import { vocab } from '../content/base.js'
 import { abrirCapa } from '../app/capas.js'
 import { esc } from '../app/util.js'
+import Trazo from '../core/trazo-vivo.js'
 
 // Anfitrión de demos: dibuja el dispositivo (teléfono, tableta o escritorio), escala la pantalla
 // para que quepa y monta el módulo. Se usa en la capa de demo de las visitas, en la galería
@@ -112,6 +113,36 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
   }
 }
 
+/** La entrada de una demo: el punto dibuja un aro, el aro se abre y por ahí aparece la pantalla. */
+function entrada(zona) {
+  if (reducido || !zona) return
+  const { P, T, monta, punto, pon, traza, tramo, suave, golpe } = Trazo
+  const o = document.createElement('div')
+  o.className = 'cd-entra'
+  o.innerHTML = '<svg class="tv cine" viewBox="0 0 120 120" aria-hidden="true"></svg>'
+  zona.classList.add('es-entrando')
+  zona.appendChild(o)
+  const t0 = performance.now() / 1000
+  monta(o.firstElementChild, {
+    dur: Infinity,
+    cartel: 1,
+    svg: () => T(P.circ(60, 60, 34, 16), { cls: 'ln tz', amp: 0.7, n: 'aro' }) + punto(7),
+    paso(q, t) {
+      const k = t - t0
+      const p = suave(tramo(k, 0.04, 0.46))
+      traza(q('aro'), p)
+      const a = (-90 + 360 * p) * (Math.PI / 180)
+      const g = golpe(k, 0.46, 0.22)
+      pon(q('pt'), { x: 60 + 34 * Math.cos(a), y: 60 + 34 * Math.sin(a), sx: 1 + 0.35 * g })
+    },
+  })
+  setTimeout(() => {
+    o.classList.add('se-va')
+    zona.classList.remove('es-entrando')
+  }, 520)
+  setTimeout(() => o.remove(), 980)
+}
+
 export const tituloDemo = (modulo, vista) => MODS[modulo]?.vistas?.[vista]?.titulo || ''
 
 /**
@@ -135,6 +166,7 @@ export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie
     },
   })
   demo = montarDemo(capa.el.querySelector('.cd-zona'), { modulo, vista, negocio, nicho })
+  entrada(capa.el.querySelector('.cd-zona'))
   capa.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cerrar-demo]')
     if (b) capa.cerrar(b.dataset.cerrarDemo || undefined)

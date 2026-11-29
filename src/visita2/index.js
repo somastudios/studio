@@ -17,7 +17,7 @@ import { portada } from '../visita1/apertura.js'
 import { despedida } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
-import { fichaViva, precioVivo, pagoVivo, decisionVivo } from '../visita1/trazos-escenas.js'
+import { fichaViva, precioVivo, pagoVivo, decisionVivo, citaViva } from '../visita1/trazos-escenas.js'
 
 // La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio.
 
@@ -61,9 +61,11 @@ export function vistaVisita2({ id }) {
     title: V2.recap.nav,
     pinta(el, { reduced }) {
       const T = V2.recap
+      // la cita que se apartó el primer día: hoy se cumple
+      const hoyCita = store.lista('citas', (c) => c.prospecto_id === prospecto.id && c.tipo === 'visita2' && c.inicio && c.estado !== 'cancelada').sort((a, b) => (b.creado > a.creado ? 1 : -1))[0] || null
       el.innerHTML = `
         <div class="scene-inner ve">
-          <header class="ve-cab">${titular(T.titulo, 've-h wr-h')}<p class="t-body wr-intro">${primera?.inicio ? tx(T.intro, { fecha: fecha(primera.inicio, 'larga') }) : esc(T.sinFecha)}</p></header>
+          <header class="ve-cab">${titular(T.titulo, 've-h wr-h')}<p class="t-body wr-intro">${primera?.inicio ? tx(T.intro, { fecha: fecha(primera.inicio, 'larga') }) : esc(T.sinFecha)}</p>${hoyCita ? '<div class="wr-cita"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>' : ''}</header>
           <div class="ve-der">
           <article class="ve-ficha" data-rueda>
             <div class="ve-fcab"><span class="t-display ve-negocio">${esc(E.negocio)}</span><span class="t-label">${esc(prospecto.nicho_otro || nicho.nombre)}</span></div>
@@ -72,7 +74,7 @@ export function vistaVisita2({ id }) {
                 hallazgos
                   .map((h, i) => {
                     const s = SOL[h.elegida]
-                    return `<li class="ve-item" data-ok="${s ? 1 : 0}"><span class="t-label ve-n">${pad(i + 1)}</span><div><p class="ve-t">${esc(h.titulo)}</p><p class="ve-r">${esc(T.resuelve)}: ${s ? esc(s.nombre) : esc(T.medida)}</p>${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}</div></li>`
+                    return `<li class="ve-item" data-ok="${s ? 1 : 0}" data-sol="${s ? esc(s.id) : ''}"><span class="t-label ve-n">${pad(i + 1)}</span><div><p class="ve-t">${esc(h.titulo)}</p><p class="ve-r">${esc(T.resuelve)}: ${s ? esc(s.nombre) : esc(T.medida)}</p>${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}</div></li>`
                   })
                   .join('') || `<li class="ve-item"><span></span><p class="t-body">${esc(T.vacio)}</p></li>`
               }
@@ -84,6 +86,15 @@ export function vistaVisita2({ id }) {
       const tl = linea()
       rise(tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
       fade(tl, $(el, '.wr-intro'), 0.4)
+      if (hoyCita) {
+        // regresa con todo lo que se llenó aquel día, y al entrar se vuelve a sellar
+        const d = new Date(hoyCita.inicio)
+        const sv = $(el, '.wr-cita svg')
+        const cita = citaViva(sv, { dia: d.getDate(), hora: d.getHours(), nombre: (prospecto.contacto || '').trim().length, puesto: (prospecto.puesto || '').trim().length, tel: String(prospecto.telefono || '').replace(/\D/g, '').length })
+        sv._vivo = cita
+        tl.fromTo($(el, '.wr-cita'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 0.5)
+        tl.call(() => cita.listo(), null, 1.3)
+      }
 if (!fichaViva(el, tl, { reduced })) {
         tl.fromTo($(el, '.ve-ficha'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.2)
         tl.fromTo($$(el, '.ve-item'), { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'expo.out', stagger: 0.16 }, 0.5)

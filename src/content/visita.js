@@ -78,8 +78,8 @@ export const V1 = {
     // El id es el nivel con el que se cotiza por dentro; el cliente solo lee `t` y `d`.
     // La sugerencia es siempre empezar por uno, marque los que marque: contar no cuesta.
     niveles: [
-      { id: 'Essential', t: 'Solo ese', d: 'El que más le urge, resuelto.', dUrge: '«{problema}», resuelto.' },
-      { id: 'Advanced', t: 'Lo que marcó hoy', d: 'Todo lo que nos contó, conectado entre sí.' },
+      { id: 'Essential', t: 'Solo ese', d: 'El que más le urge, resuelto.', dUrge: '«{problema}», resuelto.', pie: 'Empezamos por uno' },
+      { id: 'Advanced', t: 'Lo que marcó hoy', d: 'Todo lo que nos contó, conectado entre sí.', pie: 'Empezamos por lo que marcó hoy' },
       { id: 'Enterprise', t: 'Toda la operación', d: 'Su negocio completo en un solo sistema, a la medida.' },
     ],
     sugerido: 'Sugerido',
