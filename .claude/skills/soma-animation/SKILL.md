@@ -122,7 +122,8 @@ Esto no es teoría, es lo que Alex dijo al ver cada animación. Antes de planear
 | Un objeto solo que se mueve (una etiqueta, un reloj, un globo) | «Hay que pulirlas» | Se lee como icono. Se arregló poniendo al lado a la persona que reacciona al objeto |
 | Las dos visitas completas, hechas en una tarde (28 nov): un dibujo por lámina, casi todos de un solo encuadre | «La idea ya la tienes», pero «hay partes donde nomás se ve el gerente y no te demuestra nada» | Un busto que parpadea no cuenta nada. Pidió objetos, morphing y escenas distintas, y que se construyera como su galería |
 | La libreta de «Antes de cerrar»: una mano con lápiz anota cada respuesta del formulario | «Me encantó el concepto», «está muy bueno» | El dibujo cambia cada vez que él contesta: lo que hace tiene consecuencia a la vista. Lo único raro era la mano (un puño de frente pegado a un lápiz); se rehízo como `manoLapiz` |
-| El resto de la segunda vuelta (28 nov): la madeja, «Primero el problema» en tres planos, el local que se construye | «Les hace falta una pasada grave» | Pendiente: Alex va a decir cuáles y qué |
+| El resto de la segunda vuelta (28 nov): la madeja, «Primero el problema» en tres planos, el local que se construye | «Les hace falta una pasada grave», pero le gustaron los zooms de «Primero el problema», que el punto se asuste y el «?» de la madeja, y el reposo de la mano | Lo que gustó tiene en común que algo reacciona. Lo que no, era genérico (un local cualquiera) o chico |
+| Tercera vuelta (28 y 29 nov): etiqueta que se parte de verdad, Alex en «Usted marca el ritmo» y «Puede decir que no», el local del giro con monedas, el hilo que viaja por el pie, los cinco pasos con historia, la cita que se llena | Sin veredicto todavía | Se hizo con lo que pidió lámina por lámina. Cuando lo vea, su opinión va aquí y lo aprobado entra a la galería |
 
 De ahí salen siete reglas. Van en orden de importancia:
 
@@ -264,6 +265,55 @@ return { pon(i, v, t) { est[i] = { v, t }; ultima = i } }
 - **Cambiar de respuesta** vuelve a escribir el renglón: es otro `pon` con otro valor.
 - Con movimiento reducido la marca aparece ya hecha: se manda `t = -9`.
 - Está completa en `galeria.html`, sección «Responden».
+
+Cuando el formulario no es una lista sino **datos distintos** (día, hora, nombre, teléfono), cada dato tiene su propia pieza y todas viven en el mismo cuadro. Así está hecha «la cita» (`citaViva` en el repositorio de Soma):
+
+| Dato | Pieza | Qué se queda |
+|---|---|---|
+| Día | Un calendario de taco: el punto le pega a la esquina de la hoja, la hoja cuelga y cae girando | El número, escrito a mano |
+| Hora | Un reloj con el punto de eje: las manecillas giran hasta la hora y se pasan tantito | La hora, y un sol o una luna |
+| Nombre | La mano con lápiz lo escribe en una tarjeta | Un renglón tan largo como el nombre |
+| Teléfono | Diez puntos que se llenan uno por uno; al completarse el teléfono vibra | Los diez puntos llenos |
+| Sí o no | Una silla: se palomea, o cae una segunda al lado | Una o dos sillas |
+| Listo | Sello, rayos y tres saltos en eco | El punto de broche |
+
+Lo que hay que cuidar cuando son varias piezas:
+
+- **La cámara va a la pieza que cambia y regresa.** Cuatro piezas en un cuadro se ven chicas; con el acercamiento (1.4) cada dato llena la pantalla mientras ocurre. La cámara se calcula, no se acumula: guarda desde dónde venía y hacia dónde va, con su hora, para que dos datos seguidos no la hagan brincar.
+- **Todo lo que viaja guarda de dónde salió.** La mano, la cámara y las manecillas tienen cada una su `{ de, a, t }`. Al llegar un dato se pregunta primero dónde están en ese instante (con la misma función que las pinta) y de ahí salen. Así nada se teletransporta aunque se teclee rápido.
+- **Lo que crece con el tecleo es una fracción**, no una animación por letra: `traza(renglon, letras / 14)` y la punta del lápiz va en `sobre(puntos, fraccion)`. Borrar la encoge sola.
+- **El punto cambia de oficio según el estado**: brinca en la hoja mientras no hay día, es el eje del reloj cuando lo hay, es el tercer puntito de «escribiendo…» si se acuerda por mensaje, y queda de broche al final. Un solo `modo()` decide dónde vive; al cambiar de modo viaja con un arco.
+- **Los números se escriben**: cada cifra es una línea de puntos en una caja de 10 × 16 y entra con `traza`. Un punto repetido es una esquina.
+- **Un estado alterno es un morph de la pieza**, no otra pieza: el calendario se vuelve globo de chat con `mezclaPts` (las dos formas remuestreadas al mismo número de puntos).
+
+### Que algo se rompa de verdad
+
+Una raya encima de un dibujo no lo rompe. Para que se parta:
+
+- **Dos copias del mismo dibujo, cada una con su recorte** (`<clipPath>`): una enseña lo de arriba del corte y la otra lo de abajo. Mientras están juntas se ven como una sola. El corte es un zigzag, no una recta.
+- **Un instante congelado** al pegar (0.1 s en que nada se mueve) y después cada mitad hace lo suyo: la de abajo resbala por el corte y cae girando, la de arriba se columpia por el golpe.
+- Pedacitos que vuelan, la cámara se sacude, y **lo que queda cuenta algo** (la mitad que cuelga se voltea: en blanco).
+- Las sombras también se parten: una sombra entera antes del corte y una por mitad después, o se ve el truco.
+
+### El dibujo del cliente, no uno genérico
+
+«Un local» no le dice nada a nadie. El mismo corto cambia de fachada según el giro de quien lo mira (fonda, tienda, barbería, consultorio, hotel): una tabla de piezas por familia y una función que arma el local con ellas. Lo que se fuga es **dinero** (monedas que ruedan a la coladera), no gotas: se entiende sin leer.
+
+### Un acompañante que viaja entre láminas
+
+Lo que une varias láminas puede quedarse a la vista: la madeja de problemas se encoge y vive en el pie de la presentación mientras dura el diagnóstico. Se monta una sola vez, fuera de las láminas, y se le avisa de lo que pasa (`jalon()`, `latigazo()`, `actualiza()`).
+
+- Vive donde no estorba y **cuenta algo que cambia**: cuántos problemas van y cuántos ya tienen solución.
+- Si el contenedor se pinta por diferencia con el fondo (`mix-blend-mode: difference`), los colores salen invertidos: la línea va en blanco y el color de acento se elige por tema para que al mezclarse dé el que quieres.
+- Se esconde en las láminas donde la pieza grande vuelve a ser protagonista.
+
+### Dos colores, cada uno con un solo sentido
+
+Azul es Soma: el punto y lo que resuelve. Rojo es el problema: la grieta, el hilo que se examina, el «!». Nunca al revés y nunca de adorno. Un tinte suave (`.tinte`) da color a toldos y ventanas sin competir con ninguno de los dos.
+
+### La hoja general
+
+Antes de entregar varias láminas se corre una hoja que las recorre todas, paso por paso, en siete tamaños de pantalla, y mide si algo se sale de la lámina, si tapa el pie o si hay desplazamiento lateral. Lo que falla sale en rojo. En el repositorio de Soma es `node scripts/hoja.cjs <puerto> <carpeta> [1|2] [tamaños]`. Un dibujo más grande casi siempre empuja algo: se corre después de cada cambio de tamaño.
 
 ### Una figura por paso
 
@@ -436,7 +486,7 @@ El script también avisa de errores y de desplazamiento lateral. Al entregar di 
 | Se ve bien hecha y no dice nada | No hay nadie a quien le pase algo. Vuelve a «Lo que ya se probó» |
 | Todo se ve gris en oscuro | Se escribió un color fijo en vez de una variable |
 
-Y tres cosas del motor: `forma` necesita siempre el mismo número de puntos que la forma original; el costo con todo en pantalla debe quedar bajo 4 ms por cuadro (lo que no está a la vista no se calcula); con `prefers-reduced-motion` se muestra el `cartel` y nada se mueve, así que elige un `cartel` donde la historia ya se entienda.
+Y tres cosas del motor: `forma` acepta cualquier número de puntos (vuelve a calcular los nudos), pero dos formas que se mezclan con `mezclaPts` necesitan el mismo número; el costo con todo en pantalla debe quedar bajo 4 ms por cuadro (lo que no está a la vista no se calcula); con `prefers-reduced-motion` se muestra el `cartel` y nada se mueve, así que elige un `cartel` donde la historia ya se entienda.
 
 ## 9. Antes de entregar
 
@@ -449,10 +499,11 @@ Y tres cosas del motor: `forma` necesita siempre el mismo número de puntos que 
 - [ ] El final coincide con el texto que acompaña.
 - [ ] Todo lo que se mueve toma vuelo y se pasa al llegar; lo que brinca se aplasta y se estira.
 - [ ] Si hay manos, tienen dedos. Si hay una persona, actúa por partes y parpadea.
-- [ ] Hay un solo acento de color.
+- [ ] Azul solo para Soma y rojo solo para el problema.
+- [ ] Si son varias láminas, la hoja general sale sin fallas.
 - [ ] Lo vi en tiras de fotos, plano por plano, en claro y en oscuro, sin errores.
 - [ ] Tiene `cartel`, y a 390 px de ancho no empuja la página hacia los lados.
 
 ## 10. En el repositorio de Soma (studio)
 
-La galería vive también en `docs/soma-animation.html` (es la que está publicada) y hay que mantener las dos copias iguales. El motor está en `src/core/trazo.js` (copia exacta de `trazo.js`, se importa con `src/core/trazo-vivo.js`) y el reparto en `src/visita1/reparto-trazo.js` (de ahí sale `reparto.js`). Dentro de la app las clases del dibujo van bajo `svg.tv`. Las láminas de las dos visitas están en `src/visita1/trazos-escenas.js` (la madeja, «Primero el problema» en tres planos, la libreta, el local que se construye; `fichaViva` mide la ficha real) (se revisan con `node scripts/escena.cjs <puerto> <carpeta> <escena>`). Ya lo usan la portada de la visita (`src/visita1/cortos-giro.js`, la plantilla `corto(persona, cosa)` con seis familias; se revisan con `node scripts/cortos.cjs`) y «Antes de empezar» (`src/visita1/trazos.js`, el dueño que reacciona a cada compromiso; se revisa con `node scripts/acuerdo.cjs`). Las películas de pixel art, las viñetas de cada sección y el boil de tres dibujos del CRM son otra cosa: skill `animacion-soma`.
+La galería vive también en `docs/soma-animation.html` (es la que está publicada) y hay que mantener las dos copias iguales. El motor está en `src/core/trazo.js` (copia exacta de `trazo.js`, se importa con `src/core/trazo-vivo.js`) y el reparto en `src/visita1/reparto-trazo.js` (de ahí sale `reparto.js`). Dentro de la app las clases del dibujo van bajo `svg.tv`. Las láminas de las dos visitas están en `src/visita1/trazos-escenas.js` (la madeja, «Primero el problema» en tres planos con el local del giro, la libreta, la cita, los cinco pasos, el local que se construye; `fichaViva` mide la ficha real), los tres compromisos en `src/visita1/trazos.js` y el acompañante del pie en `src/visita1/hilo.js` (se revisan con `node scripts/escena.cjs <puerto> <carpeta> <escena>`). Ya lo usan la portada de la visita (`src/visita1/cortos-giro.js`, la plantilla `corto(persona, cosa)` con seis familias; se revisan con `node scripts/cortos.cjs`) y «Antes de empezar» (`src/visita1/trazos.js`, el dueño que reacciona a cada compromiso; se revisa con `node scripts/acuerdo.cjs`). Las películas de pixel art, las viñetas de cada sección y el boil de tres dibujos del CRM son otra cosa: skill `animacion-soma`.
