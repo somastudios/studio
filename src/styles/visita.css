@@ -2616,3 +2616,201 @@ textarea.v-in {
   margin-top: 0.7em;
   color: var(--color-blue);
 }
+
+/* ───────────────────────── Diagnóstico, una cosa a la vez ─────────────────────────
+   A la izquierda el problema; a la derecha solo lo que toca contestar. */
+.vd-pa {
+  display: inline-block;
+  width: calc(var(--u) * 1.5);
+  aspect-ratio: 1;
+  margin-right: calc(var(--u) * 0.9);
+  vertical-align: middle;
+}
+
+.vd-panel {
+  padding-top: 0;
+}
+
+.vd-pq {
+  justify-content: center;
+}
+
+.vd-pregunta {
+  margin-top: calc(var(--u) * 1.6);
+  max-width: calc(var(--u) * 44);
+  font-size: calc(var(--u) * 4);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.vd-sn {
+  display: flex;
+  gap: calc(var(--u) * 1.2);
+  margin-top: calc(var(--u) * 3.4);
+}
+
+.vd-v--g {
+  min-width: calc(var(--u) * 13);
+  justify-content: space-between;
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 2.2);
+  border-radius: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 2.2);
+  font-weight: 600;
+}
+
+.vd-salta {
+  align-self: flex-start;
+  margin-top: calc(var(--u) * 3);
+  color: var(--fg-3);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.vd-dichas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--u) * 0.7);
+  margin-top: calc(var(--u) * 2.2);
+}
+
+.vd-dichas .vd-k {
+  width: 100%;
+}
+
+.vd-dicha {
+  font-size: var(--fs-small);
+}
+
+.vd-ya {
+  margin-top: calc(var(--u) * 1.2);
+  max-width: calc(var(--u) * 46);
+  color: var(--color-blue);
+  font-weight: 500;
+}
+
+.vd-panel.es-lista > .vd-k,
+.vd-panel.es-ya > .vd-k {
+  color: var(--color-blue);
+}
+
+.vd-cambia {
+  align-self: center;
+  color: var(--fg-3);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.vd-v--pri {
+  border-color: #4f8dff;
+  background: linear-gradient(180deg, #4f8dff, #216fff);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 3px 0 #1848b4,
+    0 10px 15px -6px rgb(33 111 255 / 0.55);
+}
+
+.vd-voto {
+  align-items: center;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .vd-pregunta {
+    font-size: calc(var(--u) * 5.6);
+  }
+
+  .vd-v--g {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .vd-acc {
+    flex-wrap: wrap;
+  }
+}
+
+/* ───────────────────────── «¿Por dónde empezamos?», una pregunta a la vez ───────────────────────── */
+.vl-pa {
+  display: inline-block;
+  width: calc(var(--u) * 1.5);
+  aspect-ratio: 1;
+  margin-right: calc(var(--u) * 0.9);
+  vertical-align: middle;
+}
+
+.vl-cuerpo > .vl-k {
+  margin-bottom: calc(var(--u) * 2.4);
+  color: var(--fg);
+}
+
+.vl-urge {
+  display: grid;
+  gap: calc(var(--u) * 1);
+  max-width: calc(var(--u) * 46);
+}
+
+.vl-u .vl-ft {
+  font-size: max(16px, calc(var(--u) * 1.9));
+}
+
+.vl-cuerpo .vl-suyo {
+  margin-top: calc(var(--u) * 2);
+}
+
+.vl-cuerpo .vl-suyo + .vl-suyo {
+  margin-top: calc(var(--u) * 0.6);
+}
+
+.vl-cuerpo[data-paso='como'] .vl-formas {
+  margin-top: 0;
+}
+
+.ve-urge {
+  display: inline-block;
+  margin-left: 0.9em;
+  padding: 0.3em 0.7em;
+  border-radius: 999px;
+  background: var(--color-blue);
+  color: #fff;
+  font-size: calc(var(--u) * 0.78);
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ve-con {
+  color: var(--fg-2);
+}
+
+.vr-con {
+  margin-top: 0.7em;
+  color: var(--color-blue);
+}
+
+.vr-con:empty {
+  display: none;
+}
+
+.vs-sincosto {
+  margin-top: calc(var(--u) * 0.9);
+  max-width: calc(var(--u) * 30);
+  font-size: var(--fs-small);
+  color: var(--fg-3);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .vd-pregunta {
+    font-size: calc(var(--u) * 4.2);
+  }
+
+  .vd-sn {
+    margin-top: calc(var(--u) * 2);
+  }
+
+  .vl-cuerpo > .vl-k {
+    margin-bottom: calc(var(--u) * 1.6);
+  }
+}

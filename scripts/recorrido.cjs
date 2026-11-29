@@ -52,18 +52,28 @@ const fs = require('fs')
   await foto('suele-marcado', 900)
   await sigue()
   await foto('diagnostico', 3000)
+  // una pregunta a la vez: se contestan todas y entra la propuesta
+  const contesta = async (v) => {
+    for (let k = 0; k < 4 && (await p.locator('.vd-pregunta').count()); k++) await toca(`[data-m][data-v="${v}"]`, 0)
+  }
   await toca('[data-m][data-v="0"]', 0)
   await foto('diagnostico-matiz', 1600)
+  await contesta(1)
+  await foto('diagnostico-propuesta', 1400)
   await toca('[data-demo]')
   await foto('demo', 1600)
   await toca('[data-cerrar-demo="interesa"]')
   await foto('diagnostico-interesa', 1200)
-  await sigue()
+  await toca('[data-sigue]')
   await p.waitForTimeout(900)
-  for (let k = 0; k < 4; k++) await toca('[data-voto="no"]')
+  await contesta(1)
+  // pide otra opción hasta que no queda ninguna: sale «A la medida»
+  for (let k = 0; k < 5 && (await p.locator('[data-voto="no"]').count()); k++) await toca('[data-voto="no"]')
   await foto('diagnostico-medida', 1200)
-  await sigue(); await p.waitForTimeout(900)
-  await sigue()
+  for (let k = 0; k < 8 && !(await p.locator('.vr-item').count()); k++) {
+    await sigue()
+    await p.waitForTimeout(900)
+  }
   await foto('ronda', 2800)
   await toca('.vr-item [data-v="1"]', 0)
   await sigue()
@@ -78,7 +88,11 @@ const fs = require('fs')
     await sigue()
   }
   await foto('alcance', 2800)
-  await toca('[data-alcance]', 1); await toca('[data-presupuesto]', 1); await toca('[data-forma="mensual"]')
+  // una pregunta a la vez: cuál urge, cuánto de entrada y cómo tenerlo
+  if (await p.locator('[data-urge]').count()) { await toca('[data-urge]', 0); await p.waitForTimeout(900) }
+  await foto('alcance-donde', 600)
+  await toca('[data-alcance]', 0); await p.waitForTimeout(900)
+  await toca('[data-forma="mensual"]')
   await foto('alcance-elegido', 900)
   await sigue()
   await foto('expediente', 3400)

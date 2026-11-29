@@ -46,7 +46,9 @@ export function montarHilo(E) {
   let tv = -9
 
   const pinta = () => {
-    rotulo.textContent = total ? `${res} de ${total} con solución` : ''
+    const piezas = E.piezas?.() || 0
+    // cuando una misma pieza resuelve varios problemas, se dice: contar más no es comprar más
+    rotulo.textContent = !total ? '' : piezas > 0 && piezas < res ? `${res} de ${total} con solución, con ${piezas} ${piezas === 1 ? 'pieza' : 'piezas'}` : `${res} de ${total} con solución`
     caja.classList.toggle('es-vacio', !total)
   }
   pinta()
@@ -56,7 +58,7 @@ export function montarHilo(E) {
     cartel: 1,
     svg: () =>
       T(D(madeja(C[0], C[1], 12, 1, 0, 70)), { cls: 'ln fino', n: 'lio' }) +
-      T(D(madeja(C[0], C[1], 12, 1, 0, 70)), { cls: 'ln fino ln-rojo tz', n: 'rojo' }) +
+      T(D(madeja(C[0], C[1], 12, 1, 0, 70)), { cls: 'ln fino tz', n: 'rojo' }) +
       Array.from({ length: PILA }, (_, i) => T(D(tramito(56, 96 - (i % 3) * 8, 8 + i * 5.6), false), { cls: 'ln fino tz', amp: 0.3, n: 'r' + i })).join('') +
       T(D(tramito(40, 60, 22, 8), false), { cls: 'ln fino', amp: 0.6, n: 'vuela' }),
     paso(q, t) {

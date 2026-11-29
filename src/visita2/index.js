@@ -208,14 +208,17 @@ if (!fichaViva(el, tl, { reduced })) {
       const T = V2.pago
       const b = store.ajuste('banco') || {}
       const datos = [b.banco, b.titular, b.clabe && `CLABE ${b.clabe}`, b.cuenta].filter(Boolean)
+      // sin Stripe conectado no se promete un enlace de pago que no se puede crear
+      const conTarjeta = !!store.ajuste('stripe')?.conectado
       const fila = (n, x, extra = '') => `<li class="wg-item"><span class="wg-n"><svg class="tv cine wg-ico" viewBox="0 0 64 48" aria-hidden="true"></svg><span class="t-label">${n}</span></span><div><p class="t-display wg-t">${esc(x.t)}</p><p class="t-body wg-d">${esc(x.d)}</p>${extra}</div></li>`
       el.innerHTML = `
         <div class="scene-inner wg">
           <header>${titular(T.titulo, 'wg-h')}<p class="t-body wg-intro">${esc(T.intro)}</p></header>
           <ol class="wg-lista">
-            ${fila('01', T.tarjeta)}
-            ${fila('02', T.transferencia, `<p class="wg-banco selectable">${datos.length ? datos.map(esc).join(' · ') : esc(T.sinBanco)}</p>`)}
-            ${fila('03', T.efectivo)}
+            ${[conTarjeta && ((n) => fila(n, T.tarjeta)), (n) => fila(n, T.transferencia, `<p class="wg-banco selectable">${datos.length ? datos.map(esc).join(' · ') : esc(T.sinBanco)}</p>`), (n) => fila(n, T.efectivo)]
+              .filter(Boolean)
+              .map((f, i) => f(pad(i + 1)))
+              .join('')}
           </ol>
         </div>`
       pagoVivo($$(el, '.wg-ico'))

@@ -50,8 +50,13 @@ const { chromium } = require('playwright')
     await p.waitForTimeout(250)
     await p.keyboard.press('ArrowRight')
     await p.waitForTimeout(1900)
-    const rutas = await p.locator('.vd-tab').count()
-    if (rutas !== 4) errores.push(`${donde}: el diagnóstico muestra ${rutas} rutas`)
+    // una cosa a la vez: primero la pregunta (si el problema tiene) y luego una sola propuesta
+    const paneles = await p.locator('.vd-panel').count()
+    if (paneles !== 1) errores.push(`${donde}: el diagnóstico muestra ${paneles} paneles`)
+    if (await p.locator('.vd-pregunta').count()) {
+      await p.locator('[data-salta]').click()
+      await p.waitForTimeout(700)
+    }
     const pasos = await p.locator('.fl-paso').count()
     if (pasos !== 3) errores.push(`${donde}: el flujo tiene ${pasos} pasos`)
   }

@@ -114,9 +114,9 @@ export const C = {
     steps: [
       { name: 'Diagnóstico', text: 'Escuchamos cómo trabaja su negocio, una pregunta a la vez, y separamos el síntoma de su causa.' },
       { name: 'Soluciones', text: 'Para cada causa existen varias rutas. Elegimos la que respeta la forma en que usted quiere operar.' },
-      { name: 'Demostración', text: 'Le mostramos la solución funcionando con datos de ejemplo, antes de que tome cualquier decisión.' },
+      { name: 'Demostración', text: 'La verá funcionando y podrá probarla unos días sin costo, antes de decidir.' },
       { name: 'Plano', text: 'Dejamos por escrito el alcance: módulos, integraciones, prioridades e indicadores de éxito.' },
-      { name: 'Implementación', text: 'Construimos, ponemos en marcha y medimos si el problema realmente quedó resuelto.' },
+      { name: 'Implementación', text: 'Construimos, capacitamos a su equipo y lo acompañamos las primeras semanas.' },
     ],
   },
 

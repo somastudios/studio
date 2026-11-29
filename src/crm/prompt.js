@@ -31,6 +31,9 @@ export function promptDe({ p, hallazgos, propuesta, visitas }) {
   const forma = V1.alcance.formas.find((f) => f.id === p.modalidad_interes)?.t
   const decisor = decisorDe(p, visitas)
   const correccion = visitas.map((x) => x.datos?.correccion).find(Boolean)
+  // lo que el cliente dijo que le urge más: por ahí arranca la demostración
+  const urgeId = visitas.map((x) => x.datos?.urgente).find(Boolean)
+  const urge = hallazgos.find((h) => h.problema_id === urgeId)?.titulo || null
   const notas = [p.notas, ...visitas.map((x) => x.notas)].filter(Boolean)
 
   const faltan = []
@@ -67,6 +70,7 @@ export function promptDe({ p, hallazgos, propuesta, visitas }) {
       linea('Con quién tratamos', [p.contacto, p.puesto].filter(Boolean).join(', ')),
       decisor ? linea('Quién decide', decisor.decide ? 'la misma persona' : `${decisor.nombre || 'otra persona'}, que no estuvo en la primera visita`) : '',
       linea('Por dónde empezar', p.alcance ? `${V1.alcance.niveles.find((n) => n.id === p.alcance)?.t || p.alcance} (nivel ${p.alcance})` : null),
+      linea('Lo que más le urge', urge),
       linea('Presupuesto que mencionó', p.presupuesto),
       linea('Forma de pago que prefiere', forma),
       linea('Cómo le dice a las cosas', `a sus clientes «${v.clientes}», a su personal «${v.personal}», a lo que vende «${v.productos}»`),

@@ -76,8 +76,8 @@ export default {
       senal: 'En horas pico los meseros no se dan abasto y las mesas esperan.',
       frecuente: true,
       matices: [
-        { id: 'solo', pregunta: '¿Sus comensales pedirían por su cuenta desde el teléfono?', si: 'Autoservicio bienvenido', no: 'Prefieren que los atiendan' },
-        { id: 'trato', pregunta: '¿La atención del mesero es parte de lo que usted vende?', si: 'El trato personal se conserva', no: 'La rapidez va primero' },
+        { id: 'solo', pregunta: '¿Sus comensales pedirían desde su propio teléfono?', si: 'Pedirían desde su teléfono', no: 'Prefieren que los atiendan' },
+        { id: 'trato', pregunta: '¿Quiere que el mesero siga tomando la orden?', si: 'El mesero sigue tomando la orden', no: 'La rapidez va primero' },
       ],
       rutas: [
         { sol: 'pedidos-qr', para: 'La mesa ordena en cuanto se sienta. El mesero deja de tomar órdenes y se dedica a atender.', pide: { solo: true } },
@@ -92,7 +92,7 @@ export default {
       titulo: 'La cuenta tarda en llegar',
       senal: 'El comensal ya terminó y sigue esperando para pagar. La mesa no se libera.',
       frecuente: true,
-      matices: [{ id: 'tarjeta', pregunta: '¿La mayoría paga con tarjeta?', si: 'Pagan con tarjeta', no: 'Pagan en efectivo' }],
+      matices: [{ id: 'tarjeta', pregunta: '¿La mayoría de sus comensales paga con tarjeta?', si: 'Pagan con tarjeta', no: 'Pagan en efectivo' }],
       rutas: [
         { sol: 'cobro-en-linea', para: 'El comensal ve su cuenta en el teléfono y paga ahí mismo. La mesa se libera sola.', pide: { tarjeta: true } },
         { sol: 'llamado-mesa', para: 'Un toque para pedir la cuenta. El mesero llega ya con ella, no a preguntar qué se ofrece.' },
@@ -105,7 +105,7 @@ export default {
       area: 'atencion',
       titulo: 'Reservan y no llegan',
       senal: 'Mesas apartadas que se quedan vacías en el mejor horario.',
-      matices: [{ id: 'anticipo', pregunta: '¿Pediría un anticipo para apartar en fechas fuertes?', si: 'Anticipo aceptado', no: 'Sin anticipo' }],
+      matices: [{ id: 'anticipo', pregunta: '¿Cobraría un anticipo para apartar mesa en fechas fuertes?', si: 'Cobraría anticipo', no: 'Sin anticipo' }],
       rutas: [
         { sol: 'anticipo-reserva', para: 'En fechas fuertes, apartar cuesta un anticipo que se descuenta de la cuenta. Quien aparta, llega.', pide: { anticipo: true } },
         { sol: 'recordatorios', para: 'Un mensaje un día antes para confirmar. Si cancelan, usted se entera con tiempo.' },
@@ -121,7 +121,7 @@ export default {
       titulo: 'Las comandas se pierden o llegan mal',
       senal: 'Platillos que salen equivocados, o que nunca salieron porque el papel se traspapeló.',
       frecuente: true,
-      matices: [{ id: 'papel', pregunta: '¿Hoy las comandas van en papel?', si: 'Comandas en papel', no: 'Ya usan algún sistema' }],
+      matices: [{ id: 'papel', pregunta: '¿Hoy anotan las comandas en papel?', si: 'Comandas en papel', no: 'Ya usan algún sistema' }],
       rutas: [
         { sol: 'comandero', para: 'La orden se captura una sola vez, en la mesa, y llega legible a cocina.' },
         { sol: 'pantalla-cocina', para: 'Cocina ve cada orden en pantalla, en el orden en que entró. No hay papel que se pierda.' },
@@ -150,7 +150,7 @@ export default {
       titulo: 'Se acaban ingredientes sin aviso',
       senal: 'A media tarde ya no hay un platillo de la carta, y nadie lo vio venir.',
       frecuente: true,
-      matices: [{ id: 'registro', pregunta: '¿Hoy alguien lleva el registro de lo que hay?', si: 'Hay quien lo registra', no: 'Se compra "a ojo"' }],
+      matices: [{ id: 'registro', pregunta: '¿Alguien anota hoy lo que hay en el almacén?', si: 'Alguien lo anota', no: 'Se compra a ojo' }],
       rutas: [
         { sol: 'inventario-alertas', para: 'Cada insumo con su mínimo. Cuando la arrachera baja de ocho kilos, usted se entera antes del fin de semana.' },
         { sol: 'compras-sugeridas', para: 'Según lo que se vendió, la lista de compra se arma sola. Se pide lo justo.' },
@@ -163,7 +163,7 @@ export default {
       area: 'inventarios',
       titulo: 'Se tira producto y nadie sabe cuánto',
       senal: 'Producto que caduca, porciones que varían y una merma que no se mide.',
-      matices: [{ id: 'perecederos', pregunta: '¿Lo que más se pierde es producto fresco?', si: 'Se pierde producto fresco', no: 'Se pierde en la preparación' }],
+      matices: [{ id: 'perecederos', pregunta: '¿Lo que más se tira es producto fresco?', si: 'Se tira producto fresco', no: 'Se pierde al preparar' }],
       rutas: [
         { sol: 'merma', para: 'Cada pérdida se anota con su motivo. A fin de mes la merma deja de ser una sospecha y se vuelve un número.' },
         { sol: 'caducidades', para: 'Lo fresco entra con su fecha. Lo que está por vencer aparece primero para usarse.', pide: { perecederos: true } },
@@ -208,7 +208,7 @@ export default {
       titulo: 'Entre semana se queda vacío',
       senal: 'Fines de semana llenos y de lunes a jueves las mesas solas.',
       frecuente: true,
-      matices: [{ id: 'contacto', pregunta: '¿Tiene forma de escribirles a quienes ya han venido?', si: 'Tiene contacto de sus comensales', no: 'No guarda contactos' }],
+      matices: [{ id: 'contacto', pregunta: '¿Guarda el teléfono de quienes ya han venido?', si: 'Tiene sus teléfonos', no: 'No guarda contactos' }],
       rutas: [
         { sol: 'promos-segmentadas', para: 'Una invitación de martes a quienes vinieron en fin de semana. Le llega a quien ya conoce el lugar.', pide: { contacto: true } },
         { sol: 'tarjeta-lealtad', para: 'Sellos que valen doble entre semana. El comensal elige venir el día que a usted le conviene.' },
@@ -236,7 +236,7 @@ export default {
       area: 'comunicacion',
       titulo: 'Los mensajes se contestan tarde',
       senal: 'Preguntan por horario, menú o reservación y la respuesta llega horas después.',
-      matices: [{ id: 'pedidos', pregunta: '¿También reciben pedidos para llevar por mensaje?', si: 'Reciben pedidos por mensaje', no: 'Solo preguntas y reservaciones' }],
+      matices: [{ id: 'pedidos', pregunta: '¿Le hacen pedidos para llevar por WhatsApp?', si: 'Reciben pedidos por mensaje', no: 'Solo preguntas y reservaciones' }],
       rutas: [
         { sol: 'respuesta-automatica', para: 'Horario, ubicación y menú se contestan solos, a cualquier hora. Lo demás pasa a una persona.' },
         { sol: 'whatsapp-pedidos', para: 'El pedido para llevar se arma con una guía. Llega completo y sin ida y vuelta.', pide: { pedidos: true } },
@@ -267,7 +267,7 @@ export default {
       titulo: 'Se vende mucho y queda poco',
       senal: 'El salón se llena, pero al final del mes el dinero no se ve.',
       frecuente: true,
-      matices: [{ id: 'recetas', pregunta: '¿Tiene el costo de cada platillo calculado?', si: 'Tiene sus costos', no: 'Los precios se pusieron "a ojo"' }],
+      matices: [{ id: 'recetas', pregunta: '¿Sabe cuánto le cuesta hacer cada platillo?', si: 'Conoce sus costos', no: 'Los precios se pusieron a ojo' }],
       rutas: [
         { sol: 'costeo', para: 'El costo real de cada platillo, ingrediente por ingrediente. Se ve cuál deja y cuál solo ocupa la mesa.', pide: { recetas: false } },
         { sol: 'tablero-ventas', para: 'Qué se vende más y qué deja más, lado a lado. No siempre es lo mismo.' },

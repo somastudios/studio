@@ -3,6 +3,7 @@ import { nicho as nichoPorId } from '../content/nichos/index.js'
 import { vocab } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { sesion } from '../app/sesion.js'
+import { hayDemo } from '../demos/index.js'
 
 // El estado de una visita en curso. Todo lo que el cliente dice o elige se guarda al momento:
 // si se cierra la pestaña a media visita, al volver a abrirla sigue donde iba.
@@ -88,8 +89,30 @@ export function crearEstado(visitaId) {
       return id
     },
 
-    /** Rutas de un problema ordenadas: primero las que encajan con lo que respondió. */
+    /** Lo que ya dijo de cada solución en los demás problemas: { sol: { interesa: 'título', no: true } }. */
+    dichoEnOtros(pid) {
+      const o = {}
+      for (const h of E.hallazgos()) {
+        if (h.problema_id === pid) continue
+        for (const r of h.rutas || []) {
+          const x = (o[r.sol] ||= {})
+          if (r.reaccion === 'interesa') x.interesa = h.titulo || E.problema(h.problema_id)?.titulo || ''
+          else if (r.reaccion === 'no') x.no = true
+        }
+      }
+      return o
+    },
+
+    /**
+     * Rutas de un problema, en el orden en que conviene ofrecerlas:
+     *  1. las que encajan con lo que respondió (las que no, llevan `choca`)
+     *  2. la que ya eligió para otro problema (`ya`: el título de ese problema): es la misma
+     *     pieza, no se le vuelve a vender
+     *  3. las que no ha descartado en otro problema (`descartada`)
+     *  4. las que tienen demo, y luego el orden del catálogo
+     */
     rutas(p, respuestas = {}) {
+      const otros = E.dichoEnOtros(p.id)
       return (p.rutas || [])
         .map((r, i) => {
           let choca = null
@@ -99,10 +122,17 @@ export function crearEstado(visitaId) {
               choca = m ? (respuestas[k] ? m.si : m.no) : 'su forma de operar'
             }
           }
-          return { ...r, i, solucion: SOL[r.sol], choca }
+          const solucion = SOL[r.sol]
+          const d = otros[r.sol] || {}
+          return { ...r, i, solucion, choca, ya: d.interesa || null, descartada: !!d.no && !d.interesa, conDemo: !!solucion && hayDemo(solucion.demo.modulo, solucion.demo.vista) }
         })
         .filter((r) => r.solucion)
-        .sort((a, b) => !!a.choca - !!b.choca || a.i - b.i)
+        .sort((a, b) => !!a.choca - !!b.choca || !a.ya - !b.ya || a.descartada - b.descartada || b.conDemo - a.conDemo || a.i - b.i)
+    },
+
+    /** Cuántas piezas distintas resuelven lo que ya tiene solución. */
+    piezas() {
+      return new Set(E.hallazgos().flatMap((h) => (h.rutas || []).filter((r) => r.reaccion === 'interesa').map((r) => r.sol))).size
     },
 
     quien: () => sesion.nombre || E.presentadores()[0]?.nombre || '',

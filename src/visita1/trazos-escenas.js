@@ -79,7 +79,7 @@ export function sueleVivo(svg, cuantos = 0) {
           G('migas', rayos('mig', [[-62, -38, -54, -32], [66, 44, 58, 38], [-68, 40, -60, 35], [0, -70, 0, -61], [58, -52, 52, -46]])) +
           [0, 1, 2].map((k) => T(D(tramito(0, 10, 0, 8), false), { cls: 'ln fino', amp: 0.6, n: 'la' + k })).join('') +
           T(D(madeja(C[0], C[1], 34, 1, 0)), { cls: 'ln', n: 'lio' }) +
-          T(D(madeja(C[0], C[1], 34, 1, 0)), { cls: 'ln ln-rojo tz', n: 'nuevo' }) +
+          T(D(madeja(C[0], C[1], 34, 1, 0)), { cls: 'ln tz', n: 'nuevo' }) +
           G('duda', T(P.suave([[-7, -9], [-6, -15], [0, -18], [6, -15], [6, -9], [1, -4], [0, 2]]), { cls: 'ln', amp: 0.4, n: 'signo' }) + '<circle class="lleno" cx="0" cy="10" r="2.6"/>') +
           G('admira', T(P.linea(0, -18, 0, 2, 3), { cls: 'ln ln-rojo', amp: 0.3 }) + '<circle class="rojo" cx="0" cy="10" r="2.8"/>') +
           T(D(tramito(0, 10, 0, 7), false), { cls: 'ln fino', amp: 0.5, n: 'soga' }) +
@@ -861,7 +861,7 @@ const METODO = [
       T(P.linea(160 + 56 * Math.cos(2.13), 104 + 56 * Math.sin(2.13), 160 + 96 * Math.cos(2.13), 104 + 96 * Math.sin(2.13), 4), { cls: 'ln', amp: 0.5 }) +
       T(P.arco(160, 104, 44, 196, 246, 6), { cls: 'ln fino tenue', amp: 0.3 }) +
       T(D(MINI, false), { cls: 'ln fino', amp: 1.2, n: 'mini' }) +
-      T(D(MINI, false), { cls: 'ln ln-rojo tz', amp: 1.2, n: 'causa' }),
+      T(D(MINI, false), { cls: 'ln tz', amp: 1.2, n: 'causa' }),
     detalle(q, L) {
       agita(q('mini'), 1.4 + 0.8 * Math.sin(L * 3))
       agita(q('causa'), 1.4 + 0.8 * Math.sin(L * 3))

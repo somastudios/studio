@@ -28,6 +28,11 @@ export const ronda = (E) =>
       // Qué preguntar sale de las visitas ya hechas en ese giro; con pocas, de la regla de siempre.
       const sugeridos = sugerir(E, 3)
       const candidatos = sugeridos.map((x) => x.p)
+      const conDe = (p) => {
+        const sol = SOL[(E.hallazgo(p.id)?.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol]
+        if (!sol || E.datos.ronda[p.id] !== true) return ''
+        return plantilla(E.dichoEnOtros(p.id)[sol.id]?.interesa ? T.conYa : T.con, { solucion: sol.nombre })
+      }
       const cifra = (p) => {
         const de10 = sugeridos.find((x) => x.p === p)?.de10
         return de10 >= 3 ? plantilla(T.cifra, { n: de10, plural: E.plural }) : ''
@@ -42,7 +47,7 @@ export const ronda = (E) =>
                   (p, i) => `<li class="vr-item" data-p="${esc(p.id)}">
                     <span class="t-label vr-n">${pad(i + 1)}${p.area ? ` · ${esc(AREA[p.area]?.nombre || '')}` : ''}</span>
                     <p class="vr-t">${esc(p.titulo)}</p>
-                    <p class="t-body vr-s">${esc(p.senal)}</p>${cifra(p) ? `<p class="t-label vr-cifra">${esc(cifra(p))}</p>` : ''}
+                    <p class="t-body vr-s">${esc(p.senal)}</p>${cifra(p) ? `<p class="t-label vr-cifra">${esc(cifra(p))}</p>` : ''}<p class="t-label vr-con">${esc(conDe(p))}</p>
                     <div class="seg" role="radiogroup" aria-label="${esc(p.titulo)}">
                       <button type="button" role="radio" data-v="1" aria-checked="${E.datos.ronda[p.id] === true}">${esc(T.si)}</button>
                       <button type="button" role="radio" data-v="0" aria-checked="${E.datos.ronda[p.id] === false}">${esc(T.no)}</button>
@@ -64,8 +69,13 @@ export const ronda = (E) =>
         libreta.pon($$(el, '.vr-item').indexOf(li), si)
         E.datos.ronda[pid] = si
         E.guardaDatos()
-        if (si) E.ponHallazgo(pid, { estado: 'mencionado', orden: 100 + Object.keys(E.datos.ronda).indexOf(pid) })
+        // lo que también le pasa no se queda en el aire: se anota con la pieza que lo resolvería,
+        // de preferencia una que ya eligió
+        const ruta = si ? E.rutas(E.problema(pid)).find((r) => !r.descartada) || null : null
+        if (si) E.ponHallazgo(pid, { estado: 'mencionado', orden: 100 + Object.keys(E.datos.ronda).indexOf(pid), rutas: ruta ? [{ sol: ruta.sol, reaccion: 'sugerida' }] : [] })
         else E.quitaHallazgo(pid)
+        const z = $(li, '.vr-con')
+        z.textContent = ruta ? plantilla(ruta.ya ? T.conYa : T.con, { solucion: ruta.solucion.nombre }) : ''
         $$(li, '[data-v]').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
         if (si) dot.pulse(1.2)
       })
@@ -78,80 +88,116 @@ export const ronda = (E) =>
     },
   })
 
-/** Alcance: hasta dónde quiere llegar y cómo le acomoda pagar. Sin cifras nuestras. */
+/**
+ * Alcance, una pregunta a la vez: cuál le urge más, por dónde empezamos y cómo le acomoda
+ * tenerlo. Sin cifras. La sugerencia es siempre empezar por uno, marque los que marque: contar
+ * problemas no cuesta.
+ */
 export const alcance = (E) =>
   escena({
     id: 'alcance',
     theme: 'ink',
     title: V1.alcance.nav,
-    pinta(el, { on, dot, deck }) {
+    pinta(el, { on, dot, deck, dir }) {
       const T = V1.alcance
       const niveles = T.niveles
-      // Lo que se sugiere sale del diagnóstico: de cuántos problemas marcó.
-      const marcados = E.datos.marcados.length
-      const sugerido = marcados <= 1 ? 0 : marcados >= 7 ? 2 : 1
-      const detalle = (n) => (n.dVarios && marcados > 1 ? plantilla(n.dVarios, { n: marcados }) : n.d)
-      const rangos = store.ajuste('presupuestos') || []
       const pr = () => E.prospecto
-      el.innerHTML = `
-        <div class="scene-inner vl">
-          <header class="vl-cab"><div class="vl-tv"><svg class="tv cine" viewBox="44 -22 240 232" aria-hidden="true"></svg></div>${titular(T.titulo, 'vl-h')}<p class="t-body vl-intro">${esc(T.intro)}</p><p class="t-label vl-nota">${esc(T.nota)}</p></header>
-          <div class="vl-cuerpo">
-            <div class="vl-niveles" role="radiogroup" aria-label="${esc(T.nav)}">
+      const marcados = E.marcados()
+      // con un solo problema no hay nada que elegir: ese es el urgente
+      if (marcados.length === 1 && E.datos.urgente !== marcados[0].id) {
+        E.datos.urgente = marcados[0].id
+        E.guardaDatos()
+      }
+      if (E.datos.urgente && !marcados.some((p) => p.id === E.datos.urgente)) E.datos.urgente = null
+      const urgente = () => marcados.find((p) => p.id === E.datos.urgente) || null
+      const PASOS = [...(marcados.length > 1 ? ['urge'] : []), 'donde', 'como']
+      let paso = dir < 0 ? PASOS.length - 1 : 0
+      const cual = () => niveles.findIndex((n) => n.id === pr().alcance)
+      const detalle = (n) => (n.dUrge && urgente() ? plantilla(n.dUrge, { problema: urgente().titulo }) : n.d)
+
+      const cuerpo = () => {
+        const k = PASOS[paso]
+        const cab = `<p class="t-label vl-k"><i class="vl-pa"></i>${PASOS.length > 1 ? `${paso + 1} de ${PASOS.length} · ` : ''}${esc(T.pasos[k])}</p>`
+        if (k === 'urge')
+          return `${cab}<div class="vl-urge" role="radiogroup" aria-label="${esc(T.pasos.urge)}">${marcados
+            .map((p) => `<button type="button" class="vl-forma vl-u" role="radio" data-urge="${esc(p.id)}" aria-pressed="${E.datos.urgente === p.id}" aria-checked="${E.datos.urgente === p.id}"><span class="t-name vl-ft">${esc(p.titulo)}</span></button>`)
+            .join('')}</div><p class="t-body vl-suyo">${esc(T.urgeNota)}</p>`
+        if (k === 'donde')
+          return `${cab}<div class="vl-niveles" role="radiogroup" aria-label="${esc(T.pasos.donde)}">
               ${niveles
                 .map(
                   (n, i) => `<button type="button" class="vl-nivel" role="radio" data-alcance="${esc(n.id)}" aria-checked="${pr().alcance === n.id}">
-                    <span class="vl-glifo">${scopeGlyph(i + 1)}<i class="vl-a"></i>${i === sugerido && marcados ? `<span class="t-label vl-sug">${esc(T.sugerido)}</span>` : ''}</span>
+                    <span class="vl-glifo">${scopeGlyph(i + 1)}<i class="vl-a"></i>${i === 0 ? `<span class="t-label vl-sug">${esc(T.sugerido)}</span>` : ''}</span>
                     <span><span class="t-display vl-nn">${esc(n.t)}</span><span class="t-body vl-nt">${esc(detalle(n))}</span></span>
                   </button>`,
                 )
                 .join('')}
-            </div>
-            <div class="vl-bloque"><p class="t-label vl-k">${esc(T.presupuesto)}</p>
-              <div class="vl-chips">${rangos.map((r) => `<button type="button" class="v-chip" data-presupuesto="${esc(r)}" aria-pressed="${pr().presupuesto === r}">${esc(r)}</button>`).join('')}</div>
-            </div>
-            <div class="vl-bloque"><p class="t-label vl-k">${esc(T.forma)}</p>
-              <div class="vl-formas">${T.formas.map((f) => `<button type="button" class="vl-forma" data-forma="${f.id}" aria-pressed="${pr().modalidad_interes === f.id}"><span class="t-name vl-ft">${esc(f.t)}</span><span class="t-body vl-fd">${esc(f.d)}</span></button>`).join('')}</div>
-              <p class="t-body vl-suyo">${esc(T.suyo)}</p>
-            </div>
-          </div>
+            </div><p class="t-body vl-suyo">${esc(T.dondeNota)}</p>`
+        return `${cab}<div class="vl-formas">${T.formas.map((f) => `<button type="button" class="vl-forma" data-forma="${f.id}" aria-pressed="${pr().modalidad_interes === f.id}"><span class="t-name vl-ft">${esc(f.t)}</span><span class="t-body vl-fd">${esc(f.d)}</span></button>`).join('')}</div>
+            <p class="t-body vl-suyo">${esc(T.suyo)}</p><p class="t-body vl-suyo">${esc(T.prueba)}</p>`
+      }
+
+      el.innerHTML = `
+        <div class="scene-inner vl">
+          <header class="vl-cab"><div class="vl-tv"><svg class="tv cine" viewBox="44 -22 240 232" aria-hidden="true"></svg></div>${titular(T.titulo, 'vl-h')}<p class="t-body vl-intro">${esc(T.intro)}</p><p class="t-label vl-nota">${esc(T.nota)}</p></header>
+          <div class="vl-cuerpo"></div>
         </div>`
-      const ancla = () => $(el, '.vl-nivel[aria-checked="true"] .vl-a') || $(el, '.period')
-      const cual = () => niveles.findIndex((n) => n.id === pr().alcance)
       const svg = $(el, '.vl-tv svg')
       const vivo = alcanceVivo(svg, Math.max(0, cual()))
       svg._vivo = vivo
-      const elige = (b) => {
+      const ancla = () => $(el, '.vl-nivel[aria-checked="true"] .vl-a') || $(el, '.vl-pa') || $(el, '.period')
+      const posar = () => !deck.busy && dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
+      function pinta(animar = true) {
+        const z = $(el, '.vl-cuerpo')
+        z.innerHTML = cuerpo()
+        z.dataset.paso = PASOS[paso]
+        if (animar) gsap.fromTo(z.children, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.07 })
+        posar()
+      }
+      const irPaso = (k) => {
+        if (deck.busy || k < 0 || k >= PASOS.length) return false
+        paso = k
+        pinta()
+        return true
+      }
+      // al contestar se ve un instante lo elegido y entra la siguiente pregunta
+      const luego = () => setTimeout(() => irPaso(paso + 1), 420)
+
+      on('[data-urge]', (b) => {
+        E.datos.urgente = b.dataset.urge
+        E.guardaDatos()
+        $$(el, '[data-urge]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+        dot.pulse(1.2)
+        luego()
+      })
+      const elige = (b, sigue = true) => {
         E.ponProspecto({ alcance: b.dataset.alcance })
         $$(el, '.vl-nivel').forEach((x) => x.setAttribute('aria-checked', String(x === b)))
         vivo.ir(cual())
-        if (!deck.busy) dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
+        posar()
+        if (sigue) luego()
       }
-      on('[data-alcance]', elige)
-      // con las flechas ↑ ↓ se cambia de nivel sin tocar el ratón
-      const tecla = (e) => {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false
-        const i = Math.max(0, Math.min(niveles.length - 1, cual() + (e.key === 'ArrowDown' ? 1 : -1)))
-        elige($$(el, '.vl-nivel')[i])
-        return true
-      }
-      on('[data-presupuesto]', (b) => {
-        const v = pr().presupuesto === b.dataset.presupuesto ? null : b.dataset.presupuesto
-        E.ponProspecto({ presupuesto: v })
-        $$(el, '[data-presupuesto]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.presupuesto === v)))
-      })
+      on('[data-alcance]', (b) => elige(b))
       on('[data-forma]', (b) => {
         E.ponProspecto({ modalidad_interes: b.dataset.forma })
         $$(el, '[data-forma]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
+        dot.pulse(1.2)
       })
+      // con ↑ ↓ se cambia de nivel sin tocar el ratón
+      const tecla = (e) => {
+        if (PASOS[paso] !== 'donde' || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return false
+        const i = Math.max(0, Math.min(niveles.length - 1, cual() + (e.key === 'ArrowDown' ? 1 : -1)))
+        elige($$(el, '.vl-nivel')[i], false)
+        return true
+      }
+      pinta(false)
       const tl = linea()
       rise(tl, $$(el, '.vl-h .wi'), 0, { stagger: 0.07 })
       fade(tl, [$(el, '.vl-intro'), $(el, '.vl-nota')], 0.4)
-      tl.fromTo($$(el, '.vl-nivel'), { autoAlpha: 0, x: 20 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out', stagger: 0.1 }, 0.4)
-      fade(tl, $$(el, '.vl-bloque'), 0.75, { stagger: 0.12 })
+      tl.fromTo($(el, '.vl-cuerpo'), { autoAlpha: 0, x: 20 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out' }, 0.4)
       tl.fromTo($(el, '.vl-tv'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.3)
       tl.call(() => vivo.pon(Math.max(0, cual())), null, 0.3)
-      return { tl, anchor: ancla, key: tecla }
+      return { tl, anchor: ancla, key: tecla, next: () => irPaso(paso + 1), prev: () => irPaso(paso - 1) }
     },
   })
 
@@ -168,7 +214,8 @@ export const expediente = (E) =>
       const mencionados = H.filter((h) => h.estado === 'mencionado')
       const pr = E.prospecto
       const forma = V1.alcance.formas.find((f) => f.id === pr.modalidad_interes)?.t
-      const pie = [V1.alcance.niveles.find((n) => n.id === pr.alcance)?.t, pr.presupuesto, forma].filter(Boolean)
+      const pie = [V1.alcance.niveles.find((n) => n.id === pr.alcance)?.t, forma].filter(Boolean)
+      const sugerida = (h) => SOL[(h.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol]
       el.innerHTML = `
         <div class="scene-inner ve">
           <header class="ve-cab">
@@ -185,7 +232,7 @@ export const expediente = (E) =>
                   .map((h, i) => {
                     const s = SOL[h.elegida]
                     return `<li class="ve-item" data-ok="${s ? 1 : 0}"><span class="t-label ve-n">${pad(i + 1)}</span>
-                      <div><p class="ve-t">${esc(h.titulo)}</p>
+                      <div><p class="ve-t">${esc(h.titulo)}${h.problema_id === E.datos.urgente ? `<span class="t-label ve-urge">${esc(T.urge)}</span>` : ''}</p>
                         <p class="ve-r">${s ? esc(s.nombre) : h.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
                         ${h.etiquetas?.length ? `<p class="t-label ve-e">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}
                         ${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}
@@ -194,7 +241,7 @@ export const expediente = (E) =>
                   .join('') || `<li class="ve-item"><span></span><p class="t-body">${esc(T.vacio)}</p></li>`
               }
             </ol>
-            ${mencionados.length ? `<p class="ve-tambien"><span class="t-label">${esc(T.tambien)}</span> ${mencionados.map((h) => esc(h.titulo)).join(' · ')}</p>` : ''}
+            ${mencionados.length ? `<p class="ve-tambien"><span class="t-label">${esc(T.tambien)}</span> ${mencionados.map((h) => esc(h.titulo) + (sugerida(h) ? ` <span class="ve-con">(${esc(sugerida(h).nombre)})</span>` : '')).join(' · ')}</p>` : ''}
             ${pie.length ? `<p class="t-label ve-pie">${pie.map(esc).join(' · ')}</p>` : ''}
           </article>
           <div class="ve-vivo"><svg class="tv cine" viewBox="0 0 320 200" aria-hidden="true"></svg></div>

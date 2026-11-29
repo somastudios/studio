@@ -158,7 +158,7 @@ export const suele = (E) =>
         <div class="scene-inner vs">
           <header class="vs-cab">
             <h2 class="t-display vs-h"><span class="ln">${words(T.titulo[0])}</span><span class="ln">${wordsDot(T.titulo[1])}</span></h2>
-            <p class="t-body vs-intro">${tx(T.intro, { plural: E.plural, negocio: E.negocio })}</p>
+            <p class="t-body vs-intro">${tx(T.intro, { plural: E.plural, negocio: E.negocio })}</p><p class="t-body vs-sincosto">${esc(T.sinCosto)}</p>
             <p class="t-label vs-cuenta" aria-live="polite"></p>
             <div class="vs-tv"><svg class="tv cine" viewBox="0 0 300 240" aria-hidden="true"></svg></div>
           </header>
@@ -185,7 +185,7 @@ export const suele = (E) =>
 
       const tl = linea()
       rise(tl, $$(el, '.vs-h .wi'), 0, { stagger: 0.07 })
-      fade(tl, [$(el, '.vs-intro'), $(el, '.vs-cuenta')], 0.4)
+      fade(tl, [$(el, '.vs-intro'), $(el, '.vs-sincosto'), $(el, '.vs-cuenta')], 0.4)
       tl.fromTo($(el, '.vs-tv'), { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.5)
       tl.fromTo([...$$(el, '.vs-lista > li'), $(el, '.vs-pie')], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0.45)
       return { tl, anchor: () => $(el, '.period') }
