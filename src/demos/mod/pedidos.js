@@ -20,7 +20,12 @@ export default {
 
 // ───────────────────────── Teléfono del cliente ─────────────────────────
 
-function cliente(el, { negocio, m, v, avisar }) {
+function cliente(el, { negocio, m, v, nicho, avisar }) {
+  // en un restaurante se pide desde la mesa; en los demás negocios, desde donde esté el cliente
+  const enMesa = nicho?.familia === 'comida'
+  const S = enMesa
+    ? { sub: 'Mesa 4 · pida desde aquí', donde: 'Mesa 4', nota: 'Sin cebolla, término medio…', listo: 'Listo, va para su mesa', fin: 'Buen provecho.', pago: 'se paga al final' }
+    : { sub: 'Pida desde aquí y pase a recoger', donde: 'Para recoger', nota: 'Color, tamaño o alguna indicación…', listo: 'Listo para recoger', fin: 'Ya puede pasar por él.', pago: 'se paga al recoger' }
   const t = relojes()
   const cats = porGrupo(m.productos, 'categoria')
   const carrito = new Map() // nombre → cantidad
@@ -33,7 +38,7 @@ function cliente(el, { negocio, m, v, avisar }) {
     const lista = cats.find(([c]) => c === cat)[1]
     el.innerHTML = `
       <header class="dk-barra dk-barra--acento">
-        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">Mesa 4 · pida desde aquí</p></div>
+        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">${S.sub}</p></div>
       </header>
       <nav class="dk-tabs" role="tablist">
         ${cats.map(([c]) => `<button class="dk-tab" role="tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
@@ -79,7 +84,7 @@ function cliente(el, { negocio, m, v, avisar }) {
        <div class="dk-sep"></div>
        <div class="dk-entre"><span class="dk-fuerte">Total</span><span class="dk-titulo dk-num">${dinero(total())}</span></div>
        <label class="dk-etq" for="pd-nota">¿Alguna indicación?</label>
-       <input class="dk-campo" id="pd-nota" placeholder="Sin cebolla, término medio…" />
+       <input class="dk-campo" id="pd-nota" placeholder="${S.nota}" />
        <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-enviar>Enviar ${esc(v.pedido)}</button>
        <button class="dk-btn dk-btn--bloque dk-mt" data-cerrar>Seguir agregando</button>`,
     )
@@ -92,23 +97,23 @@ function cliente(el, { negocio, m, v, avisar }) {
   // Después de enviar: el pedido avanza solo para que se vea el recorrido completo.
   function seguir() {
     const folio = 100 + Math.floor(Math.random() * 80)
-    const pasos = ['Recibido', 'En preparación', 'Listo, va para su mesa']
+    const pasos = ['Recibido', 'En preparación', S.listo]
     let i = 0
     const pinta = () => {
       el.innerHTML = `
-        <header class="dk-barra dk-barra--acento"><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">Mesa 4 · ${esc(v.pedido)} #${folio}</p></div></header>
+        <header class="dk-barra dk-barra--acento"><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">${S.donde} · ${esc(v.pedido)} #${folio}</p></div></header>
         <div class="dk-cuerpo">
           <div class="dk-centro" style="flex:none;padding:18px 0 22px">
             <span class="dk-listo">✓</span>
             <p class="dk-titulo dk-titulo--g">${i < 2 ? 'Ya lo tenemos' : 'Está listo'}</p>
-            <p class="dk-nota">${i < 2 ? `Tiempo estimado: ${enMin(14)}` : 'Buen provecho.'}</p>
+            <p class="dk-nota">${i < 2 ? `Tiempo estimado: ${enMin(14)}` : S.fin}</p>
           </div>
           <div class="dk-tarjeta">
             <div class="dk-pasos">
               ${pasos.map((p, k) => `<div class="dk-paso ${k < i ? 'es-hecho' : k === i ? 'es-ahora' : ''}"><div><p class="dk-fuerte">${p}</p>${k === i ? `<p class="dk-nota ${i < 2 ? 'dk-pulso' : ''}">${k === 0 ? 'Llegó completo, sin intermediarios.' : k === 1 ? 'Lo están preparando.' : 'Gracias por pedir aquí.'}</p>` : ''}</div></div>`).join('')}
             </div>
           </div>
-          <p class="dk-nota dk-mt" style="text-align:center">Total ${dinero(total())} · se paga al final</p>
+          <p class="dk-nota dk-mt" style="text-align:center">Total ${dinero(total())} · ${S.pago}</p>
         </div>
         <footer class="dk-pie"><button class="dk-btn dk-btn--bloque" data-otra>Pedir algo más</button></footer>`
     }
