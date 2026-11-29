@@ -2610,3 +2610,9 @@ textarea.v-in {
 .wp-suyo {
   color: #7fb0ff;
 }
+
+/* «Antes de cerrar»: la cifra propia, cuando ya hay visitas suficientes para decirla. */
+.vr-cifra {
+  margin-top: 0.7em;
+  color: var(--color-blue);
+}

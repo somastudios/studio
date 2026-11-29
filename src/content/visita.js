@@ -50,6 +50,8 @@ export const V1 = {
     intro: 'Estas tres también pasan seguido en {plural}.',
     si: 'También me pasa',
     no: 'No',
+    // Solo sale cuando ya hay suficientes visitas de ese giro para decirlo con datos propios.
+    cifra: 'Le pasa a {n} de cada 10 {plural} que hemos visitado',
     vacio: 'Ya revisamos lo importante.',
   },
   alcance: {

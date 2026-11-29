@@ -10,6 +10,7 @@ import { store } from '../data/store.js'
 import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { fichaViva, alcanceVivo, rondaVivo, citaViva } from './trazos-escenas.js'
+import { sugerir } from './sugerencias.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista, la fecha de la siguiente visita y la despedida.
@@ -24,11 +25,13 @@ export const ronda = (E) =>
     title: V1.ronda.nav,
     pinta(el, { on, dot }) {
       const T = V1.ronda
-      const areasVistas = new Set(E.marcados().map((p) => p.area))
-      const candidatos = E.nicho.problemas
-        .filter((p) => !E.datos.marcados.includes(p.id))
-        .sort((a, b) => areasVistas.has(a.area) - areasVistas.has(b.area) || !!b.frecuente - !!a.frecuente)
-        .slice(0, 3)
+      // Qué preguntar sale de las visitas ya hechas en ese giro; con pocas, de la regla de siempre.
+      const sugeridos = sugerir(E, 3)
+      const candidatos = sugeridos.map((x) => x.p)
+      const cifra = (p) => {
+        const de10 = sugeridos.find((x) => x.p === p)?.de10
+        return de10 >= 3 ? plantilla(T.cifra, { n: de10, plural: E.plural }) : ''
+      }
       el.innerHTML = `
         <div class="scene-inner vr">
           <header class="vr-cab"><div class="vr-tv"><svg class="tv cine" viewBox="0 0 240 200" aria-hidden="true"></svg></div>${titular(T.titulo, 'vr-h')}<p class="t-body vr-intro">${tx(T.intro, { plural: E.plural })}</p></header>
@@ -39,7 +42,7 @@ export const ronda = (E) =>
                   (p, i) => `<li class="vr-item" data-p="${esc(p.id)}">
                     <span class="t-label vr-n">${pad(i + 1)}${p.area ? ` · ${esc(AREA[p.area]?.nombre || '')}` : ''}</span>
                     <p class="vr-t">${esc(p.titulo)}</p>
-                    <p class="t-body vr-s">${esc(p.senal)}</p>
+                    <p class="t-body vr-s">${esc(p.senal)}</p>${cifra(p) ? `<p class="t-label vr-cifra">${esc(cifra(p))}</p>` : ''}
                     <div class="seg" role="radiogroup" aria-label="${esc(p.titulo)}">
                       <button type="button" role="radio" data-v="1" aria-checked="${E.datos.ronda[p.id] === true}">${esc(T.si)}</button>
                       <button type="button" role="radio" data-v="0" aria-checked="${E.datos.ronda[p.id] === false}">${esc(T.no)}</button>
