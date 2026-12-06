@@ -27,7 +27,6 @@ export default {
 
 const CSS = `<style>
 .iv-r{flex:1;min-height:0;display:flex;flex-direction:column}
-:is(.iv-r,.iv-h) button:is(.dk-btn--pri,.dk-btn--oscuro,.dk-ico-btn--pri){color:#fff}
 :is(.iv-r,.iv-h) button.dk-btn--suave{color:var(--dk-acento)}
 
 /* Tablas */
@@ -58,14 +57,14 @@ const CSS = `<style>
 .iv-avisos-cab{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--dk-sup);border-bottom:1px solid var(--dk-linea)}
 .iv-avisos-c{flex:1;min-height:0;overflow-y:auto;padding:14px 12px;scrollbar-width:none}
 .iv-avisos-c .dk-burbuja{max-width:94%;font-size:13.5px}
-.iv-dia{align-self:center;margin-bottom:4px;padding:3px 10px;border-radius:8px;background:rgb(255 255 255/.8);font-size:11px;color:var(--dk-tx2)}
+.iv-dia{align-self:center;margin-bottom:4px;padding:3px 10px;border-radius:16px;background:rgb(255 255 255/.8);font-size:11px;color:var(--dk-tx2)}
 
 /* Controles */
 .iv-paso{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
 .iv-paso .dk-cant{gap:14px;font-size:20px}
 .iv-paso .dk-cant b{min-width:86px;text-align:center}
-.iv-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:13px;background:rgb(0 0 0/.06)}
-.iv-r .iv-seg button,.iv-h .iv-seg button{min-height:40px;text-align:center;border:0;border-radius:10px;background:none;font-weight:650;color:var(--dk-tx2)}
+.iv-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:16px;background:rgb(0 0 0/.06)}
+.iv-r .iv-seg button,.iv-h .iv-seg button{min-height:40px;text-align:center;border:0;border-radius:16px;background:none;font-weight:650;color:var(--dk-tx2)}
 .iv-r .iv-seg button[aria-pressed=true],.iv-h .iv-seg button[aria-pressed=true]{background:var(--dk-sup);color:var(--dk-tx);box-shadow:0 1px 3px rgb(0 0 0/.14)}
 .iv-ops{display:flex;flex-wrap:wrap;gap:6px}
 .iv-r .iv-op,.iv-h .iv-op{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--dk-linea);background:var(--dk-sup);font-weight:600;font-size:13px;color:var(--dk-tx)}
@@ -73,7 +72,7 @@ const CSS = `<style>
 .iv-volver{flex:none;display:grid;place-items:center;width:38px;height:38px;margin-left:-8px;padding:0 0 4px;border:0;border-radius:50%;background:none;font-size:30px;line-height:1;text-align:center}
 
 /* Movimientos */
-.iv-r .iv-scan{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:24px 16px 22px;border:0;border-radius:20px;background:var(--dk-acento);color:#fff;transition:transform .12s}
+.iv-r .iv-scan{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:24px 16px 22px;border:0;border-radius:22px;background:var(--dk-acento);color:#fff;transition:transform .12s}
 .iv-scan:active{transform:scale(.98)}
 .iv-scan b{font-size:20px;letter-spacing:-.01em}
 .iv-scan small{font-size:12.5px;opacity:.8}
@@ -81,15 +80,15 @@ const CSS = `<style>
 .iv-scan .iv-barras{width:74px;height:44px;margin-bottom:8px}
 .iv-visor{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;background:#101012;color:#fff;text-align:center}
 .iv-mira{position:relative;display:grid;place-items:center;width:264px;height:176px}
-.iv-mira::before,.iv-mira::after{content:'';position:absolute;inset:0;border:3px solid #fff;border-radius:20px;clip-path:polygon(0 0,34px 0,34px 34px,0 34px)}
+.iv-mira::before,.iv-mira::after{content:'';position:absolute;inset:0;border:3px solid #fff;border-radius:22px;clip-path:polygon(0 0,34px 0,34px 34px,0 34px)}
 .iv-mira::before{clip-path:polygon(0 0,34px 0,34px 34px,calc(100% - 34px) 34px,calc(100% - 34px) 0,100% 0,100% 34px,0 34px)}
 .iv-mira::after{clip-path:polygon(0 calc(100% - 34px),100% calc(100% - 34px),100% 100%,calc(100% - 34px) 100%,calc(100% - 34px) calc(100% - 34px),34px calc(100% - 34px),34px 100%,0 100%)}
-.iv-etiqueta{display:grid;justify-items:center;gap:6px;padding:16px 18px 10px;border-radius:8px;background:#fff;color:#111;font:650 12.5px/1 var(--font-mono,sans-serif);font-stretch:64%;letter-spacing:.12em}
+.iv-etiqueta{display:grid;justify-items:center;gap:6px;padding:16px 18px 10px;border-radius:16px;background:var(--dk-sup);color:#111;font:650 12.5px/1 var(--font-mono,sans-serif);font-stretch:64%;letter-spacing:.12em}
 .iv-etiqueta .iv-barras{width:176px;height:78px}
 .iv-rayo{position:absolute;left:10px;right:10px;top:22px;height:2px;border-radius:2px;background:#ff453a;box-shadow:0 0 14px 3px rgb(255 69 58/.65);animation:iv-barre 1s ease-in-out infinite alternate}
 @keyframes iv-barre{to{top:calc(100% - 24px)}}
 .iv-r .iv-visor .dk-btn{background:none;border-color:rgb(255 255 255/.3);color:#fff}
-.iv-mov{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;font-weight:700;font-size:18px}
+.iv-mov{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:16px;font-weight:700;font-size:18px}
 .iv-mov.es-entrada{background:var(--dk-ok-f);color:var(--dk-ok)}
 .iv-mov.es-salida{background:var(--dk-alerta-f);color:var(--dk-alerta)}
 .iv-monto{flex:none;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -610,7 +609,7 @@ function compras(el, { negocio, nicho, m, avisar }) {
       el,
       `<p class="dk-titulo">${ok ? 'Pedido enviado' : 'Pedido para'} ${ok ? 'a ' : ''}${pv.nombre}</p>
        <p class="dk-nota">${ok ? `Se envió por WhatsApp a las ${ok}.` : 'Este es el mensaje que recibe su proveedor por WhatsApp.'}</p>
-       <div class="dk-chat dk-mt" style="padding:14px 12px;border-radius:14px;background:#efeae2"><div class="dk-burbuja dk-burbuja--yo" style="max-width:92%">${texto}<small>${ok || hora()}${ok ? ' ✓✓' : ''}</small></div></div>
+       <div class="dk-chat dk-mt" style="padding:14px 12px;border-radius:16px;background:#efeae2"><div class="dk-burbuja dk-burbuja--yo" style="max-width:92%">${texto}<small>${ok || hora()}${ok ? ' ✓✓' : ''}</small></div></div>
        ${ok ? '' : `<button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-confirma>Enviar por WhatsApp</button>`}
        <button class="dk-btn dk-btn--bloque dk-mt" data-cerrar>${ok ? 'Cerrar' : 'Seguir revisando'}</button>`,
     )

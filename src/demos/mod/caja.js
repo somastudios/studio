@@ -46,7 +46,7 @@ function venta(el, { negocio, m, v, nicho, avisar }) {
       </header>
       <div class="dk-dos" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)">
         <section data-rueda>
-          <nav class="dk-tabs" role="tablist" style="padding:0 0 12px">${cats.map(([c]) => `<button class="dk-tab" role="tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</nav>
+          <nav class="dk-tabs dk-tabs--dentro" role="tablist">${cats.map(([c]) => `<button class="dk-tab" role="tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</nav>
           <div class="dk-rejilla dk-rejilla--3">
             ${lista
               .map(

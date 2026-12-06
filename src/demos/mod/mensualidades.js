@@ -38,7 +38,7 @@ function control(el, { negocio, m, v, avisar }) {
           <div class="dk-cifra"><p class="dk-cifra-n dk-num" style="color:var(--dk-alerta)">${cuenta((s) => s.dias >= 0 && s.dias <= 5).length}</p><p class="dk-cifra-e">Vencen esta semana</p></div>
           <div class="dk-cifra"><p class="dk-cifra-n dk-num" style="color:var(--dk-mal)">${dinero(cuenta((s) => s.dias < 0).reduce((t, s) => t + s.cuota, 0))}</p><p class="dk-cifra-e">Por cobrar, vencido</p></div>
         </div>
-        <nav class="dk-tabs" style="padding:14px 0 10px;border:0">${[['todos', 'Todos'], ['vence', 'Por vencer'], ['debe', 'Vencidas']].map(([k, t]) => `<button class="dk-tab" aria-selected="${k === ver}" data-ver="${k}">${t}</button>`).join('')}</nav>
+        <nav class="dk-tabs dk-tabs--dentro dk-mt-g">${[['todos', 'Todos'], ['vence', 'Por vencer'], ['debe', 'Vencidas']].map(([k, t]) => `<button class="dk-tab" aria-selected="${k === ver}" data-ver="${k}">${t}</button>`).join('')}</nav>
         <div class="dk-lista">
           ${ve
             .map((s) => {

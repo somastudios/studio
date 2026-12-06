@@ -1,0 +1,770 @@
+/* UI Soma en las demos · una sola hoja para las 52 pantallas
+   Las piezas son las de la skill `ui-soma` (.claude/skills/ui-soma/base.css), copiadas regla
+   por regla sobre las clases del kit de demos (`dk-`). Las pantallas no cambian: heredan.
+
+     s-btn → dk-btn            s-btn--acento → dk-btn--pri     s-btn--pri → dk-btn--oscuro
+     s-btn--fantasma → dk-btn--suave                          s-redondo → dk-ico-btn
+     s-tarjeta → dk-tarjeta, dk-cifra, dk-lista               s-renglon → dk-fila
+     s-campo → dk-campo        s-riel → dk-avance             s-selector → dk-tabs, dk-tab
+     s-chip → dk-chip          s-sello → dk-avatar            s-etiqueta → dk-sub
+     s-ficha → dk-barra--acento y la primera cifra de cada fila
+
+   El acento es el color del giro: el anfitrión (src/demos/host.js) pone --dk-acento, sus tres
+   números (--dk-acento-rgb) y el color del texto que va encima (--dk-acento-tx). Los otros
+   tonos se calculan, como indica la skill para marcas que no son Soma. */
+
+.dk {
+  /* La mesa y las superficies (Blanco) */
+  --s-fondo: #efece4;
+  --s-alto: #f8f6f0;
+  --s-bajo: #ebe8df;
+  --s-hundido: #f6f4ee;
+  --s-tinta: #050506;
+  --s-tinta-2: rgb(5 5 6 / 0.62);
+  --s-tinta-3: rgb(5 5 6 / 0.36);
+  --s-linea: rgb(5 5 6 / 0.09);
+  --s-riel: rgb(5 5 6 / 0.11);
+
+  /* La luz */
+  --s-luz: #fff;
+  --s-borde: rgb(255 255 255 / 0.88);
+  --s-borde-w: 1px;
+  --s-sombra: 5 5 6;
+  --s-amb: 0.2;
+
+  /* El principal (tinta) y el acento (el color del giro) */
+  --s-pri-c: #2d2e36;
+  --s-pri: #050506;
+  --s-pri-s: #000;
+  --s-pri-tx: #efece4;
+  --s-pri-borde: #3a3b44;
+  --s-acento: var(--dk-acento);
+  --s-acento-c: color-mix(in oklab, var(--dk-acento) 70%, #fff);
+  --s-acento-s: color-mix(in oklab, var(--dk-acento) 72%, #000);
+  --s-acento-rgb: var(--dk-acento-rgb, 33 111 255);
+  --s-acento-tx: var(--dk-acento-tx, #fff);
+  --s-peligro: #b42318;
+
+  /* El grosor de las piezas */
+  --s-canto: 3px;
+  --s-canto-2: 0px;
+  --s-canto-2-color: #c9c4b8;
+  --s-canto-ficha: 6px;
+
+  /* Las esquinas: tres radios y la píldora */
+  --s-r-campo: 16px;
+  --s-r-tarjeta: 22px;
+  --s-r-ficha: 26px;
+  --s-r-boton: 999px;
+
+  --s-fuente: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --s-ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* El kit toma sus colores de aquí */
+  --dk-fondo: var(--s-fondo);
+  --dk-sup: var(--s-alto);
+  --dk-tx: var(--s-tinta);
+  --dk-tx2: var(--s-tinta-2);
+  --dk-tx3: var(--s-tinta-3);
+  --dk-linea: var(--s-linea);
+  --dk-acento-f: color-mix(in srgb, var(--dk-acento) 13%, var(--s-alto));
+  --dk-r: var(--s-r-tarjeta);
+
+  /* s-mesa */
+  background: var(--s-fondo);
+  color: var(--s-tinta);
+  font-family: var(--s-fuente);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dk :focus-visible {
+  outline: 3px solid var(--s-acento);
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+
+/* ───────────────────────── Botones (s-btn) ───────────────────────── */
+
+.dk-btn {
+  --_a: var(--s-alto);
+  --_b: var(--s-bajo);
+  --_tx: var(--s-tinta);
+  --_bd: var(--s-borde);
+  --_luz: var(--s-luz);
+  --_c: var(--s-canto-2);
+  --_cs: var(--s-canto-2-color);
+  --_som: var(--s-sombra);
+  --_amb: var(--s-amb);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: var(--s-borde-w) solid var(--_bd);
+  border-radius: var(--s-r-boton);
+  background: linear-gradient(180deg, var(--_a), var(--_b));
+  color: var(--_tx);
+  font: 650 16px/1 var(--s-fuente);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--_luz),
+    0 var(--_c) 0 var(--_cs),
+    0 calc(var(--_c) + 1px) 1.5px rgb(var(--s-sombra) / 0.1),
+    0 calc(var(--_c) + 7px) 15px -6px rgb(var(--_som) / var(--_amb));
+  transition:
+    transform 0.14s var(--s-ease),
+    box-shadow 0.14s var(--s-ease),
+    background 0.18s,
+    border-color 0.18s;
+}
+
+@media (hover: hover) {
+  .dk-btn:hover {
+    box-shadow:
+      inset 0 1px 0 var(--_luz),
+      0 var(--_c) 0 var(--_cs),
+      0 calc(var(--_c) + 1px) 1.5px rgb(var(--s-sombra) / 0.12),
+      0 calc(var(--_c) + 11px) 19px -6px rgb(var(--_som) / calc(var(--_amb) + 0.06));
+  }
+}
+
+/* Al presionar, la pieza baja lo que mide su canto y la sombra se queda sin espacio. */
+.dk-btn:active {
+  transform: translateY(max(1.5px, var(--_c)));
+  box-shadow:
+    inset 0 1px 0 var(--_luz),
+    0 0 0 var(--_cs),
+    0 1px 1px rgb(var(--s-sombra) / 0.12),
+    0 1px 1px -1px rgb(var(--_som) / 0);
+}
+
+.dk-btn:disabled,
+.dk-btn[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* s-btn--acento: la acción principal de cada pantalla, con el color del giro y su canto */
+.dk-btn--pri {
+  --_a: var(--s-acento-c);
+  --_b: var(--s-acento);
+  --_tx: var(--s-acento-tx);
+  --_bd: var(--s-acento-c);
+  --_luz: rgb(255 255 255 / 0.4);
+  --_c: var(--s-canto);
+  --_cs: var(--s-acento-s);
+  --_som: var(--s-acento-rgb);
+  --_amb: 0.55;
+}
+
+/* Un botón chico de tinta marca la opción elegida (Sí o No, un turno, un descuento): es un
+   estado, no la acción principal, así que no lleva canto. */
+.dk-btn--chico.dk-btn--oscuro {
+  --_c: var(--s-canto-2);
+  --_cs: var(--s-pri-s);
+  --_amb: 0.3;
+}
+
+/* «Un solo botón principal por pantalla»: la acción que se repite en cada renglón o en cada
+   tarjeta de un tablero es un botón de todos los días, con el color del giro solo en la letra. */
+.dk-fila .dk-btn--pri,
+.dk-col .dk-btn--pri,
+.dk tr .dk-btn--pri,
+.ct-t-prod .dk-btn--pri,
+.dk-tarjeta:has(.dk-btn--pri) ~ .dk-tarjeta .dk-btn--pri {
+  --_a: var(--s-alto);
+  --_b: var(--s-bajo);
+  --_tx: var(--s-acento-s);
+  --_bd: var(--s-borde);
+  --_luz: var(--s-luz);
+  --_c: var(--s-canto-2);
+  --_cs: var(--s-canto-2-color);
+  --_som: var(--s-sombra);
+  --_amb: var(--s-amb);
+}
+
+/* s-btn--pri: tinta con canto */
+.dk-btn--oscuro {
+  --_a: var(--s-pri-c);
+  --_b: var(--s-pri);
+  --_tx: var(--s-pri-tx);
+  --_bd: var(--s-pri-borde);
+  --_luz: rgb(255 255 255 / 0.22);
+  --_c: var(--s-canto);
+  --_cs: var(--s-pri-s);
+  --_amb: 0.5;
+}
+
+/* s-btn--fantasma: sin cuerpo, para la acción que casi nunca se usa */
+.dk-btn--suave {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--s-acento-s);
+}
+
+@media (hover: hover) {
+  .dk-btn--suave:hover {
+    background: var(--s-linea);
+    box-shadow: none;
+  }
+}
+
+/* s-btn--chico */
+.dk-btn--chico {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--s-r-boton);
+  font-size: 14.5px;
+}
+
+.dk-btn--bloque {
+  display: flex;
+  width: 100%;
+}
+
+/* ───────────────────────── Círculos (s-redondo, s-sello) ───────────────────────── */
+
+.dk-ico-btn {
+  --_a: var(--s-alto);
+  --_b: var(--s-bajo);
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: var(--s-borde-w) solid var(--s-borde);
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--_a), var(--_b));
+  color: var(--s-tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 var(--s-canto-2) 0 var(--s-canto-2-color),
+    0 calc(var(--s-canto-2) + 1px) 1.5px rgb(var(--s-sombra) / 0.1),
+    0 calc(var(--s-canto-2) + 7px) 15px -6px rgb(var(--s-sombra) / var(--s-amb));
+  transition:
+    transform 0.14s var(--s-ease),
+    box-shadow 0.14s var(--s-ease);
+}
+
+.dk-ico-btn:active {
+  transform: translateY(max(1.5px, var(--s-canto-2)));
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 1px 1px rgb(var(--s-sombra) / 0.12);
+}
+
+.dk-ico-btn--pri {
+  border-color: var(--s-acento-c);
+  background: linear-gradient(180deg, var(--s-acento-c), var(--s-acento));
+  color: var(--s-acento-tx);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 2px 0 var(--s-acento-s),
+    0 9px 15px -6px rgb(var(--s-acento-rgb) / 0.55);
+}
+
+.dk-ico-btn--pri:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+}
+
+.dk-cant .dk-ico-btn--pri,
+.dk-cant .dk-ico-btn--pri:active,
+.dk-fila .dk-ico-btn--pri,
+.dk-fila .dk-ico-btn--pri:active {
+  border-color: var(--s-borde);
+  background: linear-gradient(180deg, var(--s-alto), var(--s-bajo));
+  color: var(--s-acento-s);
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 var(--s-canto-2) 0 var(--s-canto-2-color),
+    0 calc(var(--s-canto-2) + 1px) 1.5px rgb(var(--s-sombra) / 0.1),
+    0 calc(var(--s-canto-2) + 7px) 15px -6px rgb(var(--s-sombra) / var(--s-amb));
+}
+
+.dk-cant .dk-ico-btn--pri:active,
+.dk-fila .dk-ico-btn--pri:active {
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 1px 1px rgb(var(--s-sombra) / 0.12);
+}
+
+.dk-ico-btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* El sello: un círculo lleno con una inicial. */
+.dk-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--s-tinta);
+  font: 800 14px/1 var(--s-fuente);
+  font-stretch: 75%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -2px 0 rgb(var(--s-sombra) / 0.06);
+}
+
+.dk-avatar--ch {
+  width: 30px;
+  height: 30px;
+  font-size: 12px;
+}
+
+/* El mosaico de un producto: una pieza chica, con el radio de los campos. */
+.dk-mosaico {
+  border-radius: var(--s-r-campo);
+  font: 800 15px/1 var(--s-fuente);
+  font-stretch: 75%;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 -2px 0 rgb(var(--s-sombra) / 0.06);
+}
+
+.dk-mosaico--ch {
+  border-radius: 11px;
+}
+
+/* ───────────────────────── Tarjetas (s-tarjeta, s-lista, s-renglon) ───────────────────────── */
+
+/* Apoyada en la mesa: no tiene canto porque no se presiona. */
+.dk-tarjeta,
+.dk-cifra,
+.dk-lista {
+  border: var(--s-borde-w) solid var(--s-borde);
+  border-radius: var(--s-r-tarjeta);
+  background: linear-gradient(180deg, var(--s-alto), color-mix(in srgb, var(--s-alto) 55%, var(--s-bajo)));
+  color: var(--s-tinta);
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 var(--s-canto-2) 0 var(--s-canto-2-color),
+    0 calc(var(--s-canto-2) + 1px) 1.5px rgb(var(--s-sombra) / 0.08),
+    0 calc(var(--s-canto-2) + 10px) 22px -10px rgb(var(--s-sombra) / var(--s-amb));
+}
+
+.dk-tarjeta {
+  padding: 16px;
+}
+
+.dk-tarjeta--acento {
+  border-color: var(--s-acento-c);
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 0 0 1.5px rgb(var(--s-acento-rgb) / 0.55),
+    0 10px 22px -10px rgb(var(--s-acento-rgb) / 0.45);
+}
+
+/* Una tarjeta que se toca sí baja. */
+button.dk-tarjeta {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.14s var(--s-ease),
+    box-shadow 0.14s var(--s-ease);
+}
+
+button.dk-tarjeta:active {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 1px 1px rgb(var(--s-sombra) / 0.12);
+}
+
+/* Una lista dentro de una tarjeta: renglones separados por una línea, nunca por cajas. */
+.dk-lista {
+  overflow: hidden;
+}
+
+.dk-fila {
+  gap: 14px;
+  padding: 13px 16px;
+  font: 600 15px/1.2 var(--s-fuente);
+}
+
+.dk-fila + .dk-fila {
+  border-top: 1px solid var(--s-linea);
+}
+
+.dk-fila-t {
+  font: 600 15px/1.2 var(--s-fuente);
+}
+
+.dk-fila-s {
+  margin-top: 3px;
+  color: var(--s-tinta-2);
+  font: 400 13px/1.3 var(--s-fuente);
+}
+
+button.dk-fila {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.18s;
+}
+
+button.dk-fila:active {
+  background: var(--s-linea);
+}
+
+/* ───────────────────────── Textos (s-titulo, s-etiqueta, s-chip) ───────────────────────── */
+
+.dk-titulo {
+  font: 800 19px/1.12 var(--s-fuente);
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+}
+
+.dk-titulo--g {
+  font: 900 30px/0.96 var(--s-fuente);
+  font-stretch: 76%;
+  letter-spacing: 0;
+}
+
+/* La etiqueta: condensada y en mayúsculas. Nunca monoespaciada. */
+.dk-sub {
+  color: var(--s-tinta-2);
+  font: 650 13px/1 var(--s-fuente);
+  font-stretch: 64%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.dk-nota {
+  color: var(--s-tinta-2);
+  font: 400 13px/1.35 var(--s-fuente);
+}
+
+.dk-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--s-linea);
+  color: var(--s-tinta);
+  font: 650 12.5px/1 var(--s-fuente);
+  font-stretch: 70%;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.dk-chip--acento {
+  background: rgb(var(--s-acento-rgb) / 0.16);
+  color: var(--s-acento-s);
+}
+
+.dk-chip--ok {
+  background: var(--dk-ok-f);
+  color: var(--dk-ok);
+}
+
+.dk-chip--alerta {
+  background: var(--dk-alerta-f);
+  color: var(--dk-alerta);
+}
+
+.dk-chip--mal {
+  background: var(--dk-mal-f);
+  color: var(--dk-mal);
+}
+
+/* ───────────────────────── Lo hundido (s-campo, s-riel, s-selector) ───────────────────────── */
+
+/* Lo que se llena va hundido: la sombra por dentro, arriba, y un filo de luz abajo. */
+.dk-campo {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid var(--s-linea);
+  border-radius: var(--s-r-campo);
+  background: var(--s-hundido);
+  color: var(--s-tinta);
+  font: 400 16px/1.3 var(--s-fuente);
+  box-shadow:
+    inset 0 2px 4px rgb(var(--s-sombra) / 0.07),
+    0 1px 0 var(--s-luz);
+}
+
+.dk-campo::placeholder {
+  color: var(--s-tinta-3);
+}
+
+.dk-campo:focus {
+  border-color: var(--s-acento);
+  outline: none;
+  box-shadow:
+    inset 0 2px 4px rgb(var(--s-sombra) / 0.05),
+    0 0 0 3px rgb(var(--s-acento-rgb) / 0.18);
+}
+
+/* El riel y su avance: una píldora hundida con otra, llena, adentro. */
+.dk-avance {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--s-riel);
+  box-shadow:
+    inset 0 1.5px 3px rgb(var(--s-sombra) / 0.14),
+    0 1px 0 var(--s-luz);
+  overflow: hidden;
+}
+
+.dk-avance > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--s-acento-c), var(--s-acento));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+/* El selector: un riel hundido y la opción elegida levantada encima. */
+.dk-tabs {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: calc(100% - 28px);
+  margin: 10px 14px 2px;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--s-riel);
+  box-shadow:
+    inset 0 1.5px 3px rgb(var(--s-sombra) / 0.12),
+    0 1px 0 var(--s-luz);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dk-tab {
+  flex: none;
+  min-height: 36px;
+  padding: 0 16px;
+  border: var(--s-borde-w) solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--s-tinta-2);
+  font: 650 14.5px/1 var(--s-fuente);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dk-tab[aria-selected='true'] {
+  border-color: var(--s-borde);
+  background: linear-gradient(180deg, var(--s-alto), var(--s-bajo));
+  color: var(--s-tinta);
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 1px 1.5px rgb(var(--s-sombra) / 0.14),
+    0 4px 8px -4px rgb(var(--s-sombra) / 0.22);
+}
+
+/* Dentro de un cuerpo que ya trae su margen, el selector no pone el suyo. */
+.dk-tabs--dentro {
+  max-width: 100%;
+  margin: 0 0 12px;
+}
+
+.dk-tabs--dentro.dk-mt-g {
+  margin-top: 14px;
+}
+
+/* Una columna de tablero es un hueco donde se apoyan las tarjetas. */
+.dk-col {
+  border-radius: var(--s-r-tarjeta);
+  background: var(--s-riel);
+  box-shadow:
+    inset 0 1.5px 3px rgb(var(--s-sombra) / 0.1),
+    0 1px 0 var(--s-luz);
+}
+
+.dk-col-t {
+  font: 650 13px/1 var(--s-fuente);
+  font-stretch: 70%;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ───────────────────────── La ficha (s-ficha) ───────────────────────── */
+
+/* La barra de color de cada demo es una ficha acostada: degradado en diagonal y dos brillos
+   curvos, con los tonos del giro. */
+.dk-barra {
+  background: var(--s-alto);
+  border-bottom: 1px solid var(--s-linea);
+}
+
+.dk-barra-t {
+  font: 800 17px/1.1 var(--s-fuente);
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+}
+
+/* El título con su barra, cuando el encabezado es claro. */
+.dk-barra:not(.dk-barra--acento) .dk-barra-t::before {
+  content: '';
+  display: inline-block;
+  width: 0.2em;
+  height: 0.86em;
+  margin-right: 0.4em;
+  border-radius: 999px;
+  background: var(--s-acento);
+  vertical-align: -0.06em;
+}
+
+.dk-barra-s {
+  margin-top: 2px;
+  font: 400 12.5px/1.25 var(--s-fuente);
+  opacity: 0.72;
+}
+
+.dk-barra--acento {
+  border-bottom: 0;
+  background:
+    radial-gradient(118% 140% at 110% -14%, rgb(255 255 255 / 0.17) 0 49.4%, transparent 50%),
+    radial-gradient(64% 84% at -6% 118%, rgb(255 255 255 / 0.12) 0 49.4%, transparent 50%),
+    linear-gradient(142deg, var(--s-acento-c) 0%, var(--s-acento) 46%, color-mix(in oklab, var(--dk-acento) 88%, #000) 100%);
+  color: var(--s-acento-tx);
+  box-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.08),
+    0 3px 0 var(--s-acento-s);
+}
+
+/* La cifra: enorme, condensada y pesada. */
+.dk-cifra {
+  padding: 14px 16px;
+}
+
+.dk-cifra-n {
+  font: 900 30px/0.9 var(--s-fuente);
+  font-stretch: 72%;
+}
+
+.dk-cifra-e {
+  margin-top: 6px;
+  color: var(--s-tinta-2);
+  font: 650 12.5px/1.16 var(--s-fuente);
+  text-wrap: balance;
+}
+
+/* La primera cifra de cada fila es la que manda: va en ficha, con el color del giro. */
+.dk-rejilla > .dk-cifra:first-child:not([style]) {
+  --f: var(--dk-acento);
+  --f-c: color-mix(in oklab, var(--f) 62%, #fff);
+  --f-o: color-mix(in oklab, var(--f) 88%, #000);
+  --f-s: color-mix(in oklab, var(--f) 68%, #000);
+  border: 0;
+  border-radius: var(--s-r-tarjeta);
+  background:
+    radial-gradient(118% 140% at 110% -14%, rgb(255 255 255 / 0.17) 0 49.4%, transparent 50%),
+    radial-gradient(64% 84% at 112% 108%, rgb(255 255 255 / 0.13) 0 49.4%, transparent 50%),
+    linear-gradient(142deg, var(--f-c) 0%, var(--f) 46%, var(--f-o) 100%);
+  color: var(--s-acento-tx);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.5),
+    inset 0 -1px 0 rgb(0 0 0 / 0.05),
+    0 4px 0 var(--f-s),
+    0 16px 20px -12px color-mix(in srgb, var(--f-s) 70%, transparent);
+}
+
+.dk-rejilla > .dk-cifra:first-child:not([style]) .dk-cifra-e {
+  color: inherit;
+  opacity: 0.82;
+}
+
+.dk-rejilla > .dk-cifra:first-child:not([style]) .dk-cifra-n {
+  color: inherit !important;
+}
+
+/* ───────────────────────── Lo demás del kit ───────────────────────── */
+
+.dk-pie {
+  background: var(--s-alto);
+  border-top: 1px solid var(--s-linea);
+}
+
+.dk-sep {
+  background: var(--s-linea);
+}
+
+/* La hoja que sube: una tarjeta con las esquinas de arriba de ficha. */
+.dk-hoja {
+  border-radius: var(--s-r-ficha) var(--s-r-ficha) 0 0;
+  background: linear-gradient(180deg, var(--s-alto), color-mix(in srgb, var(--s-alto) 55%, var(--s-bajo)));
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 -18px 40px -12px rgb(var(--s-sombra) / 0.35);
+}
+
+/* El aviso: una píldora de tinta. */
+.dk-toast {
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--s-pri-c), var(--s-pri));
+  color: var(--s-pri-tx);
+  font: 650 13.5px/1.2 var(--s-fuente);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 3px 0 var(--s-pri-s),
+    0 12px 18px -8px rgb(var(--s-sombra) / 0.5);
+}
+
+.dk-listo {
+  background: linear-gradient(180deg, var(--s-acento-c), var(--s-acento));
+  color: var(--s-acento-tx);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 3px 0 var(--s-acento-s),
+    0 12px 18px -8px rgb(var(--s-acento-rgb) / 0.55);
+}
+
+.dk-cant {
+  font: 800 16px/1 var(--s-fuente);
+  font-stretch: 80%;
+}
+
+/* Caja y preparación */
+.cj-tecla {
+  position: relative;
+  display: block;
+  padding: 12px;
+}
+
+.cj-n {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+
+.co-item {
+  padding: 10px 12px;
+}
+
+.co-item.es-ok {
+  background: var(--dk-ok-f);
+  color: var(--dk-ok);
+  box-shadow: inset 0 2px 4px rgb(var(--s-sombra) / 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dk-btn,
+  .dk-ico-btn,
+  button.dk-tarjeta {
+    transition: none;
+  }
+}

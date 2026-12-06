@@ -35,7 +35,7 @@ function google(el, { negocio, m, v, nicho }) {
       <header class="dk-barra"><div class="dk-crece"><p class="dk-barra-t">Buscar</p><p class="dk-barra-s">Lo que ve quien busca «${esc(nicho?.nombre?.toLowerCase() || 'negocio')} cerca de mí»</p></div></header>
       <div class="dk-cuerpo" data-rueda>
         <div class="dk-tarjeta">
-          ${tiene.has('fotos') ? `<div class="dk-rejilla dk-rejilla--3" style="margin-bottom:12px">${m.productos.slice(0, 3).map((p) => `<span class="dk-mosaico" style="width:auto;height:64px;border-radius:12px;background:${tono(p.nombre)}"></span>`).join('')}</div>` : `<div class="dk-mosaico" style="width:auto;height:64px;border-radius:12px;margin-bottom:12px;background:var(--dk-fondo);color:var(--dk-tx3);font-size:12px;font-weight:600">Sin fotos</div>`}
+          ${tiene.has('fotos') ? `<div class="dk-rejilla dk-rejilla--3" style="margin-bottom:12px">${m.productos.slice(0, 3).map((p) => `<span class="dk-mosaico" style="width:auto;height:64px;border-radius:16px;background:${tono(p.nombre)}"></span>`).join('')}</div>` : `<div class="dk-mosaico" style="width:auto;height:64px;border-radius:16px;margin-bottom:12px;background:var(--dk-fondo);color:var(--dk-tx3);font-size:12px;font-weight:600">Sin fotos</div>`}
           <p class="dk-titulo">${esc(negocio)}</p>
           <p class="dk-fila-s">${estrellas(4.6)} 4.6 · ${esc(nicho?.nombre || 'Negocio')}</p>
           <p class="dk-fila-s dk-mt" style="color:${tiene.has('horario') ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${tiene.has('horario') ? DATOS[0].d : 'Horario no disponible'}</p>
@@ -106,7 +106,7 @@ function sitio(el, { negocio, m, v, nicho, avisar }) {
     const lista = m.productos.filter((p) => p.categoria === cat).slice(0, 4)
     el.innerHTML = `
       <header class="dk-barra"><span class="dk-avatar" style="background:var(--dk-acento);color:#fff">${esc(iniciales(negocio))}</span><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p></div>
-        <nav class="dk-tabs" style="padding:0;border:0"><span class="dk-tab">Qué ofrecemos</span><span class="dk-tab">Dónde estamos</span><span class="dk-tab">Opiniones</span></nav>
+        <nav class="dk-tabs dk-tabs--dentro"><span class="dk-tab">Qué ofrecemos</span><span class="dk-tab">Dónde estamos</span><span class="dk-tab">Opiniones</span></nav>
         <button class="dk-btn dk-btn--chico dk-btn--pri" data-accion>${a}</button></header>
       <div class="dk-cuerpo" data-rueda style="padding:0">
         <section style="display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:center;padding:34px 40px;background:var(--dk-acento-f)">
@@ -117,12 +117,12 @@ function sitio(el, { negocio, m, v, nicho, avisar }) {
             <div class="dk-mt-g" style="display:flex;gap:10px"><button class="dk-btn dk-btn--pri" data-accion>${a} ahora</button><button class="dk-btn" data-llegar>Cómo llegar</button></div>
             <p class="dk-fila-s dk-mt-g">${estrellas(4.6, 14)} 4.6 de 5 en Google</p>
           </div>
-          <div class="dk-rejilla">${m.productos.slice(0, 4).map((p) => `<span class="dk-mosaico" style="width:auto;height:112px;border-radius:18px;background:${tono(p.nombre)}"></span>`).join('')}</div>
+          <div class="dk-rejilla">${m.productos.slice(0, 4).map((p) => `<span class="dk-mosaico" style="width:auto;height:112px;border-radius:22px;background:${tono(p.nombre)}"></span>`).join('')}</div>
         </section>
         <section style="padding:26px 40px 34px">
-          <div class="dk-entre"><p class="dk-titulo">Lo que ofrecemos</p><nav class="dk-tabs" style="padding:0;border:0">${cats.map((c) => `<button class="dk-tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</nav></div>
+          <div class="dk-entre"><p class="dk-titulo">Lo que ofrecemos</p><nav class="dk-tabs dk-tabs--dentro">${cats.map((c) => `<button class="dk-tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</nav></div>
           <div class="dk-rejilla dk-rejilla--4 dk-mt-g">
-            ${lista.map((p) => `<article class="dk-tarjeta" style="margin:0"><span class="dk-mosaico" style="width:auto;height:74px;border-radius:12px;background:${tono(p.nombre)}"></span><p class="dk-fila-t dk-mt">${esc(p.nombre)}</p><div class="dk-entre dk-mt"><span class="dk-num dk-fuerte">${dinero(p.precio)}</span><button class="dk-btn dk-btn--chico" data-accion>${a}</button></div></article>`).join('')}
+            ${lista.map((p) => `<article class="dk-tarjeta" style="margin:0"><span class="dk-mosaico" style="width:auto;height:74px;border-radius:16px;background:${tono(p.nombre)}"></span><p class="dk-fila-t dk-mt">${esc(p.nombre)}</p><div class="dk-entre dk-mt"><span class="dk-num dk-fuerte">${dinero(p.precio)}</span><button class="dk-btn dk-btn--chico" data-accion>${a}</button></div></article>`).join('')}
           </div>
         </section>
       </div>`

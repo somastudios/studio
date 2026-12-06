@@ -111,7 +111,7 @@ const CSS = `<style>
   .tb-barras { display: flex; align-items: stretch; gap: 5px; height: 132px; margin-top: 12px; }
   .tb-barras--fino { gap: 2px; }
   .dk .tb-col { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0; border: 0; background: none; }
-  .tb-palo { flex: 1; min-height: 0; display: flex; align-items: flex-end; border-radius: 6px; }
+  .tb-palo { flex: 1; min-height: 0; display: flex; align-items: flex-end; border-radius:16px; }
   .tb-palo i { display: block; width: 100%; height: var(--h, 4%); min-height: 3px; border-radius: 4px 4px 1px 1px; background: color-mix(in srgb, var(--dk-acento) 30%, #fff); transition: height 0.7s cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 50% 100%; animation: tb-crece 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
   .tb-col.es-ahora .tb-palo i { background: var(--dk-acento); }
   .tb-col.es-espera .tb-palo i { background: none; border: 1.5px dashed #cfccc4; border-bottom: 0; }
@@ -170,10 +170,10 @@ const CSS = `<style>
   .sc-comp > .sc-h { font-size: 11.5px; font-weight: 600; color: var(--dk-tx2); }
   .sc-lectura { margin-top: 12px; font-size: 13.5px; line-height: 1.45; }
   .sc-lectura p + p { margin-top: 6px; }
-  .sc-msj { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--dk-fondo); font-size: 13px; line-height: 1.4; }
+  .sc-msj { margin-top: 12px; padding: 10px 12px; border-radius:16px; background: var(--dk-fondo); font-size: 13px; line-height: 1.4; }
   .sc-msj + .sc-msj { margin-top: 8px; }
   .sc-msj.es-resp { background: var(--dk-ok-f); }
-  .sc-borrador { margin-top: 12px; padding: 12px; border-radius: 12px; background: #d9fdd3; font-size: 14px; line-height: 1.4; }
+  .sc-borrador { margin-top: 12px; padding: 12px; border-radius:16px; background: #d9fdd3; font-size: 14px; line-height: 1.4; }
 </style>`
 
 const flecha = (x) => (x >= 0 ? '▲' : '▼')

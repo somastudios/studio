@@ -29,6 +29,11 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
   const disp = meta?.dispositivo || 'telefono'
   const { w, h } = DISPOSITIVOS[disp]
   const acento = nicho?.acento || '#216fff'
+  // UI Soma necesita el acento en tres números (para sombras teñidas) y saber si encima va
+  // texto claro u oscuro: gana el que contraste más.
+  const rgb = /^#[0-9a-f]{6}$/i.test(acento) ? [1, 3, 5].map((i) => parseInt(acento.slice(i, i + 2), 16)) : [33, 111, 255]
+  const luz = rgb.map((c) => c / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0)
+  const sobre = (luz + 0.05) / 0.0515 > 1.05 / (luz + 0.05) ? '#050506' : '#fff'
   const nombre = negocio || 'Su negocio'
   const dominio = nombre
     .toLowerCase()
@@ -41,7 +46,7 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
     <div class="dv dv--${disp} ${plena ? 'dv--plena' : ''}">
       <div class="dv-marco">
         ${disp === 'escritorio' ? `<div class="dv-nav"><i></i><i></i><i></i><span class="dv-url">${esc(dominio || 'sunegocio')}.soma.app</span></div>` : ''}
-        <div class="dv-pantalla"><div class="dk" style="--dk-acento:${esc(acento)}"></div></div>
+        <div class="dv-pantalla"><div class="dk" style="--dk-acento:${esc(acento)};--dk-acento-rgb:${rgb.join(' ')};--dk-acento-tx:${sobre}"></div></div>
       </div>
     </div>`
 
