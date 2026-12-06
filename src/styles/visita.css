@@ -2398,6 +2398,103 @@ textarea.v-in {
   overflow: hidden;
 }
 
+/* ───────────────────────── La lámina, como en la galería ─────────────────────────
+   Cada dibujo de trazo vivo vive en una lámina: un recuadro hundido, de un solo color, con
+   esquinas de 16. Los estilos del dibujo son los de la skill (src/core/trazo.css, sin tocar);
+   aquí va solo lo propio de la presentación: los seis colores según el tema de la escena (los
+   mismos valores de trazo.css en claro y en oscuro), el hundido de la galería y la pista. */
+[data-theme='paper'] .lamina,
+[data-theme='paper'] .lamina .tv,
+[data-theme='paper'] .pista {
+  --tinta: #050506;
+  --lamina: #e8e4da;
+  --bloque: rgb(5 5 6 / 0.13);
+  --acento: #216fff;
+  --pelo: #17181d;
+  --rizo: rgb(239 236 228 / 0.5);
+  --tinta-3: rgb(5 5 6 / 0.36);
+  --riel: rgb(5 5 6 / 0.11);
+  --luz: #fff;
+  --sombra: 5 5 6;
+}
+
+[data-theme='ink'] .lamina,
+[data-theme='ink'] .lamina .tv,
+[data-theme='ink'] .pista {
+  --tinta: #efece4;
+  --lamina: #0f0f13;
+  --bloque: rgb(239 236 228 / 0.2);
+  --acento: #3f83ff;
+  --pelo: #41434f;
+  --rizo: rgb(239 236 228 / 0.42);
+  --tinta-3: rgb(239 236 228 / 0.34);
+  --riel: rgb(0 0 0 / 0.5);
+  --luz: rgb(255 255 255 / 0.1);
+  --sombra: 0 0 0;
+}
+
+.lamina {
+  border-radius: max(16px, calc(var(--u) * 1.1));
+  box-shadow:
+    inset 0 2px 5px rgb(var(--sombra) / 0.1),
+    0 1px 0 var(--luz);
+}
+
+/* La pista: un riel por plano; se llena mientras ese plano está en pantalla. */
+.pista {
+  display: flex;
+  gap: 6px;
+  padding: max(12px, calc(var(--u) * 0.8)) max(10px, calc(var(--u) * 0.7)) 0;
+}
+
+.pista-p {
+  flex: 1;
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pista-r {
+  height: max(6px, calc(var(--u) * 0.4));
+  border-radius: 999px;
+  background: var(--riel);
+  box-shadow:
+    inset 0 1px 2px rgb(var(--sombra) / 0.14),
+    0 1px 0 var(--luz);
+  overflow: hidden;
+}
+
+.pista-r i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--acento);
+}
+
+.pista-p .etiqueta {
+  overflow: hidden;
+  color: var(--tinta-3);
+  font-family: var(--font-label, inherit);
+  font-size: max(11.5px, calc(var(--u) * 0.78));
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pista-p.activa .etiqueta {
+  color: var(--tinta);
+}
+
+/* En teléfono el dibujo va arriba y chico: la pista no cabe sin quitarle aire al texto. */
+@media (max-aspect-ratio: 1/1) {
+  .va-tv .pista {
+    display: none;
+  }
+}
+
 /* «Lo que suele pasar»: el dibujo es apaisado y toma todo el ancho y el alto libre de su
    columna. Lo que se sale del cuadro (la madeja cuando ya no cabe) se corta. */
 .vs {

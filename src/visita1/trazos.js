@@ -188,11 +188,13 @@ function pose2(L) {
 const FUERA_POSE = pose1(0)
 
 /**
- * Echa a andar el dibujo en un <svg viewBox="0 0 320 266"> vacío. Devuelve { desde(t), ir(i, t) }:
+ * Echa a andar el dibujo en un <svg viewBox="0 0 320 266"> vacío. Devuelve { desde(t), ir(i, t) }.
+ * `alPaso(i, p)` (opcional) recibe en cada cuadro el compromiso en pantalla y cuánto lleva de su
+ * vuelta, de 0 a 1: con eso se llena la pista.
  * `ir` transforma la figura a la del compromiso `i`. `t` (opcional) es el segundo del reloj en
  * que empieza; sirve para revisarlo con Trazo.fija().
  */
-export function acuerdoVivo(svg, inicial = 0) {
+export function acuerdoVivo(svg, inicial = 0, alPaso = null) {
   let de = inicial
   let a = inicial
   let t0 = null
@@ -263,6 +265,7 @@ export function acuerdoVivo(svg, inicial = 0) {
       const etq = a === 0 && (!cambia || u >= 0.98) // la etiqueta ya está en escena, con todo su detalle
       const L = a === 0 ? (cambia ? Math.max(0, 0.9 + u - 0.98) : u) % D0 : Math.max(0, u - (cambia ? 0.8 : 0.3)) % (a === 1 ? D1 : D2)
       const presente = suave(tramo(u, cambia ? 0.6 : 0.15, cambia ? 0.98 : 0.6))
+      alPaso?.(a, L / (a === 0 ? D0 : a === 1 ? D1 : D2))
       let tiembla = 0 // la sacudida de la cámara
       let caida = 0 // el NO, cuánto está arriba
       let aplasta = 0

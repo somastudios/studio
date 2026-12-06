@@ -17,6 +17,8 @@ export const V1 = {
       { t: 'Usted marca el ritmo', d: 'Si tiene que atender algo, la presentación lo esperará.' },
       { t: 'Puede decir que no', d: 'Si algo no aplica en su negocio, debería decírnoslo.' },
     ],
+    // Los planos del dibujo, como se nombran en su pista: uno por compromiso.
+    planos: ['El precio se parte', 'El reloj espera', 'El no se vale'],
   },
   suele: {
     nav: 'Lo que suele pasar',

@@ -46,12 +46,24 @@ export const acuerdo = (E) =>
               <ul class="va-quienes">${quienes.map((x) => `<li><span class="t-name va-nombre">${esc(x.nombre)}</span><span class="t-body va-linea">${esc(x.linea || '')}</span></li>`).join('')}</ul>
             </footer>
           </div>
-          <div class="va-tv"><svg class="tv cine" viewBox="0 0 320 266" aria-hidden="true"></svg></div>
+          <div class="va-tv">
+            <div class="lamina"><svg class="tv cine" viewBox="0 0 320 266" aria-hidden="true"></svg></div>
+            <div class="pista" aria-hidden="true">${T.planos.map((x) => `<div class="pista-p"><span class="pista-r"><i></i></span><span class="etiqueta">${esc(x)}</span></div>`).join('')}</div>
+          </div>
         </div>`
       const items = $$(el, '.va-item')
       const pasos = $$(el, '.va-paso')
       const anclas = pasos.map((b) => $(b, '.va-a'))
-      const vivo = acuerdoVivo($(el, '.va-tv svg'), paso)
+      // La pista, como en la galería: un riel por plano, que se llena mientras ese plano está
+      // en pantalla.
+      const marcas = $$(el, '.pista-p')
+      const rellenos = $$(el, '.pista-r i')
+      let enPista = -1
+      const vivo = acuerdoVivo($(el, '.va-tv svg'), paso, (i, p) => {
+        if (enPista !== i) marcas.forEach((m, k) => m.classList.toggle('activa', k === i))
+        enPista = i
+        rellenos.forEach((r, k) => (r.style.width = k < i ? '100%' : k === i ? `${(p * 100).toFixed(1)}%` : '0'))
+      })
       $(el, '.va-tv svg')._vivo = vivo // a la mano para revisarlo cuadro por cuadro
       let texto = null
 
