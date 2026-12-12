@@ -1,4 +1,5 @@
 import { esc, dinero, toca, relojes, hora, enMin, porGrupo, iniciales } from '../kit.js'
+import { fotosPara, fotoLugar, img } from '../fotos.js'
 
 // Catálogo y venta en línea.
 //   tienda   — escritorio: tienda con carrito lateral y pago en dos pasos hasta "Pedido confirmado".
@@ -9,9 +10,9 @@ export default {
   id: 'catalogo',
   nombre: 'Catálogo',
   vistas: {
-    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio' },
-    whatsapp: { titulo: 'El pedido llega armado a su WhatsApp', dispositivo: 'telefono' },
-    menu: { titulo: 'Precios al día, sin reimprimir', dispositivo: 'telefono' },
+    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio', fotos: true },
+    whatsapp: { titulo: 'El pedido llega armado a su WhatsApp', dispositivo: 'telefono', fotos: true },
+    menu: { titulo: 'Precios al día, sin reimprimir', dispositivo: 'telefono', fotos: true },
   },
   montar(el, ctx) {
     el.classList.add('ct')
@@ -40,7 +41,8 @@ const matiz = (texto) => {
 }
 
 /** Dibujo abstracto y estable para un producto: cuatro composiciones, color según el nombre. */
-const arte = (nombre, clase = '') => {
+const arte = (nombre, clase = '', foto = null) => {
+  if (foto) return `<span class="ct-arte ct-arte--foto ${clase}" aria-hidden="true">${img(foto)}</span>`
   const h = matiz(nombre)
   return `<span class="ct-arte ct-arte--${(h + String(nombre).length) % 4} ${clase}" style="--h:${h}" aria-hidden="true"><i></i><i></i><i></i></span>`
 }
@@ -188,6 +190,10 @@ const ESTILOS = `<style>
 .ct-m-item{display:flex;align-items:baseline;gap:8px;padding:9px 6px;margin:0 -6px;border-radius:16px;font-size:15px}
 .ct-m-item > i{flex:1;min-width:14px;border-bottom:1.5px dotted #cfccc4;transform:translateY(-3px)}
 .ct-m-n{font-weight:600}
+.ct-m-item--foto{align-items:center}
+.ct-m-item--foto > i{transform:none}
+.ct-m-foto{flex:none;width:46px;height:46px;border-radius:16px}
+.ct-m-item.es-agotado .ct-m-foto{opacity:.4;filter:grayscale(1)}
 .ct-m-p{flex:none;font-weight:700}
 .ct-m-item.es-agotado .ct-m-n{color:var(--dk-tx3);text-decoration:line-through}
 .ct-m-item.es-agotado .dk-chip{align-self:center}
@@ -212,7 +218,8 @@ const ESTILOS = `<style>
 
 // ───────────────────────── Tienda en línea (escritorio) ─────────────────────────
 
-function tienda(el, { negocio, m, v, avisar }) {
+function tienda(el, { negocio, m, v, nicho, avisar }) {
+  const foto = fotosPara(m.productos, nicho)
   const t = relojes()
   const cats = porGrupo(m.productos, 'categoria')
   const carrito = new Map() // nombre → cantidad
@@ -247,7 +254,7 @@ function tienda(el, { negocio, m, v, avisar }) {
   const tarjeta = (p) => {
     const n = carrito.get(p.nombre) || 0
     return `<article class="ct-t-prod ${n ? 'es-dentro' : ''}">
-      ${arte(p.nombre)}
+      ${arte(p.nombre, '', foto(p))}
       <p class="ct-t-prod-c">${esc(p.categoria)}</p>
       <p class="ct-t-prod-n">${esc(p.nombre)}</p>
       <div class="dk-entre ct-t-prod-pie">
@@ -269,7 +276,7 @@ function tienda(el, { negocio, m, v, avisar }) {
                 <h1 class="ct-t-h1">Compre en ${esc(negocio)} a cualquier hora</h1>
                 <p class="ct-t-p">Elija, pague con tarjeta y reciba en su domicilio. Si lo prefiere, pase a recogerlo.</p>
               </div>
-              ${arte(negocio)}
+              ${arte(negocio, '', foto(m.productos[0]) && fotoLugar(nicho))}
             </section>`
       }
       <div class="ct-t-sec"><h2 class="ct-t-h2">${cat ? esc(cat) : 'Todo el catálogo'}</h2><span class="dk-nota">${lista.length} ${esc(v.productos)}</span></div>
@@ -359,7 +366,7 @@ function tienda(el, { negocio, m, v, avisar }) {
     const fila = ([n, c]) => {
       const p = prod(n)
       return `<div class="ct-t-item">
-        ${arte(n)}
+        ${arte(n, '', foto(p))}
         <div><p class="ct-t-item-n">${esc(n)}</p><p class="dk-nota dk-num">${enCatalogo ? dinero(p.precio) : `${c} × ${dinero(p.precio)}`}</p></div>
         <div class="ct-t-item-d">${enCatalogo ? cantidad(n, c) : ''}<span class="dk-fuerte dk-num">${dinero(c * p.precio)}</span></div>
       </div>`
@@ -471,7 +478,8 @@ function tienda(el, { negocio, m, v, avisar }) {
 
 // ───────────────────────── Catálogo con pedido por WhatsApp (teléfono) ─────────────────────────
 
-function whatsapp(el, { negocio, m, v }) {
+function whatsapp(el, { negocio, m, v, nicho }) {
+  const foto = fotosPara(m.productos, nicho)
   const t = relojes()
   const cats = porGrupo(m.productos, 'categoria')
   const carrito = new Map()
@@ -499,7 +507,7 @@ function whatsapp(el, { negocio, m, v }) {
                 .map((p) => {
                   const n = carrito.get(p.nombre) || 0
                   return `<div class="dk-fila">
-                    ${arte(p.nombre, 'dk-mosaico')}
+                    ${arte(p.nombre, 'dk-mosaico', foto(p))}
                     <div class="dk-crece"><p class="dk-fila-t">${esc(p.nombre)}</p><p class="dk-fila-s dk-num">${dinero(p.precio)}</p></div>
                     ${n ? cantidad(p.nombre, n) : `<button class="dk-ico-btn dk-ico-btn--pri" data-mas="${esc(p.nombre)}" aria-label="Agregar ${esc(p.nombre)}">+</button>`}
                   </div>`
@@ -612,6 +620,7 @@ function whatsapp(el, { negocio, m, v }) {
 // ───────────────────────── Menú digital (teléfono) ─────────────────────────
 
 function menu(el, { negocio, nicho, m, avisar }) {
+  const foto = fotosPara(m.productos, nicho)
   const t = relojes()
   const carta = nicho?.familia === 'comida' ? 'menú' : 'catálogo'
   const Carta = carta.charAt(0).toUpperCase() + carta.slice(1)
@@ -645,8 +654,10 @@ function menu(el, { negocio, nicho, m, avisar }) {
             ([c, lista], i) => `<section class="ct-m-sec" data-sec="${i}">
               <h2 class="ct-m-cat">${esc(c)}</h2>
               ${lista
+                .map((p) => ({ p, f: foto(p) }))
                 .map(
-                  (p) => `<div class="ct-m-item ${p.agotado ? 'es-agotado' : ''} ${cambios.has(p.nombre) ? 'es-nuevo' : ''}">
+                  ({ p, f }, _k, todas) => `<div class="ct-m-item ${todas.some((x) => x.f) ? 'ct-m-item--foto' : ''} ${p.agotado ? 'es-agotado' : ''} ${cambios.has(p.nombre) ? 'es-nuevo' : ''}">
+                    ${f ? `<span class="ct-arte ct-arte--foto ct-m-foto" aria-hidden="true">${img(f)}</span>` : todas.some((x) => x.f) ? '<span class="ct-m-foto"></span>' : ''}
                     <span class="ct-m-n">${esc(p.nombre)}</span><i></i>
                     ${p.agotado ? `<span class="dk-chip dk-chip--mal">Agotado</span>` : `<span class="ct-m-p dk-num">${dinero(p.precio)}</span>`}
                   </div>`,

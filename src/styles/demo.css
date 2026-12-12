@@ -108,6 +108,13 @@
   color: var(--fg-2);
 }
 
+/* el crédito de las fotos: a la mano, sin competir con el título */
+.cd-cred {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .cd-t {
   margin-top: 6px;
   font-size: clamp(24px, 3.2vw, 46px);

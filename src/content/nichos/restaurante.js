@@ -47,7 +47,7 @@ export default {
       { nombre: 'Filete de pescado al mojo', precio: 215, categoria: 'Fuertes' },
       { nombre: 'Chiles en nogada', precio: 245, categoria: 'Fuertes' },
       { nombre: 'Flan napolitano', precio: 75, categoria: 'Postres' },
-      { nombre: 'Pastel de elote', precio: 80, categoria: 'Postres' },
+      { nombre: 'Pastel de chocolate', precio: 80, categoria: 'Postres' },
       { nombre: 'Agua de jamaica', precio: 38, categoria: 'Bebidas' },
       { nombre: 'Limonada mineral', precio: 45, categoria: 'Bebidas', adorno: ['Hierbabuena'] },
       { nombre: 'Cerveza artesanal', precio: 85, categoria: 'Bebidas', lleva: ['Cerveza artesanal'] },

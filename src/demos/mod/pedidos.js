@@ -1,4 +1,5 @@
 import { esc, dinero, toca, hoja, relojes, enMin, haceMin, porGrupo, tono } from '../kit.js'
+import { fotosPara, img } from '../fotos.js'
 
 // Demo ejemplar: pedidos.
 //   cliente   — teléfono del cliente: ve el catálogo, arma su pedido, lo envía y sigue su avance.
@@ -10,7 +11,7 @@ export default {
   id: 'pedidos',
   nombre: 'Pedidos',
   vistas: {
-    cliente: { titulo: 'Así pide su cliente', dispositivo: 'telefono' },
+    cliente: { titulo: 'Así pide su cliente', dispositivo: 'telefono', fotos: true },
     mostrador: { titulo: 'Así llegan los pedidos', dispositivo: 'tableta' },
   },
   montar(el, ctx) {
@@ -21,6 +22,7 @@ export default {
 // ───────────────────────── Teléfono del cliente ─────────────────────────
 
 function cliente(el, { negocio, m, v, nicho, avisar }) {
+  const foto = fotosPara(m.productos, nicho)
   // en un restaurante se pide desde la mesa; en los demás negocios, desde donde esté el cliente
   const enMesa = nicho?.familia === 'comida'
   const S = enMesa
@@ -48,8 +50,9 @@ function cliente(el, { negocio, m, v, nicho, avisar }) {
           ${lista
             .map((p) => {
               const n = carrito.get(p.nombre) || 0
+              const f = foto(p)
               return `<div class="dk-fila">
-                <span class="dk-mosaico" style="background:${tono(p.nombre)};color:#333">${esc(p.nombre.charAt(0))}</span>
+                ${f ? `<span class="dk-mosaico dk-mosaico--foto">${img(f)}</span>` : `<span class="dk-mosaico" style="background:${tono(p.nombre)};color:#333">${esc(p.nombre.charAt(0))}</span>`}
                 <div class="dk-crece"><p class="dk-fila-t">${esc(p.nombre)}</p><p class="dk-fila-s dk-num">${dinero(p.precio)}</p></div>
                 ${
                   n

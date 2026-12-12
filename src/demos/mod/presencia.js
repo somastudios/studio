@@ -1,4 +1,5 @@
 import { esc, dinero, toca, tono, iniciales } from '../kit.js'
+import { fotosPara, fotoLugar, img } from '../fotos.js'
 
 // Presencia.
 //   google  — teléfono: cómo aparece el negocio cuando lo buscan, y lo que le falta a su ficha.
@@ -9,9 +10,9 @@ export default {
   id: 'presencia',
   nombre: 'Presencia',
   vistas: {
-    google: { titulo: 'Así lo encuentran en Google', dispositivo: 'telefono' },
+    google: { titulo: 'Así lo encuentran en Google', dispositivo: 'telefono', fotos: true },
     resenas: { titulo: 'Así se piden las reseñas', dispositivo: 'telefono' },
-    sitio: { titulo: 'Así se ve su página', dispositivo: 'escritorio' },
+    sitio: { titulo: 'Así se ve su página', dispositivo: 'escritorio', fotos: true },
   },
   montar(el, ctx) {
     return { google, resenas, sitio }[ctx.vista](el, ctx)
@@ -19,9 +20,18 @@ export default {
 }
 
 const estrellas = (n, t = 15) => `<span style="letter-spacing:1px;font-size:${t}px;color:#e0a100">${'★'.repeat(Math.round(n))}<span style="color:var(--dk-linea)">${'★'.repeat(5 - Math.round(n))}</span></span>`
+/**
+ * Un recuadro con una foto (del producto o del lugar), o con el color del producto si no hay.
+ * Con foto el recuadro mide tres por dos: más chaparro y del platillo solo se ve una franja.
+ */
+const cuadro = (p, alto, radio, foto) =>
+  foto
+    ? `<span class="dk-mosaico dk-mosaico--foto" style="width:auto;height:auto;aspect-ratio:3/2;border-radius:${radio}px">${img(foto)}</span>`
+    : `<span class="dk-mosaico" style="width:auto;height:${alto}px;border-radius:${radio}px;background:${tono(p.nombre)}"></span>`
 const accion = (v) => (v.cita === 'reservación' ? 'Reservar' : ['cita', 'consulta', 'turno'].includes(v.cita) ? 'Agendar' : 'Pedir')
 
 function google(el, { negocio, m, v, nicho }) {
+  const foto = fotosPara(m.productos, nicho)
   const DATOS = [
     { id: 'horario', t: 'Horario', d: 'Abierto · cierra a las 10:00 p. m.' },
     { id: 'fotos', t: 'Fotos', d: '' },
@@ -35,7 +45,7 @@ function google(el, { negocio, m, v, nicho }) {
       <header class="dk-barra"><div class="dk-crece"><p class="dk-barra-t">Buscar</p><p class="dk-barra-s">Lo que ve quien busca «${esc(nicho?.nombre?.toLowerCase() || 'negocio')} cerca de mí»</p></div></header>
       <div class="dk-cuerpo" data-rueda>
         <div class="dk-tarjeta">
-          ${tiene.has('fotos') ? `<div class="dk-rejilla dk-rejilla--3" style="margin-bottom:12px">${m.productos.slice(0, 3).map((p) => `<span class="dk-mosaico" style="width:auto;height:64px;border-radius:16px;background:${tono(p.nombre)}"></span>`).join('')}</div>` : `<div class="dk-mosaico" style="width:auto;height:64px;border-radius:16px;margin-bottom:12px;background:var(--dk-fondo);color:var(--dk-tx3);font-size:12px;font-weight:600">Sin fotos</div>`}
+          ${tiene.has('fotos') ? `<div class="dk-rejilla dk-rejilla--3" style="margin-bottom:12px">${m.productos.slice(0, 3).map((p, k) => cuadro(p, 64, 16, foto(p) && ((k === 0 && fotoLugar(nicho)) || foto(p)))).join('')}</div>` : `<div class="dk-mosaico" style="width:auto;height:64px;border-radius:16px;margin-bottom:12px;background:var(--dk-fondo);color:var(--dk-tx3);font-size:12px;font-weight:600">Sin fotos</div>`}
           <p class="dk-titulo">${esc(negocio)}</p>
           <p class="dk-fila-s">${estrellas(4.6)} 4.6 · ${esc(nicho?.nombre || 'Negocio')}</p>
           <p class="dk-fila-s dk-mt" style="color:${tiene.has('horario') ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${tiene.has('horario') ? DATOS[0].d : 'Horario no disponible'}</p>
@@ -99,6 +109,7 @@ function resenas(el, { negocio, m, v, avisar }) {
 }
 
 function sitio(el, { negocio, m, v, nicho, avisar }) {
+  const foto = fotosPara(m.productos, nicho)
   const a = accion(v)
   const cats = [...new Set(m.productos.map((p) => p.categoria))].slice(0, 4)
   let cat = cats[0]
@@ -117,12 +128,12 @@ function sitio(el, { negocio, m, v, nicho, avisar }) {
             <div class="dk-mt-g" style="display:flex;gap:10px"><button class="dk-btn dk-btn--pri" data-accion>${a} ahora</button><button class="dk-btn" data-llegar>Cómo llegar</button></div>
             <p class="dk-fila-s dk-mt-g">${estrellas(4.6, 14)} 4.6 de 5 en Google</p>
           </div>
-          <div class="dk-rejilla">${m.productos.slice(0, 4).map((p) => `<span class="dk-mosaico" style="width:auto;height:112px;border-radius:22px;background:${tono(p.nombre)}"></span>`).join('')}</div>
+          <div class="dk-rejilla">${m.productos.slice(0, 4).map((p, k) => cuadro(p, 112, 22, foto(p) && ((k === 0 && fotoLugar(nicho)) || foto(p)))).join('')}</div>
         </section>
         <section style="padding:26px 40px 34px">
           <div class="dk-entre"><p class="dk-titulo">Lo que ofrecemos</p><nav class="dk-tabs dk-tabs--dentro">${cats.map((c) => `<button class="dk-tab" aria-selected="${c === cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}</nav></div>
           <div class="dk-rejilla dk-rejilla--4 dk-mt-g">
-            ${lista.map((p) => `<article class="dk-tarjeta" style="margin:0"><span class="dk-mosaico" style="width:auto;height:74px;border-radius:16px;background:${tono(p.nombre)}"></span><p class="dk-fila-t dk-mt">${esc(p.nombre)}</p><div class="dk-entre dk-mt"><span class="dk-num dk-fuerte">${dinero(p.precio)}</span><button class="dk-btn dk-btn--chico" data-accion>${a}</button></div></article>`).join('')}
+            ${lista.map((p) => `<article class="dk-tarjeta" style="margin:0">${cuadro(p, 74, 16, foto(p))}<p class="dk-fila-t dk-mt">${esc(p.nombre)}</p><div class="dk-entre dk-mt"><span class="dk-num dk-fuerte">${dinero(p.precio)}</span><button class="dk-btn dk-btn--chico" data-accion>${a}</button></div></article>`).join('')}
           </div>
         </section>
       </div>`

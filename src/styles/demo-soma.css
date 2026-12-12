@@ -768,3 +768,31 @@ button.dk-fila:active {
     transition: none;
   }
 }
+
+/* ───────────────────────── Fotos ─────────────────────────
+   Una foto de producto llena su recuadro y se recorta con las mismas esquinas. Detrás va el
+   tono del papel, para que mientras carga no se vea un hueco blanco. */
+.dk-mosaico--foto,
+.ct-arte--foto {
+  padding: 0;
+  overflow: hidden;
+  background: var(--s-bajo);
+}
+
+.dk-mosaico--foto img,
+.ct-arte--foto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* El recuadro de tres por dos saca su alto del ancho: la foto se le pega a los bordes. */
+.dk-mosaico--foto {
+  position: relative;
+}
+
+.dk-mosaico--foto img {
+  position: absolute;
+  inset: 0;
+}

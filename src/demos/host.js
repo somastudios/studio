@@ -1,6 +1,7 @@
 import { MODS } from './index.js'
 import { muestra } from './muestra.js'
 import { operacionDe, muestraDe } from '../operacion/plantilla.js'
+import { hayFotos, fotosPara } from './fotos.js'
 import { toast } from './kit.js'
 import { vocab } from '../content/base.js'
 import { abrirCapa } from '../app/capas.js'
@@ -62,9 +63,12 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
   const borde = plena ? 0 : disp === 'telefono' ? 11 : disp === 'tableta' ? 14 : 0
   const barra = disp === 'escritorio' ? 34 : 0
   function ajustar() {
-    const cw = contenedor.clientWidth
-    const ch = contenedor.clientHeight
-    if (!cw || !ch) return
+    // El espacio útil es el de adentro del relleno: si el contenedor trae relleno y se cuenta,
+    // el dispositivo sale más grande que su hueco y se corta por abajo.
+    const cs = getComputedStyle(contenedor)
+    const cw = contenedor.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const ch = contenedor.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    if (!(cw > 0) || !(ch > 0)) return
     if (plena) {
       const k = cw / w
       pantalla.style.width = `${w}px`
@@ -91,13 +95,13 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
     raiz.innerHTML = `<div class="dk-vacio"><p class="dk-titulo">Esta demostración se está preparando</p><p class="dk-nota">${esc(modulo)} · ${esc(vista)}</p></div>`
   } else {
     try {
-      const op = operacionDe({ operacion }, nicho)
+      const { op, m } = datosDe(nicho, operacion)
       api = mod.montar(raiz, {
         vista,
         negocio: nombre,
         nicho,
         v: vocab(nicho),
-        m: op.propia ? muestraDe(op, muestra(nicho)) : muestra(nicho),
+        m,
         op,
         acento,
         reducido,
@@ -155,6 +159,20 @@ function entrada(zona) {
 
 export const tituloDemo = (modulo, vista) => MODS[modulo]?.vistas?.[vista]?.titulo || ''
 
+/** Los datos con los que se viste una demo: la operación guardada del negocio, o la muestra del giro. */
+function datosDe(nicho, operacion) {
+  const op = operacionDe({ operacion }, nicho)
+  return { op, m: op.propia ? muestraDe(op, muestra(nicho)) : muestra(nicho) }
+}
+
+/** ¿Esta pantalla, con estos datos, va a salir con fotos? Solo entonces se ofrece el crédito. */
+export function llevaFotos(modulo, vista, nicho, operacion = null) {
+  if (!hayFotos || !MODS[modulo]?.vistas?.[vista]?.fotos) return false
+  const { m } = datosDe(nicho, operacion)
+  const foto = fotosPara(m.productos, nicho)
+  return (m.productos || []).some((p) => foto(p))
+}
+
 /**
  * Abre una demo en una capa sobre lo que haya. `pie` es HTML opcional bajo el dispositivo
  * (las visitas ponen ahí los botones de reacción). Devuelve { el, cerrar }.
@@ -165,7 +183,7 @@ export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie
     clase: 'capa-demo',
     html: `
       <header class="cd-cab">
-        <div><p class="t-label cd-k">Demostración · datos de ejemplo</p><h2 class="t-display cd-t">${esc(titulo || tituloDemo(modulo, vista) || 'Demostración')}</h2>${sub ? `<p class="cd-sub">${esc(sub)}</p>` : ''}</div>
+        <div><p class="t-label cd-k">Demostración · datos de ejemplo${llevaFotos(modulo, vista, nicho, operacion) ? ' · <a class="cd-cred" href="#/creditos" target="_blank" rel="noopener">créditos de las fotos</a>' : ''}</p><h2 class="t-display cd-t">${esc(titulo || tituloDemo(modulo, vista) || 'Demostración')}</h2>${sub ? `<p class="cd-sub">${esc(sub)}</p>` : ''}</div>
         <button type="button" class="cd-x t-label" data-cerrar-demo>Cerrar <span aria-hidden="true">×</span></button>
       </header>
       <div class="cd-zona"></div>

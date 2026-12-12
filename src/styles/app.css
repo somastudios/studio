@@ -993,6 +993,8 @@ a.a-item:hover {
   inset: 0;
   background: var(--color-ink);
   display: grid;
+  /* la columna no crece con el dispositivo: es el dispositivo el que se ajusta a ella */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
 }
 
@@ -1006,8 +1008,28 @@ a.a-item:hover {
 }
 
 .demo-suelta-zona {
+  min-width: 0;
   min-height: 0;
   padding: 8px 16px 16px;
+}
+
+/* En un teléfono la demo ocupa toda la pantalla. Sin la cabecera queda una sola fila, y tiene
+   que ser la que se estira: con «auto 1fr» la demo caía en la fila «auto», que medía cero, y
+   la pantalla salía negra. La segunda fila es para el crédito de las fotos, cuando hay. */
+.demo-suelta--plena {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* el crédito de las fotos cuando la demo llena el teléfono: una franja, no un letrero */
+.demo-suelta-cred {
+  display: block;
+  padding: 7px 16px calc(7px + env(safe-area-inset-bottom, 0px));
+  color: rgb(239 236 228 / 0.62);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .demo-suelta--plena .demo-suelta-cab {

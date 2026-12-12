@@ -3,7 +3,8 @@ import { esc } from './util.js'
 import { ir } from './router.js'
 import { store } from '../data/store.js'
 import { MODS } from '../demos/index.js'
-import { montarDemo, abrirDemo } from '../demos/host.js'
+import { CREDITOS } from '../demos/fotos.js'
+import { montarDemo, abrirDemo, llevaFotos } from '../demos/host.js'
 import { NICHOS, nicho as nichoPorId } from '../content/nichos/index.js'
 import { SOLUCIONES, MODULOS } from '../content/soluciones.js'
 import { PROCESO } from '../icons/proceso.js'
@@ -75,18 +76,46 @@ export function vistaDemos({ consulta }) {
 /** #/demo/:modulo/:vista?n=…&b=… — una demo sola. En un teléfono real ocupa toda la pantalla. */
 export function vistaDemoSuelta({ modulo, vista, consulta }) {
   const app = abrirApp({ tema: 'ink', titulo: 'Demostración · Soma' })
-  const n = nichoPorId(consulta.n)
-  const meta = MODS[modulo]?.vistas?.[vista]
-  const esTelefono = matchMedia('(max-width: 560px)').matches && (meta?.dispositivo || 'telefono') === 'telefono'
-  app.innerHTML = `
-    <div class="demo-suelta ${esTelefono ? 'demo-suelta--plena' : ''}">
-      <div class="demo-suelta-cab"><span class="a-k" style="color:inherit;opacity:.7">Demostración · datos de ejemplo</span><a class="a-btn a-btn--ch" href="#/demos" style="--fg:#efece4;--fg-3:rgb(239 236 228/.36)">Todas las demos</a></div>
-      <div class="demo-suelta-zona"></div>
-    </div>`
   // ?p=<id del prospecto>: la demo se viste con la operación guardada de ese negocio.
   const pros = consulta.p ? store.uno('prospectos', consulta.p) : null
-  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: pros ? nichoPorId(pros.nicho) : n, plena: esTelefono, operacion: pros?.operacion })
+  const n = pros ? nichoPorId(pros.nicho) : nichoPorId(consulta.n)
+  const meta = MODS[modulo]?.vistas?.[vista]
+  const esTelefono = matchMedia('(max-width: 560px)').matches && (meta?.dispositivo || 'telefono') === 'telefono'
+  const conFotos = llevaFotos(modulo, vista, n, pros?.operacion)
+  // En el teléfono la demo llena la pantalla y la cabecera no sale: el crédito de las fotos,
+  // que es obligación de su licencia, baja a una franja delgada al pie.
+  app.innerHTML = `
+    <div class="demo-suelta ${esTelefono ? 'demo-suelta--plena' : ''}">
+      <div class="demo-suelta-cab"><span class="a-k" style="color:inherit;opacity:.7">Demostración · datos de ejemplo${conFotos ? ' · <a href="#/creditos" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">créditos de las fotos</a>' : ''}</span><a class="a-btn a-btn--ch" href="#/demos" style="--fg:#efece4;--fg-3:rgb(239 236 228/.36)">Todas las demos</a></div>
+      <div class="demo-suelta-zona"></div>
+      ${esTelefono && conFotos ? '<a class="demo-suelta-cred" href="#/creditos" target="_blank" rel="noopener">Fotos de muestra · ver créditos</a>' : ''}
+    </div>`
+  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: n, plena: esTelefono, operacion: pros?.operacion })
   return () => d.destruir()
+}
+
+/** #/creditos — de quién es cada foto de las demos y con qué licencia se usa. */
+export function vistaCreditos() {
+  const app = abrirApp({ tema: 'paper', titulo: 'Créditos de las fotos · Soma' })
+  app.innerHTML = `
+    <div class="a-pagina">
+      <header class="a-cab">
+        <div><p class="a-k">Demostraciones</p><h1 class="a-h1">Créditos de las fotos</h1>
+          <p class="a-p" style="margin-top:10px;max-width:60ch">Las fotos de las demostraciones son de Wikimedia Commons y se usan con la licencia libre que les dio su autor. Aquí van recortadas y reducidas; cada una conserva su licencia.</p></div>
+        <div class="a-cab-acc"><a class="a-btn" href="#/demos">Ver las demos</a></div>
+      </header>
+      ${
+        CREDITOS.length
+          ? `<div class="a-lista">${CREDITOS.map(
+              (c) => `<div class="a-item" style="--cols:1fr auto;cursor:default">
+                <span><span class="a-item-t">${esc(c.titulo)}</span><br><span class="a-item-s">${esc(c.autor || 'Autor no indicado')}</span></span>
+                <span style="text-align:right"><a class="a-enlace" href="${esc(c.licencia_url || c.pagina)}" target="_blank" rel="noopener">${esc(c.licencia)}</a><br><a class="a-enlace a-mudo" href="${esc(c.pagina)}" target="_blank" rel="noopener">Ver el original</a></span>
+              </div>`,
+            ).join('')}</div>`
+          : '<p class="a-p">Todavía no hay fotos en las demostraciones.</p>'
+      }
+    </div>`
+  return () => {}
 }
 
 /** #/iconos — todos los iconos, con los que faltan marcados. */

@@ -14,7 +14,7 @@ import './styles/visita.css'
 import { ruta, iniciarRutas, conGuardia } from './app/router.js'
 import { iniciarSesion, sesion } from './app/sesion.js'
 import { vistaGeneral } from './deck/general.js'
-import { vistaDemos, vistaDemoSuelta, vistaIconos } from './app/galerias.js'
+import { vistaDemos, vistaDemoSuelta, vistaIconos, vistaCreditos } from './app/galerias.js'
 import { registrarInterno } from './interno/rutas.js'
 
 // Arranque. Una sola página con varias caras:
@@ -23,7 +23,7 @@ import { registrarInterno } from './interno/rutas.js'
 //   #/entrar             acceso del equipo
 //   #/ …                 lo interno: inicio, presala, visitas y CRM (ver src/interno/rutas.js)
 
-const PUBLICAS = [/^\/general$/, /^\/demo\//, /^\/entrar$/]
+const PUBLICAS = [/^\/general$/, /^\/demo\//, /^\/entrar$/, /^\/creditos$/]
 
 conGuardia((camino) => {
   if (PUBLICAS.some((re) => re.test(camino))) return null
@@ -34,6 +34,7 @@ ruta('/general', vistaGeneral)
 ruta('/demo/:modulo/:vista', vistaDemoSuelta)
 ruta('/demos', vistaDemos)
 ruta('/iconos', vistaIconos)
+ruta('/creditos', vistaCreditos)
 registrarInterno()
 
 iniciarSesion().finally(iniciarRutas)
