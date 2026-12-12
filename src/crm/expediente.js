@@ -25,6 +25,7 @@ const PESTANAS = [
   ['visitas', 'Visitas'],
   ['propuesta', 'Propuesta'],
   ['cuenta', 'Sistema y cobro'],
+  ['operacion', 'Operación'],
   ['construir', 'Construir'],
   ['bitacora', 'Bitácora'],
 ]
@@ -246,6 +247,8 @@ export function vistaExpediente({ id, consulta }) {
   m.main.addEventListener('submit', envio)
   const q = [
     alTocar(m.main, '[data-tab]', (b) => {
+      // la operación (mesas, equipo, carta y reglas) tiene su propia pantalla
+      if (b.dataset.tab === 'operacion') return void ir(`/crm/prospecto/${id}/operacion`)
       pestana = b.dataset.tab
       history.replaceState(null, '', `#/crm/prospecto/${id}?t=${pestana}`)
       m.repinta({ tab: true })

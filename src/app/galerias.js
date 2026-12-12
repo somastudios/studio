@@ -17,8 +17,10 @@ import { AREAS } from '../content/base.js'
 /** #/demos — todas las demos, con selector de nicho para verlas vestidas. */
 export function vistaDemos({ consulta }) {
   const app = abrirApp({ tema: 'paper', titulo: 'Demos · Soma' })
-  let n = consulta.n || 'restaurante'
-  let negocio = consulta.b || 'La Casona'
+  // ?p=<id del prospecto>: las demos se visten con la operación guardada de ese negocio.
+  const pros = consulta.p ? store.uno('prospectos', consulta.p) : null
+  let n = pros?.nicho || consulta.n || 'restaurante'
+  let negocio = pros?.negocio || consulta.b || 'La Casona'
 
   function pintar() {
     const mods = Object.keys(MODULOS).sort()
@@ -26,7 +28,7 @@ export function vistaDemos({ consulta }) {
       <div class="a-pagina">
         <header class="a-cab">
           <div><p class="a-k">Galería</p><h1 class="a-h1">Demos</h1><p class="a-p" style="margin-top:10px">Cada solución del catálogo tiene una demostración que se puede tocar. Elige un giro para verlas con sus datos.</p></div>
-          <div class="a-cab-acc"><a class="a-btn" href="#/">Volver</a></div>
+          <div class="a-cab-acc"><a class="a-btn" href="${pros ? `#/crm/prospecto/${esc(pros.id)}/operacion` : '#/'}">Volver</a></div>
         </header>
         <div class="a-campos a-campos--2" style="max-width:640px">
           <label class="a-campo"><span>Giro</span><select class="a-in" data-n>${NICHOS.map((x) => `<option value="${esc(x.id)}" ${x.id === n ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
@@ -65,7 +67,7 @@ export function vistaDemos({ consulta }) {
   const quitar = alTocar(app, '[data-demo]', (b) => {
     const [modulo, vista] = b.dataset.demo.split('/')
     const sol = SOLUCIONES.find((s) => s.demo.modulo === modulo && s.demo.vista === vista)
-    abrirDemo({ titulo: sol?.nombre, modulo, vista, negocio, nicho: nichoPorId(n) })
+    abrirDemo({ titulo: sol?.nombre, modulo, vista, negocio, nicho: nichoPorId(n), operacion: pros && pros.nicho === n ? pros.operacion : null })
   })
   return quitar
 }

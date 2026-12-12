@@ -38,18 +38,28 @@ const MINUTOS = [
   [['bebida', 'cerveza', 'vino', 'refresco', 'agua', 'jugo', 'cafe', 'shot'], 3],
 ]
 
-/** En qué estación se prepara algo, por su categoría: lo que se sirve en vaso va a barra. */
+// por palabra completa, con su plural: «cervezas» sí, «aguachile» no
+const tiene = (texto, claves) => claves.some((k) => new RegExp(`(^|[^a-z])${k}(s|es|ia|ias)?([^a-z]|$)`).test(texto))
+const DE_COCINA = MINUTOS.slice(0, 3).flatMap(([claves]) => claves)
+
+/**
+ * En qué estación se prepara algo: lo que se sirve en vaso va a barra. Manda la categoría
+ * («Cocteles», «Entradas»); el nombre solo decide cuando la categoría no dice nada. Se
+ * compara por palabra completa: un aguachile no es agua.
+ */
 export function estacionDe(categoria, nombre = '') {
-  const t = norm(`${categoria} ${nombre}`)
-  return PALABRAS_BARRA.some((p) => t.includes(p)) ? 'barra' : 'cocina'
+  const c = norm(categoria)
+  if (tiene(c, PALABRAS_BARRA)) return 'barra'
+  if (tiene(c, DE_COCINA)) return 'cocina'
+  return tiene(norm(nombre), PALABRAS_BARRA) ? 'barra' : 'cocina'
 }
 
 /** Cuántos minutos lleva preparar algo, por su categoría. Es un punto de partida: se corrige. */
 export function minutosDe(categoria, nombre = '') {
   const c = norm(categoria)
   const n = norm(nombre)
-  for (const [claves, min] of MINUTOS) if (claves.some((k) => c.includes(k))) return min
-  for (const [claves, min] of MINUTOS) if (claves.some((k) => n.includes(k))) return min
+  for (const [claves, min] of MINUTOS) if (tiene(c, claves)) return min
+  for (const [claves, min] of MINUTOS) if (tiene(n, claves)) return min
   return 10
 }
 

@@ -1,0 +1,457 @@
+/* La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del
+   CRM (src/crm/operacion.js). El mapa se usa también dentro de las demos, así que toma sus
+   colores de UI Soma cuando existen (dentro de .dk) y, si no, de los del papel. */
+
+/* ───────────────────────── El mapa ───────────────────────── */
+
+.mp {
+  --mp-alto: var(--s-alto, #f8f6f0);
+  --mp-bajo: var(--s-bajo, #ebe8df);
+  --mp-tinta: var(--s-tinta, #050506);
+  --mp-tinta-2: var(--s-tinta-2, rgb(5 5 6 / 0.62));
+  --mp-riel: var(--s-riel, rgb(5 5 6 / 0.08));
+  --mp-acento: var(--s-acento, #216fff);
+  --mp-u: 6px;
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  border-radius: 22px;
+  background: var(--mp-riel);
+  box-shadow:
+    inset 0 2px 5px rgb(5 5 6 / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.8);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mp--editar {
+  touch-action: none;
+  background-image: radial-gradient(rgb(5 5 6 / 0.13) 1px, transparent 1.4px);
+  background-size: calc(var(--mp-u) * 5) calc(var(--mp-u) * 5);
+}
+
+.mp-bandas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.mp-bandas line {
+  stroke: var(--mp-tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+  opacity: 0.16;
+  vector-effect: non-scaling-stroke;
+}
+
+.mp-zona {
+  position: absolute;
+  color: var(--mp-tinta-2);
+  font-weight: 650;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.mp-vacio {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--mp-tinta-2);
+  font-size: 14px;
+}
+
+.mp-mesa {
+  --a: var(--mp-alto);
+  --b: var(--mp-bajo);
+  position: absolute;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1px;
+  width: max(40px, calc(var(--mp-u) * var(--w)));
+  height: max(36px, calc(var(--mp-u) * var(--h)));
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.88);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--a), var(--b));
+  color: var(--mp-tinta);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 2px 0 rgb(5 5 6 / 0.14),
+    0 9px 14px -7px rgb(5 5 6 / 0.3);
+  transition:
+    box-shadow 0.16s,
+    opacity 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* la mesa con dueño se tiñe con el color de su mesero */
+.mp-mesa[style*='--mp-c'] {
+  --a: color-mix(in oklab, var(--mp-c) 55%, #fff);
+  --b: var(--mp-c);
+}
+
+.mp-mesa--redonda {
+  border-radius: 50%;
+}
+
+.mp-mesa--larga {
+  border-radius: 16px;
+}
+
+.mp-n {
+  font-weight: 750;
+  font-size: clamp(13px, calc(var(--mp-u) * 2.6), 20px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 4px;
+}
+
+.mp-s {
+  font-weight: 600;
+  font-size: clamp(9.5px, calc(var(--mp-u) * 1.5), 12px);
+  line-height: 1.1;
+  color: var(--mp-tinta-2);
+  white-space: nowrap;
+}
+
+.mp--editar .mp-mesa {
+  cursor: grab;
+  touch-action: none;
+}
+
+.mp-mesa.es-arrastrada {
+  cursor: grabbing;
+  z-index: 3;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 2px 0 rgb(5 5 6 / 0.14),
+    0 22px 26px -10px rgb(5 5 6 / 0.45);
+}
+
+.mp-mesa.es-elegida {
+  z-index: 2;
+  outline: 3px solid var(--mp-acento);
+  outline-offset: 3px;
+}
+
+.mp-mesa:focus-visible {
+  outline: 3px solid var(--mp-acento);
+  outline-offset: 3px;
+}
+
+/* Estados del salón vivo (los ponen las demos) */
+.mp-mesa.es-libre {
+  border: 1.5px dashed rgb(5 5 6 / 0.26);
+  background: transparent;
+  box-shadow: none;
+  color: var(--mp-tinta-2);
+}
+
+.mp-mesa.es-ajena {
+  opacity: 0.5;
+}
+
+.mp-mesa.es-cuenta::after,
+.mp-mesa.es-alerta::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--mp-alto);
+  border-radius: 50%;
+  background: #d68a12;
+}
+
+.mp-mesa.es-alerta {
+  outline: 2.5px solid #e5352b;
+  outline-offset: 2px;
+}
+
+.mp-mesa.es-alerta::after {
+  background: #e5352b;
+  animation: mp-late 1.1s ease-in-out infinite;
+}
+
+@keyframes mp-late {
+  50% {
+    transform: scale(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mp-mesa.es-alerta::after {
+    animation: none;
+  }
+}
+
+/* ───────────────────────── El configurador ───────────────────────── */
+
+.op-dos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.op-dos--par {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 40px;
+}
+
+@media (max-width: 860px) {
+  .op-dos,
+  .op-dos--par {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.op-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.op-barra .a-p {
+  margin: 0;
+}
+
+.op-crece {
+  flex: 1;
+}
+
+/* Un contador: menos, el número y más. */
+.op-cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1.5px solid var(--fg-4);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.op-cuenta button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.op-cuenta button:hover {
+  background: var(--fg-4);
+}
+
+.op-cuenta input,
+.op-cuenta output {
+  width: 46px;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 700;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.op-cuenta input::-webkit-outer-spin-button,
+.op-cuenta input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+.op-cuenta--ch button {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+
+.op-cuenta--ch input {
+  width: 38px;
+  font-size: 14px;
+}
+
+/* Opciones de un toque: una sola elegida. */
+.op-opc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.op-opc button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--fg-4);
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+.op-opc button[aria-pressed='true'] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.op-ficha {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1.5px solid var(--fg-4);
+  border-radius: 22px;
+}
+
+.op-ficha .a-campo {
+  margin: 0;
+}
+
+.op-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--fg-2);
+}
+
+.op-leyenda i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+/* Renglones editables: equipo, carta y tareas. */
+.op-lista {
+  display: grid;
+  border: 1.5px solid var(--fg-4);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.op-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 14px;
+}
+
+.op-fila + .op-fila {
+  border-top: 1px solid var(--fg-4);
+}
+
+.op-fila .a-in {
+  min-height: 38px;
+  padding: 6px 10px;
+}
+
+.op-fila select.a-in {
+  flex: none;
+  padding-right: 30px;
+}
+
+.op-fila-n {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.op-precio {
+  flex: none;
+  width: 92px !important;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.op-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--fg-3);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.op-x:hover {
+  background: var(--fg-4);
+  color: var(--fg);
+}
+
+.op-cat {
+  padding: 12px 14px 6px;
+  font-weight: 650;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-2);
+}
+
+.op-mas {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  .op-mas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.op-estado {
+  font-size: 13px;
+  color: var(--fg-3);
+}
+
+.op-regla {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  padding: 14px 0;
+}
+
+.op-regla + .op-regla {
+  border-top: 1px solid var(--fg-4);
+}
+
+.op-regla-t {
+  font-weight: 600;
+}
+
+.op-regla-s {
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--fg-2);
+  max-width: 46ch;
+}

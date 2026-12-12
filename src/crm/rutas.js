@@ -2,10 +2,12 @@ import { ruta } from '../app/router.js'
 import { vistaHoy, vistaProspectos, vistaAgenda, vistaCobranza, vistaSistemas } from './vistas.js'
 import { vistaExpediente } from './expediente.js'
 import { vistaAjustes } from './ajustes.js'
+import { vistaOperacion } from './operacion.js'
 
 export function registrarCrm() {
   ruta('/crm', vistaHoy)
   ruta('/crm/prospectos', vistaProspectos)
+  ruta('/crm/prospecto/:id/operacion', vistaOperacion)
   ruta('/crm/prospecto/:id', vistaExpediente)
   ruta('/crm/agenda', vistaAgenda)
   ruta('/crm/cobranza', vistaCobranza)

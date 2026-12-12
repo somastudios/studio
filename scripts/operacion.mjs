@@ -55,6 +55,20 @@ prueba('la bebida va a barra y lo demás a cocina', () => {
   igual(op.carta.find((c) => c.nombre === 'Arrachera a la parrilla').estacion, 'cocina')
 })
 
+prueba('la estación se decide por palabra completa: un aguachile no es agua', () => {
+  igual(P.estacionDe('Entradas', 'Aguachile de camarón'), 'cocina')
+  igual(P.estacionDe('', 'Aguachile de camarón'), 'cocina')
+  igual(P.estacionDe('', 'Agua de jamaica'), 'barra')
+  igual(P.estacionDe('', 'Cervezas'), 'barra')
+  igual(P.estacionDe('Cocteles', 'Piña colada'), 'barra')
+  igual(P.estacionDe('Postres', 'Pastel de café'), 'cocina')
+  igual(P.estacionDe('Bebidas', 'Café de olla'), 'barra')
+  igual(P.minutosDe('Entradas', 'Aguachile'), 10)
+  igual(P.estacionDe('Aguachiles', 'Verde'), 'cocina')
+  igual(P.estacionDe('Coctelería', 'Margarita'), 'barra')
+  igual(P.minutosDe('Platos fuertes', 'Arrachera'), 20)
+})
+
 prueba('el platillo lleva el insumo de su nombre', () => {
   cierto(op.carta.find((c) => c.nombre === 'Arrachera a la parrilla').lleva.includes('Arrachera'), 'la arrachera no lleva arrachera')
 })
