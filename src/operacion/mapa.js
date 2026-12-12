@@ -31,6 +31,8 @@ export function mapa(el, opciones) {
 
   function dibuja() {
     const zonas = op.zonas.length > 1 ? op.zonas : []
+    // con pocas mesas se dibujan más grandes; con muchas, más chicas para que no se encimen
+    const k = Math.max(0.7, Math.min(1.3, 3.6 / Math.sqrt(Math.max(1, op.mesas.length))))
     // Las mesas juntas se unen con una banda, para que se lea que son una sola cuenta.
     const bandas = grupos
       .map((g) => {
@@ -58,7 +60,7 @@ export function mapa(el, opciones) {
           const [w, h] = LADO[m.forma] || LADO.cuadrada
           const g = grupoDe(grupos, m.id)
           return `<button type="button" class="mp-mesa mp-mesa--${esc(m.forma || 'cuadrada')} ${p.clase || ''} ${g ? 'es-junta' : ''} ${elegida === m.id ? 'es-elegida' : ''}" data-mesa="${esc(m.id)}"
-            style="left:${m.x}%;top:${m.y}%;--w:${w};--h:${h};${p.color ? `--mp-c:${p.color}` : ''}" aria-label="Mesa ${esc(m.nombre)}${m.mesero ? `, de ${esc(m.mesero)}` : ''}">
+            style="left:${m.x}%;top:${m.y}%;--w:${(w * k).toFixed(2)};--h:${(h * k).toFixed(2)};${p.color ? `--mp-c:${p.color}` : ''}" aria-label="Mesa ${esc(m.nombre)}${m.mesero ? `, de ${esc(m.mesero)}` : ''}">
             <span class="mp-n">${esc(m.nombre)}</span>${p.sub ? `<span class="mp-s">${esc(p.sub)}</span>` : ''}
           </button>`
         })

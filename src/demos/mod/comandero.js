@@ -1,8 +1,14 @@
 import { esc, dinero, toca, hoja, relojes, cuenta, hora, haceMin, porGrupo, tono } from '../kit.js'
+import { cuenta as vistaCuenta } from '../piso-vistas.js'
+import { estadoCarta, turno, diceTurno } from '../../operacion/logica.js'
+import { conRol } from '../../operacion/plantilla.js'
+import { ordenesDeMuestra, meseros } from '../piso.js'
 
 // Demo: comandero.
-//   mesas       — celular de quien atiende: mapa de mesas, orden por mesa, envío a preparación y cobro.
+//   mesas       — celular de quien atiende: sus mesas primero, la orden por mesa con lo agotado
+//                 ya tachado, el turno al enviar a preparación y la propina al cobrar.
 //   solicitudes — llamados que llegan desde las mesas; arriba se cambia al lado del cliente para generarlos.
+//   cuenta      — teléfono de quien trae la terminal: las mesas que piden la cuenta (../piso-vistas.js).
 
 export default {
   id: 'comandero',
@@ -10,9 +16,10 @@ export default {
   vistas: {
     mesas: { titulo: 'Así se toma la orden', dispositivo: 'telefono' },
     solicitudes: { titulo: 'Así llama la mesa', dispositivo: 'telefono' },
+    cuenta: { titulo: 'Así llega la terminal a la mesa', dispositivo: 'telefono' },
   },
   montar(el, ctx) {
-    return ctx.vista === 'solicitudes' ? solicitudes(el, ctx) : mesas(el, ctx)
+    return ctx.vista === 'cuenta' ? vistaCuenta(el, ctx) : ctx.vista === 'solicitudes' ? solicitudes(el, ctx) : mesas(el, ctx)
   },
 }
 
@@ -23,8 +30,6 @@ const ESTILO = `<style>
 .cm-raiz .dk-btn--chico{font-size:13px}
 .cm-raiz .dk-btn--suave{color:var(--dk-acento)}
 .cm-raiz .dk-ico-btn{font-size:18px;font-weight:600}
-.cm-raiz .dk-tab{font-weight:600;font-size:13px;color:var(--dk-tx2)}
-.cm-raiz .dk-tab[aria-selected=true]{color:#fff}
 .cm-res{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cm-res>div{background:var(--dk-sup);border:1px solid var(--dk-linea);border-radius:16px;padding:9px 11px}
 .cm-res b{display:block;font-size:19px;font-weight:750;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -39,6 +44,7 @@ const ESTILO = `<style>
 .cm-mesa.es-libre .cm-mesa-n{color:var(--dk-tx2)}
 .cm-mesa.es-cuenta{background:var(--dk-alerta-f);border-color:#ecd096}
 .cm-mesa.es-cuenta .cm-mesa-d{color:var(--dk-alerta)}
+.cm-mesa.es-ajena{opacity:.55}
 .cm-raiz .cm-atras{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-left:-6px;border:0;border-radius:50%;background:var(--dk-fondo);font-size:22px;line-height:1;padding-bottom:3px}
 .cm-ren{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
 .cm-ren>span:first-child{min-width:0}
@@ -89,13 +95,17 @@ function pon(el, html) {
 
 // ───────────────────────── Mesas: tomar la orden ─────────────────────────
 
-function mesas(el, { negocio, m, v, nicho, avisar }) {
+function mesas(el, { negocio, m, v, nicho, op, avisar }) {
   const t = relojes()
   const L = lugarDe(nicho)
   const comida = L.uno === 'Mesa'
   const P = m.productos
   const cats = porGrupo(P, 'categoria')
-  const yo = m.personal[0]
+  const yo = meseros(op)[0]
+  const otro = meseros(op)[1] || yo
+  // Lo que se acabó: lo marca cocina o barra y aquí llega tachado. Arranca con uno ya agotado.
+  const ag = { productos: [(cats[1]?.[1] || cats[0][1]).slice(-1)[0].nombre], insumos: [], cambios: {} }
+  const comoEsta = (nombre) => estadoCarta(op, ag).get(nombre) || { estado: 'ok', motivo: '', aviso: '' }
   const it = (i, cant) => ({ ...P[i % P.length], cant, enviado: true })
   const quien = (i, n) => (comida ? `${n} personas` : m.clientes[i % m.clientes.length])
 
@@ -108,7 +118,12 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
     { n: 6, estado: 'libre' },
     { n: 7, estado: 'ocupada', quien: quien(4, 6), min: 49, orden: [it(0, 2), it(4, 3), it(3, 3), it(12, 6)] },
     { n: 8, estado: 'libre' },
-  ].map((x) => ({ orden: [], ...x, pend: new Map() }))
+  ]
+    .slice(0, Math.max(2, Math.min(8, op.mesas.length || 8)))
+    // el nombre y el dueño de cada mesa salen de la operación del negocio
+    .map((x, i) => ({ orden: [], ...x, n: op.mesas[i]?.nombre ?? x.n, dueno: op.mesas[i]?.mesero || (i % 2 ? otro : yo), pend: new Map() }))
+  // las de quien trae el teléfono van primero
+  lista.sort((a, b) => (a.dueno === yo ? 0 : 1) - (b.dueno === yo ? 0 : 1))
 
   let pantalla = 'mapa' // mapa | orden | enviada
   let abierta = null
@@ -135,7 +150,7 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
     const cuentas = lista.filter((x) => x.estado === 'cuenta').length
     return `
       <header class="dk-barra dk-barra--acento">
-        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">${esc(yo)} · ${ocupadas} de ${lista.length} ${L.varios} con orden abierta</p></div>
+        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">${esc(yo)} · ${lista.filter((x) => x.dueno === yo).length} ${L.varios} a su cargo</p></div>
       </header>
       <div class="dk-cuerpo" data-rueda="mapa">
         <div class="cm-res">
@@ -152,18 +167,21 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
                   : x.estado === 'cuenta'
                     ? `<span class="dk-chip dk-chip--alerta dk-pulso">Cuenta</span>`
                     : `<span class="dk-chip dk-chip--acento dk-num">${x.min} min</span>`
-              return `<button class="cm-mesa es-${x.estado}" data-mesa="${x.n}" aria-label="${nombreDe(x)}">
-                <span class="dk-entre"><span class="cm-mesa-n">${nombreDe(x)}</span>${chip}</span>
+              const ajena = x.dueno !== yo
+              return `<button class="cm-mesa es-${x.estado} ${ajena ? 'es-ajena' : ''}" data-mesa="${esc(x.n)}" aria-label="${esc(nombreDe(x))}${ajena ? `, de ${esc(x.dueno)}` : ''}">
+                <span class="dk-entre"><span class="cm-mesa-n">${esc(nombreDe(x))}</span>${chip}</span>
                 ${
-                  x.estado === 'libre'
+                  ajena && x.estado === 'libre'
+                    ? `<span class="cm-mesa-d">De ${esc(x.dueno)}</span>`
+                    : x.estado === 'libre'
                     ? `<span class="cm-mesa-d">Abrir una orden</span>`
-                    : `<span><span class="cm-mesa-d" style="display:block">${x.estado === 'cuenta' ? 'Pidió la cuenta' : esc(x.quien)}</span><span class="cm-mesa-m">${dinero(suma(x.orden))}</span></span>`
+                    : `<span><span class="cm-mesa-d" style="display:block">${ajena ? `De ${esc(x.dueno)}` : x.estado === 'cuenta' ? 'Pidió la cuenta' : esc(x.quien)}</span><span class="cm-mesa-m">${dinero(suma(x.orden))}</span></span>`
                 }
               </button>`
             })
             .join('')}
         </div>
-        <p class="dk-nota dk-mt" style="text-align:center">Toque ${comida ? 'una mesa' : 'un lugar'} para ver su orden o agregarle algo.</p>
+        <p class="dk-nota dk-mt" style="text-align:center">Las suyas van primero. Las de alguien más se ven apagadas.</p>
       </div>`
   }
 
@@ -215,9 +233,16 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
         ${prods
           .map((p) => {
             const n = ms.pend.get(p.nombre) || 0
+            const e = comoEsta(p.nombre)
+            if (e.estado === 'agotado')
+              return `<div class="dk-fila pi-no">
+                <span class="dk-mosaico" style="background:var(--dk-fondo);color:var(--dk-tx3)">${esc(p.nombre.charAt(0))}</span>
+                <div class="dk-crece"><p class="dk-fila-t">${esc(p.nombre)}</p><p class="dk-fila-s">No lo ofrezca</p></div>
+                <span class="dk-chip dk-chip--mal">${esc(e.motivo)}</span>
+              </div>`
             return `<div class="dk-fila">
               <span class="dk-mosaico" style="background:${tono(p.nombre)};color:#333">${esc(p.nombre.charAt(0))}</span>
-              <div class="dk-crece"><p class="dk-fila-t">${esc(p.nombre)}</p><p class="dk-fila-s dk-num">${dinero(p.precio)}</p></div>
+              <div class="dk-crece"><p class="dk-fila-t">${esc(p.nombre)}</p><p class="dk-fila-s dk-num">${dinero(p.precio)}${e.estado === 'cambia' ? ` · <b class="pi-repite">${esc(e.aviso)}, avise a la mesa</b>` : ''}</p></div>
               ${
                 n
                   ? `<span class="dk-cant"><button class="dk-ico-btn" data-menos="${esc(p.nombre)}" aria-label="Quitar uno">−</button>${n}<button class="dk-ico-btn dk-ico-btn--pri" data-mas="${esc(p.nombre)}" aria-label="Agregar uno">+</button></span>`
@@ -262,6 +287,11 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
           <p class="dk-titulo dk-titulo--g">Enviada a preparación</p>
           <p class="dk-nota">Llegó completa a las ${u.hora}, sin papel de por medio.</p>
         </div>
+        ${
+          u.turno.por.length
+            ? `<div class="dk-tarjeta dk-tarjeta--acento"><p class="dk-fuerte">Su turno</p>${u.turno.por.map((x) => `<div class="pi-turno"><span class="pi-turno-e">${esc(x.nombre)}</span><span class="pi-turno-t">${esc(diceTurno(x.antes, x.falta))}</span></div>`).join('')}<p class="dk-nota" style="margin-top:8px">Ya puede decirle a la mesa cuánto falta, sin ir a preguntar.</p></div>`
+            : ''
+        }
         <div class="dk-tarjeta">
           <div class="dk-entre"><span class="dk-fuerte">Lo que salió</span><span class="dk-chip dk-chip--ok">En preparación</span></div>
           <div class="dk-mt">
@@ -282,8 +312,9 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
     const ms = abierta
     const h = hoja(
       el,
-      `<p class="dk-titulo">Enviar a preparación</p>
-       <p class="dk-nota" style="margin-top:2px">${nombreDe(ms)} · sale en cuanto usted confirme.</p>
+      `<p class="dk-nota">Enviar a preparación</p>
+       <p class="dk-titulo dk-titulo--g" style="margin-top:2px">${esc(nombreDe(ms))}</p>
+       ${ms.dueno !== yo ? `<div class="pi-aviso pi-aviso--cambia dk-mt"><b>Esta ${L.uno.toLowerCase()} es de ${esc(ms.dueno)}.</b> Revise que la orden sí vaya aquí.</div>` : `<p class="dk-nota" style="margin-top:2px">Sale en cuanto usted confirme.</p>`}
        <div class="dk-mt">
          ${[...ms.pend].map(([n, c]) => `<div class="cm-ren"><span>${c} × ${esc(n)}</span><span class="dk-num dk-fuerte">${dinero(c * precio(n))}</span></div>`).join('')}
        </div>
@@ -291,7 +322,7 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
        <div class="dk-entre"><span class="dk-fuerte">Se suma a la cuenta</span><span class="dk-titulo dk-num">${dinero(sumaPend(ms))}</span></div>
        <label class="dk-etq" for="cm-nota">Nota para preparación</label>
        <input class="dk-campo" id="cm-nota" placeholder="${comida ? 'Sin cebolla, término medio…' : 'Un detalle para quien lo prepara…'}" />
-       <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-enviar>Enviar a preparación</button>
+       <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-enviar>${ms.dueno !== yo ? `Sí, va a ${L.art} ${esc(nombreDe(ms))}` : 'Enviar a preparación'}</button>
        <button class="dk-btn dk-btn--bloque dk-mt" data-cerrar>Seguir agregando</button>`,
     )
     h.el.querySelector('[data-enviar]').addEventListener('click', () => {
@@ -310,7 +341,9 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
         sentados++
       }
       ms.estado = 'ocupada'
-      ultimo = { ms, items, nota, hora: hora() }
+      // el turno: esta orden entra al final de la cola de cada estación
+      const mia = { id: 'mia', min: 0, items: items.map(([nombre, cant]) => ({ nombre, cant })) }
+      ultimo = { ms, items, nota, hora: hora(), turno: turno(op, [...ordenesDeMuestra(op, nicho, 4), mia], 'mia') }
       pantalla = 'enviada'
       h.cerrar()
       pintar()
@@ -321,6 +354,8 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
     const ms = abierta
     const total = suma(ms.orden)
     let pago = 'Tarjeta'
+    const encargado = conRol(op, 'encargado')[0]
+    const quienTerminal = op.reglas.terminal !== 'mesero' && encargado ? `${encargado} trae la terminal: le llega el aviso con ${L.art} ${L.uno.toLowerCase()} y el total.` : ''
     const h = hoja(
       el,
       `<p class="dk-titulo">Cuenta · ${nombreDe(ms)}</p>
@@ -332,17 +367,23 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
        <div class="dk-entre"><span class="dk-fuerte">Total</span><span class="dk-titulo dk-titulo--g dk-num">${dinero(total)}</span></div>
        <p class="dk-etq">¿Cómo paga?</p>
        <div class="cm-pago">${['Efectivo', 'Tarjeta', 'Transferencia'].map((p) => `<button data-pago="${p}" aria-pressed="${p === pago}">${p}</button>`).join('')}</div>
-       <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-cobrar>Cobrar ${dinero(total)} y liberar</button>
+       <p class="dk-nota dk-mt" data-terminal>${esc(quienTerminal)}</p>
+       <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-cobrar>Cobrar ${dinero(total)}</button>
        <button class="dk-btn dk-btn--bloque dk-mt" data-cerrar>Todavía no</button>`,
     )
-    h.el.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-pago]')
-      if (b) {
-        pago = b.dataset.pago
-        h.el.querySelectorAll('[data-pago]').forEach((x) => x.setAttribute('aria-pressed', x === b))
-        return
-      }
-      if (!e.target.closest('[data-cobrar]')) return
+    const pr = op.reglas.propina
+    const pcts = [...new Set([pr.sugerida, pr.sugerida + 5, pr.sugerida + 10])].filter((x) => x > 0)
+    // Después de cobrar se anota la propina. «Sin propina» pide un motivo.
+    const preguntaPropina = (sin) => {
+      h.el.innerHTML = sin
+        ? `<p class="dk-titulo">¿Por qué no dejó propina?</p><p class="dk-nota" style="margin-top:2px">Con el motivo, esta ${L.uno.toLowerCase()} no cuenta para lo que usted aporta al fondo.</p>
+           <div class="dk-lista dk-mt-g">${(pr.motivos || []).map((mo) => `<button class="dk-fila" data-motivo="${esc(mo)}"><div class="dk-crece"><p class="dk-fila-t">${esc(mo)}</p></div></button>`).join('')}</div>
+           <button class="dk-btn dk-btn--bloque dk-mt" data-regresa>Regresar</button>`
+        : `<p class="dk-titulo">Cobrad${L.o} con ${esc(pago.toLowerCase())}</p><p class="dk-nota" style="margin-top:2px">¿Cuánto dejó de propina?</p>
+           <div class="dk-rejilla dk-rejilla--3 dk-mt-g">${pcts.map((x) => `<button class="dk-btn" data-pct="${x}" style="flex-direction:column;gap:3px;min-height:62px"><span>${x} %</span><span class="dk-nota dk-num">${dinero(Math.round((total * x) / 100))}</span></button>`).join('')}</div>
+           <button class="dk-btn dk-btn--bloque dk-mt" data-sin>Sin propina</button>`
+    }
+    const libera = (texto) => {
       const antes = cobrado
       cobrado += total
       Object.assign(ms, { estado: 'libre', orden: [], quien: '', nota: '', min: 0 })
@@ -351,12 +392,28 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
       pantalla = 'mapa'
       h.cerrar()
       pintar(antes)
-      avisar(`${nombreDe(ms)} cobrad${L.o} con ${pago.toLowerCase()}. Quedó libre.`)
+      avisar(`${nombreDe(ms)} quedó libre. ${texto}`)
+    }
+    h.el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-pago]')
+      if (b) {
+        pago = b.dataset.pago
+        h.el.querySelectorAll('[data-pago]').forEach((x) => x.setAttribute('aria-pressed', x === b))
+        h.el.querySelector('[data-terminal]').textContent = pago === 'Tarjeta' ? quienTerminal : ''
+        return
+      }
+      if (e.target.closest('[data-cobrar]')) return preguntaPropina(false)
+      if (e.target.closest('[data-sin]')) return preguntaPropina(true)
+      if (e.target.closest('[data-regresa]')) return preguntaPropina(false)
+      const pct = e.target.closest('[data-pct]')
+      if (pct) return libera(`Propina: ${dinero(Math.round((total * +pct.dataset.pct) / 100))}.`)
+      const mo = e.target.closest('[data-motivo]')
+      if (mo) libera(`Sin propina: ${mo.dataset.motivo.toLowerCase()}.`)
     })
   }
 
   toca(el, '[data-mesa]', (b) => {
-    abierta = lista.find((x) => x.n === +b.dataset.mesa)
+    abierta = lista.find((x) => String(x.n) === b.dataset.mesa)
     tab = abierta.estado === 'libre' ? cats[0][0] : 'orden'
     pantalla = 'orden'
     pintar()
@@ -396,6 +453,17 @@ function mesas(el, { negocio, m, v, nicho, avisar }) {
     c.estado = 'cuenta'
     if (pantalla === 'mapa') pintar()
     avisar(`${nombreDe(c)} pidió la cuenta`)
+  })
+  // A los pocos segundos, preparación avisa que algo más se acabó: aparece tachado al momento.
+  t.en(9000, () => {
+    const cat = cats[cats.length - 1]
+    const p = cat[1].find((x) => !ag.productos.includes(x.nombre))
+    if (!p) return
+    ag.productos.push(p.nombre)
+    let quitado = false
+    for (const x of lista) if (x.pend.delete(p.nombre)) quitado = true
+    if (!el.querySelector('.dk-velo') && pantalla !== 'enviada') pintar()
+    avisar(quitado ? `Se acabó: ${p.nombre}. Lo quité de la orden.` : `Se acabó: ${p.nombre}. Ya sale tachado.`)
   })
   t.cada(20000, () => {
     lista.forEach((x) => x.estado !== 'libre' && x.min++)

@@ -225,12 +225,19 @@ export function cortePropinas(op, cuentas) {
     for (const quien of r.gente) reparto.push({ quien, rol: r.rol, toca: Math.floor(bolsa / r.gente.length) })
   }
 
-  // Conviene revisar a quien le pasa mucho más que al resto: al menos dos mesas sin propina y
-  // el doble de la proporción de todo el piso (o una de cada cuatro, lo que sea más alto).
+  // Conviene revisar a quien le pasa mucho más que a los demás: al menos dos mesas sin
+  // propina, y el doble de la proporción de sus compañeros (o una de cada cuatro, lo que sea
+  // más alto). Se compara contra los demás, no contra el total, para que con pocos meseros
+  // sus propias mesas no le suban la vara.
   const mesasTodas = meseros.reduce((s, m) => s + m.mesas, 0)
   const sinTodas = meseros.reduce((s, m) => s + m.sin.length, 0)
-  const piso = mesasTodas ? sinTodas / mesasTodas : 0
-  const porRevisar = meseros.filter((m) => m.sin.length >= 2 && m.parteSin > Math.max(piso * 2, 0.25)).map((m) => m.mesero)
+  const porRevisar = meseros
+    .filter((m) => {
+      const otras = mesasTodas - m.mesas
+      const delResto = otras ? (sinTodas - m.sin.length) / otras : 0
+      return m.sin.length >= 2 && m.parteSin > Math.max(delResto * 2, 0.25)
+    })
+    .map((m) => m.mesero)
 
   return { meseros, fondo, reparto, repartido: reparto.reduce((s, r) => s + r.toca, 0), porRevisar }
 }

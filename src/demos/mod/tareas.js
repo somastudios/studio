@@ -1,10 +1,13 @@
 import { esc, toca, hoja, hora, haceMin, tono, iniciales } from '../kit.js'
+import { cierre, reconocimientos } from '../piso-vistas.js'
 
 // Organización del equipo.
 //   checklist — teléfono: la lista de abrir y la de cerrar; se palomea y queda quién y a qué hora.
 //   bitacora  — teléfono: lo que un turno le deja pendiente al siguiente, por escrito.
 //   horarios  — tableta: quién trabaja qué día, y la asistencia de hoy.
 //   proceso   — tableta: cómo viaja el trabajo hoy y cómo se acordó que viaje.
+//   cierre    — teléfono: lo que le toca a cada quien para cerrar hoy (../piso-vistas.js).
+//   reconocimientos — teléfono: quién va ganando cada reconocimiento del mes (../piso-vistas.js).
 
 export default {
   id: 'tareas',
@@ -14,9 +17,11 @@ export default {
     bitacora: { titulo: 'Así se entrega el turno', dispositivo: 'telefono' },
     horarios: { titulo: 'Así se arma la semana', dispositivo: 'tableta' },
     proceso: { titulo: 'Así queda acordado el proceso', dispositivo: 'tableta' },
+    cierre: { titulo: 'Así sabe cada quien qué le toca al cerrar', dispositivo: 'telefono' },
+    reconocimientos: { titulo: 'Así se reconoce a quien cumple', dispositivo: 'telefono' },
   },
   montar(el, ctx) {
-    return { checklist, bitacora, horarios, proceso }[ctx.vista](el, ctx)
+    return { checklist, bitacora, horarios, proceso, cierre, reconocimientos }[ctx.vista](el, ctx)
   },
 }
 

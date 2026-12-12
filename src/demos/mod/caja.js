@@ -1,10 +1,12 @@
 import { esc, dinero, toca, hoja, relojes, hora, haceMin, porGrupo, tono, iniciales } from '../kit.js'
+import { propinas } from '../piso-vistas.js'
 
 // Caja y cobro.
 //   venta — tableta: se arma la venta, se cobra en efectivo o con tarjeta y queda registrada.
 //   corte — tableta: al cerrar el turno se cuenta el efectivo y se compara con lo vendido.
 //   fiado — teléfono: lo que cada cliente debe, con sus abonos y un recordatorio amable.
 //   link  — teléfono: se cobra a distancia con un enlace que el cliente paga desde su teléfono.
+//   propinas — tableta: el corte de propinas del turno (está en ../piso-vistas.js).
 
 const sinArt = (s) => String(s).replace(/^(los|las|el|la)\s+/i, '')
 
@@ -16,9 +18,10 @@ export default {
     corte: { titulo: 'Así se cierra el turno', dispositivo: 'tableta' },
     fiado: { titulo: 'Así se lleva lo que le deben', dispositivo: 'telefono' },
     link: { titulo: 'Así se cobra a distancia', dispositivo: 'telefono' },
+    propinas: { titulo: 'Así se reparten las propinas', dispositivo: 'tableta' },
   },
   montar(el, ctx) {
-    return { venta, corte, fiado, link }[ctx.vista](el, ctx)
+    return { venta, corte, fiado, link, propinas }[ctx.vista](el, ctx)
   },
 }
 
@@ -142,7 +145,7 @@ function venta(el, { negocio, m, v, nicho, avisar }) {
 
 // ───────────────────────── Corte de caja ─────────────────────────
 
-function corte(el, { negocio, m, avisar }) {
+function corte(el, { negocio, m, nicho, avisar }) {
   const DEN = [500, 200, 100, 50, 20, 10]
   const fondo = 500
   const vendido = { efectivo: 4380, tarjeta: 6120, transferencia: 1150 }
@@ -158,6 +161,11 @@ function corte(el, { negocio, m, avisar }) {
     { h: 12, quien: m.personal[1], t: 'Cobró en efectivo', n: 465 },
   ]
   let cerrado = false
+  // Lo que explica una diferencia: la merma ya anotada (no es dinero que falte) y la cuenta
+  // con la que coincide el faltante, con quién la cerró y a qué hora.
+  const comida = nicho?.familia === 'comida'
+  const MERMA = comida ? [{ que: `1 × ${m.productos[m.productos.length - 2].nombre}`, por: 'Se cayó', n: m.productos[m.productos.length - 2].precio }, { que: `1 × ${m.productos[1].nombre}`, por: 'Pedido equivocado', n: m.productos[1].precio }] : [{ que: `1 × ${m.productos[1].nombre}`, por: 'Salió dañado', n: m.productos[1].precio }]
+  const merma = MERMA.reduce((s, x) => s + x.n, 0)
 
   function pintar() {
     const dif = contado() - (debe - 600)
@@ -173,6 +181,12 @@ function corte(el, { negocio, m, avisar }) {
             ${[['Efectivo', vendido.efectivo], ['Tarjeta', vendido.tarjeta], ['Transferencia', vendido.transferencia]].map(([e, n]) => `<div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(n)}</p><p class="dk-cifra-e">${e}</p></div>`).join('')}
           </div>
           <div class="dk-tarjeta dk-tarjeta--acento dk-mt-g"><div class="dk-entre"><div><p class="dk-fuerte">Debe haber en caja</p><p class="dk-nota">Fondo ${dinero(fondo)} + efectivo ${dinero(vendido.efectivo)} − retiros ${dinero(600)}</p></div><span class="dk-titulo dk-titulo--g dk-num">${dinero(debe - 600)}</span></div></div>
+          <p class="dk-sub dk-mt-g">Ya explicado, no hay que buscarlo</p>
+          <div class="dk-lista dk-mt">
+            ${MERMA.map((x) => `<div class="dk-fila"><div class="dk-crece"><p class="dk-fila-t">${esc(x.que)}</p><p class="dk-fila-s">Merma · ${esc(x.por.toLowerCase())}, se repitió sin cobrar</p></div><span class="dk-num dk-fuerte">${dinero(x.n)}</span></div>`).join('')}
+            <div class="dk-fila"><div class="dk-crece"><p class="dk-fila-t">Salió sin comanda</p><p class="dk-fila-s">Nada se prepara si no está en una orden</p></div><span class="dk-chip dk-chip--ok">Nada</span></div>
+          </div>
+          <p class="dk-nota dk-mt">La merma de hoy suma ${dinero(merma)}. Es producto, no dinero: no descuadra la caja.</p>
           <p class="dk-sub dk-mt-g">Movimientos del turno</p>
           <div class="dk-lista dk-mt">
             ${MOV.map((x) => `<div class="dk-fila"><span class="dk-avatar dk-avatar--ch" style="background:${tono(x.quien)}">${esc(iniciales(x.quien))}</span><div class="dk-crece"><p class="dk-fila-t">${esc(x.t)}</p><p class="dk-fila-s">${esc(x.quien)} · ${haceMin(x.h)}</p></div><span class="dk-num dk-fuerte" style="color:${x.n < 0 ? 'var(--dk-mal)' : 'inherit'}">${x.n < 0 ? '− ' : ''}${dinero(Math.abs(x.n))}</span></div>`).join('')}
@@ -185,7 +199,7 @@ function corte(el, { negocio, m, avisar }) {
           </div>
           <div class="dk-tarjeta dk-mt-g" style="background:${dif === 0 ? 'var(--dk-ok-f)' : 'var(--dk-mal-f)'};border-color:transparent">
             <div class="dk-entre"><span class="dk-fuerte">Contado</span><span class="dk-titulo dk-num">${dinero(contado())}</span></div>
-            <p class="dk-fuerte dk-mt" style="color:${dif === 0 ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${dif === 0 ? 'Cuadra, no falta ni sobra nada.' : dif < 0 ? `Faltan ${dinero(-dif)}, el sistema ya sabe en qué turno.` : `Sobran ${dinero(dif)}, debería revisar el último cobro.`}</p>
+            <p class="dk-fuerte dk-mt" style="color:${dif === 0 ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${dif === 0 ? 'Cuadra, no falta ni sobra nada.' : dif < 0 ? `Faltan ${dinero(-dif)}. Conviene empezar por el último cobro en efectivo: ${dinero(MOV[MOV.length - 1].n)}, de ${esc(MOV[MOV.length - 1].quien)}, a las ${haceMin(MOV[MOV.length - 1].h)}` : `Sobran ${dinero(dif)}, debería revisar el último cobro.`}</p>
           </div>
           <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-cierra ${cerrado ? 'disabled' : ''}>${cerrado ? 'Turno cerrado' : 'Cerrar turno'}</button>
         </aside>

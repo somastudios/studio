@@ -1,0 +1,175 @@
+/* Las demos de piso (cocina, salón, cuentas, propinas, cierre). Usan el kit dk- con UI Soma
+   (demo-soma.css); aquí va solo lo que es de ellas. */
+
+/* ───────────────────────── Cocina y barra ───────────────────────── */
+
+/* un pedido que ya pasó de su tiempo */
+.dk-col.pi-tarde {
+  background: var(--dk-mal-f);
+}
+
+.pi-repite {
+  color: var(--dk-alerta);
+  font-weight: 650;
+}
+
+/* una acción secundaria, que no debe competir con el botón */
+.pi-enlace {
+  display: block;
+  width: 100%;
+  min-height: 34px;
+  margin-top: 4px;
+  color: var(--s-tinta-2);
+  font: 600 13px/1 var(--s-fuente);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* el turno de un pedido en cada estación */
+.pi-turno {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--s-linea);
+}
+
+.pi-turno-e {
+  color: var(--s-tinta-2);
+  font: 650 12px/1.2 var(--s-fuente);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.pi-turno-t {
+  font: 650 15px/1.25 var(--s-fuente);
+  text-align: right;
+}
+
+/* ───────────────────────── Agotados: lo que se marca y cómo se ve ───────────────────────── */
+
+.dk-fila.pi-no .dk-fila-t {
+  color: var(--s-tinta-2);
+  text-decoration: line-through;
+}
+
+.pi-espejo {
+  background: var(--s-riel);
+}
+
+/* un teléfono dibujado dentro de la tableta: lo que ve quien atiende */
+.pi-tel {
+  max-width: 330px;
+  margin: 12px auto 0;
+  padding: 14px;
+  border: 1px solid var(--s-borde);
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--s-alto), var(--s-bajo));
+  box-shadow:
+    inset 0 1px 0 var(--s-luz),
+    0 2px 0 var(--s-canto-2-color),
+    0 18px 26px -14px rgb(var(--s-sombra) / 0.35);
+}
+
+.pi-aviso {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--dk-mal-f);
+  color: var(--dk-mal);
+  font: 500 13.5px/1.35 var(--s-fuente);
+}
+
+.pi-aviso--cambia {
+  background: var(--dk-alerta-f);
+  color: var(--dk-alerta);
+}
+
+.pi-cat {
+  margin: 12px 0 4px;
+  color: var(--s-tinta-2);
+  font: 650 11px/1 var(--s-fuente);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pi-cat:first-child {
+  margin-top: 2px;
+}
+
+.pi-plato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 0;
+  border-top: 1px solid var(--s-linea);
+}
+
+.pi-plato-n {
+  flex: 1;
+  min-width: 0;
+  font: 600 14.5px/1.25 var(--s-fuente);
+}
+
+.pi-plato.es-agotado .pi-plato-n {
+  color: var(--s-tinta-3);
+  text-decoration: line-through;
+}
+
+.pi-plato .dk-chip {
+  flex: none;
+  max-width: 58%;
+  white-space: normal;
+  text-align: right;
+  line-height: 1.2;
+}
+
+/* ───────────────────────── El salón ───────────────────────── */
+
+.pi-mapa {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pi-mapa .mp {
+  flex: none;
+}
+
+/* el botón de pedir apoyo: grande, para darle sin mirar */
+.dk-btn.pi-grande {
+  min-height: 88px;
+  border-radius: var(--s-r-ficha, 26px);
+  font-size: 21px;
+}
+
+/* ───────────────────────── El cierre ───────────────────────── */
+
+/* la palomita de una tarea: un círculo grande que se llena */
+.pi-palomita {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--s-tinta-3);
+  border-radius: 50%;
+  color: #fff;
+  font: 700 16px/1 var(--s-fuente);
+  cursor: pointer;
+}
+
+.pi-palomita.es-ok {
+  border-color: var(--dk-ok);
+  background: var(--dk-ok);
+}
+
+.dk-fila.pi-hecha .dk-fila-t {
+  color: var(--s-tinta-2);
+}
