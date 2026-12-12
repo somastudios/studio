@@ -147,7 +147,7 @@ export default {
       rutas: [
         { sol: 'inventario-alertas', para: 'Leche de avena, vasos, tapas y jarabes con su mínimo. Cuando quedan seis litros, el aviso llega antes del sábado.' },
         { sol: 'compras-sugeridas', para: 'El día que pasa el proveedor, la lista ya está hecha con lo que se gastó en la semana.', pide: { fijo: true } },
-        { sol: 'inventario-escaner', para: 'Lo que llega se registra con el celular al recibirlo. Se sabe qué hay en bodega sin ir a asomarse.' },
+        { sol: 'agotados-en-vivo', para: 'Se acabó la leche de avena: el barista lo marca y deja de ofrecerse en caja y en el menú. Nadie cobra un latte que no puede salir.' },
         { sol: 'checklist-turnos', para: 'Lo mínimo: al cerrar se revisan leches, vasos, tapas, café y pan. Lo que falta se pide esa misma noche.' },
       ],
     },
@@ -177,7 +177,7 @@ export default {
         { sol: 'punto-de-venta', para: 'Cada venta queda con su forma de pago y su propina aparte. Terminal y cajón se registran en el mismo lugar.' },
         { sol: 'corte-de-caja', para: 'Al cierre: tanto en efectivo, tanto en tarjeta, tanto de propina. Se cuenta el cajón y la diferencia queda a la vista.' },
         { sol: 'roles-horarios', para: 'Con las horas de cada quien registradas, la propina compartida se reparte por tiempo trabajado. Sin discusiones.', pide: { comparte: true } },
-        { sol: 'reporte-diario', para: 'Lo mínimo: cada noche le llega el cierre con venta, formas de pago y propinas. Lo revisa sin ir al local.' },
+        { sol: 'propinas-al-corte', para: 'La propina de cada cobro queda anotada. Al cierre el reparto sale solo, sin contar el frasco a mano.' },
       ],
     },
 

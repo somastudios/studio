@@ -94,7 +94,7 @@ export default {
       rutas: [
         { sol: 'pantalla-cocina', para: 'La orden queda escrita frente a la plancha: tres de pastor sin piña, dos de asada con todo. Nadie tiene que acordarse.' },
         { sol: 'comandero', para: 'Quien toma la orden marca "sin cebolla" o "para llevar" con un toque. Llega igual a quien prepara.' },
-        { sol: 'aviso-listo', para: 'Cuando la orden está lista, quien la entrega se entera. El plato ya no sale a buscar dueño entre las mesas.' },
+        { sol: 'turno-en-cola', para: 'Quien toma la orden ve cuántas van antes en la plancha y le dice al cliente cuánto falta. Nadie se asoma a preguntar.' },
         { sol: 'proceso-claro', para: 'Lo mínimo: una nota por orden y un solo lugar donde se cuelga. Antes de cualquier pantalla, a veces eso basta.', pide: { papel: false } },
       ],
     },
@@ -122,7 +122,7 @@ export default {
       matices: [{ id: 'misma', pregunta: '¿La misma persona cierra en la noche y abre al día siguiente?', si: 'Abre y cierra la misma persona', no: 'Abre uno y cierra otro' }],
       rutas: [
         { sol: 'inventario-alertas', para: 'El tanque de gas, el carbón y el desechable con su mínimo. Cuando quedan dos paquetes de platos, llega el aviso.' },
-        { sol: 'compras-sugeridas', para: 'La lista de la semana se arma con lo que se gastó: tantos kilos de tortilla, tantas bolsas de carbón, tantos platos.' },
+        { sol: 'agotados-en-vivo', para: 'Se acabó el pastor: el taquero lo marca y quien cobra lo ve tachado. Nadie lo ofrece ni lo cobra.' },
         { sol: 'checklist-turnos', para: 'Antes de abrir se revisa gas, carbón, tortilla, servilletas y cambio. Lo que falta se resuelve con la cortina abajo.' },
         { sol: 'bitacora-turno', para: 'Lo mínimo: quien cierra deja anotado lo que se acabó. Quien abre lo ve antes de ir por el mandado.', pide: { misma: false } },
       ],

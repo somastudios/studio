@@ -28,17 +28,17 @@ export default {
   // Datos de muestra para vestir las demos. Son ilustrativos.
   muestra: {
     productos: [
-      { nombre: 'Cerveza nacional', precio: 45, categoria: 'Cervezas' },
+      { nombre: 'Cerveza nacional', precio: 45, categoria: 'Cervezas', lleva: ['Cerveza nacional'] },
       { nombre: 'Cerveza artesanal', precio: 85, categoria: 'Cervezas' },
-      { nombre: 'Michelada', precio: 75, categoria: 'Cervezas' },
-      { nombre: 'Cubeta de seis cervezas', precio: 240, categoria: 'Cervezas' },
-      { nombre: 'Cantarito', precio: 120, categoria: 'Cocteles' },
-      { nombre: 'Margarita', precio: 110, categoria: 'Cocteles' },
-      { nombre: 'Mojito', precio: 105, categoria: 'Cocteles' },
+      { nombre: 'Michelada', precio: 75, categoria: 'Cervezas', lleva: ['Cerveza nacional'], adorno: ['Pepino'] },
+      { nombre: 'Cubeta de seis cervezas', precio: 240, categoria: 'Cervezas', lleva: ['Cerveza nacional', 'Hielo'] },
+      { nombre: 'Cantarito', precio: 120, categoria: 'Cocteles', lleva: ['Tequila reposado', 'Refresco de toronja'], adorno: ['Limón'] },
+      { nombre: 'Margarita', precio: 110, categoria: 'Cocteles', lleva: ['Tequila reposado'], adorno: ['Limón'] },
+      { nombre: 'Mojito', precio: 105, categoria: 'Cocteles', lleva: ['Ron'], adorno: ['Hierbabuena'] },
       { nombre: 'Carajillo', precio: 115, categoria: 'Cocteles' },
-      { nombre: 'Botella de tequila reposado', precio: 1250, categoria: 'Botellas' },
-      { nombre: 'Botella de whisky', precio: 1650, categoria: 'Botellas' },
-      { nombre: 'Botella de vodka', precio: 1100, categoria: 'Botellas' },
+      { nombre: 'Botella de tequila reposado', precio: 1250, categoria: 'Botellas', lleva: ['Tequila reposado'] },
+      { nombre: 'Botella de whisky', precio: 1650, categoria: 'Botellas', lleva: ['Whisky'] },
+      { nombre: 'Botella de vodka', precio: 1100, categoria: 'Botellas', lleva: ['Vodka'] },
       { nombre: 'Alitas (12 piezas)', precio: 185, categoria: 'Botanas' },
       { nombre: 'Papas gajo', precio: 95, categoria: 'Botanas' },
       { nombre: 'Nachos con queso', precio: 110, categoria: 'Botanas' },
@@ -76,8 +76,8 @@ export default {
       rutas: [
         { sol: 'pedidos-qr', para: 'La mesa pide otra ronda desde el teléfono, sin buscar al mesero entre la gente. La orden cae directo en la barra.', pide: { solo: true } },
         { sol: 'comandero', para: 'El mesero manda la ronda desde la mesa. Ya no cruza el bar para dictarla ni hace fila en la barra.', pide: { solo: false } },
-        { sol: 'pantalla-cocina', para: 'La barra ve las órdenes en cola, por mesa y por tiempo. Se preparan en orden y no según quién grita más.' },
-        { sol: 'llamado-mesa', para: 'Lo mínimo: un toque desde la mesa para pedir atención o la cuenta. El mesero sabe a dónde ir aunque no se oiga nada.' },
+        { sol: 'pantalla-cocina', para: 'La barra ve las órdenes en su turno, con lo que tarda cada trago. Se preparan en orden y no según quién grita más.' },
+        { sol: 'turno-en-cola', para: 'El mesero ve «van 3 antes, unos 6 minutos» y se lo dice a la mesa. Deja de hacer fila en la barra para reclamar.' },
       ],
     },
     {
@@ -121,7 +121,7 @@ export default {
       rutas: [
         { sol: 'inventario-escaner', para: 'Cada botella que pasa de bodega a barra se registra. Al cierre se compara lo que salió contra lo que se vendió.' },
         { sol: 'costeo', para: 'Cada trago con su receta: 45 mililitros, no "un chorro". Se sabe cuántos tragos debe dar una botella y cuánto dejan.' },
-        { sol: 'merma', para: 'Lo que se rompe, se derrama o se invita se anota con su motivo. La cortesía deja de esconderse en la botella.' },
+        { sol: 'repetir-sin-cobrar', para: 'El trago que se cayó o salió mal se repite con un toque y queda anotado. La botella ya no carga con lo que nadie apuntó.' },
         { sol: 'proceso-claro', para: 'Lo mínimo: medidor en cada estación y una regla escrita para las cortesías. Sin eso, ningún conteo cuadra.', pide: { medida: false } },
       ],
     },
@@ -176,9 +176,9 @@ export default {
       matices: [{ id: 'meseros', pregunta: '¿Los meseros cobran y entregan el dinero hasta el final de la noche?', si: 'Los meseros cobran', no: 'Solo se cobra en caja' }],
       rutas: [
         { sol: 'punto-de-venta', para: 'Cada mesero cierra sus cuentas con su usuario. Al final se sabe cuánto entrega cada uno, sin sumar comandas.', pide: { meseros: true } },
-        { sol: 'corte-de-caja', para: 'El sistema dice cuánto debe haber en barra y en terminal. Se cuenta una vez y la diferencia tiene dueño.' },
+        { sol: 'corte-de-caja', para: 'El sistema dice cuánto debe haber en barra y en terminal, y ya trae anotada la merma de la noche. Se cuenta una vez.' },
         { sol: 'checklist-turnos', para: 'Un cierre con pasos fijos y firma: contar, guardar botellas abiertas, apagar, anotar pendientes. Aunque sean las tres.' },
-        { sol: 'reporte-diario', para: 'Lo mínimo: al cerrar, un mensaje con la venta de la noche y los pendientes. Usted lo lee en la mañana, ya descansado.' },
+        { sol: 'cierre-repartido', para: 'Las tareas de cierre ya traen nombre y rotan. A las tres de la mañana nadie discute a quién le toca la cristalería.' },
       ],
     },
 
@@ -225,18 +225,45 @@ export default {
       ],
     },
 
-    // ── Logística ──
+    // ── Piso: lo que se vive detrás de la barra ──
     {
-      id: 'eventos-por-chat',
-      area: 'logistica',
-      titulo: 'Cada evento se organiza por mensajes y algo falla',
-      senal: 'La banda, el audio, el cartel y el personal extra se acuerdan en chats distintos. El día del evento falta algo.',
-      matices: [{ id: 'semanal', pregunta: '¿Tiene música en vivo o eventos cada semana?', si: 'Eventos cada semana', no: 'Eventos ocasionales' }],
+      id: 'coctel-sin-insumo',
+      area: 'comunicacion',
+      titulo: 'Se ofrece un coctel y ya no hay con qué prepararlo',
+      senal: 'Se acaba un destilado a media noche y el mesero se entera cuando ya tomó la orden.',
+      frecuente: true,
+      matices: [{ id: 'avisan', pregunta: '¿Los meseros se enteran al momento cuando algo se acaba en la barra?', si: 'Se enteran al momento', no: 'Se enteran al pedir en la barra' }],
       rutas: [
-        { sol: 'agenda-interna', para: 'El calendario del mes en una vista: quién toca, a qué hora prueba sonido y qué personal extra va.', pide: { semanal: true } },
-        { sol: 'ordenes-trabajo', para: 'Cada evento con su orden: qué se acordó con la banda, cuánto se paga, qué equipo traen y qué pone el bar.' },
-        { sol: 'formatos-digitales', para: 'El acuerdo con la banda o el DJ se firma en pantalla: horario, pago y condiciones. Queda guardado por si hay dudas.' },
-        { sol: 'checklist-turnos', para: 'Lo mínimo: una lista para día de evento: audio probado, cartel publicado, puerta avisada, cambio suficiente.' },
+        { sol: 'agotados-en-vivo', para: 'El bartender toca «se acabó el ron» y se tachan solos todos los cocteles que lo llevan, en el celular de cada mesero.' },
+        { sol: 'comandero', para: 'Si falta el pepino de la michelada, el mesero recibe el aviso para decírselo a la mesa antes de servir.' },
+        { sol: 'menu-digital', para: 'El cliente tampoco lo ve: lo agotado se quita solo de la carta que abre con el código.' },
+        { sol: 'bitacora-turno', para: 'Lo mínimo: lo que se acabó queda escrito para quien abre mañana, y se pide a tiempo.', pide: { avisan: false } },
+      ],
+    },
+    {
+      id: 'mesas-de-noche',
+      area: 'atencion',
+      titulo: 'En noches llenas nadie sabe de quién es cada mesa',
+      senal: 'Se juntan mesas para un cumpleaños, les cambian el nombre y la mesa que pide poco se queda sola.',
+      matices: [{ id: 'fijas', pregunta: '¿Cada mesero tiene su zona fija?', si: 'Cada quien tiene su zona', no: 'Se reparten sobre la marcha' }],
+      rutas: [
+        { sol: 'mesas-con-dueno', para: 'El mapa del bar con el nombre de quien atiende cada mesa. Al juntarlas para un grupo son una sola cuenta y conservan su nombre.' },
+        { sol: 'boton-apoyo', para: 'El mesero que no se da abasto pide apoyo con un toque. Quien lo ayuda queda anotado.' },
+        { sol: 'reconocimientos', para: 'A fin de mes se ve quién apoyó más y quién vendió más, y usted lo premia.' },
+        { sol: 'roles-horarios', para: 'Antes de abrir queda publicado qué zona le toca a cada quien. No se reparte con el lugar lleno.', pide: { fijas: false } },
+      ],
+    },
+    {
+      id: 'propinas-de-madrugada',
+      area: 'administracion',
+      titulo: 'Las propinas se arreglan a mano en la madrugada',
+      senal: 'Al mesero se le cobra su parte aunque la mesa no haya dejado nada, y a las tres tiene que ir a explicarlo.',
+      matices: [{ id: 'fondo', pregunta: '¿Los meseros aportan parte de su propina a un fondo?', si: 'Aportan a un fondo', no: 'Cada quien se queda la suya' }],
+      rutas: [
+        { sol: 'propinas-al-corte', para: 'Al cobrar se anota la propina, o por qué no hubo. Esa mesa ya no se le cobra al mesero y el reparto sale solo.', pide: { fondo: true } },
+        { sol: 'cuenta-con-terminal', para: 'La mesa pide la cuenta y le llega a quien trae la terminal, con el total. La propina se anota ahí mismo.' },
+        { sol: 'corte-de-caja', para: 'Las propinas con tarjeta se separan solas de la venta. No se mezclan con el dinero de la barra.' },
+        { sol: 'reconocimientos', para: 'Además de la propina, se reconoce a quien llegó puntual y ayudó más. Lo decide usted, la cuenta se lleva sola.' },
       ],
     },
 

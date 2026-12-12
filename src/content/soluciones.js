@@ -53,15 +53,63 @@ export const SOLUCIONES = [
     ['campana', 'Aviso al personal'],
     ['check', 'Atendido y registrado'],
   ]),
-  S('pantalla-cocina', 'Pantalla de preparación', 'equipo', 'cocina', 'cola', 'Cada {pedido} en una cola con su tiempo a la vista. Lo urgente sube solo y nada se pierde entre papeles.', [
+  S('pantalla-cocina', 'Pantalla de preparación', 'equipo', 'cocina', 'cola', 'Cada {pedido} en su turno, con los minutos que debe tardar. Cada estación ve solo lo suyo y nada se pierde entre papeles.', [
     ['lista', 'Entra a la cola'],
     ['reloj', 'Corre su tiempo'],
     ['check', 'Listo, con un toque'],
   ]),
-  S('aviso-listo', 'Aviso de pedido listo', 'automatico', 'cocina', 'avisos', 'Cuando algo está listo, quien debe entregarlo se entera al instante. Nadie se asoma a preguntar.', [
+  S('aviso-listo', 'Aviso de pedido listo', 'automatico', 'cocina', 'avisos', 'Cuando algo está listo, a quien lo entrega le llega al celular. Nadie se asoma a preguntar.', [
     ['check', 'Se marca listo'],
     ['mensaje', 'Aviso automático'],
     ['persona', 'Se entrega caliente'],
+  ]),
+
+  // ── Piso: salón, preparación y equipo ──
+  // Salieron de platicar con quien ha trabajado de mesero, ayudante, cocina y barra.
+  S('agotados-en-vivo', 'Agotados en vivo', 'automatico', 'cocina', 'agotados', 'Cuando algo se acaba, quien prepara lo marca una vez y sale tachado en todos los celulares. Nadie lo ofrece ni regresa a disculparse.', [
+    ['alerta', 'Se acaba algo'],
+    ['tableta', 'Preparación lo marca'],
+    ['telefono', 'Sale tachado para todos'],
+  ]),
+  S('mesas-con-dueno', 'Mesas con dueño', 'equipo', 'salon', 'mapa', 'Un mapa del {lugar} donde cada mesa tiene quién la atiende. Se ve cuál lleva rato sola, y juntar mesas no enreda a nadie.', [
+    ['pin', 'Cada mesa en el mapa'],
+    ['persona', 'Con quién la atiende'],
+    ['alerta', 'Avisa si queda sola'],
+  ]),
+  S('turno-en-cola', 'Turno en la cola', 'automatico', 'cocina', 'avisos', 'Al enviar un {pedido}, {personal} ve cuántos van antes y cuánto falta. Ya no hay que ir a preguntar ni a reclamar.', [
+    ['telefono', 'Envía el pedido'],
+    ['lista', 'Ve cuántos van antes'],
+    ['reloj', 'Sabe cuánto falta'],
+  ]),
+  S('repetir-sin-cobrar', 'Se echó a perder, se repite', 'equipo', 'cocina', 'cola', 'Algo se cae o sale mal: un toque, el motivo, y se vuelve a preparar sin cobrarse. Queda anotado como merma, con hora.', [
+    ['alerta', 'Algo sale mal'],
+    ['pantalla', 'Un toque y el motivo'],
+    ['documento', 'Queda como merma'],
+  ]),
+  S('cuenta-con-terminal', 'La cuenta con terminal', 'equipo', 'comandero', 'cuenta', 'La mesa pide la cuenta y el aviso le llega a quien trae la terminal, con la mesa y el total. Nadie va a buscar a nadie.', [
+    ['campana', 'La mesa pide la cuenta'],
+    ['tarjeta', 'Llega a quien trae la terminal'],
+    ['check', 'Se cobra y se libera'],
+  ]),
+  S('propinas-al-corte', 'Propinas al corte', 'automatico', 'caja', 'propinas', 'Al cobrar se anota la propina, o por qué no hubo. En la noche el reparto sale solo y el encargado ve a quién le pasa de más.', [
+    ['moneda', 'Se anota al cobrar'],
+    ['lista', 'Sin propina, con motivo'],
+    ['grafica', 'El reparto sale solo'],
+  ]),
+  S('boton-apoyo', 'Botón de apoyo', 'equipo', 'salon', 'apoyo', 'Cuando alguien no se da abasto, pide apoyo con un toque. Quien lo toma queda anotado, y eso cuenta a fin de mes.', [
+    ['alerta', 'Pide apoyo'],
+    ['usuarios', 'Alguien lo toma'],
+    ['estrella', 'Queda anotado'],
+  ]),
+  S('cierre-repartido', 'Cierre repartido', 'equipo', 'tareas', 'cierre', 'Las tareas de cierre ya vienen con nombre y rotan cada día. Cada quien palomea lo suyo y nadie discute a quién le toca.', [
+    ['lista', 'Tareas con nombre'],
+    ['ciclo', 'Rotan cada día'],
+    ['check', 'Se palomea y se van'],
+  ]),
+  S('reconocimientos', 'Reconocimientos del mes', 'automatico', 'tareas', 'reconocimientos', 'Puntualidad, apoyo a los compañeros y venta: la cuenta se lleva sola con lo que el equipo ya registra. Usted decide el premio.', [
+    ['reloj', 'Llega a tiempo'],
+    ['usuarios', 'Apoya a los demás'],
+    ['regalo', 'Se le reconoce'],
   ]),
 
   // ── Citas, reservas y filas ──
