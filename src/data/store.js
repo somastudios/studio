@@ -11,10 +11,11 @@ const mem = {}
 let cola = []
 let marcas = {}
 const oyentes = new Set()
-let nube = null // { sb, activo: () => bool, quien: () => uuid }
+let nube = null // { sb, activo: () => bool, quien: () => uuid, vivo: () => Promise<bool> }
+let reintentos = 0 // sincronizaciones seguidas que fallaron con el servidor dormido
 let enCurso = null
 let temporizador = 0
-const estado = { ultima: null, error: null, sincronizando: false }
+const estado = { ultima: null, error: null, sincronizando: false, despertando: false }
 
 const leer = (k, def) => {
   try {
@@ -200,9 +201,19 @@ export const store = {
         escribir('soma.marcas', marcas)
         estado.ultima = ahora()
         estado.error = null
+        estado.despertando = false
+        reintentos = 0
         return true
       } catch (e) {
         estado.error = e?.message || 'No se pudo sincronizar.'
+        // Supabase duerme los proyectos sin uso: la petición que falló ya lo está despertando.
+        // Se reintenta pronto (hasta seis veces) en lugar de esperar al siguiente minuto.
+        const dormido = navigator.onLine && nube?.vivo && !(await nube.vivo())
+        estado.despertando = !!dormido && reintentos < 6
+        if (estado.despertando) {
+          reintentos++
+          setTimeout(() => store.sincronizar(), 12000)
+        }
         return false
       } finally {
         estado.sincronizando = false

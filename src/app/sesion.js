@@ -58,7 +58,38 @@ export const sesion = {
   },
 }
 
-const nube = { sb, activo: () => !!sesion.usuario, quien: () => sesion.usuario?.id || null }
+// Supabase duerme los proyectos que llevan días sin uso. La primera petición los despierta,
+// pero durante unos 40 segundos contestan con un error del servidor (o no contestan). En lugar
+// de decir «no hay conexión», se espera a que despierte y se reintenta una vez.
+
+/** ¿El servidor ya contesta? */
+async function vivo() {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/health`, { headers: { apikey: SUPABASE_KEY } })
+    return r.ok
+  } catch {
+    return false
+  }
+}
+
+/** Espera hasta minuto y medio a que el servidor despierte. Devuelve si ya contesta. */
+async function despertar(avisa) {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
+  if (await vivo()) return true
+  avisa?.('El servidor estaba dormido y está despertando, tarda menos de un minuto.')
+  for (let i = 0; i < 22; i++) {
+    await new Promise((r) => setTimeout(r, 4000))
+    if (await vivo()) return true
+  }
+  return false
+}
+
+/** Un error que parece de servidor dormido o caído, no de datos equivocados. */
+// (Cuando duerme, la respuesta es una página de error y no JSON: la librería lo reporta como
+// error desconocido o de lectura, sin código.)
+const pareceDormido = (e) => !!e && (e.status >= 500 || ['AuthRetryableFetchError', 'AuthUnknownError'].includes(e.name) || /fetch|network|load failed|not valid json|unexpected token/i.test(e.message || ''))
+
+const nube = { sb, activo: () => !!sesion.usuario, quien: () => sesion.usuario?.id || null, vivo }
 store.conectar(nube)
 archivos.conectar(nube)
 
@@ -103,36 +134,49 @@ const MENSAJES = {
   existe: 'Ya hay una cuenta con ese correo, deberías entrar con ella.',
   corta: 'La contraseña necesita al menos 8 caracteres.',
   red: 'No hay conexión con el servidor, revisa tu internet e inténtalo de nuevo.',
+  dormido: 'El servidor no despertó a tiempo, espera un minuto e inténtalo de nuevo.',
 }
 
 const traducir = (m) => MENSAJES[m] || m || 'No se pudo completar, inténtalo de nuevo.'
 
-export async function entrar(correo, clave) {
-  try {
-    const { error } = await sb.auth.signInWithPassword({ email: correo.trim(), password: clave })
-    if (error) return { error: traducir(error.message === 'Failed to fetch' ? 'red' : error.message) }
-    return {}
-  } catch {
-    return { error: MENSAJES.red }
+/** `avisa(texto)` (opcional) recibe un aviso si hay que esperar a que el servidor despierte. */
+export async function entrar(correo, clave, { avisa } = {}) {
+  const intenta = async () => {
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: correo.trim(), password: clave })
+      return error || null
+    } catch (e) {
+      return e || { message: 'Failed to fetch' }
+    }
   }
+  let error = await intenta()
+  if (pareceDormido(error)) {
+    if (!(await despertar(avisa))) return { error: navigator.onLine === false ? MENSAJES.red : MENSAJES.dormido }
+    error = await intenta()
+  }
+  if (!error) return {}
+  return { error: pareceDormido(error) ? MENSAJES.red : traducir(error.message) }
 }
 
 /** Crea la cuenta de un integrante. Solo funciona con el código de equipo. */
-export async function crearCuenta({ nombre, correo, clave, codigo }) {
+export async function crearCuenta({ nombre, correo, clave, codigo }, { avisa } = {}) {
   if ((clave || '').length < 8) return { error: MENSAJES.corta }
-  try {
-    const r = await fetch(`${FUNCIONES}/unirse`, {
+  const pide = () =>
+    fetch(`${FUNCIONES}/unirse`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
       body: JSON.stringify({ nombre: nombre.trim(), correo: correo.trim(), clave, codigo: codigo.trim() }),
-    })
-    const j = await r.json().catch(() => ({}))
-    if (!r.ok) return { error: traducir(j.error) }
-    ls.pon('soma.nombre', nombre.trim())
-    return entrar(correo, clave)
-  } catch {
-    return { error: MENSAJES.red }
+    }).catch(() => null)
+  let r = await pide()
+  if (!r || r.status >= 500) {
+    if (!(await despertar(avisa))) return { error: navigator.onLine === false ? MENSAJES.red : MENSAJES.dormido }
+    r = await pide()
   }
+  if (!r) return { error: MENSAJES.red }
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) return { error: traducir(j.error) }
+  ls.pon('soma.nombre', nombre.trim())
+  return entrar(correo, clave, { avisa })
 }
 
 export async function salir({ borrarLocal = true } = {}) {
@@ -156,11 +200,16 @@ export async function funcion(nombre, cuerpo) {
     const { data } = await sb.auth.getSession()
     const token = data?.session?.access_token
     if (!token) return { error: 'Necesitas iniciar sesión para esto.' }
-    const r = await fetch(`${FUNCIONES}/${nombre}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
-      body: JSON.stringify(cuerpo || {}),
-    })
+    const pide = () =>
+      fetch(`${FUNCIONES}/${nombre}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+        body: JSON.stringify(cuerpo || {}),
+      }).catch(() => null)
+    let r = await pide()
+    // dormido: se espera a que despierte y se pide otra vez
+    if ((!r || r.status >= 520) && (await despertar())) r = await pide()
+    if (!r) return { error: MENSAJES.red }
     const j = await r.json().catch(() => ({}))
     return r.ok ? j : { error: j.error || 'El servidor no pudo completar la operación.' }
   } catch {

@@ -56,7 +56,20 @@ export function vistaEntrar() {
     const b = app.querySelector('.en-ok')
     b.disabled = true
     b.textContent = 'Un momento…'
-    const r = modo === 'crear' ? await crearCuenta(c) : await entrar(c.correo, c.clave)
+    // si el servidor estaba dormido, se dice y se espera: no es un error de quien entra
+    const avisa = (t) => {
+      b.textContent = 'Despertando el servidor…'
+      let p = app.querySelector('[data-espera]')
+      if (!p) {
+        p = document.createElement('p')
+        p.className = 'a-ayuda'
+        p.dataset.espera = ''
+        p.setAttribute('role', 'status')
+        b.insertAdjacentElement('afterend', p)
+      }
+      p.textContent = t
+    }
+    const r = modo === 'crear' ? await crearCuenta(c, { avisa }) : await entrar(c.correo, c.clave, { avisa })
     if (r.error) return pintar(r.error)
     ir('/crm')
   }

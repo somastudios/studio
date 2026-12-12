@@ -36,6 +36,7 @@ function estadoSync() {
   if (!navigator.onLine) return { t: `Sin conexión${e.pendientes ? ` · ${e.pendientes} por subir` : ''}`, c: 'alerta' }
   // De paso: duran un instante. Solo se muestran si se alargan o si alguien tocó el indicador.
   if (e.sincronizando) return { t: 'Sincronizando…', c: 'azul', fugaz: true }
+  if (e.despertando) return { t: 'El servidor está despertando…', c: 'azul' }
   if (e.error) return { t: 'No se pudo sincronizar', c: 'mal' }
   if (e.pendientes) return { t: `${e.pendientes} por subir`, c: 'alerta', fugaz: true }
   return { t: 'Al día', c: 'ok', nota: e.ultima ? `Última sincronización: ${fecha(e.ultima, 'hora')}` : '' }
