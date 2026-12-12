@@ -6,7 +6,7 @@ const C = ['id', 'creado', 'actualizado', 'eliminado', 'creado_por']
 
 export const ESQUEMA = {
   prospectos: {
-    cols: [...C, 'negocio', 'nicho', 'nicho_otro', 'contacto', 'puesto', 'telefono', 'correo', 'direccion', 'etapa', 'alcance', 'presupuesto', 'modalidad_interes', 'notas', 'proxima_accion', 'proxima_fecha'],
+    cols: [...C, 'negocio', 'nicho', 'nicho_otro', 'contacto', 'puesto', 'telefono', 'correo', 'direccion', 'etapa', 'alcance', 'presupuesto', 'modalidad_interes', 'notas', 'proxima_accion', 'proxima_fecha', 'operacion'],
   },
   visitas: {
     cols: [...C, 'prospecto_id', 'tipo', 'inicio', 'fin', 'presentadores', 'graba', 'audio_ruta', 'audio_seg', 'estado', 'animo', 'resultado', 'notas', 'datos'],

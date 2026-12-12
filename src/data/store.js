@@ -168,9 +168,17 @@ export const store = {
         // Los prospectos primero: lo demás apunta a ellos.
         for (const t of TABLAS) {
           if (!porTabla[t]?.length) continue
-          const { error } = await nube.sb.from(t).upsert(porTabla[t])
+          let { error } = await nube.sb.from(t).upsert(porTabla[t])
+          // Si al servidor le falta una columna nueva (una migración sin aplicar), lo demás de
+          // la fila sube sin ella y esas filas se quedan en la cola para cuando la columna exista.
+          const falta = error?.code === 'PGRST204' && /'([a-z_]+)' column/.exec(error.message || '')?.[1]
+          let seQuedan = []
+          if (falta) {
+            seQuedan = porTabla[t].filter((f) => f[falta] !== undefined).map((f) => f.id)
+            ;({ error } = await nube.sb.from(t).upsert(porTabla[t].map(({ [falta]: _, ...f }) => f)))
+          }
           if (error) throw error
-          cola = cola.filter((c) => !(c.tabla === t && pendientes.some((p) => p.tabla === t && p.id === c.id)))
+          cola = cola.filter((c) => !(c.tabla === t && !seQuedan.includes(c.id) && pendientes.some((p) => p.tabla === t && p.id === c.id)))
           escribir('soma.cola', cola)
         }
         // 2. Bajar

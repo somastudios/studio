@@ -141,7 +141,7 @@ if (!fichaViva(el, tl, { reduced })) {
       })
       on('[data-pieza]', (b) => {
         const s = SOL[b.dataset.pieza]
-        abrirDemo({ titulo: s.nombre, modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho })
+        abrirDemo({ titulo: s.nombre, modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho, operacion: prospecto.operacion })
       })
       const tl = linea()
       rise(tl, $$(el, '.wd-h .wi'), 0, { stagger: 0.07 })

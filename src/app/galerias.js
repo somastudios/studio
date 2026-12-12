@@ -1,6 +1,7 @@
 import { abrirApp, alTocar } from './vista.js'
 import { esc } from './util.js'
 import { ir } from './router.js'
+import { store } from '../data/store.js'
 import { MODS } from '../demos/index.js'
 import { montarDemo, abrirDemo } from '../demos/host.js'
 import { NICHOS, nicho as nichoPorId } from '../content/nichos/index.js'
@@ -80,7 +81,9 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
       <div class="demo-suelta-cab"><span class="a-k" style="color:inherit;opacity:.7">Demostración · datos de ejemplo</span><a class="a-btn a-btn--ch" href="#/demos" style="--fg:#efece4;--fg-3:rgb(239 236 228/.36)">Todas las demos</a></div>
       <div class="demo-suelta-zona"></div>
     </div>`
-  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || 'Su negocio', nicho: n, plena: esTelefono })
+  // ?p=<id del prospecto>: la demo se viste con la operación guardada de ese negocio.
+  const pros = consulta.p ? store.uno('prospectos', consulta.p) : null
+  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: pros ? nichoPorId(pros.nicho) : n, plena: esTelefono, operacion: pros?.operacion })
   return () => d.destruir()
 }
 

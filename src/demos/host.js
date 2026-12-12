@@ -1,5 +1,6 @@
 import { MODS } from './index.js'
 import { muestra } from './muestra.js'
+import { operacionDe, muestraDe } from '../operacion/plantilla.js'
 import { toast } from './kit.js'
 import { vocab } from '../content/base.js'
 import { abrirCapa } from '../app/capas.js'
@@ -22,8 +23,10 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 /**
  * Monta una demo dentro de `contenedor` (que debe tener tamaño propio).
  * `plena`: sin marco, a todo el contenedor (para teléfonos reales).
+ * `operacion`: la plantilla guardada de ese negocio (prospecto.operacion). Con ella la demo
+ * enseña su carta, su gente y sus mesas; sin ella, la muestra del giro.
  */
-export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false }) {
+export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, operacion = null }) {
   const mod = MODS[modulo]
   const meta = mod?.vistas?.[vista]
   const disp = meta?.dispositivo || 'telefono'
@@ -88,12 +91,14 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
     raiz.innerHTML = `<div class="dk-vacio"><p class="dk-titulo">Esta demostración se está preparando</p><p class="dk-nota">${esc(modulo)} · ${esc(vista)}</p></div>`
   } else {
     try {
+      const op = operacionDe({ operacion }, nicho)
       api = mod.montar(raiz, {
         vista,
         negocio: nombre,
         nicho,
         v: vocab(nicho),
-        m: muestra(nicho),
+        m: op.propia ? muestraDe(op, muestra(nicho)) : muestra(nicho),
+        op,
         acento,
         reducido,
         avisar: (t) => toast(raiz, t),
@@ -154,7 +159,7 @@ export const tituloDemo = (modulo, vista) => MODS[modulo]?.vistas?.[vista]?.titu
  * Abre una demo en una capa sobre lo que haya. `pie` es HTML opcional bajo el dispositivo
  * (las visitas ponen ahí los botones de reacción). Devuelve { el, cerrar }.
  */
-export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie = '', alCerrar }) {
+export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie = '', alCerrar, operacion = null }) {
   let demo = null
   const capa = abrirCapa({
     clase: 'capa-demo',
@@ -170,7 +175,7 @@ export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie
       alCerrar?.(v)
     },
   })
-  demo = montarDemo(capa.el.querySelector('.cd-zona'), { modulo, vista, negocio, nicho })
+  demo = montarDemo(capa.el.querySelector('.cd-zona'), { modulo, vista, negocio, nicho, operacion })
   entrada(capa.el.querySelector('.cd-zona'))
   capa.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cerrar-demo]')
