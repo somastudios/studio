@@ -45,40 +45,15 @@
   color: var(--fg);
 }
 
-/* El saludo: más ancho que en el resto del CRM, con su barra azul al costado y un subrayado
-   corto debajo. */
+/* El saludo: más ancho que en el resto del CRM. Va limpio, sin barras: el título solo. */
 .crm-cab .a-h1 {
-  position: relative;
-  padding-left: 0.4em;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   font-stretch: 96%;
   font-weight: 900;
   font-size: clamp(40px, 4.6vw, 68px);
   line-height: 0.92;
   letter-spacing: -0.012em;
   text-wrap: wrap;
-}
-
-.crm-cab .a-h1::before,
-.crm-cab .a-h1::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  border-radius: 99px;
-  background: var(--azul);
-}
-
-.crm-cab .a-h1::before {
-  top: 0.05em;
-  bottom: 0.05em;
-  width: 0.1em;
-}
-
-.crm-cab .a-h1::after {
-  left: 0.4em;
-  bottom: -0.4em;
-  width: 0.95em;
-  height: 0.09em;
 }
 
 /* ───────────────────────── El sello del día ───────────────────────── */

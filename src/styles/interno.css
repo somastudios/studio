@@ -173,40 +173,6 @@
 
 .ps-antes {
   margin-top: 22px;
-  padding: 18px 20px;
-  border-left: 3px solid var(--azul);
-  background: rgb(33 111 255 / 0.08);
-}
-
-.ps-apertura {
-  margin-top: 8px;
-  max-width: 44ch;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: -0.012em;
-}
-
-.ps-observa {
-  display: grid;
-  gap: 6px;
-  margin-top: 12px;
-  color: var(--fg-2);
-}
-
-.ps-observa li {
-  position: relative;
-  padding-left: 20px;
-}
-
-.ps-observa li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.72em;
-  width: 11px;
-  height: 1.5px;
-  background: currentColor;
 }
 
 .ps-van {

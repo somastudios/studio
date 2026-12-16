@@ -50,16 +50,13 @@ export function vistaPresala({ consulta }) {
       ).join('') || `<p class="a-p">No hay ningún giro con ese nombre, deberías elegir «Otro giro».</p>`
   }
 
+  // Solo «Otro giro» pide algo más: a qué se dedica el negocio.
   function pintaAntes() {
     const n = st.nicho ? nichoPorId(st.nicho) : null
     const z = app.querySelector('.ps-antes')
-    z.hidden = !n
-    if (!n) return
-    z.innerHTML = `
-      <p class="a-k">Antes de entrar</p>
-      <p class="ps-apertura">«${esc(n.apertura)}»</p>
-      <ul class="ps-observa">${n.observa.map((o) => `<li>${esc(o)}</li>`).join('')}<li>Si no está quien decide, deberías diagnosticar con quien te atienda y apartar la siguiente visita con el dueño.</li></ul>
-      ${n.id === 'general' ? `<label class="a-campo" style="margin-top:16px;max-width:420px"><span>¿A qué se dedica?</span><input class="a-in" data-otro value="${esc(st.otro)}" placeholder="Por ejemplo: vivero, imprenta, purificadora" /></label>` : ''}`
+    z.hidden = n?.id !== 'general'
+    if (z.hidden) return
+    z.innerHTML = `<label class="a-campo" style="max-width:420px"><span>¿A qué se dedica?</span><input class="a-in" data-otro value="${esc(st.otro)}" placeholder="Por ejemplo: vivero, imprenta, purificadora" /></label>`
   }
 
   function pintaPie() {

@@ -103,23 +103,7 @@ export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCamb
     e.preventDefault()
   })
 
-  // Rueda: un gesto, un capítulo. Dentro de una zona con desplazamiento propio, la rueda es de esa zona.
-  let wheelAt = 0
-  let wheelLock = 0
-  on(
-    window,
-    'wheel',
-    (e) => {
-      const now = performance.now()
-      const fresh = now - wheelAt > 160
-      wheelAt = now
-      if (!libre() || (e.target instanceof Element && e.target.closest('[data-rueda]'))) return
-      if (!fresh || now < wheelLock || hud.isOpen || Math.abs(e.deltaY) < 6) return
-      wheelLock = now + 700
-      e.deltaY > 0 ? deck.next() : deck.prev()
-    },
-    { passive: true },
-  )
+  // La rueda del ratón no cambia de lámina: se avanza con las flechas, el teclado o deslizando.
 
   let touch = null
   on(window, 'pointerdown', (e) => {
