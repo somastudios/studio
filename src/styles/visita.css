@@ -3439,9 +3439,10 @@ textarea.v-in {
     row-gap: calc(var(--u) * 3.4);
   }
 
+  /* «VENDEMOS» es la palabra más larga: a este tamaño cabe con su margen en un teléfono angosto. */
   .vt-h {
     margin-top: calc(var(--u) * 1);
-    font-size: calc(var(--u) * 9.4);
+    font-size: calc(var(--u) * 8.2);
   }
 
   .vt-lista {

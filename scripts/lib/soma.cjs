@@ -1,0 +1,436 @@
+// Lo que comparten los guiones de navegador de Soma: una página lista para probar, un reloj que
+// se adelanta a mano, estados sembrados, el medidor de lo que se sale y las hojas de contacto.
+//
+// El reloj es la pieza clave. Con `pagina()` la página lleva el reloj de Playwright: el tiempo
+// sigue corriendo normal, pero `avanza(p, 1500)` lo adelanta 1.5 s en unas décimas. Así un guion
+// que antes esperaba de verdad cada animación ahora la salta, y ve exactamente lo mismo.
+const { chromium } = require('playwright')
+const { spawn } = require('child_process')
+const fs = require('fs')
+const path = require('path')
+
+const TAM = {
+  1920: [1920, 1080],
+  1440: [1440, 810],
+  1280: [1280, 720],
+  'tab-h': [1024, 768],
+  'tab-v': [820, 1180],
+  cel: [390, 844],
+  'cel-chico': [360, 740],
+  // nombres cortos
+  lap: [1440, 810],
+  tab: [1024, 768],
+}
+
+// Con estas banderas el navegador termina de dibujar todo antes de entregar cada cuadro. Sin
+// ellas dibuja por partes y a destiempo, y la misma pantalla puede salir con unos pixeles de
+// diferencia en los bordes redondos. Hacen falta para comparar fotos (`cambio.cjs`).
+const BANDERAS_FIJAS = [
+  '--run-all-compositor-stages-before-draw',
+  '--disable-checker-imaging',
+  '--disable-threaded-animation',
+  '--disable-threaded-scrolling',
+  '--disable-new-content-rendering-timeout',
+  '--disable-partial-raster',
+]
+/** Abre el navegador. `fijo: true` lo pone en modo de fotos repetibles. */
+const navegador = ({ fijo = false } = {}) => chromium.launch(fijo ? { args: BANDERAS_FIJAS } : {})
+
+// El día y la hora que ve la página con el reloj quieto: siempre los mismos, para que dos fotos
+// de la misma pantalla salgan idénticas hoy y dentro de un mes.
+const FECHA_FIJA = new Date('2026-12-16T12:00:00').getTime()
+
+/**
+ * Una página en modo local (sin cuenta), con sus errores a la mano en `p.errores`.
+ * `reloj: false` deja el tiempo de verdad (para medir cuadros por segundo, por ejemplo).
+ * `reloj: 'quieto'` lo detiene en una fecha fija: solo corre cuando se llama a `avanza`. Con eso
+ * y `fotoFija`, la misma pantalla da la misma foto, pixel por pixel.
+ */
+async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = true, ...mas } = {}) {
+  const p = await b.newPage({ viewport: { width: +ancho, height: +alto }, deviceScaleFactor: 1, hasTouch: +ancho < 700, ...mas })
+  p.errores = []
+  p.on('pageerror', (e) => p.errores.push('error: ' + e.message))
+  p.on('console', (m) => m.type() === 'error' && !/supabase|Failed to load|ERR_|net::/i.test(m.text()) && p.errores.push('consola: ' + m.text()))
+  await p.addInitScript((n) => {
+    try {
+      localStorage.setItem('soma.local', '1')
+      localStorage.setItem('soma.nombre', n)
+    } catch {}
+  }, nombre)
+  // cuántas peticiones siguen en el aire: sirve para saber si la página ya terminó de cargar
+  p.enElAire = 0
+  p.on('request', () => p.enElAire++)
+  p.on('requestfinished', () => p.enElAire--)
+  p.on('requestfailed', () => p.enElAire--)
+  p.conReloj = !!reloj
+  if (reloj === 'quieto') {
+    await p.addInitScript(() => {
+      window.__fijo = true // src/core/boil.js: trazos que no dependen del orden de carga
+      // El trazo que hierve de los iconos alterna tres dibujos con una animación de CSS que no
+      // sigue este reloj: para la foto se queda en el primero, igual que con movimiento reducido.
+      document.addEventListener('DOMContentLoaded', () => {
+        const st = document.createElement('style')
+        // Y nada lleva `will-change`: con él, el navegador guarda la pieza como imagen al tamaño
+        // que tenía en ese instante y luego la estira, así que el punto azul sale más o menos
+        // nítido según la prisa que lleve la máquina.
+        // Y las animaciones y transiciones de CSS, que tampoco siguen este reloj, pasan en el
+        // acto y una sola vez: así ninguna queda a medias al tomar la foto. (La app no espera
+        // sus eventos de fin; si algún día lo hace, esto hay que afinarlo.)
+        st.textContent =
+          '.boil>path{animation:none!important}.boil>path:first-child{visibility:visible!important}' +
+          '*{will-change:auto!important}' +
+          '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:0s!important;transition-delay:0s!important}'
+        document.head.appendChild(st)
+      })
+    })
+    await p.clock.install({ time: FECHA_FIJA })
+    await p.clock.pauseAt(FECHA_FIJA + 1000)
+  } else if (reloj) await p.clock.install()
+  return p
+}
+
+/**
+ * Deja pasar `ms` milisegundos en la página. Con reloj, los adelanta de a saltos de `paso` (lo
+ * que corre con GSAP, con temporizadores y con el motor de trazo llega a donde iba a llegar) y
+ * termina de una vez las transiciones de CSS, que no siguen ese reloj. Sin reloj, espera.
+ * `fino: true` avanza cuadro por cuadro: más lento, exacto para fotografiar una animación.
+ */
+async function avanza(p, ms, { paso = 100, fino = false } = {}) {
+  if (!p.conReloj) return p.waitForTimeout(ms)
+  if (ms > 0) {
+    if (fino) await p.clock.runFor(ms)
+    else for (let t = 0; t < ms; t += paso) await p.clock.fastForward(Math.min(paso, ms - t))
+  }
+  await p
+    .evaluate(() => {
+      for (const a of document.getAnimations()) {
+        if (a.effect?.getComputedTiming?.().iterations === Infinity) continue
+        try {
+          a.finish()
+        } catch {}
+      }
+    })
+    .catch(() => {})
+}
+
+/** Espera, en tiempo de verdad, a que la página deje de cargar cosas y de cambiar. */
+async function quieta(p, { max = 4000 } = {}) {
+  const firma = () => p.evaluate(() => document.querySelectorAll('*').length + location.hash).catch(() => '')
+  let antes = ''
+  let iguales = 0
+  for (const t0 = Date.now(); Date.now() - t0 < max; ) {
+    const ahora = p.enElAire > 0 ? '' : await firma()
+    iguales = ahora && ahora === antes ? iguales + 1 : 0
+    if (iguales >= 3) return
+    antes = ahora
+    await new Promise((r) => setTimeout(r, 40))
+  }
+}
+
+/**
+ * Deja que la página termine lo que empezó con la última acción (un módulo que se carga al
+ * vuelo, por ejemplo) antes de mover el reloj. Sin esto, lo que se monta tarde arranca en un
+ * instante distinto cada vez. Cuesta unas centésimas de tiempo de verdad.
+ */
+async function asentada(p, { max = 3000 } = {}) {
+  let limpias = 0
+  for (const t0 = Date.now(); limpias < 2 && Date.now() - t0 < max; ) {
+    await new Promise((r) => setTimeout(r, 12))
+    await p.evaluate(() => 0).catch(() => {}) // una vuelta completa por la página
+    limpias = p.enElAire > 0 ? 0 : limpias + 1
+  }
+}
+
+/**
+ * Abre la app en una ruta («/crm», «/demo/comandero/mesas?n=bar») y espera a que la vista esté
+ * montada. La app lo avisa en <html data-montadas> (src/app/router.js); con una versión de la
+ * app anterior a ese aviso, se espera a que la página se quede quieta.
+ */
+async function entra(p, puerto, ruta = '/') {
+  const url = `http://localhost:${puerto}/#${ruta.replace(/^#/, '')}`
+  const misma = p.url().startsWith(`http://localhost:${puerto}/`)
+  const cuenta = () => p.evaluate(() => +document.documentElement.dataset.montadas || 0).catch(() => 0)
+  const iban = misma ? await cuenta() : 0
+  if (misma) {
+    if (p.url() === url) return
+    await p.evaluate((u) => (location.href = u), url)
+  } else await p.goto(url)
+  await p.waitForFunction(() => document.body && (document.querySelector('#stage .is-on, .dk, .ps, .crm, main, [data-modo]') || document.body.dataset.modo), null, { timeout: 15000 }).catch(() => {})
+  if (p.avisa === undefined) p.avisa = await p.evaluate(() => 'montadas' in document.documentElement.dataset).catch(() => false)
+  if (p.avisa) await p.waitForFunction((n) => (+document.documentElement.dataset.montadas || 0) > n, iban, { timeout: 15000 }).catch(() => {})
+  else await quieta(p)
+}
+
+/**
+ * Siembra un negocio con su primera visita y devuelve { visita, prospecto } (sus ids). La página
+ * ya tiene que estar en la app. Opciones:
+ *   negocio, nicho, contacto   quién es
+ *   escena                     en qué lámina se abre (0 portada, 1 trato, 2 cartas, 3 diagnóstico, 4 entendimos, 5 fecha, 6 gracias)
+ *   marcados                   cuántos problemas frecuentes ya dijo que sí
+ *   cartas: 'todas'            las demás cartas ya contestadas con «no»
+ *   urgente                    el primero marcado es el que más le pesa, y le pasa a diario
+ *   conSolucion                ese ya tiene su solución elegida
+ *   datos                      lo que se quiera encimar en `visita.datos`
+ */
+function siembra(p, o = {}) {
+  return p.evaluate(async (o) => {
+    const { store } = await import('/src/data/store.js')
+    const { nicho: nichoPorId } = await import('/src/content/nichos/index.js')
+    const n = nichoPorId(o.nicho || 'restaurante')
+    const pr = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: n.id, etapa: 'nuevo', contacto: o.contacto || '', telefono: o.contacto ? '523411234567' : '' })
+    const frecuentes = n.problemas.filter((x) => x.frecuente)
+    const lista = (frecuentes.length >= 3 ? frecuentes : n.problemas).slice(0, 7)
+    const ids = lista.slice(0, o.marcados || 0).map((x) => x.id)
+    const cartas = Object.fromEntries(ids.map((id) => [id, 'si']))
+    if (o.cartas === 'todas') for (const x of lista) cartas[x.id] ||= 'no'
+    const urgente = o.urgente && ids[0] ? ids[0] : null
+    const datos = { escena: o.escena || 0, marcados: ids, propios: [], ronda: {}, cartas, urgente, eligioUrgente: !!urgente, frecuencia: urgente ? { [urgente]: 'diario' } : {}, ...(o.datos || {}) }
+    const v = store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: ['dali'], estado: 'en_curso', datos })
+    ids.forEach((id, i) => {
+      const x = n.problemas.find((y) => y.id === id)
+      const sol = i === 0 && o.conSolucion ? x.rutas?.[0]?.sol || null : null
+      store.guardar('hallazgos', { prospecto_id: pr.id, visita_id: v.id, problema_id: id, area: x.area || null, titulo: x.titulo, matices: {}, etiquetas: id === urgente ? ['Le pasa todos los días'] : [], rutas: sol ? [{ sol, reaccion: 'interesa' }] : [], elegida: sol, estado: sol ? 'explorado' : 'detectado', a_medida: false, orden: i })
+    })
+    return { visita: v.id, prospecto: pr.id }
+  }, o)
+}
+
+/** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve el id del negocio. */
+function siembraVisita2(p, o = {}) {
+  return p.evaluate(async (o) => {
+    const { store } = await import('/src/data/store.js')
+    const a = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: o.nicho || 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
+    const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: ['dali'], estado: 'terminada' })
+    store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'atencion', problema_id: 'servicio-lento', titulo: 'El servicio en mesa es lento', elegida: 'comandero', estado: 'explorado', rutas: [{ sol: 'comandero', reaccion: 'interesa' }], orden: 0 })
+    store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'inventarios', problema_id: 'se-acaba-insumo', titulo: 'Se acaban ingredientes sin aviso', elegida: 'inventario', estado: 'explorado', rutas: [{ sol: 'inventario', reaccion: 'interesa' }], orden: 1 })
+    store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, estado: 'borrador' })
+    return a.id
+  }, o)
+}
+
+// ── Estados con nombre: llegar a una pantalla sin recorrer la app ──
+const SIGUE = ['tecla', 'ArrowRight']
+const TRES = { marcados: 3, urgente: true }
+const ESTADOS = {
+  presala: { ruta: '/presala' },
+  general: { ruta: '/general' },
+  demos: { ruta: '/demos' },
+  crm: { ruta: '/crm', con: 'negocio' },
+  'crm:prospectos': { ruta: '/crm/prospectos', con: 'negocio' },
+  'crm:expediente': { ruta: (x) => `/crm/prospecto/${x.prospecto}`, con: 'negocio' },
+  'crm:operacion': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion`, con: 'negocio' },
+  'crm:agenda': { ruta: '/crm/agenda', con: 'negocio' },
+  'crm:cobranza': { ruta: '/crm/cobranza', con: 'negocio' },
+  'crm:sistemas': { ruta: '/crm/sistemas', con: 'negocio' },
+  'crm:ajustes': { ruta: '/crm/ajustes' },
+  'v1:espera': { visita: { escena: 0 } },
+  'v1:cartel': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 6600]] },
+  'v1:negocio': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 600], SIGUE, ['espera', 400], SIGUE, ['espera', 2400]] },
+  'v1:trato': { visita: { escena: 1 } },
+  'v1:cartas': { visita: { escena: 2 } },
+  'v1:otra': { visita: { escena: 2, marcados: 2, cartas: 'todas' } },
+  'v1:pesa': { visita: { escena: 2, marcados: 3, cartas: 'todas' }, pasos: [SIGUE] },
+  'v1:frecuencia': { visita: { escena: 2, marcados: 1, cartas: 'todas' }, pasos: [SIGUE] },
+  'v1:diagnostico': { visita: { escena: 3, ...TRES } },
+  'v1:propuesta': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]']] },
+  'v1:entendimos': { visita: { escena: 4, ...TRES, conSolucion: true } },
+  'v1:fecha': { visita: { escena: 5, ...TRES, conSolucion: true } },
+  'v1:gracias': { visita: { escena: 6, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' } },
+  'v2:portada': { visita2: true },
+}
+
+/** Qué estado es `que`: uno con nombre, «demo:<módulo>/<vista>» o una ruta que empiece con /. */
+function estadoDe(que, o = {}) {
+  if (que.startsWith('demo:')) return { ruta: `/demo/${que.slice(5)}?n=${o.giro || 'restaurante'}&b=${encodeURIComponent(o.negocio || 'La Casona')}` }
+  return ESTADOS[que] || (/^[#/]/.test(que) ? { ruta: que.replace(/^#/, '') } : null)
+}
+
+/** Todas las demos que existen, como «demo:<módulo>/<vista>» (se le pregunta a la app). */
+function listaDemos(p) {
+  return p.evaluate(async () => {
+    const { MODS } = await import('/src/demos/index.js')
+    return Object.entries(MODS).flatMap(([m, d]) => Object.keys(d.vistas || {}).map((v) => `demo:${m}/${v}`))
+  })
+}
+
+/** Hace una acción de las que se escriben en un estado o en la línea de comandos. Devuelve un texto si falló. */
+async function hazPaso(p, [k, v], { deja = 1200 } = {}) {
+  let falla = null
+  if (k === 'clic') await p.locator(v).first().click({ timeout: 4000 }).catch(() => (falla = `no se pudo hacer clic en ${v}`))
+  else if (k === 'tecla') await p.keyboard.press(v)
+  if (k !== 'espera') await asentada(p)
+  if (k === 'espera') await avanza(p, +v)
+  else if (deja) await avanza(p, deja)
+  return falla
+}
+
+/**
+ * Lleva la página a un estado y lo deja asentado. `o.giro` y `o.negocio` dicen de quién es;
+ * `o.pasos` son acciones de más; `o.sinUltima` no deja pasar el tiempo tras la última acción
+ * (para fotografiar lo que viene cuadro por cuadro). Devuelve las fallas que hubo.
+ */
+async function ponEstado(p, puerto, que, o = {}) {
+  const e = estadoDe(que, o)
+  if (!e) throw new Error(`No conozco «${que}»`)
+  const quien = { nicho: o.giro || 'restaurante', negocio: o.negocio || 'La Casona' }
+  if (e.visita) {
+    await entra(p, puerto, '/crm')
+    const x = await siembra(p, { ...quien, ...e.visita })
+    await entra(p, puerto, `/visita/${x.visita}`)
+  } else if (e.visita2) {
+    await entra(p, puerto, '/crm')
+    const id = await siembraVisita2(p, quien)
+    await entra(p, puerto, `/visita2/${id}`)
+  } else if (e.con) {
+    await entra(p, puerto, '/crm/ajustes')
+    const x = await siembra(p, { ...quien, contacto: 'Rosa Elizondo', escena: 3, marcados: 3, urgente: true, conSolucion: true })
+    await entra(p, puerto, typeof e.ruta === 'function' ? e.ruta(x) : e.ruta)
+  } else await entra(p, puerto, e.ruta)
+  await Promise.race([p.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => 0), new Promise((r) => setTimeout(r, 2500))])
+  await asentada(p)
+  await avanza(p, 2600)
+  const fallas = []
+  const pasos = [...(e.pasos || []), ...(o.pasos || [])]
+  for (let i = 0; i < pasos.length; i++) {
+    const f = await hazPaso(p, pasos[i], { deja: o.sinUltima && i === pasos.length - 1 ? 0 : 1200 })
+    if (f) fallas.push(f)
+  }
+  return fallas
+}
+
+/** Una foto que sale igual cada vez: fija el temblor del trazo y detiene lo que se mueve solo. */
+async function fotoFija(p, archivo) {
+  await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 4000 }).catch(() => {})
+  // el trazo vivo se detiene en un segundo fijo, sin contar desde cuándo arrancó cada corto
+  await p.evaluate(() => window.Trazo && window.Trazo.fija(100, true)).catch(() => {})
+  // y Playwright lleva a su final las animaciones de CSS que queden corriendo
+  await p.screenshot({ path: archivo, animations: 'disabled' })
+}
+
+/** Corre dentro de la página: qué se sale de la lámina que está a la vista (o de la página, si no hay lámina). */
+function medir() {
+  const lam = document.querySelector('.is-on .scene-inner') || document.querySelector('.is-on')
+  const vw = document.documentElement.clientWidth
+  if (!lam) return { titulo: document.title, num: '', fallas: document.documentElement.scrollWidth > vw + 1 ? ['la página se desplaza a lo ancho'] : [] }
+  const caja = lam.getBoundingClientRect()
+  // los límites de verdad: debajo de la barra de arriba y encima del pie (número y flechas)
+  const techo = document.querySelector('.hud-top')?.getBoundingClientRect().bottom ?? caja.top
+  const piso = document.querySelector('.hud-bottom')?.getBoundingClientRect().top ?? caja.bottom
+  const fallas = []
+  const nombre = (e) => (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : e.tagName.toLowerCase())
+  // un ancestro que recorta o desplaza se hace cargo de lo que no cabe adentro
+  const recortado = (e) => {
+    for (let a = e.parentElement; a && a !== lam.parentElement; a = a.parentElement) {
+      const s = getComputedStyle(a)
+      if (s.overflowY !== 'visible' || s.overflowX !== 'visible') {
+        const r = a.getBoundingClientRect()
+        if (r.bottom <= piso + 3 && r.right <= vw + 1 && r.left >= -1) return true
+      }
+    }
+    return false
+  }
+  for (const e of lam.querySelectorAll('*')) {
+    if (e.closest('svg') && e.tagName.toLowerCase() !== 'svg') continue
+    if (e.matches('.w, .wi, .ln, .period, [data-dot]') || e.closest('.w')) continue // las máscaras de los titulares
+    const s = getComputedStyle(e)
+    if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity === 0) continue
+    const r = e.getBoundingClientRect()
+    if (r.width < 2 || r.height < 2) continue
+    if (recortado(e)) continue
+    const propio = getComputedStyle(lam)
+    const desplaza = propio.overflowY !== 'visible'
+    if (r.right > vw + 2 || r.left < -2) fallas.push(`${nombre(e)} se sale a lo ancho`)
+    else if (!desplaza && r.bottom > piso + 2 && r.top < window.innerHeight) fallas.push(`${nombre(e)} tapa el pie`)
+    else if (r.top < techo - 2 && r.bottom > 0 && !desplaza) fallas.push(`${nombre(e)} tapa la barra de arriba`)
+  }
+  if (document.documentElement.scrollWidth > vw + 1) fallas.push('la página se desplaza a lo ancho')
+  return {
+    num: document.querySelector('.hud-num')?.textContent || '',
+    titulo: document.querySelector('.hud-title')?.textContent || '',
+    fallas: [...new Set(fallas)].slice(0, 6),
+  }
+}
+
+/**
+ * Junta varias fotos en una sola imagen. `fotos` es [[archivo, rótulo], …]; los archivos tienen
+ * que estar en la misma carpeta que `salida`.
+ */
+async function hojaDeContacto(b, fotos, salida, { cols = 4, celda = 360 } = {}) {
+  const dir = path.dirname(salida)
+  const h = await b.newPage({ viewport: { width: cols * (celda + 12) + 12, height: 400 }, deviceScaleFactor: 1 })
+  const html = `<body style="margin:0;background:#222;font:12px system-ui;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${celda}px);gap:12px;padding:12px;align-items:start">${fotos
+    .map(([f, r]) => `<figure style="margin:0"><img src="${path.basename(f)}" style="width:100%;display:block"><figcaption style="padding:3px 0">${r}</figcaption></figure>`)
+    .join('')}</div></body>`
+  const pagina = path.join(dir, `_hoja-${path.basename(salida)}.html`)
+  fs.writeFileSync(pagina, html)
+  await h.goto('file://' + pagina)
+  await h.waitForFunction(() => [...document.images].every((i) => i.complete))
+  await h.screenshot({ path: salida, fullPage: true })
+  await h.close()
+  fs.rmSync(pagina, { force: true })
+}
+
+/**
+ * Una hoja por renglones: `filas` es [{ rotulo, fotos: [{ f, rotulo, caja? }] }]. Todas las fotos
+ * quedan del mismo alto, así una de laptop y una de teléfono caben lado a lado. `caja` es
+ * [x, y, ancho, alto] en pixeles de la foto y se marca con un recuadro rojo.
+ */
+async function hojaPorFilas(b, filas, salida, { alto = 400, ancho = 1560 } = {}) {
+  const dir = path.dirname(salida)
+  const tam = (f) => {
+    const d = fs.readFileSync(f)
+    return [d.readUInt32BE(16), d.readUInt32BE(20)]
+  }
+  const foto = ({ f, rotulo = '', caja }) => {
+    const [w, h] = tam(f)
+    const marca = caja
+      ? `<i style="position:absolute;left:${(100 * caja[0]) / w}%;top:${(100 * caja[1]) / h}%;width:${(100 * caja[2]) / w}%;height:${(100 * caja[3]) / h}%;outline:2px solid #ff3b30;outline-offset:3px"></i>`
+      : ''
+    const rel = path.relative(dir, f).split(path.sep).map(encodeURIComponent).join('/')
+    return `<figure style="margin:0"><div style="position:relative;height:${alto}px;aspect-ratio:${w}/${h}"><img src="${rel}" style="height:100%;display:block">${marca}</div><figcaption style="padding:3px 0;color:#bbb">${rotulo}</figcaption></figure>`
+  }
+  const html = `<body style="margin:0;background:#1b1b1b;font:12px system-ui;color:#fff;padding:12px">${filas
+    .map((fila) => `${fila.rotulo ? `<p style="margin:10px 0 6px;font-size:14px;font-weight:600">${fila.rotulo}</p>` : ''}<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">${fila.fotos.map(foto).join('')}</div>`)
+    .join('')}</body>`
+  const pag = path.join(dir, `_hoja-${path.basename(salida)}.html`)
+  fs.writeFileSync(pag, html)
+  const h = await b.newPage({ viewport: { width: ancho, height: 400 }, deviceScaleFactor: 1 })
+  await h.goto('file://' + pag)
+  await h.waitForFunction(() => [...document.images].every((i) => i.complete))
+  await h.screenshot({ path: salida, fullPage: true })
+  await h.close()
+  fs.rmSync(pag, { force: true })
+}
+
+/** Corre `fn` sobre cada cosa de la lista, de a `n` a la vez. */
+async function enTandas(lista, n, fn) {
+  let i = 0
+  await Promise.all(
+    Array.from({ length: Math.min(n, lista.length) }, async () => {
+      while (i < lista.length) {
+        const k = i++
+        await fn(lista[k], k)
+      }
+    }),
+  )
+}
+
+/** Se asegura de que haya un servidor de desarrollo en ese puerto: si no, lo levanta y lo deja. */
+async function servidor(puerto = 5180) {
+  const vivo = async () => {
+    try {
+      return (await fetch(`http://localhost:${puerto}/`)).ok
+    } catch {
+      return false
+    }
+  }
+  if (await vivo()) return puerto
+  spawn('npx', ['vite', '--port', String(puerto), '--strictPort'], { stdio: 'ignore', detached: true, cwd: path.resolve(__dirname, '../..') }).unref()
+  for (let k = 0; k < 80; k++) {
+    if (await vivo()) return puerto
+    await new Promise((r) => setTimeout(r, 150))
+  }
+  throw new Error(`no se pudo levantar el servidor en el puerto ${puerto}`)
+}
+
+module.exports = { TAM, FECHA_FIJA, ESTADOS, navegador, pagina, avanza, entra, siembra, siembraVisita2, estadoDe, listaDemos, hazPaso, ponEstado, fotoFija, quieta, asentada, medir, hojaDeContacto, hojaPorFilas, enTandas, servidor }

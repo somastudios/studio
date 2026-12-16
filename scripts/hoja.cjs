@@ -7,6 +7,7 @@
 // <carpeta>/hoja-v<visita>-completa.html, un solo archivo con las miniaturas adentro, para mandar.
 // La hoja junta todos los tamaños que ya se hayan corrido en esa carpeta. Lo que falla sale en rojo.
 const { chromium } = require('playwright')
+const { avanza } = require('./lib/soma.cjs')
 const fs = require('fs')
 const path = require('path')
 
@@ -74,7 +75,7 @@ async function abre(p) {
   })
   if (visita === '2') {
     await p.goto(`http://localhost:${puerto}/#/crm`)
-    await p.waitForTimeout(700)
+    await avanza(p, 700)
     const id = await p.evaluate(async () => {
       const { store } = await import('/src/data/store.js')
       const a = store.guardar('prospectos', { negocio: 'La Casona', nicho: 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
@@ -87,14 +88,15 @@ async function abre(p) {
     })
     await p.goto('about:blank')
     await p.goto(`http://localhost:${puerto}/#/visita2/${id}`)
+    await p.waitForSelector('#stage .is-on', { timeout: 15000 })
   } else {
     await p.goto(`http://localhost:${puerto}/#/presala`)
-    await p.waitForTimeout(900)
+    await avanza(p, 900)
     await p.fill('#ps-negocio', 'La Casona')
     await p.locator('[data-nicho="restaurante"]').click()
     await p.locator('[data-empezar]').click()
   }
-  await p.waitForTimeout(3000)
+  await avanza(p, 3000)
 }
 
 ;(async () => {
@@ -108,6 +110,8 @@ async function abre(p) {
     const dir = `${raiz}/v${visita}/${t}`
     fs.mkdirSync(dir, { recursive: true })
     const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: w < 700 })
+    p.conReloj = true
+    await p.clock.install() // el tiempo se adelanta con avanza(): ver scripts/lib/soma.cjs
     p.on('pageerror', (e) => errores.push(`${t}: ${e.message}`))
     await abre(p)
     const fotos = []
@@ -117,7 +121,7 @@ async function abre(p) {
       // de paso por las cartas: se dice que sí a dos, para que el resto de la visita tenga contenido
       if ((await p.locator('.is-on .vk-sn [data-r="si"]').count()) && (await p.locator('.is-on .vk-puntos li[data-r="si"]').count()) < 2) {
         await p.locator('.is-on .vk-sn [data-r="si"]').click().catch(() => {})
-        await p.waitForTimeout(900)
+        await avanza(p, 900)
       }
       const m = await p.evaluate(medir)
       const firma = m.num + m.titulo + (await p.evaluate(() => document.querySelector('.is-on')?.innerText.slice(0, 160) || ''))
@@ -130,7 +134,7 @@ async function abre(p) {
       }
       previa = firma
       await p.keyboard.press('ArrowRight')
-      await p.waitForTimeout(1500)
+      await avanza(p, 1500)
     }
     resumen[t] = fotos
     fs.writeFileSync(`${dir}/datos.json`, JSON.stringify(fotos))

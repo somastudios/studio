@@ -4,6 +4,7 @@
 // Deja espera.png, detalle.png y libre.png (tiras de cuadros), cartel.png (el paso al logo, en
 // tiempo real) y salta.png. Al final dice cuánto tarda un cuadro con el procesador frenado.
 const { chromium } = require('playwright')
+const { avanza } = require('./lib/soma.cjs')
 const fs = require('fs')
 const path = require('path')
 const [, , puerto, salida, ancho = '1440', alto = '810', negocio = 'La Casona'] = process.argv
@@ -17,8 +18,11 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
   fs.mkdirSync(dir, { recursive: true })
   const b = await chromium.launch()
   const errores = []
-  const abre = async (opciones = {}) => {
+  // `reloj: false` deja el tiempo de verdad: hace falta para medir cuadros por segundo
+  const abre = async ({ reloj = true, ...opciones } = {}) => {
     const p = await b.newPage({ viewport: { width: +ancho, height: +alto }, deviceScaleFactor: 1, ...opciones })
+    p.conReloj = reloj
+    if (reloj) await p.clock.install()
     p.on('pageerror', (e) => errores.push(e.message))
     p.on('console', (m) => m.type() === 'error' && !/supabase|Failed to load|ERR_|net::/i.test(m.text()) && errores.push('consola: ' + m.text()))
     await p.addInitScript(() => {
@@ -28,11 +32,11 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
       } catch {}
     })
     await p.goto(`http://localhost:${puerto}/#/presala`)
-    await p.waitForTimeout(1000)
+    await avanza(p, 1000)
     await p.fill('#ps-negocio', negocio)
     await p.locator('[data-nicho="restaurante"]').click()
     await p.locator('[data-empezar]').click()
-    await p.waitForTimeout(1600)
+    await avanza(p, 1600)
     return p
   }
   // una tira: cada instante, su foto; todas en una hoja
@@ -40,7 +44,6 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
     const fotos = []
     for (const s of instantes) {
       await p.evaluate((x) => window.Trazo.fija(x), s)
-      await p.waitForTimeout(60)
       const f = `${dir}/_${nombre}-${s.toFixed(2)}.png`
       await p.screenshot({ path: f })
       fotos.push([f, s])
@@ -65,18 +68,19 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
   await tira(p, 'espera', ESPERA)
   // 2. El corto, con su reloj en cero: el detalle y el dueño libre.
   await p.evaluate(() => window.__intro.pelicula())
-  await p.waitForTimeout(200)
+  await avanza(p, 200)
   await tira(p, 'detalle', DETALLE)
   await tira(p, 'libre', LIBRE)
   await p.close()
 
-  // 3. El toque de verdad, en tiempo real: el paso del corto al logo y el cartel.
+  // 3. El toque de verdad: el paso del corto al logo y el cartel, con el reloj adelantado a mano.
   p = await abre()
   const fotos = []
-  const t0 = Date.now()
   await p.mouse.click(+ancho * 0.6, +alto * 0.5)
+  let va = 0
   for (const ms of [60, 500, 1200, 1700, 2100, 2500, 2900, 3250, 3600, 3800, 4000, 4250, 4500, 4900, 5400, 6200]) {
-    await p.waitForTimeout(Math.max(0, ms - (Date.now() - t0)))
+    await avanza(p, ms - va, { fino: true }) // cuadro por cuadro: cada foto es exactamente ese instante
+    va = ms
     const f = `${dir}/_cartel-${ms}.png`
     await p.screenshot({ path: f })
     fotos.push([f, `${ms} ms`])
@@ -88,9 +92,9 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
   // 4. Saltar a medio corto: queda el cartel completo.
   p = await abre()
   await p.mouse.click(+ancho * 0.5, +alto * 0.5)
-  await p.waitForTimeout(900)
+  await avanza(p, 900)
   await p.mouse.click(+ancho * 0.5, +alto * 0.5)
-  await p.waitForTimeout(500)
+  await avanza(p, 500)
   const f = `${dir}/_salta.png`
   await p.screenshot({ path: f })
   const saltado = await p.evaluate(() => ({ paso: window.__intro.paso, lienzos: document.querySelectorAll('.s0-intro').length }))
@@ -102,8 +106,8 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
   const reducido = await p.evaluate(() => ({ paso: window.__intro?.paso, lienzos: document.querySelectorAll('.s0-intro').length, aviso: !!document.querySelector('.s0-toca') }))
   await p.close()
 
-  // 6. Cuánto tarda un cuadro con el procesador frenado 4 veces.
-  p = await abre()
+  // 6. Cuánto tarda un cuadro con el procesador frenado 4 veces (con el tiempo de verdad).
+  p = await abre({ reloj: false })
   const cdp = await p.context().newCDPSession(p)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   const medir = () =>

@@ -358,6 +358,7 @@
   const reducido = global.matchMedia ? global.matchMedia('(prefers-reduced-motion: reduce)').matches : false
   const ojos = 'IntersectionObserver' in global ? new IntersectionObserver((vistos) => vistos.forEach((v) => DE.get(v.target) && (DE.get(v.target).visto = v.isIntersecting)), { rootMargin: '120px' }) : null
   let fijo = null
+  let absoluto = false
   let andando = false
 
   /**
@@ -397,7 +398,7 @@
   function proyecta(l, s) {
     const c = l.corto
     // `t0` (opcional) es el segundo del reloj en que empieza el corto: así se puede reiniciar.
-    const u = (((s - (c.t0 || 0)) % c.dur) + c.dur) % c.dur
+    const u = (((s - (absoluto ? 0 : c.t0 || 0)) % c.dur) + c.dur) % c.dur
     let t = u
     let i = 0
     while (i < c.planos.length - 1 && t >= c.planos[i].dur) t -= c.planos[i++].dur
@@ -460,13 +461,19 @@
       modo = v
       if (reducido || fijo !== null) pinta(fijo || 0, true)
     },
-    /** Detiene todo en el segundo s: para revisar un instante o fotografiarlo. */
-    fija(s) {
+    /**
+     * Detiene todo en el segundo s: para revisar un instante o fotografiarlo. Con `sinArranque`,
+     * los cortos se ponen en su segundo s sin contar desde cuándo arrancaron: así dos fotos de
+     * la misma pantalla salen idénticas aunque el corto haya empezado un cuadro antes o después.
+     */
+    fija(s, sinArranque) {
       fijo = s
+      absoluto = !!sinArranque
       pinta(s, true)
     },
     sigue() {
       fijo = null
+      absoluto = false
       andando = true
       requestAnimationFrame(cuadro)
     },

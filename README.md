@@ -34,7 +34,7 @@ Funciona sin cuenta («Usar solo en este dispositivo») y sin internet: todo se 
 
 ## Cómo se organiza
 
-Todo está explicado en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): el mapa del código, la voz de los textos y los contratos para agregar un giro, una demo o un icono.
+Todo está explicado en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): la voz de los textos y los contratos para agregar un giro, una demo o un icono. Para ubicar un archivo, una ruta o una clase está [`docs/MAPA.md`](docs/MAPA.md), que se escribe solo.
 
 - Los textos viven en `src/content/`. Un giro es un archivo en `src/content/nichos/`.
 - Una demo es un archivo en `src/demos/mod/`.
@@ -70,7 +70,17 @@ Las de fuera se copiaron sin cambios el 16 dic 2026, cada una con su `LICENSE`. 
 
 ## Comprobaciones
 
-Un solo comando corre lo que toca, en paralelo, y dice qué pasó: `node scripts/listo.mjs` (según lo cambiado), `rapido`, `todo` o un grupo (`visita`, `visita2`, `intro`, `demos`, `crm`). Todo tarda unos 3 minutos. La forma de trabajar está en la skill `soma-coding`.
+Cinco herramientas hacen el trabajo de todos los días. La forma de usarlas está en la skill `soma-coding`.
+
+| Herramienta | Qué hace | Tarda |
+|---|---|---|
+| `node scripts/ojo.cjs v1:trato crm` | Enseña cualquier pantalla en laptop y teléfono, sin recorrer la app. Varias de un jalón, o una animación cuadro por cuadro con `--t` | 2 s por pantalla |
+| `node scripts/cambio.cjs` | Dice qué pantallas se ven distinto que en el último commit y las enseña antes y después. `--prueba` revisa que las fotos se repitan | 20 a 50 s |
+| `node scripts/listo.mjs` | Corre las comprobaciones que tocan, en paralelo: `rapido`, `todo` o un grupo (`visita`, `visita2`, `intro`, `demos`, `crm`). Lo que ya pasó con el mismo código no se repite | 55 s todo |
+| `node scripts/entrega.mjs mensaje.txt` | Revisa, compila, hace el commit y sube la rama y `main`. Con `--ensayo` solo dice qué haría | 1 comando |
+| `node scripts/mapa.mjs` | Escribe [`docs/MAPA.md`](docs/MAPA.md): rutas, archivos, estilos, guiones y skills | 0.1 s |
+
+Los guiones de navegador comparten `scripts/lib/soma.cjs`. Ahí está el reloj que se adelanta a mano: en vez de esperar a que acabe cada animación, el guion adelanta el reloj de la página y llega al mismo lugar en décimas de segundo.
 
 Cada guion también se puede correr suelto:
 

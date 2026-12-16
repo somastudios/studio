@@ -119,10 +119,19 @@ export function guide(shape) {
   return toPath(shape.pts, shape.closed)
 }
 
+// Para las fotos de prueba (`window.__fijo`, lo pone scripts/lib/soma.cjs): la semilla sale de la
+// forma y no del orden en que se crearon las formas, que depende de qué módulo cargó primero.
+// Así dos fotos de la misma pantalla salen idénticas. En uso normal no cambia nada.
+function semillaDeForma(list) {
+  let h = 7
+  for (const sh of list) for (const [x, y] of sh.pts) h = (Math.imul(h, 31) + Math.round(x * 10) * 131 + Math.round(y * 10)) | 0
+  return (h >>> 0) % 100000
+}
+
 /** Las 3 variantes `d` de una o varias formas. */
 export function boilD(shapes, { amp = 1, seed } = {}) {
   const list = Array.isArray(shapes) ? shapes : [shapes]
-  const base = seed ?? counter++
+  const base = seed ?? (globalThis.__fijo ? semillaDeForma(list) : counter++)
   return Array.from({ length: FRAMES }, (_, fr) =>
     list.map((sh, k) => toPath(wobble(sh.pts, sh.closed, amp, rng(base * 97 + fr * 31 + k * 7 + 1)), sh.closed)).join(''),
   )

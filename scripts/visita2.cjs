@@ -1,6 +1,7 @@
 // Recorre la segunda visita con datos de ejemplo y captura cada escena.
 //   node scripts/visita2.cjs <puerto> <carpeta-de-salida> [con-url]
 const { chromium } = require('playwright')
+const { avanza } = require('./lib/soma.cjs')
 const fs = require('fs')
 
 ;(async () => {
@@ -8,6 +9,8 @@ const fs = require('fs')
   fs.mkdirSync(salida, { recursive: true })
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: 1440, height: 810 }, deviceScaleFactor: 1 })
+  p.conReloj = true
+  await p.clock.install() // el tiempo se adelanta con avanza(): ver scripts/lib/soma.cjs
   const errores = []
   p.on('pageerror', (e) => errores.push('error: ' + e.message))
   p.on('console', (m) => m.type() === 'error' && !/supabase|Failed to load|ERR_|net::/i.test(m.text()) && errores.push('consola: ' + m.text()))
@@ -18,7 +21,7 @@ const fs = require('fs')
     } catch {} // about:blank no tiene localStorage
   })
   await p.goto(`http://localhost:${puerto}/#/crm`)
-  await p.waitForTimeout(700)
+  await avanza(p, 700)
   const id = await p.evaluate(async (url) => {
     const { store } = await import('/src/data/store.js')
     const a = store.guardar('prospectos', { negocio: 'La Casona', nicho: 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
@@ -35,17 +38,18 @@ const fs = require('fs')
   }, conUrl ? `http://localhost:${puerto}/#/demo/comandero/mesas?n=restaurante&b=La%20Casona` : '')
   let n = 0
   const foto = async (nombre, espera = 2800) => {
-    await p.waitForTimeout(espera)
+    await avanza(p, espera)
     await p.screenshot({ path: `${salida}/${String(n++).padStart(2, '0')}-${nombre}.png` })
   }
   // Se abre de cero para que la app lea lo que se sembró: con recargas en caliente, el import
   // de arriba puede ser otra copia del módulo y la app no lo vería.
   await p.goto('about:blank')
   await p.goto(`http://localhost:${puerto}/#/visita2/${id}`)
+  await p.waitForSelector('#stage .is-on', { timeout: 15000 })
   await foto('portada', 3200)
   // la portada espera un toque: arranca la intro y otro toque la salta
-  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(700)
-  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(500)
+  await p.keyboard.press('ArrowRight'); await avanza(p, 700)
+  await p.keyboard.press('ArrowRight'); await avanza(p, 500)
   await p.keyboard.press('ArrowRight'); await foto('portada-negocio', 2200)
   await p.keyboard.press('ArrowRight'); await foto('recap', 3200)
   await p.keyboard.press('ArrowRight'); await foto('demo')
@@ -53,7 +57,7 @@ const fs = require('fs')
   await p.locator('[data-plazo="12"]').click().catch((e) => errores.push('plazo: ' + e.message.split('\n')[0]))
   await foto('precio-12', 700)
   await p.keyboard.press('ArrowRight'); await foto('pago')
-  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(1800)
+  await p.keyboard.press('ArrowRight'); await avanza(p, 1800)
   // El espacio en construcción (si está encendido en src/config.js).
   if (await p.locator('.ve-obra').count()) { await foto('espacio-entrega', 900); await p.keyboard.press('ArrowRight') }
   await foto('decision')

@@ -1,6 +1,7 @@
 // Recorre una primera visita completa (presala → cierre) y guarda una captura de cada paso.
 //   node scripts/recorrido.cjs <puerto> <carpeta-de-salida> [nicho] [ancho] [alto]
 const { chromium } = require('playwright')
+const { avanza } = require('./lib/soma.cjs')
 const fs = require('fs')
 
 ;(async () => {
@@ -8,6 +9,8 @@ const fs = require('fs')
   fs.mkdirSync(salida, { recursive: true })
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: +ancho, height: +alto }, deviceScaleFactor: 1 })
+  p.conReloj = true
+  await p.clock.install() // el tiempo se adelanta con avanza(): ver scripts/lib/soma.cjs
   const errores = []
   p.on('pageerror', (e) => errores.push('error: ' + e.message))
   p.on('console', (m) => m.type() === 'error' && !/supabase|Failed to load|ERR_|net::/i.test(m.text()) && errores.push('consola: ' + m.text()))
@@ -17,13 +20,13 @@ const fs = require('fs')
   })
   let n = 0
   const foto = async (nombre, espera = 1900) => {
-    await p.waitForTimeout(espera)
+    await avanza(p, espera)
     await p.screenshot({ path: `${salida}/${String(n++).padStart(2, '0')}-${nombre}.png` })
   }
   const toca = async (sel, i = 0) => {
     try {
       await p.locator(sel).nth(i).click({ timeout: 4000 })
-      await p.waitForTimeout(450)
+      await avanza(p, 450)
     } catch (e) {
       errores.push(`no se pudo tocar ${sel}[${i}]: ${e.message.split('\n')[0]}`)
     }
@@ -33,7 +36,7 @@ const fs = require('fs')
   }
 
   await p.goto(`http://localhost:${puerto}/#/presala`)
-  await p.waitForTimeout(900)
+  await avanza(p, 900)
   await p.fill('#ps-negocio', 'La Casona')
   await toca(`[data-nicho="${nicho}"]`)
   await foto('presala', 600)
@@ -49,7 +52,7 @@ const fs = require('fs')
   await sigue()
   await foto('carta', 2200)
   // una carta a la vez: sí, no, a veces, sí; las demás se saltan con «Con estas basta»
-  const carta = async (r, espera = 800) => { await toca(`.vk-sn [data-r="${r}"]`); await p.waitForTimeout(espera) }
+  const carta = async (r, espera = 800) => { await toca(`.vk-sn [data-r="${r}"]`); await avanza(p, espera) }
   await carta('si')
   await foto('carta-2', 300)
   await carta('no'); await carta('aveces'); await carta('si')
@@ -75,13 +78,13 @@ const fs = require('fs')
   await foto('diagnostico-interesa', 1200)
   // con tiempo, «Ver otro de los que marcó»: pide otra opción hasta que sale «A la medida»
   await toca('[data-otro]')
-  await p.waitForTimeout(900)
+  await avanza(p, 900)
   await contesta(1)
   for (let k = 0; k < 5 && (await p.locator('[data-voto="no"]').count()); k++) await toca('[data-voto="no"]')
   await foto('diagnostico-medida', 1200)
   for (let k = 0; k < 8 && !(await p.locator('.ve-ficha').count()); k++) {
     await sigue()
-    await p.waitForTimeout(900)
+    await avanza(p, 900)
   }
   await foto('expediente', 3400)
   await sigue()

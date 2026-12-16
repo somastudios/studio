@@ -280,9 +280,13 @@ export const portada = (E, T = V1.portada) =>
           if (!corriendo || peli) return
           espera?.destruir()
           espera = null
-          peli = montaCorto(lCorto, { mueve, alEntregar: entrega, alAcabar: () => (peli?.destruir(), (peli = null)) })
-          // se enseña en el cuadro siguiente, ya con sus trazos en su sitio: ese cuadro negro es el corte
-          requestAnimationFrame(() => lCorto.classList.add('se-ve'))
+          // se monta dentro de un cuadro y con la hora de ese cuadro: es el reloj del motor de trazo
+          requestAnimationFrame((ms) => {
+            if (!corriendo || peli) return
+            peli = montaCorto(lCorto, { mueve, t0: ms / 1000, alEntregar: entrega, alAcabar: () => (peli?.destruir(), (peli = null)) })
+            // se enseña en el cuadro siguiente, ya con sus trazos en su sitio: ese cuadro negro es el corte
+            requestAnimationFrame(() => lCorto.classList.add('se-ve'))
+          })
         })
       }
       /** El corto suelta su aro: el de la portada se pone encima, viaja a su sitio y empuja las letras. */

@@ -1,6 +1,7 @@
 // Prueba de humo: abre todas las demos y arranca una visita en cada giro, buscando errores.
 //   node scripts/humo.cjs <puerto> [parte] [de]
 const { chromium } = require('playwright')
+const { avanza } = require('./lib/soma.cjs')
 
 ;(async () => {
   // `parte` y `de` reparten el trabajo entre varios procesos (scripts/listo.mjs): la parte 0 de 4
@@ -9,6 +10,8 @@ const { chromium } = require('playwright')
   const mia = (_, i) => i % +de === +parte
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 })
+  p.conReloj = true
+  await p.clock.install() // el tiempo se adelanta con avanza(): ver scripts/lib/soma.cjs
   const errores = []
   let donde = ''
   p.on('pageerror', (e) => errores.push(`${donde}: ${e.message}`))
@@ -18,7 +21,7 @@ const { chromium } = require('playwright')
     localStorage.setItem('soma.nombre', 'Prueba')
   })
   await p.goto(`http://localhost:${puerto}/#/crm`)
-  await p.waitForTimeout(800)
+  await avanza(p, 800)
 
   const { demos, nichos } = await p.evaluate(async () => {
     const { MODS } = await import('/src/demos/index.js')
@@ -31,7 +34,8 @@ const { chromium } = require('playwright')
     for (const n of ['restaurante', 'general', 'barberia']) {
       donde = `demo ${d} (${n})`
       await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${n}&b=Negocio%20de%20Prueba`)
-      await p.waitForTimeout(350)
+      await p.waitForSelector('.dk', { timeout: 8000 }).catch(() => {})
+      await avanza(p, 350)
       const vacia = await p.evaluate(() => !document.querySelector('.dk')?.children.length || !!document.querySelector('.dk > .dk-vacio'))
       if (vacia) errores.push(`${donde}: la demo no pintó nada`)
     }
@@ -46,25 +50,26 @@ const { chromium } = require('playwright')
       return store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: ['dali'], estado: 'en_curso', datos: { escena: 2 } }).id
     }, n)
     await p.goto(`http://localhost:${puerto}/#/visita/${id}`)
-    await p.waitForTimeout(1500)
+    await p.waitForSelector('#stage .is-on .vk-zona', { timeout: 8000 }).catch(() => {})
+    await avanza(p, 1500)
     const cartas = await p.locator('.vk-puntos li').count()
     if (cartas < 3) errores.push(`${donde}: las cartas son ${cartas}`)
     const botones = await p.locator('.vk-sn [data-r]').count()
     if (botones !== 3) errores.push(`${donde}: la carta tiene ${botones} respuestas`)
     await p.locator('.vk-sn [data-r="si"]').click().catch(() => errores.push(`${donde}: no se pudo contestar una carta`))
-    await p.waitForTimeout(700)
+    await avanza(p, 700)
     // lo demás se pasa de largo hasta llegar al diagnóstico
     for (let k = 0; k < 14 && !(await p.locator('.vd-panel').count()); k++) {
       await p.keyboard.press('ArrowRight')
-      await p.waitForTimeout(650)
+      await avanza(p, 650)
     }
-    await p.waitForTimeout(1300)
+    await avanza(p, 1300)
     // una cosa a la vez: primero la pregunta (si el problema tiene) y luego una sola propuesta
     const paneles = await p.locator('.vd-panel').count()
     if (paneles !== 1) errores.push(`${donde}: el diagnóstico muestra ${paneles} paneles`)
     if (await p.locator('.vd-pregunta').count()) {
       await p.locator('[data-salta]').click()
-      await p.waitForTimeout(700)
+      await avanza(p, 700)
     }
     const pasos = await p.locator('.fl-paso').count()
     if (pasos !== 3) errores.push(`${donde}: el flujo tiene ${pasos} pasos`)

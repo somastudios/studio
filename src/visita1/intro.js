@@ -47,11 +47,10 @@ function pista(t, claves) {
   return claves[claves.length - 1][1]
 }
 /**
- * El segundo del cuadro en curso, con el reloj del motor. No es `performance.now()`: ese ya va
- * adelantado dentro del cuadro, y un corto que «empieza en el futuro» da la vuelta y se ve por
- * el final.
+ * La hora de ahora, en segundos. Quien monta el corto debería pasarle `t0` con la hora de un
+ * cuadro (la que recibe requestAnimationFrame): es el reloj del motor. Esto es solo el respaldo.
  */
-const ahora = () => (document.timeline?.currentTime ?? performance.now() - 34) / 1000
+const ahora = () => performance.now() / 1000 - 0.034
 
 /** Un golpe que vibra y se apaga: 1 en `c`, y de ahí oscila hasta quedarse quieto. */
 const vibra = (t, c, apaga = 9, veces = 30) => (t < c ? 0 : Math.exp(-(t - c) * apaga) * Math.cos((t - c) * veces))

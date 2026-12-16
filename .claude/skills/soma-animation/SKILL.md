@@ -246,7 +246,7 @@ const nv = mezcla(desde, n, suave(tramo(t - tk, 0, 0.55)))
 
 - Lo que el estado controla es **cuánto**: cuánta maraña está trazada, qué tan apurado está (`s = nv / 4`), si la mano ya subió.
 - Cada cambio lleva su golpe: un susto al marcar, un suspiro al desmarcar.
-- Para revisar, las funciones aceptan el segundo del reloj (`vivo.pon(3, 100)`) y se detienen con `Trazo.fija(100.4)`.
+- Para revisar, las funciones aceptan el segundo del reloj (`vivo.pon(3, 100)`) y se detienen con `Trazo.fija(100.4)`. Con `Trazo.fija(100, true)` los cortos se ponen en su segundo 100 sin contar desde cuándo arrancaron: así dos fotos de la misma pantalla salen idénticas (lo usa `scripts/cambio.cjs`).
 - Si el dibujo va **antes** del contenido (la maraña que se vuelve la ficha), dura menos de tres segundos y se quita solo.
 
 ### Un dibujo que lleva la cuenta

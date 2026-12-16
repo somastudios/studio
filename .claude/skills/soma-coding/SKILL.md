@@ -1,59 +1,124 @@
 ---
 name: soma-coding
-description: Cómo programar rápido y sin fallas en el repo de Soma (studio). Úsala al empezar cualquier cambio de código aquí, al verificar antes de subir, o cuando el trabajo se sienta lento. Trae el verificador único (scripts/listo.mjs), qué revisar según lo que se tocó, y las reglas para no perder tiempo.
+description: Cómo programar rápido y sin fallas en el repo de Soma (studio). Úsala al empezar cualquier cambio de código aquí, al verificar antes de subir, o cuando el trabajo se sienta lento. Trae las herramientas (ver una pantalla en 2 s, saber qué cambió contra el último commit, el verificador único, la entrega de un comando y el mapa del código) y las reglas para no perder tiempo.
 ---
 
 # Soma Coding
 
-Rápido, preciso y con gusto. Lo que sigue salió de medir una sesión lenta (16 dic), no de teoría.
+Rápido, preciso y con gusto. Todo lo de aquí salió de medir sesiones lentas (16 dic), no de teoría.
 
-## 1. Dónde se va el tiempo (medido)
+## 1. Dónde se iba el tiempo
 
-| Cosa | Tarda |
-|---|---|
-| Compilar (`npx vite build`) | 1.3 s |
-| Contenido, reglas de piso y fotos | 0.1 s cada una |
-| Las comprobaciones con navegador, una tras otra | unos 12 min |
-| Las mismas, en paralelo con `listo.mjs` | 3 min 15 s |
+Compilar tarda 1.3 s: nunca fue el problema. El tiempo se iba en esperar resultados:
 
-Compilar nunca fue el problema. El tiempo se iba en tres cosas: comprobaciones con navegador corridas una por una, arreglar una cosa por vuelta (cada vuelta repite la espera) y pensar de más en decisiones que se pueden deshacer.
+| Qué | Antes | Ahora | Cómo |
+|---|---|---|---|
+| Ver una pantalla en laptop y teléfono | 1 a 3 min recorriendo la app | 2 s | `ojo.cjs` siembra el estado y toma la foto |
+| Saber qué más cambió con un arreglo | mirar todas las capturas | 20 a 50 s | `cambio.cjs` compara contra el último commit y enseña solo lo distinto |
+| Todas las comprobaciones | 12 min, una tras otra | 55 s | en paralelo y con el reloj adelantado |
+| Repetirlas sin haber tocado código | otra vez completo | 2 s | `listo.mjs` recuerda qué pasó con ese mismo código |
+| Subir una entrega | 6 a 8 pasos a mano | 1 comando | `entrega.mjs` |
+| Ubicar dónde vive algo | buscar y leer archivos | 1 lectura | `docs/MAPA.md` |
 
-## 2. Un solo comando para saber si está listo
+La pieza que más ahorra es el **reloj adelantado**. Los guiones ya no esperan de verdad a que acabe cada animación: `avanza(p, 1500)` adelanta el reloj de la página 1.5 s en unas décimas y la página llega al mismo lugar.
+
+## 2. Las herramientas
+
+Todas viven en `scripts/` y levantan solas el servidor de desarrollo si hace falta.
+
+### El ojo: ver cualquier pantalla ya
 
 ```
-node scripts/listo.mjs            # lo que toca según los archivos cambiados
-node scripts/listo.mjs rapido     # sin navegador: segundos
-node scripts/listo.mjs visita     # un grupo: datos, visita, visita2, intro, demos, crm
-node scripts/listo.mjs todo       # todo, antes de una entrega grande
+node scripts/ojo.cjs v1:trato                       laptop y teléfono, una hoja
+node scripts/ojo.cjs v1:cartas v1:pesa crm          varias pantallas, un renglón cada una
+node scripts/ojo.cjs v1:diagnostico --tam lap,tab,cel --giro bar
+node scripts/ojo.cjs v1:espera --tecla ArrowRight --t 0.1,0.4,0.8,1.2,1.7   cuadros de una animación
+node scripts/ojo.cjs /crm/agenda --clic "[data-nueva]"                       una ruta y una acción
+node scripts/ojo.cjs demo:comandero/mesas
 ```
 
-- Levanta su propio servidor en un puerto libre y lo apaga. No depende del de desarrollo, así que se puede seguir editando mientras corre.
-- Reparte el trabajo en los núcleos de la máquina. Al final imprime una tabla con ✓ o ✗ y el tiempo de cada cosa, y solo el detalle de lo que falló.
-- Si falla, se arregla y se corre solo ese grupo. `todo` va una vez, al final.
+Imprime una línea con los errores de la página, lo que se sale de la lámina en cada tamaño y dónde quedó la hoja. Sin argumentos lista los estados con nombre. Un estado nuevo se agrega en `ESTADOS` de `scripts/lib/soma.cjs`.
 
-## 3. Las reglas
+### Cambio: qué pantallas cambiaron
 
-1. **Primero el grupo, luego todo.** Mientras se trabaja se corre el grupo que se tocó. `todo` solo antes de subir.
-2. **Juntar arreglos.** Se mira una tanda de capturas, se anota todo lo que está mal y se arregla en una sola pasada. Una vuelta por arreglo es lo que más tiempo cuesta.
-3. **Mirar poco y bien.** Una hoja de contacto con muchos cuadros chicos primero; a tamaño real solo los dos o tres que deciden.
-4. **Lo que se deshace, se decide rápido.** Un color, un texto o un tiempo de animación no se piensan diez minutos: se prueban. Se piensa despacio lo que no tiene regreso (datos, base, lo que ve un cliente).
-5. **Entregar por partes.** Cada pieza terminada se sube y se avisa. Nadie espera una hora para ver algo.
-6. **Lo lento corre de fondo.** Mientras corre una comprobación larga se escribe documentación, textos o lo que no dependa de ella.
-7. **Sin esperas fijas nuevas.** En un guion de navegador se espera a que aparezca lo que se necesita (`waitForSelector`, `waitForFunction`), no un número de milisegundos. Las que ya hay se cambian cuando se toque ese guion.
+```
+node scripts/cambio.cjs                   las que tocan según los archivos cambiados, contra el último commit
+node scripts/cambio.cjs visita crm        grupos: visita, crm, demos, todo
+node scripts/cambio.cjs v1:trato          o pantallas sueltas
+node scripts/cambio.cjs todo --contra main
+node scripts/cambio.cjs --prueba          fotografía lo de ahora dos veces: dice qué pantallas no se repiten
+```
+
+Devuelve cuántas quedaron iguales y una hoja de antes y después solo con las que cambiaron, con el cambio en un recuadro rojo. Sirve para dos cosas: confirmar que el cambio que se quería sí se ve, y cazar lo que se movió sin querer.
+
+Para que dos fotos de la misma pantalla salgan idénticas, la página corre con el reloj detenido en una fecha fija, el navegador en modo de dibujo completo y el trazo vivo fijo en un segundo. Si `--prueba` marca una pantalla, algo ahí se mueve con su propio reloj: se arregla en `pagina` o `fotoFija` (`scripts/lib/soma.cjs`), no se ignora.
+
+### Listo: ¿se puede subir?
+
+```
+node scripts/listo.mjs            lo que toca según los archivos cambiados
+node scripts/listo.mjs rapido     sin navegador: 2 s
+node scripts/listo.mjs visita     un grupo: datos, visita, visita2, intro, demos, crm
+node scripts/listo.mjs todo       todo: 55 s
+node scripts/listo.mjs todo --otra-vez   aunque ya haya pasado con este código
+```
+
+Usa su propio servidor en un puerto libre, reparte el trabajo en los núcleos de la máquina y al final imprime una tabla con ✓ o ✗ y solo el detalle de lo que falló. Lo que ya pasó con el mismo código sale como «ya pasó» y no se repite.
+
+### Entrega: un comando
+
+```
+node scripts/entrega.mjs mensaje.txt --copia <ruta del html que se publica>
+node scripts/entrega.mjs mensaje.txt --ensayo      revisa y dice qué subiría, sin subir
+```
+
+Escribe el mapa, corre `listo.mjs`, copia la app compilada, hace el commit con el mensaje del archivo y sube la rama y luego `main`. Se detiene en lo primero que falle y nunca fuerza una subida. Lo único que queda a mano es publicar el artefacto.
+
+### El mapa
+
+`docs/MAPA.md` lista las rutas, cada archivo con lo que es y lo que exporta, en qué hoja de estilos vive cada prefijo de clase, los guiones y las skills. Se lee al empezar una sesión o al buscar dónde va algo. Lo regenera `node scripts/mapa.mjs` (y cada entrega).
+
+### La biblioteca de los guiones
+
+`scripts/lib/soma.cjs` trae lo que comparten: `pagina` (modo local, errores a la mano, reloj), `avanza`, `entra` (espera a que la ruta esté montada), `siembra` (un negocio con su visita en cualquier lámina), `ponEstado`, `fotoFija`, `medir` (qué se sale), las hojas de contacto y `servidor`. Un guion nuevo empieza de ahí, no de cero.
+
+## 3. El ciclo de trabajo
+
+1. **Ubicarse** con `docs/MAPA.md`. Leer solo el pedazo que se va a tocar.
+2. **Cambiar** en tandas: se anota todo lo que hay que arreglar y se arregla en una pasada.
+3. **Ver** con `ojo.cjs` las pantallas tocadas, varias en una sola llamada.
+4. **Comparar** con `cambio.cjs`: lo que cambió es lo que se quería y nada más.
+5. **Comprobar** con `listo.mjs` el grupo tocado. `todo` va una vez, al final.
+6. **Entregar** con `entrega.mjs` y publicar.
+
+Un arreglo chico (un texto, un color, un margen) hace 3 y 6: menos de un minuto de máquina.
+
+## 4. Las reglas
+
+1. **Una llamada, muchas respuestas.** Se piden varias pantallas, varios tamaños o varias búsquedas en la misma llamada. Cada ida y vuelta cuesta más que la máquina.
+2. **Juntar arreglos.** Una vuelta por arreglo es lo que más tiempo cuesta.
+3. **Mirar poco y bien.** Primero la hoja con muchas fotos chicas; a tamaño real (`--grande`) solo las dos o tres que deciden.
+4. **Lo que se deshace, se decide rápido.** Un color, un texto o un tiempo de animación se prueban, no se piensan diez minutos. Se piensa despacio lo que no tiene regreso: datos, base, lo que ve un cliente.
+5. **Entregar por partes.** Cada pieza terminada se sube y se avisa.
+6. **Lo lento corre de fondo.** Mientras corre una comprobación larga se escribe lo que no dependa de ella.
+7. **Nada de esperas fijas.** En un guion se usa `avanza` (reloj) o se espera a que aparezca lo que se necesita. `waitForTimeout` solo para medir tiempo de verdad (cuadros por segundo).
 8. **Avisar seguido.** Una línea cada tantos pasos diciendo qué se está haciendo.
+9. **Si algo se repite tres veces, se vuelve herramienta** y se anota aquí.
 
-## 4. Precisión
+## 5. Precisión
 
 - Lo que se afirma, se corrió. Si no se corrió, se dice.
 - Antes de editar un archivo que cambió, se vuelve a leer el pedazo.
-- Los reemplazos llevan `assert` de que el texto estaba una sola vez: si el archivo no es el esperado, truena en vez de romper algo en silencio.
-- Animaciones: se revisan en cuadros detenidos (`scripts/intro.cjs` es el modelo), no «a ojo» en tiempo real.
+- Los reemplazos por guion llevan `assert` de que el texto estaba una sola vez: si el archivo no es el esperado, truena en vez de romper algo en silencio.
+- Animaciones: se revisan en cuadros detenidos (`ojo.cjs --t` o `scripts/intro.cjs`), no a ojo en tiempo real.
+- Una pantalla que `cambio.cjs` marca y no se esperaba es un hallazgo: se mira antes de subir.
 
-## 5. Gusto
+## 6. Gusto
 
 El estilo lo decide `ui-soma`, el movimiento de interfaz `animate`, lo dibujado `soma-animation` y los textos `soma-copywriting`. Los veredictos de Alex están en esas skills: se leen antes de proponer.
 
-## 6. Lo que falta medir
+## 7. Lo que falta
 
-- Cambiar las esperas fijas de `hoja.cjs`, `humo.cjs` y `recorrido.cjs` por esperas a condición. Estimado, sin medir: bajar de 3 min a cerca de 1.5.
-- Una máquina con más núcleos reparte más: hoy son 4.
+- `scripts/intro.cjs` sigue tardando 24 s: mide cuadros por segundo en tiempo de verdad y fotografía la película cuadro por cuadro.
+- Las fotos de «antes» de un commit anterior al aviso de ruta montada (`data-montadas`, 16 dic) pueden salir con diferencias falsas en lo dibujado.
+- Hay guiones sueltos de revisiones viejas en `scripts/` (el mapa los marca): se pueden borrar cuando Alex lo apruebe.

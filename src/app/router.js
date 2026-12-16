@@ -4,6 +4,10 @@
 const rutas = []
 let actual = null
 let guardia = null
+// Cuántas vistas se han montado. Queda a la vista en <html data-montadas> para que los guiones
+// de prueba sepan cuándo una ruta ya terminó de montarse (scripts/lib/soma.cjs, `entra`).
+let montadas = 0
+if (typeof document !== 'undefined') document.documentElement.dataset.montadas = '0'
 
 /** ruta('/crm/prospecto/:id', vista) */
 export function ruta(patron, vista) {
@@ -54,6 +58,7 @@ async function resolver() {
     actual = null
     const fin = await r.vista({ ...params, consulta: consulta() })
     actual = typeof fin === 'function' ? fin : null
+    document.documentElement.dataset.montadas = String(++montadas)
     return
   }
   ir('/', { reemplazar: true })
