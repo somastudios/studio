@@ -175,26 +175,75 @@
   stroke-width: 1.9;
 }
 
-/* Las ondas y las chispas del impacto, encima del aro. */
-.s0-logo .s0-ondas {
+/* ───────── La intro: «Lo que lo detiene» ─────────
+   El corto ocupa toda la escena, detrás del cartel. La línea mide lo mismo en todo el cuadro:
+   los grupos que van agrandados llevan --z y su línea se adelgaza lo mismo. */
+.tv.cine.s0-intro {
   position: absolute;
   inset: 0;
-  overflow: visible;
+  width: 100%;
+  height: 100%;
+  --w: 3px;
+  --wf: 2.1px;
+  /* el pelo, como en la galería en negro: gris, con su contorno claro */
+  --pelo: #41434f;
   pointer-events: none;
 }
 
-.s0-onda {
-  fill: none;
-  stroke: var(--fg);
-  stroke-width: 1.3;
-  opacity: 0;
+.tv.cine.s0-intro .ln {
+  stroke-width: calc(var(--w) / var(--z, 1));
 }
 
-.s0-chispas {
-  stroke: var(--color-blue);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  opacity: 0;
+.tv.cine.s0-intro .fino {
+  stroke-width: calc(var(--wf) / var(--z, 1));
+}
+
+.tv.cine.s0-intro.en-franja {
+  overflow: hidden;
+}
+
+.s0-intro--corto {
+  visibility: hidden;
+}
+
+.s0-intro--corto.se-ve {
+  visibility: visible;
+}
+
+/* Mientras espera, el punto descansa aquí: arriba del cuadro y sin tamaño. */
+.s0-ancla0 {
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: 0;
+  height: 0;
+}
+
+/* El aviso va arriba a la izquierda: abajo lo cruzan los hilos. */
+.s0-toca {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: max(17px, calc(var(--u) * 1.6));
+  color: var(--fg);
+  visibility: hidden;
+}
+
+/* Mientras corre la intro, el aviso de las flechas no estorba la imagen. */
+body[data-intro] .hud-hint {
+  visibility: hidden;
+}
+
+/* La onda que deja el toque. */
+.s0-onda-toque {
+  position: absolute;
+  z-index: 3;
+  width: calc(var(--u) * 9);
+  aspect-ratio: 1;
+  margin: calc(var(--u) * -4.5) 0 0 calc(var(--u) * -4.5);
+  border: var(--stroke) solid var(--fg);
+  border-radius: 50%;
+  pointer-events: none;
 }
 
 /* El icono del giro, dentro del aro vacío. */

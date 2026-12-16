@@ -1,7 +1,8 @@
 // La portada de una visita, cuadro por cuadro. Detiene el reloj de GSAP y lo avanza a mano, así
 // que cada foto es exactamente el instante que dice.
 //   node scripts/portada.cjs <puerto> <carpeta-de-salida> [negocio] [ancho] [alto]
-// Deja llegada.png, escribe.png y borra.png (tiras de cuadros) y tiempo-0.png, tiempo-1.png.
+// Deja escribe.png y borra.png (tiras de cuadros) y tiempo-0.png, tiempo-1.png. La intro se
+// revisa con scripts/intro.cjs.
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
@@ -55,7 +56,10 @@ const [, , puerto, salida, negocio = 'La Casona', ancho = '1440', alto = '810'] 
     await h.close()
   }
 
-  await tira('llegada', () => p.locator('[data-empezar]').click(), [0.1, 0.35, 0.52, 0.6, 0.64, 0.7, 0.8, 0.95, 1.05, 1.15, 1.35, 1.6, 2.4])
+  // La intro tiene su propio guion (scripts/intro.cjs): aquí se salta para llegar al cartel.
+  await p.locator('[data-empezar]').click()
+  await p.waitForTimeout(1500)
+  await p.evaluate(() => window.__intro?.salta())
   await p.waitForTimeout(600)
   await p.screenshot({ path: `${dir}/tiempo-0.png` })
   await tira('escribe', () => p.keyboard.press('ArrowRight'), [0.08, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1.0, 1.15, 1.3, 1.45, 1.6, 1.68, 1.8, 2.3])

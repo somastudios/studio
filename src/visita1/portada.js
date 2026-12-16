@@ -7,20 +7,21 @@ import { C } from '../content/es.js'
 import { V1 } from '../content/visita.js'
 import { esc, fecha, mayus } from '../app/util.js'
 import { cortoGiro, hayCorto } from './cortos-giro.js'
+import { montaEspera, montaCorto, encuadra, ANCHO, ALTO } from './intro.js'
 import { escena, tx, linea } from './base.js'
 
-// La portada de una visita. Dos tiempos, solo con las flechas. El protagonista es el punto
-// azul de la presentación (el mismo que luego abre cada escena), así que todo lo que pasa aquí
-// lo provoca él.
+// La portada de una visita. El protagonista es el punto azul de la presentación (el mismo que
+// luego abre cada escena), así que todo lo que pasa aquí lo provoca él.
 //
-// Tiempo 0 · El punto llega (solo, 2.4 s)
-//   0.15  El punto cae desde arriba del cuadro, estirándose con la velocidad.
-//   0.62  Impacto en el centro: se aplasta y tiembla como gelatina, la cámara se sacude,
-//         saltan chispas azules y dos ondas se abren. La onda grande se vuelve el aro de Soma,
-//         con rebote elástico: el aro nace del golpe.
-//   0.66  Rebota una vez, más chico, y se asienta.
-//   0.70  El golpe empuja las letras: suben en ola desde el aro hacia afuera (Studio, A, M,
-//         O, S) y luego el lema, palabra por palabra.
+// Espera · «Lo que lo detiene» (hasta que alguien toque)
+//   La pantalla no arranca sola: se queda con un dueño atorado por cuatro hilos, en bucle, y
+//   abajo dice «Toque la pantalla». El corto vive en intro.js.
+//
+// Tiempo 0 · La intro (al toque, 5.5 s)
+//   El toque trae al punto: cae sobre el nudo, lo suelta y el nudo se vuelve el aro de Soma.
+//   El dueño queda libre y se va. La portada toma el aro y el punto donde quedaron, los lleva
+//   a su sitio y, al llegar, empujan las letras: SOMA, Studio y el lema. Otro toque a medio
+//   corto lo salta y deja el cartel completo.
 //
 // Tiempo 1 · Escribe su nombre (→, 1.95 s)
 //   0.00  El punto se agacha para tomar vuelo; el aro recula.
@@ -37,7 +38,8 @@ import { escena, tx, linea } from './base.js'
 // nombre deslizándose, se agacha, salta sobre el hueco de SOMA levantando cada letra a su paso
 // y cae de nuevo en el aro.
 //
-// Para revisarla: node scripts/portada.cjs <puerto> <carpeta>.
+// Para revisarla: node scripts/intro.cjs <puerto> <carpeta> (la intro) y
+// node scripts/portada.cjs <puerto> <carpeta> (el nombre del negocio).
 
 const tope = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
 const tramo = (t, a, b) => tope((t - a) / (b - a))
@@ -127,29 +129,26 @@ const letras = (t, punto = false) => {
     .join(' ')
 }
 
-const CHISPAS = Array.from({ length: 10 }, (_, i) => {
-  const a = (i / 10) * Math.PI * 2 + 0.31
-  const r0 = i % 2 ? 44 : 40
-  const r1 = r0 + (i % 3 === 0 ? 17 : 12)
-  return `<line x1="${(Math.cos(a) * r0).toFixed(1)}" y1="${(Math.sin(a) * r0).toFixed(1)}" x2="${(Math.cos(a) * r1).toFixed(1)}" y2="${(Math.sin(a) * r1).toFixed(1)}"/>`
-}).join('')
-
 export const portada = (E, T = V1.portada) =>
   escena({
     id: 'portada',
     theme: 'ink',
     title: C.s0.nav,
-    pinta(el, { dot, deck, dir, reduced }) {
-      let paso = dir < 0 ? 1 : 0
-      const llega = dir > 0 // la primera vez: el punto cae del cielo
+    pinta(el, { dot, deck, dir, reduced, on }) {
+      const llega = dir > 0 // la primera vez
+      // -1 espera la intro · 0 el cartel de Soma · 1 el nombre del negocio
+      let paso = dir < 0 ? 1 : llega && !reduced ? -1 : 0
+      const lienzo = (cual) => `<svg class="tv cine s0-intro s0-intro--${cual}" viewBox="0 0 ${ANCHO} ${ALTO}" aria-hidden="true"></svg>`
       const giro = E.prospecto.nicho_otro || E.nicho.nombre
       const conCorto = hayCorto(E.nicho.familia)
       el.innerHTML = `
+        ${paso < 0 ? lienzo('espera') + lienzo('corto') : ''}
         <div class="scene-inner s0">
+          <i class="s0-ancla0"></i>
+          ${paso < 0 ? `<p class="t-ceja s0-toca">${esc(T.toca || V1.portada.toca)}</p>` : ''}
           <p class="t-label s0-kicker">${tx(T.kicker, { negocio: E.negocio })}</p>
           <div class="s0-logo" aria-hidden="true">
             <svg class="s0-aro" viewBox="-100 -100 200 200">${boil(P.circle(0, 0, 89.75, 44), { amp: 0.42, cls: 'draw s0-ring' })}</svg>
-            <svg class="s0-ondas" viewBox="-100 -100 200 200"><circle class="s0-onda" r="36"/><circle class="s0-onda" r="36"/><g class="s0-chispas">${CHISPAS}</g></svg>
             <i class="s0-dot" data-dot></i>
             <div class="s0p-giro" ${conCorto ? 'hidden' : ''}>${icoNicho(E.nicho.icono)}</div>
             ${conCorto ? '<svg class="tv cine s0p-cine" viewBox="0 0 200 200"></svg>' : ''}
@@ -177,9 +176,9 @@ export const portada = (E, T = V1.portada) =>
       const icono = $(el, '.s0p-giro')
       const trazos = $$(icono, '.boil')
       const aro = $(el, '.s0-aro')
-      const ondas = $$(el, '.s0-onda')
-      const chispas = $(el, '.s0-chispas')
       const centroAro = $(el, '.s0-dot')
+      const ancla0 = $(el, '.s0-ancla0') // sin tamaño: mientras espera, el punto no se ve
+      const aviso = $(el, '.s0-toca')
       const final = $(nombre, '.period')
       const cine = $(el, '.s0p-cine')
       const corto = cine ? cortoGiro(cine, E.nicho.familia) : null
@@ -214,11 +213,15 @@ export const portada = (E, T = V1.portada) =>
         gsap.set([rotulo, meta], { autoAlpha: k ? 1 : 0, y: 0 })
         gsap.set(verGiro, { autoAlpha: k ? 1 : 0, scale: 1 })
         gsap.set(trazos, { '--draw': k ? 0 : 1.06 })
-        gsap.set(aro, { autoAlpha: 1, scale: 1 })
-        gsap.set([...ondas, chispas], { autoAlpha: 0 })
+        gsap.set(aro, { autoAlpha: 1, scale: 1, x: 0, y: 0 })
         icono.classList.toggle('vivo', !!k)
       }
-      fijo(paso)
+      fijo(Math.max(0, paso))
+      // En espera el cartel está guardado: sale cuando termina la intro.
+      if (paso < 0) {
+        gsap.set([...soma, ...lema], { yPercent: 118 })
+        gsap.set([...sueltos, aro], { autoAlpha: 0 })
+      }
 
       // El punto lo mueve esta escena mientras sea suya: si el deck ya lo mandó a otra
       // escena (por el índice, por ejemplo), lo suelta.
@@ -244,36 +247,80 @@ export const portada = (E, T = V1.portada) =>
           .set(inner, { clearProps: 'transform' }, at + 0.25)
       const sitio = (e) => centro(e.getBoundingClientRect())
 
-      // ── La llegada ──
-      function llegada(tl) {
-        const [ax, ay] = sitio(centroAro)
-        const d = centroAro.getBoundingClientRect().width
-        const GOLPE = 0.5
-        const rec = recorrido(
-          [
-            { k: 'en', t0: 0, t1: 0.04, p: [ax, -d], d },
-            { k: 'cae', t0: 0.04, t1: GOLPE, a: [ax, -d], b: [ax, ay], d },
-            { k: 'en', t0: GOLPE, t1: 0.54, p: [ax, ay], d },
-            { k: 'arco', t0: 0.54, t1: 0.9, P: [[ax, ay], [ax, ay - d * 0.62], [ax, ay - d * 0.62], [ax, ay]], d0: d, d1: d },
-            { k: 'en', t0: 0.9, t1: 2.3, p: [ax, ay], d },
-          ],
-          [
-            { k: 'golpe', t: GOLPE, f: 1 },
-            { k: 'golpe', t: 0.9, f: 0.45 },
-          ],
-        )
-        conduce(tl, rec, centroAro)
-        // el aro nace del golpe, las ondas se abren y saltan chispas
-        tl.fromTo(aro, { autoAlpha: 0, scale: 0.34 }, { autoAlpha: 1, scale: 1, duration: 1.4, ease: 'elastic.out(1, 0.42)', immediateRender: true }, GOLPE)
-        ondas.forEach((o, i) => tl.fromTo(o, { autoAlpha: 0.7, attr: { r: 36 } }, { autoAlpha: 0, attr: { r: i ? 150 : 118 }, duration: i ? 1.3 : 0.95, ease: 'expo.out', immediateRender: false }, GOLPE + i * 0.08))
-        tl.fromTo(chispas, { autoAlpha: 1, scale: 0.85, rotation: 0, transformOrigin: '0px 0px' }, { autoAlpha: 0, scale: 1.75, rotation: 14, duration: 0.55, ease: 'expo.out', immediateRender: false }, GOLPE)
-        tl.set(chispas, { autoAlpha: 0 }, 0)
-        tiembla(tl, GOLPE, 7)
-        // el golpe empuja las letras: suben en ola desde el aro hacia afuera
-        tl.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.75, ease: 'back.out(1.9)', stagger: { each: 0.075, from: 'end' } }, GOLPE + 0.08)
-        tl.fromTo(lema, { yPercent: 118 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: 0.04 }, 1.1)
-        tl.fromTo(sueltos, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out', stagger: 0.1 }, 1.4)
+      // ── La intro ──
+      const [lEspera, lCorto] = [$(el, '.s0-intro--espera'), $(el, '.s0-intro--corto')]
+      let espera = null
+      let peli = null
+      let cartel = null
+      let corriendo = false
+      let arranco = 0
+      // mientras corre la intro, el aviso de las flechas se esconde (lo pide el CSS con data-intro)
+      const enIntro = (si) => (si ? (document.body.dataset.intro = '') : delete document.body.dataset.intro)
+      if (paso < 0) {
+        encuadra(lEspera)
+        encuadra(lCorto)
+        espera = montaEspera(lEspera)
+        enIntro(true)
       }
+      /** El toque: el corto empieza un instante después, para que se vea dónde tocó. */
+      function arranca(e) {
+        if (paso !== -1 || corriendo) return
+        corriendo = true
+        arranco = performance.now()
+        if (aviso) gsap.to(aviso, { autoAlpha: 0, duration: 0.2, overwrite: true })
+        if (e?.clientX != null) {
+          const onda = document.createElement('i')
+          onda.className = 's0-onda-toque'
+          onda.style.left = `${e.clientX}px`
+          onda.style.top = `${e.clientY}px`
+          el.appendChild(onda)
+          gsap.fromTo(onda, { scale: 0.3, autoAlpha: 0.7 }, { scale: 1.5, autoAlpha: 0, duration: 0.34, ease: 'power2.out', onComplete: () => onda.remove() })
+        }
+        gsap.delayedCall(0.1, () => {
+          if (!corriendo || peli) return
+          espera?.destruir()
+          espera = null
+          peli = montaCorto(lCorto, { mueve, alEntregar: entrega, alAcabar: () => (peli?.destruir(), (peli = null)) })
+          // se enseña en el cuadro siguiente, ya con sus trazos en su sitio: ese cuadro negro es el corte
+          requestAnimationFrame(() => lCorto.classList.add('se-ve'))
+        })
+      }
+      /** El corto suelta su aro: el de la portada se pone encima, viaja a su sitio y empuja las letras. */
+      function entrega({ x, y, r }) {
+        if (!corriendo) return
+        gsap.set(aro, { x: 0, y: 0, scale: 1 })
+        const caja = aro.getBoundingClientRect()
+        const k = r / (caja.width * (89.75 / 200))
+        gsap.set(aro, { autoAlpha: 1, x: x - (caja.left + caja.width / 2), y: y - (caja.top + caja.height / 2), scale: k, transformOrigin: '50% 50%' })
+        paso = 0
+        enIntro(false)
+        const VIAJE = 0.85
+        cartel = gsap.timeline({ onComplete: () => (corriendo = false) })
+        cartel.to(aro, { x: 0, y: 0, scale: 1, duration: VIAJE, ease: 'expo.inOut' }, 0)
+        dot.to(centroAro, { duration: VIAJE, ease: 'expo.inOut' })
+        // al llegar se asienta, y ese golpe empuja las letras desde el aro hacia afuera
+        cartel.to(aro, { keyframes: [{ scale: 1.045, duration: 0.1, ease: 'power2.out' }, { scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.45)' }] }, VIAJE - 0.04)
+        cartel.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: { each: 0.06, from: 'end' } }, VIAJE - 0.22)
+        cartel.fromTo(lema, { yPercent: 118 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.045 }, VIAJE + 0.2)
+        cartel.fromTo(sueltos, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.08 }, VIAJE + 0.55)
+      }
+      /** Otro toque a medio corto: se salta y queda el cartel completo. */
+      function salta() {
+        corriendo = false
+        cartel?.kill()
+        espera?.destruir()
+        peli?.destruir()
+        espera = peli = cartel = null
+        if (aviso) gsap.set(aviso, { autoAlpha: 0 })
+        enIntro(false)
+        paso = 0
+        fijo(0)
+        dot.snap(centroAro)
+      }
+      on('.s-portada', (_, e) => {
+        if (paso === -1 && !corriendo) arranca(e)
+        else if (corriendo && performance.now() - arranco > 450) salta()
+      })
 
       // ── De Soma al nombre del negocio ──
       function escribe(tl) {
@@ -369,8 +416,11 @@ export const portada = (E, T = V1.portada) =>
 
       // ── La entrada a la escena ──
       const tl = linea()
-      if (paso === 0 && llega) llegada(tl)
-      else if (paso === 0) {
+      if (paso < 0) {
+        // en espera: el corto aparece y, si nadie toca, a los tres segundos sale el aviso
+        tl.fromTo(lEspera, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0.1)
+        if (aviso) tl.fromTo(aviso, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 3)
+      } else if (paso === 0) {
         tl.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.9, ease: 'back.out(1.7)', stagger: { each: 0.06, from: 'end' } }, 0.2)
         tl.fromTo(lema, { yPercent: 118 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.035 }, 0.6)
         tl.fromTo(sueltos, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08 }, 0.9)
@@ -399,22 +449,57 @@ export const portada = (E, T = V1.portada) =>
       }
       // Si se cambia de escena con un movimiento a medias, primero se termina.
       const termina = () => {
+        if (corriendo) return salta(), true
         if (cambio?.isActive()) cambio.progress(1)
         if (tl.isActive()) tl.progress(1)
         return false
       }
 
       // En desarrollo, la animación en curso queda a la mano para revisarla (scripts/portada.cjs).
-      if (import.meta.env.DEV) window.__portada = { actual: () => (cambio && cambio.progress() < 1 ? cambio : tl) }
+      if (import.meta.env.DEV) {
+        window.__portada = { actual: () => (cambio && cambio.progress() < 1 ? cambio : tl) }
+        // la intro, a la mano para revisarla cuadro por cuadro (scripts/intro.cjs)
+        window.__intro = {
+          arranca,
+          salta,
+          get paso() {
+            return paso
+          },
+          /** Monta el corto con el reloj en cero y sin entregar: para detenerlo con Trazo.fija(s). */
+          pelicula() {
+            espera?.destruir()
+            peli?.destruir()
+            espera = null
+            lCorto.classList.add('se-ve')
+            peli = montaCorto(lCorto, { mueve, t0: 0 })
+            return peli
+          },
+        }
+      }
 
       return {
         tl,
-        anchor: () => (paso ? final : centroAro),
-        next: () => (paso === 0 && !deck.busy ? (cambia(1), true) : termina()),
-        prev: () => (paso === 1 && !deck.busy ? (cambia(0), true) : termina()),
-        resize: ajusta,
+        anchor: () => (paso < 0 ? ancla0 : paso ? final : centroAro),
+        next() {
+          if (deck.busy) return true
+          if (paso === -1 && !corriendo) return arranca(), true
+          if (corriendo) return performance.now() - arranco > 450 ? (salta(), true) : true
+          return paso === 0 ? (cambia(1), true) : termina()
+        },
+        prev: () => (paso === 1 && !deck.busy && !corriendo ? (cambia(0), true) : termina()),
+        resize() {
+          ajusta()
+          if (lEspera?.isConnected) encuadra(lEspera)
+          if (lCorto?.isConnected) encuadra(lCorto)
+        },
         leave() {
           cambio?.kill()
+          cartel?.kill()
+          espera?.destruir()
+          peli?.destruir()
+          espera = peli = null
+          corriendo = false
+          enIntro(false)
           gsap.set(inner, { clearProps: 'transform' })
         },
       }

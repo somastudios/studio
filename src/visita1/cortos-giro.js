@@ -272,7 +272,7 @@ const recepcionista = (k) =>
     pecho: T([P.poli([[150, 153], [137, 146], [137, 160]], true), P.poli([[150, 153], [163, 146], [163, 160]], true)], { cls: 'ln fino cabello', amp: 0.2 }) + fino([P.linea(138, 162, 150, 204, 4), P.linea(162, 162, 150, 204, 4)]),
   })
 // otro: el dueño de «Antes de empezar», pelo corto y camisa de cuello
-const dueno = (k) =>
+export const dueno = (k) =>
   gente(k, {
     pelo: pelo([[116, 99], [115, 80], [124, 66], [140, 59], [157, 58], [171, 63], [182, 75], [185, 96], [179, 86], [168, 77], [152, 74], [136, 78], [125, 88]]),
     pecho: fino([P.poli([[137, 146], [146, 159], [150, 151]]), P.poli([[163, 146], [154, 159], [150, 151]]), P.linea(150, 159, 150, 210, 4)]),

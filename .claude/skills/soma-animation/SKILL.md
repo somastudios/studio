@@ -130,6 +130,7 @@ Esto no es teoría, es lo que Alex dijo al ver cada animación. Antes de planear
 | «Primero el problema» en la visita | «Que la animación no esté tan X» y letra más grande (16 dic) | La lámina repetía una idea sin que el cliente hiciera nada. Se quitó de la primera visita |
 | La mano que escribe en la libreta y en «El siguiente paso» | «Me encanta la animación», pero «la mano está fea» (16 dic, dos veces) | El concepto sigue gustando: el dibujo cambia con lo que él contesta. La mano se quitó de la cita mientras se vuelve a dibujar; hay que rehacerla antes de regresarla |
 | La madeja que cae sobre la ficha de «Lo que entendimos» | «La animación está fea, el motion design está horrible» (16 dic) | Se quitó: la ficha entra sola y los renglones suben uno tras otro. Menos texto y nada que estorbe |
+| La intro de la portada, «Lo que lo detiene» (16 dic): un dueño atorado por hilos espera en bucle; el toque del cliente trae al punto, el nudo se abre en el aro del logo y el dueño se va libre | Sin veredicto todavía | Se hizo con las siete reglas y a pantalla completa: persona, su problema, el punto llega en el giro, un solo morph con sentido (el nudo es el aro), tres planos con corte y remate. Lo nuevo: no arranca sola, la dispara quien la mira |
 
 De ahí salen siete reglas. Van en orden de importancia:
 

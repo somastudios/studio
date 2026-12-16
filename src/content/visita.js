@@ -7,7 +7,8 @@
 // Al cliente, de usted.
 
 export const V1 = {
-  portada: { kicker: 'Para {negocio}', lema: 'We solve what holds you back.', sub: 'Resolvemos lo que detiene a su negocio.', cta: 'Empezar', para: 'Esta visita es para' },
+  // `toca` es el aviso de la intro: la portada espera a que alguien toque la pantalla.
+  portada: { kicker: 'Para {negocio}', lema: 'We solve what holds you back.', sub: 'Resolvemos lo que detiene a su negocio.', cta: 'Empezar', para: 'Esta visita es para', toca: 'Toque la pantalla' },
   // La visita corta: cuánto dura y qué no va a pasar, en una sola lámina.
   trato: {
     nav: 'Antes de empezar',
