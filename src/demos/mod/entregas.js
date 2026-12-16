@@ -99,7 +99,7 @@ function rastreo(el, { negocio, m, v, avisar }) {
           <svg viewBox="0 0 300 64" style="display:block;width:100%;margin-top:10px" aria-hidden="true">
             <path d="M28 40 C90 8 130 64 180 34 S250 22 272 40" fill="none" stroke="var(--dk-linea)" stroke-width="4" stroke-linecap="round"/>
             <circle cx="28" cy="40" r="6" fill="var(--dk-tx)"/><circle cx="272" cy="40" r="6" fill="none" stroke="var(--dk-tx)" stroke-width="3"/>
-            <circle cx="${x}" cy="${i === 2 ? 30 : 40}" r="9" fill="var(--dk-acento)" style="transition:all .8s cubic-bezier(.2,.8,.2,1)"/>
+            <circle cx="${x}" cy="${i === 2 ? 30 : 40}" r="9" fill="var(--dk-acento)" style="transition:cx .8s cubic-bezier(.2,.8,.2,1),cy .8s cubic-bezier(.2,.8,.2,1)"/>
           </svg>
           <div class="dk-entre dk-mt"><span class="dk-nota">${esc(negocio)}</span><span class="dk-nota">Su domicilio</span></div>
         </div>

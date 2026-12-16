@@ -42,16 +42,22 @@ const fs = require('fs')
   await sigue()
   await foto('portada-negocio', 2200)
   await sigue()
-  await foto('acuerdo', 2600)
-  await sigue(); await p.waitForTimeout(800); await sigue(); await p.waitForTimeout(800)
+  await foto('trato', 2600)
   await sigue()
-  await foto('premisa', 3200)
-  await sigue()
-  await foto('suele', 2600)
-  await toca('.vs-item', 0); await toca('.vs-item', 2); await toca('.vs-item', 3)
-  await foto('suele-marcado', 900)
-  await sigue()
-  await foto('diagnostico', 3000)
+  await foto('carta', 2200)
+  // una carta a la vez: sí, no, a veces, sí; las demás se saltan con «Con estas basta»
+  const carta = async (r, espera = 800) => { await toca(`.vk-sn [data-r="${r}"]`); await p.waitForTimeout(espera) }
+  await carta('si')
+  await foto('carta-2', 300)
+  await carta('no'); await carta('aveces'); await carta('si')
+  await toca('[data-basta]')
+  await foto('carta-otra', 900)
+  await toca('[data-sigue]')
+  await foto('carta-pesa', 900)
+  await toca('[data-urge]', 0)
+  await foto('carta-frecuencia', 1100)
+  await toca('[data-frec="diario"]')
+  await foto('diagnostico', 3200)
   // una pregunta a la vez: se contestan todas y entra la propuesta
   const contesta = async (v) => {
     for (let k = 0; k < 4 && (await p.locator('.vd-pregunta').count()); k++) await toca(`[data-m][data-v="${v}"]`, 0)
@@ -64,37 +70,16 @@ const fs = require('fs')
   await foto('demo', 1600)
   await toca('[data-cerrar-demo="interesa"]')
   await foto('diagnostico-interesa', 1200)
-  await toca('[data-sigue]')
+  // con tiempo, «Ver otro de los que marcó»: pide otra opción hasta que sale «A la medida»
+  await toca('[data-otro]')
   await p.waitForTimeout(900)
   await contesta(1)
-  // pide otra opción hasta que no queda ninguna: sale «A la medida»
   for (let k = 0; k < 5 && (await p.locator('[data-voto="no"]').count()); k++) await toca('[data-voto="no"]')
   await foto('diagnostico-medida', 1200)
-  for (let k = 0; k < 8 && !(await p.locator('.vr-item').count()); k++) {
+  for (let k = 0; k < 8 && !(await p.locator('.ve-ficha').count()); k++) {
     await sigue()
     await p.waitForTimeout(900)
   }
-  await foto('ronda', 2800)
-  await toca('.vr-item [data-v="1"]', 0)
-  await sigue()
-  await foto('metodo', 3000)
-  for (let k = 0; k < 4; k++) { await sigue(); await p.waitForTimeout(1100) }
-  // Los espacios en construcción (si están encendidos en src/config.js).
-  await sigue()
-  if (await p.locator('.ve-obra').count()) {
-    await foto('espacio-trabajo', 2600)
-    await sigue()
-    await foto('espacio-casos', 2600)
-    await sigue()
-  }
-  await foto('alcance', 2800)
-  // una pregunta a la vez: cuál urge, cuánto de entrada y cómo tenerlo
-  if (await p.locator('[data-urge]').count()) { await toca('[data-urge]', 0); await p.waitForTimeout(900) }
-  await foto('alcance-donde', 600)
-  await toca('[data-alcance]', 0); await p.waitForTimeout(900)
-  await toca('[data-forma="mensual"]')
-  await foto('alcance-elegido', 900)
-  await sigue()
   await foto('expediente', 3400)
   await sigue()
   await foto('agenda', 2800)

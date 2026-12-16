@@ -10,7 +10,7 @@ Ahora es también la herramienta completa de visita y el CRM de Soma: se prepara
 |---|---|---|
 | Presentación general | `#/general` | Las diez escenas originales. No pide cuenta. |
 | Presala | `#/presala` | Antes de entrar: negocio, giro, quién va y si se graba. |
-| Primera visita | `#/visita/:id` | Acuerdo, lo que suele pasar, diagnóstico con cuatro rutas y demo, alcance, expediente y fecha. |
+| Primera visita | `#/visita/:id` | Diez minutos, sin precios: el trato, lo que le pasa (una carta a la vez), cómo se resuelve lo que más le pesa con el sistema en su mano, lo que entendimos, la fecha y las gracias. |
 | Segunda visita | `#/visita2/:id` | Recapitulación, su sistema, precios y decisión. |
 | CRM | `#/crm` | Prospectos, agenda, cobranza (Membresía Soma), sistemas entregados y ajustes. En cada expediente, la pestaña «Construir» arma el prompt para Claude. |
 | Demos | `#/demos` | Todas las demostraciones, vestidas con el giro que elijas. |
@@ -57,9 +57,15 @@ Las de fuera se copiaron sin cambios el 16 dic 2026, cada una con su `LICENSE`. 
 | `gsap-core` | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | `aed9cfd` | MIT | Al escribir GSAP. |
 | `gsap-timeline` | greensock/gsap-skills | `aed9cfd` | MIT | Al secuenciar con líneas de tiempo. |
 | `gsap-performance` | greensock/gsap-skills | `aed9cfd` | MIT | Al afinar GSAP. |
+| `animate` | emilkowalski/skills | `8660ace` | MIT | Al construir movimiento de interfaz: si se anima, con qué curva, cuánto dura, cómo sale. |
+| `improve-animations` | emilkowalski/skills | `8660ace` | MIT | Para auditar el movimiento de toda la app y dejar un plan. No toca código. |
+| `emil-design-eng` | emilkowalski/skills | `8660ace` | MIT | La de gusto: los detalles de pulido de una pieza (presionar, hover, de dónde sale un menú). |
+| `learn-taste` | emilkowalski/skills | `8660ace` | MIT | Solo cuando se pide (`/learn-taste`). Convierte las correcciones de una sesión en reglas escritas. |
 
 - Para quitar una, se borra su carpeta. Para actualizarla, se vuelve a copiar la carpeta del repositorio de origen y se cambia el commit de esta tabla.
-- No se instaló ninguna skill de fuera que **construya** animaciones (`animate` de Emil Kowalski, `ui-animation` de mblode, `gsap-vanilla` de Animaxxing): su descripción se activa con «haz una animación», igual que `animacion-soma`. Esa decisión está en «Pendientes».
+- Las cuatro últimas entraron el 16 dic. Para que `animate` no se cruce con `animacion-soma`, esta dice al principio quién manda: lo dibujado (películas, viñetas, trazo vivo) es de Soma; el movimiento de interfaz es de `animate`. En `ui-soma` §7 está el mismo orden.
+- `taste-skill` (Leonxlnx, la skill de gusto más conocida) **no** se instaló: trae un hook que corre un script al final de cada turno y 40 MB de archivos, y está pensada para sitios de empresa, no para una app. Si se quiere para los sitios de clientes, se instala aparte y sabiendo que ejecuta código.
+- Los veredictos de Alex se anotan en las skills de Soma: los de diseño en `ui-soma` §9 («Lo que no») y los de animación en `soma-animation` («Lo que ya se probó»).
 - El porqué de cada una, la prueba y lo que no entró: [Skills de animación para Soma](https://claude.ai/artifact/1RsifGhbf4QhrDPTLx5eTQ).
 
 ## Comprobaciones
@@ -135,8 +141,12 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 - [x] Conector «Soma CRM» (`supabase/functions/mcp/`, `supabase/migrations/003_conector_claude.sql`, sección «Claude» en Ajustes): instalado en el proyecto «SOMA CRM» de la organización SOMA (6 dic) y probado contra el servidor real (rechaza llaves malas, lista sus nueve acciones, agrega sin duplicar, da el resumen). Ninguna acción borra. Falta lo que solo puede hacer el equipo: iniciar sesión, generar la dirección en Ajustes → Claude → «Conectar con Claude» y agregarla como conector personalizado en claude.ai/customize/connectors. Las seis funciones (`unirse`, `cobro`, `connect`, `stripe-config`, `stripe-webhook`, `mcp`) se despliegan sin verificación de JWT porque cada una comprueba por dentro a quien la llama. Prueba local: `node --experimental-strip-types --no-warnings scripts/conector.mjs`.
 - [x] Cinco animaciones más (29 nov), sin veredicto de Alex todavía: en el pie, cada solución aceptada es un aro y la misma pieza amarra varios renglones (`src/visita1/hilo.js`); en «¿Cuál le urge más?» los problemas cuelgan como hilos y el elegido se tensa (`urgeVivo`); en «Lo que entendimos» un lazo azul une los renglones que comparten pieza (`lazosVivos`); en la segunda visita regresa la cita ya sellada; y cada demo entra con un aro de trazo (`entrada` en `src/demos/host.js`).
 - [x] Hoja general: `node scripts/hoja.cjs <puerto> <carpeta> [1|2] [tamaños]` recorre una visita en siete tamaños y marca lo que se sale.
+- [x] **La visita corta (16 dic).** La primera visita pasó de once láminas a siete y está pensada para diez minutos, con lo que marcó Alex al revisarla. El porqué de cada decisión, qué decir en la puerta y las respuestas a las objeciones están en el [Plan de la visita](https://claude.ai/artifact/Qm71iGZChY8i8BWXpjPsYc). En el código: `src/visita1/expres.js` (el trato y las cartas), `diagnostico.js` (solo lo que más le pesa, con la pantalla real del sistema al lado: `montarDemo`), `cierre.js` (lo que entendimos, la fecha en una semana, las gracias con quién atendió) y `MINUTOS_VISITA` en `src/config.js` (el reloj de la esquina, que corre desde las cartas). Las cartas se ordenan solas con cinco visitas de un giro (`ordenCartas` en `sugerencias.js`). Cada cuánto le pasa se guarda en `visita.datos.frecuencia` y sale como etiqueta del hallazgo.
+- [ ] De la visita vieja sigue en el repo, sin usarse: `acuerdo` y `suele` (`apertura.js`), `ronda` y `alcance` (`cierre.js`), `hilo.js`, y sus dibujos en `trazos.js` y `trazos-escenas.js`. Se borran cuando Alex dé por buena la visita corta; `scripts/acuerdo.cjs` y `scripts/escena.cjs` todavía apuntan a esas láminas.
+- [ ] Movimiento de la visita corta, por hacer y con muestra primero: intro de cine al abrir, un corto bien hecho por giro (empezando por restaurante), volver a dibujar la mano y darle a «Esto entendimos» una entrada con más oficio. La cejilla nueva (`.t-ceja`) y la letra más grande ya están en las láminas de la primera visita; falta llevarlas a la segunda.
+- [ ] Capturas de Intensity (el sistema de Soma que ya funciona) para prender la lámina «Quién ya lo usa». Sin fotos reales no se llena.
 - [x] Investigación de skills de animación (16 dic): doce repositorios revisados (siete leídos completos), las tres mejores probadas sobre el comandero y seis instaladas (ver «Skills»). La de mejor criterio es la de Emil Kowalski.
-- [ ] Decidir la skill que construye animaciones de interfaz. Opciones: `animate` + `improve-animations` de Emil con una línea de orden en `animacion-soma` (lo dibujado es nuestro, el movimiento de interfaz es de `animate`); `ui-animation` de mblode, que es una sola skill derivada de la de Emil; o dejar las seis como están.
+- [x] Skill que construye animaciones de interfaz: `animate` + `improve-animations` de Emil, con la línea de orden en `animacion-soma` (16 dic). También la de gusto, `emil-design-eng`, y `learn-taste`.
 - [ ] Nueve hallazgos de la revisión de movimiento, sin arreglar (salieron al aplicar los estándares de `review-animations` a las demos y a `fx.js`):
   - `src/styles/demo.css:872` y `:977`: la palomita de éxito entra desde la mitad de su tamaño y con rebote, en algo que se ve en cada envío.
   - `src/demos/kit.js:38` con `src/styles/demo.css:782`: la hoja tarda 360 ms en salir y se quita del DOM a los 260.

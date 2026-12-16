@@ -11,6 +11,7 @@ import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { fichaViva, alcanceVivo, urgeVivo, rondaVivo, citaViva } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
+import { juntos } from './expres.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista, la fecha de la siguiente visita y la despedida.
@@ -207,52 +208,49 @@ export const alcance = (E) =>
     },
   })
 
-/** El expediente, a la vista: el cliente ve que se le escuchó y puede corregir. */
+/**
+ * Lo que entendimos: el cliente ve que se le escuchó y puede corregir. Arriba va lo que más le
+ * pesa, con lo que haríamos; debajo, en un renglón cada una, las demás cosas que contó.
+ */
 export const expediente = (E) =>
   escena({
     id: 'expediente',
     theme: 'paper',
     title: V1.expediente.nav,
-    pinta(el, { alEscribir, reduced }) {
+    pinta(el, { alEscribir }) {
       const T = V1.expediente
       const H = E.hallazgos()
-      const vistos = H.filter((h) => h.estado !== 'mencionado')
-      const mencionados = H.filter((h) => h.estado === 'mencionado')
+      const urg = H.find((h) => h.problema_id === E.datos.urgente) || H.find((h) => h.elegida) || H[0] || null
+      const otros = H.filter((h) => h !== urg)
       const pr = E.prospecto
-      const forma = V1.alcance.formas.find((f) => f.id === pr.modalidad_interes)?.t
-      const nivel = V1.alcance.niveles.find((n) => n.id === pr.alcance)
-      const pie = [nivel?.pie || nivel?.t, forma].filter(Boolean)
-      const sugerida = (h) => SOL[(h.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol]
+      const sol = (h) => SOL[h?.elegida] || SOL[(h?.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol] || null
       el.innerHTML = `
         <div class="scene-inner ve">
           <header class="ve-cab">
             ${titular(T.titulo, 've-h')}
-            <div class="ve-sello"><svg viewBox="0 0 48 48" aria-hidden="true">${boil(P.circle(24, 24, 21, 16), { amp: 0.5, cls: 'draw', attrs: 'stroke-width="3.4"' })}</svg><i class="ve-a" data-dot></i><span class="t-label">${esc(T.sello)}</span></div>
-            <label class="ve-falta"><span class="t-label">${esc(T.falta)}</span><textarea class="v-in" name="correccion" rows="2" placeholder="${esc(T.faltaPh)}">${esc(E.datos.correccion || '')}</textarea></label>
+            <label class="ve-falta"><span class="t-ceja">${esc(T.falta)}</span><textarea class="v-in" name="correccion" rows="2" placeholder="${esc(T.faltaPh)}">${esc(E.datos.correccion || '')}</textarea></label>
           </header>
-          <div class="ve-der">
           <article class="ve-ficha" data-rueda>
-            <div class="ve-fcab"><span class="t-display ve-negocio">${esc(E.negocio)}</span><span class="t-label">${esc(pr.nicho_otro || E.nicho.nombre)} · ${esc(fecha(new Date(), 'completa'))}</span></div>
-            <ol class="ve-lista">
-              ${
-                vistos
-                  .map((h, i) => {
-                    const s = SOL[h.elegida]
-                    return `<li class="ve-item" data-ok="${s ? 1 : 0}" data-sol="${s ? esc(s.id) : ''}"><span class="t-label ve-n">${pad(i + 1)}</span>
-                      <div><p class="ve-t">${esc(h.titulo)}${h.problema_id === E.datos.urgente ? `<span class="t-label ve-urge">${esc(T.urge)}</span>` : ''}</p>
-                        <p class="ve-r">${s ? esc(s.nombre) : h.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
-                        ${h.etiquetas?.length ? `<p class="t-label ve-e">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}
-                        ${h.nota ? `<p class="t-body ve-nota">«${esc(h.nota)}»</p>` : ''}
-                      </div></li>`
-                  })
-                  .join('') || `<li class="ve-item"><span></span><p class="t-body">${esc(T.vacio)}</p></li>`
-              }
-            </ol>
-            ${mencionados.length ? `<p class="ve-tambien"><span class="t-label">${esc(T.tambien)}</span> ${mencionados.map((h) => esc(h.titulo) + (sugerida(h) ? ` <span class="ve-con">(${esc(sugerida(h).nombre)})</span>` : '')).join(' · ')}</p>` : ''}
-            ${pie.length ? `<p class="t-label ve-pie">${pie.map(esc).join(' · ')}</p>` : ''}
+            <div class="ve-fcab"><span class="t-display ve-negocio">${esc(E.negocio)}</span><span class="ve-fecha">${esc(pr.nicho_otro || E.nicho.nombre)} · ${esc(fecha(new Date(), 'larga'))}</span></div>
+            ${
+              urg
+                ? `<section class="ve-urg">
+                    <p class="t-ceja ve-k"><i class="ve-a" data-dot></i><span>${esc(T.urge)}</span></p>
+                    <p class="ve-t">${esc(urg.titulo)}</p>
+                    <p class="ve-r">${sol(urg) ? esc(sol(urg).nombre) : urg.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
+                    ${urg.etiquetas?.length ? `<p class="ve-e">${urg.etiquetas.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
+                    ${urg.nota ? `<p class="ve-nota">«${esc(urg.nota)}»</p>` : ''}
+                  </section>`
+                : `<p class="ve-vacio">${esc(T.vacio)}<i class="ve-a" data-dot></i></p>`
+            }
+            ${
+              otros.length
+                ? `<section class="ve-otros"><p class="t-ceja ve-k">${esc(T.tambien)}</p><ul>${otros
+                    .map((h) => `<li>${esc(h.titulo)}${sol(h) ? `<span class="ve-con">${esc(sol(h).nombre)}</span>` : ''}</li>`)
+                    .join('')}</ul></section>`
+                : ''
+            }
           </article>
-          <div class="ve-vivo"><svg class="tv cine" viewBox="0 0 320 200" aria-hidden="true"></svg></div>
-          </div>
         </div>`
       alEscribir('[name="correccion"]', (c) => {
         E.datos.correccion = c.value
@@ -260,25 +258,24 @@ export const expediente = (E) =>
       })
       const tl = linea()
       rise(tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
-// la madeja cae sobre la ficha y cada hilo se vuelve una fila; luego baja el sello
-      const viva = fichaViva(el, tl, { reduced })
-      if (viva) {
-        fade(tl, [$(el, '.ve-tambien'), $(el, '.ve-pie')].filter(Boolean), viva.fin - 0.4)
-        tl.fromTo($(el, '.ve-sello .boil'), { '--draw': 1.06 }, { '--draw': 0, duration: 0.9, ease: 'expo.inOut' }, viva.sello - 0.2)
-        fade(tl, [$(el, '.ve-sello span'), $(el, '.ve-falta')], viva.sello + 0.3)
-      } else {
-        tl.fromTo($(el, '.ve-ficha'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.2)
-        tl.fromTo($$(el, '.ve-item'), { autoAlpha: 0, x: 18 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: 'expo.out', stagger: 0.14 }, 0.5)
-        fade(tl, [$(el, '.ve-tambien'), $(el, '.ve-pie')].filter(Boolean), 0.9)
-        tl.fromTo($(el, '.ve-sello .boil'), { '--draw': 1.06 }, { '--draw': 0, duration: 1.1, ease: 'expo.inOut' }, 0.7)
-        fade(tl, [$(el, '.ve-sello span'), $(el, '.ve-falta')], 1.1)
-      }
+      tl.fromTo($(el, '.ve-ficha'), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 0.15)
+      tl.fromTo([...$$(el, '.ve-urg > *'), ...$$(el, '.ve-otros > .ve-k, .ve-otros li')], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.07 }, 0.4)
+      fade(tl, [$(el, '.ve-falta')], 0.9)
       return { tl, anchor: () => $(el, '.ve-a') }
     },
   })
 
 const HORAS = [9, 10, 11, 12, 13, 16, 17, 18, 19]
 const horaTexto = (h) => `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`
+
+/** Quiénes de Soma van en esta visita. Sirve igual para la primera y para la segunda. */
+function quienesVan(E) {
+  if (E.presentadores) return E.presentadores()
+  const todos = store.ajuste('presentadores') || []
+  const ids = E.visita?.presentadores || []
+  const van = todos.filter((p) => ids.includes(p.id))
+  return van.length ? van : todos.slice(0, 1)
+}
 
 /** La cita de esta visita, si ya existe. */
 export const citaDe = (E) => store.lista('citas', (c) => c.prospecto_id === E.prospecto.id && c.tipo === 'visita2' && c.estado !== 'cancelada').sort((a, b) => (b.creado > a.creado ? 1 : -1))[0] || null
@@ -292,7 +289,7 @@ export const agenda = (E) =>
     pinta(el, { on, dot, deck }) {
       const T = V1.agenda
       const previa = citaDe(E)
-      const dias = Array.from({ length: 14 }, (_, k) => sumaDias(new Date(), k + 1))
+      const dias = Array.from({ length: 7 }, (_, k) => sumaDias(new Date(), k + 1)) // una semana: menos que elegir
       let selDia = previa?.inicio && !previa.por_mensaje ? dia(previa.inicio) : null
       let selHora = previa?.inicio && !previa.por_mensaje ? new Date(previa.inicio).getHours() : null
       let porMensaje = !!previa?.por_mensaje
@@ -320,7 +317,7 @@ export const agenda = (E) =>
 
       el.innerHTML = `
         <div class="scene-inner vg">
-          <header class="vg-cab"><div class="vg-tv"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>${titular(T.titulo, 'vg-h')}<p class="t-body vg-intro">${tx(T.intro, { negocio: E.negocio })}</p><p class="vg-estado" aria-live="polite"></p></header>
+          <header class="vg-cab"><div class="vg-tv"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>${titular(T.titulo, 'vg-h')}<p class="t-body vg-intro">${tx(T.intro, { negocio: E.negocio })}</p><ol class="vg-sigue">${T.sigue.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="vg-estado" aria-live="polite"></p></header>
           <form class="vg-cuerpo" novalidate>
             <div class="vg-bloque"><p class="t-label vg-k vg-k-dia">${esc(T.dia)}</p>
               <div class="vg-dias">${dias
@@ -459,6 +456,7 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
       const k = store.ajuste('contacto') || {}
       const contacto = Object.entries({ WhatsApp: k.whatsapp, Correo: k.correo, Web: k.web, Instagram: k.instagram }).filter(([, v]) => v && String(v).trim())
       const linea2 = cita ? (cita.por_mensaje ? T.mensaje : plantilla(T.cita || '', { fecha: fecha(cita.inicio, 'larga'), hora: fecha(cita.inicio, 'hora') })) : ''
+      const quienes = quienesVan(E).map((x) => x.nombre).filter(Boolean)
       el.innerHTML = `
         <div class="scene-inner s9">
           <div class="s9-logo" aria-hidden="true">
@@ -470,6 +468,7 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
             <h2 class="t-display s9-h"><span class="ln">${words(nombre ? `${T.gracias},` : T.gracias)}</span>${nombre ? `<span class="ln">${words(esc(nombre))}</span>` : ''}</h2>
             ${linea2 ? `<p class="vc-cita">${esc(linea2)}</p>` : ''}
             <p class="t-body s9-body">${esc(T.cuerpo)}</p>
+            ${quienes.length && T.atendio ? `<p class="s9-quien"><span class="t-ceja">${esc(quienes.length > 1 ? T.atendieron : T.atendio)}</span><b>${esc(juntos(quienes))}</b></p>` : ''}
             <div class="s9-cols">
               ${contacto.length ? `<ul class="s9-contact selectable">${contacto.map(([a, v]) => `<li><span class="t-label">${a}</span><span class="s9-cv">${esc(v)}</span></li>`).join('')}</ul>` : ''}
             </div>
@@ -483,7 +482,7 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
       tl.fromTo($(el, '.s9-logo svg'), { scale: 0.9 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1.1, 0.38)', transformOrigin: '50% 50%' }, 1.25)
       tl.fromTo($$(el, '.s9-onda'), { scale: 0.92, autoAlpha: 0.55 }, { scale: 1.45, autoAlpha: 0, duration: 1.2, ease: 'power2.out', stagger: 0.22, immediateRender: false }, 1.3)
       tl.fromTo($(el, '.s9-ring'), { '--draw': 1.06 }, { '--draw': 0, duration: 1.6, ease: 'expo.inOut' }, 0.1)
-      fade(tl, [$(el, '.vc-cita'), $(el, '.s9-body'), ...$$(el, '.s9-contact li'), $(el, '.s9-foot'), $(el, '.s9-lema')].filter(Boolean), 0.55, { stagger: 0.08 })
+      fade(tl, [$(el, '.vc-cita'), $(el, '.s9-body'), $(el, '.s9-quien'), ...$$(el, '.s9-contact li'), $(el, '.s9-foot'), $(el, '.s9-lema')].filter(Boolean), 0.55, { stagger: 0.08 })
       return { tl, anchor: () => $(el, '.s9-dot') }
     },
   })

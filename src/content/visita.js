@@ -8,6 +8,45 @@
 
 export const V1 = {
   portada: { kicker: 'Para {negocio}', lema: 'We solve what holds you back.', sub: 'Resolvemos lo que detiene a su negocio.', cta: 'Empezar', para: 'Esta visita es para' },
+  // La visita corta: cuánto dura y qué no va a pasar, en una sola lámina.
+  trato: {
+    nav: 'Antes de empezar',
+    ceja: 'Antes de empezar',
+    titulo: ['Hoy no', 'vendemos', 'nada'],
+    puntos: ['Venimos a entender cómo trabaja {negocio}.', 'Si tiene que atender algo, lo esperamos.', 'Si algo no le sirve, nos lo dice.'],
+    minutos: 'minutos',
+    somos: 'Somos {quienes}, de Soma.',
+    // cuando se cumple el tiempo prometido, solo lo ve quien presenta
+    cumplido: 'Ya son los {minutos} minutos',
+  },
+  // Lo que suele pasar, una cosa a la vez: el cliente no explica, reconoce.
+  cartas: {
+    nav: 'Lo que le pasa',
+    ceja: '¿Le pasa?',
+    si: 'Sí, me pasa',
+    aveces: 'A veces',
+    no: 'No',
+    basta: 'Con estas basta',
+    otraK: 'Para terminar',
+    otraT: '¿Le pasa algo más?',
+    otraD: 'Si no, con esto seguimos.',
+    nadaT: 'Ninguna de estas le pasa',
+    nadaD: 'Entonces cuéntenos qué es lo que más tiempo le quita.',
+    otraPh: 'Escriba aquí lo que le pasa',
+    agregar: 'Agregar',
+    esTodo: 'Es todo',
+    dichoUsted: 'Lo dijo usted',
+    pesaK: 'De lo que nos contó',
+    pesaT: '¿Cuál le pesa más?',
+    pesaD: 'Por esa empezamos, las demás quedan anotadas.',
+    frecK: 'Para medirlo',
+    frecT: '¿Cada cuánto le pasa?',
+    frecs: [
+      { id: 'diario', t: 'Todos los días', e: 'Le pasa todos los días' },
+      { id: 'semanal', t: 'Cada semana', e: 'Le pasa cada semana' },
+      { id: 'aveces', t: 'De vez en cuando', e: 'Le pasa de vez en cuando' },
+    ],
+  },
   acuerdo: {
     nav: 'Antes de empezar',
     titulo: ['Antes de', 'empezar'],
@@ -38,9 +77,11 @@ export const V1 = {
     registrado: 'Anotado',
     propuestaK: 'Esto haríamos',
     opcion: 'opción {k} de {n}',
-    demo: 'Ver cómo funciona',
-    interesa: 'Me interesa',
+    demo: 'Pruébelo usted',
+    interesa: 'Así me sirve',
     no: 'Ver otra opción',
+    urgeK: 'Lo que más le pesa',
+    otro: 'Ver otro de los que marcó',
     // La misma pieza que ya eligió para otro problema: no se le vuelve a ofrecer.
     yaK: 'Ya lo tiene',
     ya: 'Es la misma pieza que eligió para «{problema}», también resuelve esto.',
@@ -55,7 +96,7 @@ export const V1 = {
     medidaD: 'Ninguna opción encaja del todo, diseñaremos una para {negocio}.',
     propioD: 'Este problema es de {negocio}, diseñaremos su solución desde cero.',
     vacioT: 'Todavía no hay nada marcado',
-    vacioD: 'Debería regresar un paso y tocar lo que le pasa.',
+    vacioD: 'Puede regresar un paso y contarnos qué le pasa.',
     ejes: { cliente: 'Su cliente lo hace solo', equipo: 'Su equipo, con mejor herramienta', automatico: 'Pasa solo, por detrás', ligera: 'El paso más corto' },
   },
   ronda: {
@@ -97,20 +138,22 @@ export const V1 = {
   },
   expediente: {
     nav: 'Lo que entendimos',
-    titulo: ['Esto es lo que', 'entendimos'],
+    titulo: ['Esto', 'entendimos'],
     sello: 'Expediente abierto',
-    tambien: 'También mencionó',
+    tambien: 'También nos contó',
     urge: 'Empezamos por aquí',
     medida: 'Ruta a la medida',
     sinRuta: 'Se definirá en la demostración',
-    falta: 'Si algo no es así, debería corregirnos.',
+    falta: 'Si algo no es así, corríjanos.',
     faltaPh: 'Escriba aquí lo que falte',
     vacio: 'Todavía no hay nada anotado, puede volver al diagnóstico.',
   },
   agenda: {
     nav: 'Siguiente paso',
     titulo: ['El siguiente', 'paso'],
-    intro: 'Con esto prepararemos una demostración para {negocio}, en la próxima visita la probará usted.',
+    intro: 'Con esto le armamos su demostración. La próxima vez la prueba usted, con lo suyo.',
+    // lo que sigue, en tres pasos: reemplaza a la lámina «Cómo trabajamos»
+    sigue: ['Hoy entendemos', 'Le armamos el suyo', 'Usted decide'],
     dia: '¿Qué día le queda bien?',
     hora: '¿A qué hora?',
     mensaje: 'Acordarlo por mensaje',
@@ -137,6 +180,9 @@ export const V1 = {
     cita: 'Nos veremos el {fecha} a las {hora}.',
     mensaje: 'Le escribiremos pronto para acordar el día.',
     cuerpo: 'Lo que nos contó se queda con nosotros, con eso armaremos su demostración.',
+    // quién lo atendió, para que sepa a quién buscar
+    atendio: 'Lo atendió',
+    atendieron: 'Lo atendieron',
     lema: 'We solve what holds you back.',
     terminar: 'Terminar',
   },
@@ -206,7 +252,7 @@ export const V2 = {
     ],
     listo: { contado: 'Prepararemos la entrega y le diremos cómo pagar.', mensual: 'Activaremos su membresía y le diremos cómo pagar.', prueba: 'Le daremos acceso y lo acompañaremos esos días.', pensar: 'Le escribiremos en unos días.' },
   },
-  cierre: { nav: 'Gracias', gracias: 'Gracias', cuerpo: 'Seguiremos en contacto, puede escribirnos cuando quiera.', lema: 'We solve what holds you back.', terminar: 'Terminar' },
+  cierre: { nav: 'Gracias', gracias: 'Gracias', cuerpo: 'Seguiremos en contacto, puede escribirnos cuando quiera.', atendio: 'Lo atendió', atendieron: 'Lo atendieron', lema: 'We solve what holds you back.', terminar: 'Terminar' },
 }
 
 // Espacios: escenas que ya tienen su lugar en la presentación pero todavía no su contenido.

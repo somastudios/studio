@@ -114,9 +114,9 @@ async function abre(p) {
     let previa = ''
     let iguales = 0
     for (let i = 0; i < 48 && iguales < 2; i++) {
-      // de paso por «Lo que suele pasar»: se marcan dos, para que el resto de la visita tenga contenido
-      if ((await p.locator('.is-on .vs-item').count()) && !(await p.locator('.is-on .vs-item[aria-pressed="true"]').count())) {
-        for (const k of [0, 2]) await p.locator('.is-on .vs-item').nth(k).click().catch(() => {})
+      // de paso por las cartas: se dice que sí a dos, para que el resto de la visita tenga contenido
+      if ((await p.locator('.is-on .vk-sn [data-r="si"]').count()) && (await p.locator('.is-on .vk-puntos li[data-r="si"]').count()) < 2) {
+        await p.locator('.is-on .vk-sn [data-r="si"]').click().catch(() => {})
         await p.waitForTimeout(900)
       }
       const m = await p.evaluate(medir)

@@ -4,17 +4,17 @@ import { confirmar } from '../app/capas.js'
 import { ahora, duracion } from '../app/util.js'
 import { store } from '../data/store.js'
 import { crearEstado } from './estado.js'
-import { montarHilo } from './hilo.js'
 import { grabadora } from './grabadora.js'
-import { portada, acuerdo, suele } from './apertura.js'
-import { conEspacios } from './espacios.js'
+import { portada } from './portada.js'
+import { trato, cartas } from './expres.js'
 import { diagnostico } from './diagnostico.js'
-import { ronda, alcance, expediente, agenda, despedida } from './cierre.js'
-import { premisaDe } from '../scenes/01-premisa.js'
-import metodo from '../scenes/04-metodo.js'
+import { expediente, agenda, despedida } from './cierre.js'
+import { MINUTOS_VISITA } from '../config.js'
+import { V1 } from '../content/visita.js'
 
-// La primera visita, de principio a fin. Once escenas: abrir sin vender, dejar que el cliente
-// señale lo suyo, diagnosticar con él, mostrarle lo que entendimos y salir con una fecha.
+// La primera visita, de principio a fin, en diez minutos. Siete láminas: el trato (sin vender),
+// lo que le pasa (una cosa a la vez), cómo se resuelve lo que más le pesa (con la demo en su
+// mano), lo que entendimos, la fecha y las gracias. De precios no se habla: eso es la segunda.
 
 export function vistaVisita1({ id }) {
   const E = crearEstado(id)
@@ -33,13 +33,8 @@ export function vistaVisita1({ id }) {
     store.sincronizar()
   }
 
-  const scenes = conEspacios(
-    [portada(E), acuerdo(E), premisaDe(E.nicho.familia), suele(E), diagnostico(E), ronda(E), metodo, alcance(E), expediente(E), agenda(E), despedida(E, { alLlegar: () => finalizar('terminada') })],
-    [
-      [metodo.id, 'trabajo', 'ink'],
-      [metodo.id, 'casos', 'paper'],
-    ],
-  )
+  const scenes = [portada(E), trato(E), cartas(E), diagnostico(E), expediente(E), agenda(E), despedida(E, { alLlegar: () => finalizar('terminada') })]
+  const DESDE = scenes.findIndex((x) => x.id === 'cartas') // el reloj corre desde las preguntas
 
   async function salir() {
     if (!cerrada) {
@@ -55,25 +50,28 @@ export function vistaVisita1({ id }) {
     inicial: cerrada ? 0 : E.datos.escena || 0,
     titulo: `${E.negocio} · Soma`,
     alSalir: salir,
-    extraHud: `${E.visita.graba ? '<button type="button" class="hud-rec t-label" data-rec aria-label="Pausar o reanudar la grabación"><i></i><span>0:00</span></button>' : ''}<button type="button" class="hud-salir t-label" data-act="salir">Salir</button>`,
+    extraHud: `<span class="hud-reloj t-label" hidden aria-label="Tiempo de la visita"><b>0</b> / ${MINUTOS_VISITA} min</span>${E.visita.graba ? '<button type="button" class="hud-rec t-label" data-rec aria-label="Pausar o reanudar la grabación"><i></i><span>0:00</span></button>' : ''}<button type="button" class="hud-salir t-label" data-act="salir">Salir</button>`,
     alCambiar(i) {
       E.datos.escena = i
+      if (!cerrada && i >= DESDE && !E.datos.reloj) E.datos.reloj = Date.now()
       E.guardaDatos()
-      hiloEn(i)
+      pintaReloj()
     },
   })
-  // El hilo viaja con la visita: aparece después de «Lo que suele pasar» y se queda hasta que
-  // la madeja cae en la ficha de «Lo que entendimos».
-  const CON_HILO = ['diagnostico', 'ronda', 'metodo', 'alcance']
-  function hiloEn(i) {
-    if (!E.hilo) return
-    const id = scenes[i]?.id || ''
-    E.hilo.actualiza()
-    E.hilo.tema(scenes[i]?.theme)
-    E.hilo.muestra(CON_HILO.includes(id) || id.startsWith('espacio-'))
+
+  // El reloj de la esquina: los minutos que van de los que se pidieron. Cuando se cumplen solo
+  // cambia de color: quien presenta decide si pregunta «¿le sigo o lo dejamos aquí?».
+  const relojEl = document.querySelector('.hud-reloj')
+  function pintaReloj() {
+    if (!relojEl || cerrada || !E.datos.reloj) return
+    const min = Math.floor((Date.now() - E.datos.reloj) / 60000)
+    relojEl.hidden = false
+    relojEl.querySelector('b').textContent = String(min)
+    relojEl.classList.toggle('es-cumplido', min >= MINUTOS_VISITA)
+    relojEl.title = min >= MINUTOS_VISITA ? V1.trato.cumplido.replace('{minutos}', MINUTOS_VISITA) : ''
   }
-  E.hilo = montarHilo(E)
-  hiloEn(cerrada ? 0 : E.datos.escena || 0)
+  pintaReloj()
+  const relojCada = setInterval(pintaReloj, 10000)
 
   // Grabación: empieza con la presentación. El botón del HUD la pausa.
   let reloj = 0
@@ -95,7 +93,7 @@ export function vistaVisita1({ id }) {
 
   return () => {
     clearInterval(reloj)
-    E.hilo?.destruir()
+    clearInterval(relojCada)
     d.destruir()
   }
 }

@@ -99,26 +99,20 @@
   pointer-events: none;
 }
 
+/* El rótulo de la portada, como se escribe: sin versales ni letras separadas. */
 .s0p-k {
   display: flex;
   align-items: center;
   gap: 0.7em;
   color: var(--fg-2);
-  font-family: var(--font-mono);
-  font-stretch: 64%;
-  font-weight: 650;
-  font-size: max(15px, calc(var(--u) * 1.75));
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 500;
+  font-size: max(16px, calc(var(--u) * 1.9));
+  letter-spacing: -0.008em;
 }
 
-/* La barra azul antes del rótulo, como la de los títulos del CRM. */
+/* La barra azul junto al rótulo se quitó (16 dic): el rótulo va solo. */
 .s0p-barra {
-  flex: none;
-  width: 0.26em;
-  height: 1.05em;
-  border-radius: 999px;
-  background: var(--color-blue);
+  display: none;
 }
 
 .s0p-nombre {

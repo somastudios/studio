@@ -4,6 +4,7 @@ import { vocab } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { sesion } from '../app/sesion.js'
 import { hayDemo } from '../demos/index.js'
+import { V1 } from '../content/visita.js'
 
 // El estado de una visita en curso. Todo lo que el cliente dice o elige se guarda al momento:
 // si se cierra la pestaña a media visita, al volver a abrirla sigue donde iba.
@@ -67,12 +68,29 @@ export function crearEstado(visitaId) {
       if (h) store.borrar('hallazgos', h.id)
     },
 
+    /** La etiqueta de cada cuánto le pasa un problema, si ya lo dijo. */
+    etiquetaFrecuencia(pid) {
+      return V1.cartas.frecs.find((x) => x.id === E.datos.frecuencia?.[pid])?.e || null
+    },
+    /** Las etiquetas de un problema: lo que respondió en el diagnóstico y cada cuánto le pasa. */
+    etiquetas(pid, respuestas = E.hallazgo(pid)?.matices || {}) {
+      const p = E.problema(pid)
+      const dichas = (p?.matices || []).filter((m) => m.id in respuestas).map((m) => (respuestas[m.id] ? m.si : m.no))
+      return [E.etiquetaFrecuencia(pid), ...dichas].filter(Boolean)
+    },
+    ponFrecuencia(pid, cual) {
+      E.datos.frecuencia = { ...(E.datos.frecuencia || {}), [pid]: cual }
+      E.guardaDatos()
+      E.ponHallazgo(pid, { etiquetas: E.etiquetas(pid) })
+    },
+
     /** Marca o desmarca un problema. Devuelve si quedó marcado. */
     alterna(pid) {
       const i = E.datos.marcados.indexOf(pid)
       if (i >= 0) {
         E.datos.marcados.splice(i, 1)
         E.quitaHallazgo(pid)
+        if (E.datos.urgente === pid) E.datos.urgente = null
       } else {
         E.datos.marcados.push(pid)
         E.ponHallazgo(pid)

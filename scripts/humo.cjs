@@ -34,22 +34,28 @@ const { chromium } = require('playwright')
     }
   }
 
-  // 2. Cada giro: lo que suele pasar y el diagnóstico de su primer problema frecuente.
+  // 2. Cada giro: las cartas («¿le pasa?») y el diagnóstico de su primer problema frecuente.
   for (const n of nichos) {
     donde = `giro ${n}`
     const id = await p.evaluate(async (n) => {
       const { store } = await import('/src/data/store.js')
       const pr = store.guardar('prospectos', { negocio: 'Negocio de Prueba', nicho: n, etapa: 'nuevo' })
-      return store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: ['dali'], estado: 'en_curso', datos: { escena: 3 } }).id
+      return store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: ['dali'], estado: 'en_curso', datos: { escena: 2 } }).id
     }, n)
     await p.goto(`http://localhost:${puerto}/#/visita/${id}`)
     await p.waitForTimeout(1500)
-    const filas = await p.locator('.vs-item').count()
-    if (filas < 5) errores.push(`${donde}: "lo que suele pasar" muestra ${filas} problemas`)
-    await p.locator('.vs-item').first().click().catch(() => errores.push(`${donde}: no se pudo marcar un problema`))
-    await p.waitForTimeout(250)
-    await p.keyboard.press('ArrowRight')
-    await p.waitForTimeout(1900)
+    const cartas = await p.locator('.vk-puntos li').count()
+    if (cartas < 3) errores.push(`${donde}: las cartas son ${cartas}`)
+    const botones = await p.locator('.vk-sn [data-r]').count()
+    if (botones !== 3) errores.push(`${donde}: la carta tiene ${botones} respuestas`)
+    await p.locator('.vk-sn [data-r="si"]').click().catch(() => errores.push(`${donde}: no se pudo contestar una carta`))
+    await p.waitForTimeout(700)
+    // lo demás se pasa de largo hasta llegar al diagnóstico
+    for (let k = 0; k < 14 && !(await p.locator('.vd-panel').count()); k++) {
+      await p.keyboard.press('ArrowRight')
+      await p.waitForTimeout(650)
+    }
+    await p.waitForTimeout(1300)
     // una cosa a la vez: primero la pregunta (si el problema tiene) y luego una sola propuesta
     const paneles = await p.locator('.vd-panel').count()
     if (paneles !== 1) errores.push(`${donde}: el diagnóstico muestra ${paneles} paneles`)

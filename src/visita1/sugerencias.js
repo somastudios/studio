@@ -55,3 +55,21 @@ export function ordenar({ problemas, marcados = [], pasadas = [] }) {
 
 /** Las `n` preguntas de «Antes de cerrar» para la visita en curso. */
 export const sugerir = (E, n = 3) => ordenar({ problemas: E.nicho.problemas, marcados: E.datos.marcados, pasadas: historial(E.nicho.id, E.visita.id) }).slice(0, n)
+
+/**
+ * Las cartas de la visita («¿le pasa?»), de lo que más sale en ese giro a lo que menos. Con
+ * menos de MIN_APRENDER visitas, el orden del catálogo: primero lo marcado como frecuente.
+ * El orden no cambia a media visita: la visita en curso no cuenta.
+ */
+export function ordenCartas(E, tope = 7) {
+  const todos = E.nicho.problemas
+  const frecuentes = todos.filter((p) => p.frecuente)
+  const pasadas = historial(E.nicho.id, E.visita.id)
+  if (pasadas.length < MIN_APRENDER) return (frecuentes.length >= 3 ? frecuentes : todos).slice(0, tope)
+  const veces = (id) => pasadas.filter((s) => s.has(id)).length
+  return todos
+    .map((p, i) => ({ p, i, v: veces(p.id) }))
+    .sort((a, b) => b.v - a.v || !!b.p.frecuente - !!a.p.frecuente || a.i - b.i)
+    .slice(0, tope)
+    .map((x) => x.p)
+}

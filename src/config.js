@@ -16,3 +16,9 @@ export const REGION = 'es-MX'
  * llevar la presentación con un cliente, déjalo en `false`.
  */
 export const ESPACIOS_EN_OBRA = false
+
+/**
+ * Los minutos que se le piden al cliente en la primera visita. Salen en la lámina «Antes de
+ * empezar» y en el reloj de la esquina, que corre desde que empiezan las preguntas.
+ */
+export const MINUTOS_VISITA = 10

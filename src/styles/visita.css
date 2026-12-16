@@ -2941,3 +2941,672 @@ textarea.v-in {
     display: none;
   }
 }
+
+/* ═════════════════════════ La visita corta (16 dic) ═════════════════════════
+   Menos láminas y letra más grande: lo que se lee desde el otro lado de la mesa. */
+
+/* La cejilla nueva: como se escribe, sin versales ni letras separadas. */
+.t-ceja,
+.vd-k,
+.vg-k {
+  font-family: var(--font-sans);
+  font-stretch: 100%;
+  font-size: max(15px, calc(var(--u) * 1.25));
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--fg-2);
+}
+
+/* El texto de las láminas de la visita, un paso más grande. */
+.vd,
+.ve {
+  --fs-body: max(16px, calc(var(--u) * 1.55));
+}
+
+/* ───────── El trato ───────── */
+
+.vt {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: calc(var(--u) * 5);
+  align-items: center;
+}
+
+.vt-izq {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vt-h {
+  margin-top: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 10.2);
+}
+
+.vt-lista {
+  display: grid;
+  gap: calc(var(--u) * 0.9);
+  margin-top: calc(var(--u) * 3);
+  font-size: max(18px, calc(var(--u) * 1.9));
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+}
+
+.vt-lista li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.vt-lista li::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border: var(--stroke) solid currentColor;
+  border-radius: 50%;
+  translate: 0 -0.08em;
+}
+
+.vt-der {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--u) * 1.6);
+}
+
+.vt-reloj {
+  position: relative;
+  width: calc(var(--u) * 27);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.vt-reloj svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--fg);
+}
+
+.vt-aro {
+  stroke-width: 9;
+}
+
+.vt-min {
+  display: grid;
+  justify-items: center;
+  line-height: 1;
+}
+
+.vt-min b {
+  font-size: calc(var(--u) * 12.5);
+  line-height: 0.8;
+}
+
+.vt-min span {
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(16px, calc(var(--u) * 1.9));
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.vt-somos {
+  font-size: max(15px, calc(var(--u) * 1.4));
+  color: var(--fg-2);
+}
+
+/* ───────── Las cartas ───────── */
+
+/* El texto crece hacia arriba y los botones quedan siempre a la misma altura: quien contesta
+   varias cartas seguidas no tiene que buscarlos. */
+.vk {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: calc(var(--u) * 3.6);
+}
+
+.vk-zona {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: calc(var(--u) * 74);
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  touch-action: pan-y;
+}
+
+.vk-a0 {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * 1.1);
+  aspect-ratio: 1;
+}
+
+.vk-puntos {
+  display: flex;
+  gap: calc(var(--u) * 0.75);
+  margin-bottom: calc(var(--u) * 2.6);
+}
+
+.vk-puntos li {
+  width: calc(var(--u) * 0.9);
+  aspect-ratio: 1;
+  border: var(--stroke) solid var(--fg-3);
+  border-radius: 50%;
+}
+
+.vk-puntos li[data-r='si'] {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+}
+
+.vk-puntos li[data-r='aveces'] {
+  border-color: var(--color-blue);
+  background: linear-gradient(90deg, var(--color-blue) 50%, transparent 50%);
+}
+
+.vk-puntos li[data-r='no'] {
+  border-color: var(--fg-3);
+  background: var(--fg-4);
+}
+
+.vk-k {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.vk-a {
+  flex: none;
+  width: calc(var(--u) * 1.1);
+  aspect-ratio: 1;
+}
+
+.vk-t {
+  margin-top: calc(var(--u) * 1.2);
+  font-stretch: 88%;
+  font-size: calc(var(--u) * 5.4);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.vk-s {
+  margin-top: calc(var(--u) * 1.6);
+  max-width: 46ch;
+  font-size: max(18px, calc(var(--u) * 1.95));
+  line-height: 1.3;
+  letter-spacing: -0.008em;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+.vk-sn {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.2);
+  margin-top: calc(var(--u) * 3.2);
+}
+
+.vk-liga:disabled {
+  visibility: hidden;
+}
+
+.vk-liga,
+.vd-otro {
+  margin-top: calc(var(--u) * 1.6);
+  min-height: 44px;
+  font-size: max(14px, calc(var(--u) * 1.2));
+  color: var(--fg-3);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.vd-otro {
+  align-self: flex-start;
+  margin-top: calc(var(--u) * 1);
+}
+
+.vk-ops {
+  display: grid;
+  gap: calc(var(--u) * 0.9);
+  width: 100%;
+  margin-top: calc(var(--u) * 2.6);
+}
+
+.vk-op {
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 2);
+  border: 1px solid var(--p-borde);
+  border-radius: calc(var(--u) * 1.6);
+  background: linear-gradient(180deg, var(--p-alto), var(--p-bajo));
+  box-shadow:
+    inset 0 1px 0 var(--p-luz),
+    0 1px 1.5px rgb(var(--p-som) / 0.1),
+    0 8px 15px -6px rgb(var(--p-som) / var(--p-amb));
+  font-size: max(17px, calc(var(--u) * 2));
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: left;
+  transition:
+    transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.14s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.18s;
+}
+
+.vk-op:active {
+  transform: translateY(1.5px);
+}
+
+.vk-op[aria-pressed='true'] {
+  border-color: #4f8dff;
+  background: linear-gradient(180deg, #4f8dff, #216fff);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 3px 0 #1848b4,
+    0 10px 15px -6px rgb(33 111 255 / 0.55);
+}
+
+.vk-otra {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--u) * 1.2);
+  width: 100%;
+  max-width: calc(var(--u) * 54);
+  margin-top: calc(var(--u) * 2.6);
+}
+
+.vk-otra .v-in {
+  flex: 1;
+  font-size: max(17px, calc(var(--u) * 1.8));
+}
+
+.vk-otra .vd-v {
+  padding: calc(var(--u) * 0.9) calc(var(--u) * 1.6);
+  border-radius: calc(var(--u) * 1.2);
+  font-size: max(15px, calc(var(--u) * 1.5));
+  font-weight: 600;
+}
+
+.vk-propios {
+  display: grid;
+  gap: 0.4em;
+  margin-top: calc(var(--u) * 1.8);
+  font-size: max(16px, calc(var(--u) * 1.6));
+  font-weight: 600;
+}
+
+.vk-dicho {
+  margin-right: 0.7em;
+  font-weight: 500;
+  color: var(--color-blue);
+}
+
+.vk-tv {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--u) * 24);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.vk-tv svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ───────── Lo que entendimos ───────── */
+
+.ve-fecha {
+  font-size: max(13px, calc(var(--u) * 1.1));
+}
+
+.ve-k {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.ve-urg {
+  padding: calc(var(--u) * 2) 0;
+}
+
+.ve-urg .ve-a,
+.ve-vacio .ve-a {
+  position: static;
+  flex: none;
+  display: inline-block;
+  width: calc(var(--u) * 1.1);
+  translate: none;
+}
+
+.ve-urg .ve-t {
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(20px, calc(var(--u) * 2.9));
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.ve-urg .ve-r {
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(15px, calc(var(--u) * 1.8));
+}
+
+.ve-urg .ve-e {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-top: calc(var(--u) * 1.2);
+  color: var(--fg);
+}
+
+.ve-urg .ve-e span {
+  padding: 0.32em 0.8em;
+  border: var(--stroke) solid var(--fg-4);
+  border-radius: 99px;
+  font-size: max(13px, calc(var(--u) * 1.15));
+  font-weight: 500;
+}
+
+.ve-urg .ve-nota {
+  margin-top: calc(var(--u) * 1);
+  font-size: var(--fs-body);
+}
+
+.ve-otros {
+  margin-top: auto;
+  padding-top: calc(var(--u) * 1.6);
+  border-top: var(--stroke) solid var(--fg-4);
+}
+
+.ve-otros ul {
+  display: grid;
+  gap: 0.45em;
+  margin-top: calc(var(--u) * 0.8);
+  font-size: max(15px, calc(var(--u) * 1.5));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.ve-otros .ve-con {
+  margin-left: 0.7em;
+}
+
+.ve-vacio {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: calc(var(--u) * 2) 0;
+  font-size: var(--fs-body);
+  color: var(--fg-2);
+}
+
+.ve-falta .v-in {
+  font-size: var(--fs-body);
+}
+
+/* ───────── El siguiente paso ───────── */
+
+/* La mano se quita mientras se vuelve a dibujar: la cita se llena sola. */
+.vg-tv [data-n='lm'] {
+  display: none;
+}
+
+.vg .vg-tv {
+  width: calc(var(--u) * 20);
+  margin-bottom: calc(var(--u) * 1.2);
+}
+
+.vg .vg-estado {
+  margin-top: calc(var(--u) * 1.4);
+}
+
+.vg-sigue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 0.7em;
+  margin-top: calc(var(--u) * 1.2);
+  font-size: max(13px, calc(var(--u) * 1.08));
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.vg-sigue li + li::before {
+  content: '→';
+  margin-right: 0.7em;
+  color: var(--fg-3);
+}
+
+.vg-sigue li:first-child {
+  color: var(--fg);
+}
+
+/* ───────── Gracias ───────── */
+
+.s9-quien {
+  display: grid;
+  gap: 0.2em;
+  margin-top: calc(var(--u) * 1.8);
+}
+
+.s9-quien b {
+  font-size: max(18px, calc(var(--u) * 2));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* ───────── El reloj de la esquina ───────── */
+
+.hud-reloj {
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hud-reloj b {
+  font-weight: 700;
+}
+
+.hud-reloj.es-cumplido {
+  opacity: 1;
+  color: var(--color-blue);
+}
+
+/* ───────── En vertical ───────── */
+
+@media (max-aspect-ratio: 1/1) {
+  .vt {
+    grid-template-columns: 1fr;
+    align-content: center;
+    row-gap: calc(var(--u) * 3.4);
+  }
+
+  .vt-h {
+    margin-top: calc(var(--u) * 1);
+    font-size: calc(var(--u) * 9.4);
+  }
+
+  .vt-lista {
+    margin-top: calc(var(--u) * 2.6);
+    font-size: max(16px, calc(var(--u) * 1.85));
+  }
+
+  /* el aro y quiénes somos, en un renglón */
+  .vt-der {
+    grid-auto-flow: column;
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    column-gap: calc(var(--u) * 2.6);
+  }
+
+  .vt-reloj {
+    width: calc(var(--u) * 15);
+  }
+
+  .vt-aro {
+    stroke-width: 11;
+  }
+
+  .vt-min b {
+    font-size: calc(var(--u) * 6.6);
+  }
+
+  .vt-min span {
+    margin-top: calc(var(--u) * 0.4);
+    font-size: max(12px, calc(var(--u) * 1.3));
+  }
+
+  .vk {
+    padding-bottom: calc(var(--u) * 1.6);
+  }
+
+  .vk-puntos {
+    margin-bottom: calc(var(--u) * 2);
+  }
+
+  .vk-t {
+    font-size: calc(var(--u) * 5.2);
+  }
+
+  .vk-s {
+    margin-top: calc(var(--u) * 1.3);
+    font-size: max(16px, calc(var(--u) * 1.8));
+  }
+
+  .vk-sn {
+    flex-wrap: nowrap;
+    gap: calc(var(--u) * 0.9);
+    width: 100%;
+    margin-top: calc(var(--u) * 2.6);
+  }
+
+  .vk-sn .vd-v--g {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: center;
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 1.2);
+    font-size: max(15px, calc(var(--u) * 1.75));
+    white-space: nowrap;
+  }
+
+  .vk-sn kbd {
+    display: none;
+  }
+
+  /* las opciones largas (cada cuánto le pasa) van una debajo de otra */
+  .vk-sn--col {
+    flex-wrap: wrap;
+  }
+
+  .vk-sn--col .vd-v--g {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+
+  .vk-op {
+    font-size: max(15px, calc(var(--u) * 1.75));
+  }
+
+  .vk-tv {
+    display: none;
+  }
+
+  .vk-otra {
+    flex-wrap: wrap;
+  }
+}
+
+/* ───────── La propuesta: botones que se alcanzan ───────── */
+
+.vd-acc .vd-v {
+  padding: calc(var(--u) * 0.95) calc(var(--u) * 1.5);
+  border-radius: calc(var(--u) * 1.2);
+  font-size: max(15px, calc(var(--u) * 1.45));
+  font-weight: 600;
+}
+
+.vd-acc .vd-demo.vd-v--pri {
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 2);
+  font-size: max(17px, calc(var(--u) * 1.9));
+}
+
+.vd-nota {
+  margin-top: calc(var(--u) * 1.6);
+}
+
+/* ───────── La propuesta, con el sistema de verdad al lado ───────── */
+
+.vd-pt {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vd-panel.con-vista {
+  flex-direction: row;
+  gap: calc(var(--u) * 3);
+}
+
+.vd-vista {
+  flex: none;
+  width: calc(var(--u) * 21);
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vd-vista:active {
+  transform: scale(0.985);
+}
+
+.vd-vista-d {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vd-panel.es-lista .vd-pt > .vd-k,
+.vd-panel.es-ya .vd-pt > .vd-k {
+  color: var(--color-blue);
+}
+
+.vd-panel.con-vista .vd-sol {
+  font-size: calc(var(--u) * 4.6);
+  text-wrap: balance;
+}
+
+.vd-panel.con-vista .vd-acc {
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 1.2);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .vd-vista {
+    display: none;
+  }
+}

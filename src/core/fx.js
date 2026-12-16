@@ -51,7 +51,7 @@ export function swap(el, html) {
   el._sw?.kill()
   el._sw = gsap
     .timeline()
-    .to(el, { autoAlpha: 0, y: -8, duration: 0.14, ease: 'power2.in' })
+    .to(el, { autoAlpha: 0, y: -8, duration: 0.14, ease: 'power2.out' })
     .add(() => {
       el.innerHTML = html
     })

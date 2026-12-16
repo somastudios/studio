@@ -1,10 +1,9 @@
 import gsap from 'gsap'
 import { $, pad, fade } from '../core/fx.js'
-import { ringBtn } from '../icons/icons.js'
 import { flujo, animaFlujo } from '../core/flujo.js'
 import { V1 } from '../content/visita.js'
 import { AREA, txt } from '../content/base.js'
-import { abrirDemo } from '../demos/host.js'
+import { abrirDemo, montarDemo } from '../demos/host.js'
 import { hayDemo } from '../demos/index.js'
 import { esc, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
@@ -25,12 +24,17 @@ export const diagnostico = (E) =>
     title: V1.diag.nav,
     pinta(el, { dot, deck, dir, on, alEscribir }) {
       const T = V1.diag
-      const cola = E.marcados()
-      let i = dir < 0 ? Math.max(0, cola.length - 1) : 0
+      // Solo se diagnostica lo que más le pesa. Lo demás queda anotado para la demostración; si
+      // hay tiempo y ganas, «Ver otro de los que marcó» abre los que siguen.
+      const todos = E.marcados()
+      const urg = todos.find((x) => x.id === E.datos.urgente) || todos[0]
+      let cola = urg ? [urg] : []
+      let i = 0
       let momento = 'q' // 'q' pregunta · 'p' propuesta
       let qi = 0 // pregunta a la vista
       let foco = 0 // opción a la vista
       let animacion = null
+      let vista = null // el sistema de verdad, en chico, junto a la propuesta
 
       if (!cola.length) {
         el.innerHTML = `<div class="scene-inner vd vd--vacio"><div><h2 class="t-display vd-h">${esc(T.vacioT)}</h2><p class="t-body vd-senal">${esc(T.vacioD)}</p><i class="vd-a0" data-dot></i></div></div>`
@@ -80,7 +84,7 @@ export const diagnostico = (E) =>
         const r = respuestas()
         const dichas = preguntas().filter((m) => m.id in r)
         $(el, '.vd-izq').innerHTML = `
-          <p class="t-label vd-k">${pad(i + 1)} / ${pad(cola.length)}${x.area ? ` · ${esc(AREA[x.area]?.nombre || '')}` : ''}</p>
+          <p class="t-ceja vd-k">${cola.length > 1 ? `${pad(i + 1)} / ${pad(cola.length)}${x.area ? ` · ${esc(AREA[x.area]?.nombre || '')}` : ''}` : esc(T.urgeK)}</p>
           <h2 class="t-display vd-h">${esc(x.titulo)}</h2>
           ${x.senal ? `<p class="t-body vd-senal">${esc(x.senal)}</p>` : ''}
           ${
@@ -90,13 +94,16 @@ export const diagnostico = (E) =>
                   .join('')}</div>`
               : ''
           }
-          <input class="v-in vd-nota" name="nota" autocomplete="off" placeholder="${esc(T.notaPh)}" value="${esc(h().nota || '')}" aria-label="${esc(T.notaPh)}" />`
+          <input class="v-in vd-nota" name="nota" autocomplete="off" placeholder="${esc(T.notaPh)}" value="${esc(h().nota || '')}" aria-label="${esc(T.notaPh)}" />
+          ${todos.length > cola.length ? `<button type="button" class="vd-otro" data-otro>${esc(T.otro)}</button>` : ''}`
       }
 
       // ── Derecha: lo único que hay que contestar ahora ──
       function derecha({ animar = true } = {}) {
         const zona = $(el, '.vd-der')
         animacion?.kill()
+        vista?.destruir()
+        vista = null
         const Q = preguntas()
         if (momento === 'q' && Q[qi]) {
           const m = Q[qi]
@@ -139,14 +146,15 @@ export const diagnostico = (E) =>
         const ya = !lista && r.ya
         const conDemo = hayDemo(s.demo.modulo, s.demo.vista)
         zona.innerHTML = `
-          <div class="vd-panel ${lista ? 'es-lista' : ''} ${ya ? 'es-ya' : ''}">
+          <div class="vd-panel ${conDemo ? 'con-vista' : ''} ${lista ? 'es-lista' : ''} ${ya ? 'es-ya' : ''}">
+            <div class="vd-pt">
             <p class="t-label vd-k"><i class="vd-pa"></i>${esc(lista ? T.anotado : ya ? T.yaK : T.propuestaK)}${R.length > 1 && !lista ? ` · ${esc(plantilla(T.opcion, { k: foco + 1, n: R.length }))}` : ''}</p>
             <h3 class="t-display vd-sol">${esc(s.nombre)}</h3>
             ${ya ? `<p class="vd-ya">${tx(T.ya, { problema: r.ya })}</p>` : ''}
             <p class="vd-para">${esc(r.para)}</p>
             <div class="vd-flujo">${flujo(s.pasos.map((x) => ({ ico: x.ico, t: txt(x.t, E.v) })))}</div>
             <div class="vd-acc">
-              ${conDemo ? ringBtn(T.demo, { cls: 'vd-demo', attrs: 'data-demo' }) : ''}
+              ${conDemo ? `<button type="button" class="vd-v vd-demo ${lista ? '' : 'vd-v--pri'}" data-demo>${esc(T.demo)}<kbd>D</kbd></button>` : ''}
               <div class="vd-voto">
                 ${
                   lista
@@ -156,10 +164,15 @@ export const diagnostico = (E) =>
                 }
               </div>
             </div>
+            </div>
+            ${conDemo ? `<button type="button" class="vd-vista" data-demo aria-label="${esc(T.demo)}"><span class="vd-vista-d"></span></button>` : ''}
           </div>`
+        // la pantalla de verdad, con el nombre del negocio: se toca y se abre para probarla
+        if (conDemo) vista = montarDemo($(el, '.vd-vista-d'), { modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
         if (animar) {
           animacion = gsap.timeline()
-          animacion.fromTo([$(el, '.vd-panel > .vd-k'), $(el, '.vd-sol'), $(el, '.vd-ya'), $(el, '.vd-para')].filter(Boolean), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.06 }, 0)
+          animacion.fromTo([$(el, '.vd-pt > .vd-k'), $(el, '.vd-sol'), $(el, '.vd-ya'), $(el, '.vd-para')].filter(Boolean), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.06 }, 0)
+          if (conDemo) animacion.fromTo($(el, '.vd-vista'), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.12)
           animacion.add(animaFlujo($(el, '.vd-flujo')), 0.15)
           animacion.fromTo($(el, '.vd-acc'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.5)
         }
@@ -261,7 +274,7 @@ export const diagnostico = (E) =>
       on('[data-m]', (b) => {
         const x = p()
         const r = { ...respuestas(), [b.dataset.m]: b.dataset.v === '1' }
-        E.ponHallazgo(x.id, { matices: r, etiquetas: x.matices.filter((m) => m.id in r).map((m) => (r[m.id] ? m.si : m.no)) })
+        E.ponHallazgo(x.id, { matices: r, etiquetas: E.etiquetas(x.id, r) })
         E.hilo?.jalon()
         // entra la siguiente pregunta; si era la última, la propuesta
         const falta = preguntas().findIndex((m, k) => k > qi && !(m.id in r))
@@ -279,6 +292,10 @@ export const diagnostico = (E) =>
       })
       on('[data-salta]', () => avanza())
       on('[data-sigue]', () => !irProblema(i + 1) && deck.next())
+      on('[data-otro]', () => {
+        cola = [urg, ...todos.filter((x) => x !== urg)]
+        irProblema(1)
+      })
       on('[data-reabrir]', () => {
         // volver a ver las opciones: se les quita el «no»
         E.ponHallazgo(p().id, { rutas: (h().rutas || []).filter((r) => r.reaccion !== 'no') })
@@ -317,7 +334,11 @@ export const diagnostico = (E) =>
           if (k === 'o' || k === 'x') return votar('no'), true
           return false
         },
-        leave: () => animacion?.kill(),
+        leave() {
+          animacion?.kill()
+          vista?.destruir()
+          vista = null
+        },
       }
     },
   })

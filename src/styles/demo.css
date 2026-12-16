@@ -787,6 +787,11 @@ button.dk-fila:active {
   transform: none;
 }
 
+/* Sale más rápido de lo que entra, y termina antes de que kit.js la quite (260 ms). */
+.dk-velo:not(.entra) .dk-hoja {
+  transition-duration: 0.22s;
+}
+
 /* En pantallas anchas la hoja es un diálogo centrado */
 .dv--tableta .dk-velo,
 .dv--escritorio .dk-velo {
@@ -869,7 +874,7 @@ button.dk-fila:active {
   color: var(--dk-ok);
   font-size: 36px;
   font-weight: 700;
-  animation: dk-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: dk-pop 0.24s cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
 /* Línea de tiempo vertical */
@@ -963,8 +968,9 @@ button.dk-fila:active {
   animation: dk-sube 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Avisa tres veces y se queda quieto: en una pantalla que se ve todo el día, lo que no para cansa. */
 .dk-pulso {
-  animation: dk-pulso 1.6s ease-in-out infinite;
+  animation: dk-pulso 1.6s ease-in-out 3;
 }
 
 @keyframes dk-sube {
@@ -974,10 +980,11 @@ button.dk-fila:active {
   }
 }
 
+/* Llega desde casi su tamaño y sin rebote: se ve en cada envío. */
 @keyframes dk-pop {
   from {
     opacity: 0;
-    transform: scale(0.5);
+    transform: scale(0.92);
   }
 }
 
@@ -991,6 +998,17 @@ button.dk-fila:active {
   .dk *,
   .dk *::before {
     animation-duration: 0.01s !important;
+  }
+
+  /* la hoja ya no viaja: aparece y se va con un fundido */
+  .dk .dk-hoja {
+    transform: none !important;
+    opacity: 0;
+    transition: opacity 0.15s !important;
+  }
+
+  .dk .dk-velo.entra .dk-hoja {
+    opacity: 1;
   }
 }
 
