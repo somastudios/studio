@@ -41,6 +41,27 @@ Todo está explicado en [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md): el mapa 
 - La operación de cada negocio (sus mesas en el mapa, su equipo, su carta con minutos y sus reglas) es una sola forma de datos: `src/operacion/plantilla.js`. Se configura en el CRM (pestaña «Operación» del expediente, `src/crm/operacion.js`), se guarda en `prospectos.operacion` y la leen las demos (`ctx.op`). Las reglas de piso, sin pantalla, están en `src/operacion/logica.js`.
 - La base de datos y las funciones del servidor están copiadas en `supabase/`.
 
+## Skills
+
+Viven en `.claude/skills/` y Claude Code las carga solas al abrir el proyecto.
+
+Las de Soma: `ui-soma` (interfaz), `soma-animation` (trazo vivo en SVG) y `animacion-soma` (las películas y viñetas de este repo).
+
+Las de fuera se copiaron sin cambios el 16 dic 2026, cada una con su `LICENSE`. Son solo texto: no traen scripts, hooks ni servidores.
+
+| Skill | De dónde | Commit | Licencia | Cuándo se usa |
+|---|---|---|---|---|
+| `review-animations` | [emilkowalski/skills](https://github.com/emilkowalski/skills) | `8660ace` | MIT | Solo cuando se pide (`/review-animations`). Revisa el movimiento y devuelve antes, después y por qué. |
+| `choreograph` | emilkowalski/skills | `8660ace` | MIT | Cuando varias piezas se mueven por el mismo toque. |
+| `animation-performance` | emilkowalski/skills | `8660ace` | MIT | Cuando una animación se traba. |
+| `gsap-core` | [greensock/gsap-skills](https://github.com/greensock/gsap-skills) | `aed9cfd` | MIT | Al escribir GSAP. |
+| `gsap-timeline` | greensock/gsap-skills | `aed9cfd` | MIT | Al secuenciar con líneas de tiempo. |
+| `gsap-performance` | greensock/gsap-skills | `aed9cfd` | MIT | Al afinar GSAP. |
+
+- Para quitar una, se borra su carpeta. Para actualizarla, se vuelve a copiar la carpeta del repositorio de origen y se cambia el commit de esta tabla.
+- No se instaló ninguna skill de fuera que **construya** animaciones (`animate` de Emil Kowalski, `ui-animation` de mblode, `gsap-vanilla` de Animaxxing): su descripción se activa con «haz una animación», igual que `animacion-soma`. Esa decisión está en «Pendientes».
+- El porqué de cada una, la prueba y lo que no entró: [Skills de animación para Soma](https://claude.ai/artifact/1RsifGhbf4QhrDPTLx5eTQ).
+
 ## Comprobaciones
 
 ```
@@ -114,6 +135,18 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 - [x] Conector «Soma CRM» (`supabase/functions/mcp/`, `supabase/migrations/003_conector_claude.sql`, sección «Claude» en Ajustes): instalado en el proyecto «SOMA CRM» de la organización SOMA (6 dic) y probado contra el servidor real (rechaza llaves malas, lista sus nueve acciones, agrega sin duplicar, da el resumen). Ninguna acción borra. Falta lo que solo puede hacer el equipo: iniciar sesión, generar la dirección en Ajustes → Claude → «Conectar con Claude» y agregarla como conector personalizado en claude.ai/customize/connectors. Las seis funciones (`unirse`, `cobro`, `connect`, `stripe-config`, `stripe-webhook`, `mcp`) se despliegan sin verificación de JWT porque cada una comprueba por dentro a quien la llama. Prueba local: `node --experimental-strip-types --no-warnings scripts/conector.mjs`.
 - [x] Cinco animaciones más (29 nov), sin veredicto de Alex todavía: en el pie, cada solución aceptada es un aro y la misma pieza amarra varios renglones (`src/visita1/hilo.js`); en «¿Cuál le urge más?» los problemas cuelgan como hilos y el elegido se tensa (`urgeVivo`); en «Lo que entendimos» un lazo azul une los renglones que comparten pieza (`lazosVivos`); en la segunda visita regresa la cita ya sellada; y cada demo entra con un aro de trazo (`entrada` en `src/demos/host.js`).
 - [x] Hoja general: `node scripts/hoja.cjs <puerto> <carpeta> [1|2] [tamaños]` recorre una visita en siete tamaños y marca lo que se sale.
+- [x] Investigación de skills de animación (16 dic): doce repositorios revisados (siete leídos completos), las tres mejores probadas sobre el comandero y seis instaladas (ver «Skills»). La de mejor criterio es la de Emil Kowalski.
+- [ ] Decidir la skill que construye animaciones de interfaz. Opciones: `animate` + `improve-animations` de Emil con una línea de orden en `animacion-soma` (lo dibujado es nuestro, el movimiento de interfaz es de `animate`); `ui-animation` de mblode, que es una sola skill derivada de la de Emil; o dejar las seis como están.
+- [ ] Nueve hallazgos de la revisión de movimiento, sin arreglar (salieron al aplicar los estándares de `review-animations` a las demos y a `fx.js`):
+  - `src/styles/demo.css:872` y `:977`: la palomita de éxito entra desde la mitad de su tamaño y con rebote, en algo que se ve en cada envío.
+  - `src/demos/kit.js:38` con `src/styles/demo.css:782`: la hoja tarda 360 ms en salir y se quita del DOM a los 260.
+  - `src/styles/demo.css:642` y `:658`: las barras animan `width` y `height` durante 600 a 700 ms.
+  - `src/demos/mod/entregas.js:102`: `transition: all .8s`.
+  - `src/styles/demo.css:967`: el aviso «Cuenta» pulsa sin fin en una pantalla que se ve todo el día.
+  - `src/styles/demo.css:990`: con movimiento reducido solo se apagan las animaciones; la hoja se sigue deslizando.
+  - `src/core/fx.js:32`, `:35`, `:42` y `:47`: escalonado parejo de 50, 70, 50 y 80 ms.
+  - `src/core/fx.js:54`: `swap` saca el texto con `power2.in`.
+  - `src/styles/demo-soma.css:126` y `:211`: el hover se filtra con `(hover: hover)`, sin `(pointer: fine)`. Menor.
 - [x] Vista en celular y en vertical: la primera visita se revisa con `node scripts/recorrido.cjs <puerto> <carpeta> restaurante 390 800`. En vertical las láminas dejan libre el pie y lo que no cabe se desplaza. De la segunda visita solo se revisó «Cómo se paga».
 
 **Por probar con cuenta real** (no se pudo desde el entorno donde se construyó)
