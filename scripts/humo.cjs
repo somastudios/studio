@@ -1,9 +1,12 @@
 // Prueba de humo: abre todas las demos y arranca una visita en cada giro, buscando errores.
-//   node scripts/humo.cjs <puerto>
+//   node scripts/humo.cjs <puerto> [parte] [de]
 const { chromium } = require('playwright')
 
 ;(async () => {
-  const [puerto] = process.argv.slice(2)
+  // `parte` y `de` reparten el trabajo entre varios procesos (scripts/listo.mjs): la parte 0 de 4
+  // revisa una de cada cuatro demos y uno de cada cuatro giros.
+  const [puerto, parte = '0', de = '1'] = process.argv.slice(2)
+  const mia = (_, i) => i % +de === +parte
   const b = await chromium.launch()
   const p = await b.newPage({ viewport: { width: 1366, height: 768 }, deviceScaleFactor: 1 })
   const errores = []
@@ -24,7 +27,7 @@ const { chromium } = require('playwright')
   })
 
   // 1. Cada demo, con dos giros distintos.
-  for (const d of demos) {
+  for (const d of demos.filter(mia)) {
     for (const n of ['restaurante', 'general', 'barberia']) {
       donde = `demo ${d} (${n})`
       await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${n}&b=Negocio%20de%20Prueba`)
@@ -35,7 +38,7 @@ const { chromium } = require('playwright')
   }
 
   // 2. Cada giro: las cartas («¿le pasa?») y el diagnóstico de su primer problema frecuente.
-  for (const n of nichos) {
+  for (const n of nichos.filter(mia)) {
     donde = `giro ${n}`
     const id = await p.evaluate(async (n) => {
       const { store } = await import('/src/data/store.js')
