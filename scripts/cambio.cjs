@@ -197,6 +197,19 @@ async function fotografia(b, puerto, tomas, dir) {
     fs.rmSync(junto, { recursive: true, force: true })
   }
   await b.close()
+  // No se deja basura: de lo de ahora solo queda la hoja; de lo de antes, los tres commits más recientes.
+  for (const f of fs.readdirSync(dirAhora)) if (path.join(dirAhora, f) !== hoja) fs.rmSync(path.join(dirAhora, f), { recursive: true, force: true })
+  if (!fs.readdirSync(dirAhora).length) fs.rmSync(dirAhora, { recursive: true, force: true })
+  if (o.prueba) fs.rmSync(dirAntes, { recursive: true, force: true })
+  else {
+    const cache = path.dirname(dirAntes)
+    const viejas = fs
+      .readdirSync(cache)
+      .map((n) => ({ n, t: fs.statSync(path.join(cache, n)).mtimeMs }))
+      .sort((x, y) => y.t - x.t)
+      .slice(3)
+    for (const v of viejas) fs.rmSync(path.join(cache, v.n), { recursive: true, force: true })
+  }
   console.log(
     JSON.stringify({
       contra: o.prueba ? 'la misma app, dos veces' : `${o.contra} ${sha.slice(0, 7)}`,

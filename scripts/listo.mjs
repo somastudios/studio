@@ -15,7 +15,7 @@
 // núcleos tenga la máquina.
 import { spawn, execSync } from 'node:child_process'
 import { cpus, tmpdir } from 'node:os'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import net from 'node:net'
@@ -138,6 +138,8 @@ if (HUELLA) {
 const ancho = Math.max(...resultados.map((r) => r.nombre.length))
 for (const r of resultados.sort((a, b) => a.nombre.localeCompare(b.nombre))) console.log(`${falla(r) ? '✗' : '✓'} ${r.nombre.padEnd(ancho)}  ${r.seg.toFixed(1).padStart(6)} s`)
 for (const g of yaPasaron) console.log(`✓ ${g.padEnd(ancho)}  ya pasó con este mismo código`)
-console.log(`\n${malas.length ? `${malas.length} con fallas` : 'Todo pasó'} · grupos: ${pedidos.join(', ')} · ${((Date.now() - t0) / 1000).toFixed(0)} s en total · capturas en ${dir}`)
+// Si todo pasó, las capturas ya no hacen falta; si algo falló, se quedan para mirarlas.
+if (!malas.length) rmSync(dir, { recursive: true, force: true })
+console.log(`\n${malas.length ? `${malas.length} con fallas` : 'Todo pasó'} · grupos: ${pedidos.join(', ')} · ${((Date.now() - t0) / 1000).toFixed(0)} s en total${malas.length ? ` · capturas en ${dir}` : ''}`)
 for (const r of malas) console.log(`\n── ${r.nombre} ──\n${r.salida.trim().split('\n').slice(-12).join('\n')}`)
 process.exit(malas.length ? 1 : 0)

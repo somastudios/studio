@@ -75,7 +75,7 @@ Cinco herramientas hacen el trabajo de todos los días. La forma de usarlas est�
 | Herramienta | Qué hace | Tarda |
 |---|---|---|
 | `node scripts/ojo.cjs v1:trato crm` | Enseña cualquier pantalla en laptop y teléfono, sin recorrer la app. Varias de un jalón, o una animación cuadro por cuadro con `--t` | 2 s por pantalla |
-| `node scripts/cambio.cjs` | Dice qué pantallas se ven distinto que en el último commit y las enseña antes y después. `--prueba` revisa que las fotos se repitan | 20 a 50 s |
+| `node scripts/cambio.cjs` | Dice qué pantallas se ven distinto que en el último commit y las enseña antes y después. `--prueba` revisa que las fotos se repitan | 15 s la visita, 40 s todo |
 | `node scripts/listo.mjs` | Corre las comprobaciones que tocan, en paralelo: `rapido`, `todo` o un grupo (`visita`, `visita2`, `intro`, `demos`, `crm`). Lo que ya pasó con el mismo código no se repite | 55 s todo |
 | `node scripts/entrega.mjs mensaje.txt` | Revisa, compila, hace el commit y sube la rama y `main`. Con `--ensayo` solo dice qué haría | 1 comando |
 | `node scripts/mapa.mjs` | Escribe [`docs/MAPA.md`](docs/MAPA.md): rutas, archivos, estilos, guiones y skills | 0.1 s |

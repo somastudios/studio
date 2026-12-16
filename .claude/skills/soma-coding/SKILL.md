@@ -14,7 +14,7 @@ Compilar tarda 1.3 s: nunca fue el problema. El tiempo se iba en esperar resulta
 | Qué | Antes | Ahora | Cómo |
 |---|---|---|---|
 | Ver una pantalla en laptop y teléfono | 1 a 3 min recorriendo la app | 2 s | `ojo.cjs` siembra el estado y toma la foto |
-| Saber qué más cambió con un arreglo | mirar todas las capturas | 20 a 50 s | `cambio.cjs` compara contra el último commit y enseña solo lo distinto |
+| Saber qué más cambió con un arreglo | mirar todas las capturas | 15 s la visita, 40 s las 107 pantallas | `cambio.cjs` compara contra el último commit y enseña solo lo distinto |
 | Todas las comprobaciones | 12 min, una tras otra | 55 s | en paralelo y con el reloj adelantado |
 | Repetirlas sin haber tocado código | otra vez completo | 2 s | `listo.mjs` recuerda qué pasó con ese mismo código |
 | Subir una entrega | 6 a 8 pasos a mano | 1 comando | `entrega.mjs` |
@@ -49,9 +49,9 @@ node scripts/cambio.cjs todo --contra main
 node scripts/cambio.cjs --prueba          fotografía lo de ahora dos veces: dice qué pantallas no se repiten
 ```
 
-Devuelve cuántas quedaron iguales y una hoja de antes y después solo con las que cambiaron, con el cambio en un recuadro rojo. Sirve para dos cosas: confirmar que el cambio que se quería sí se ve, y cazar lo que se movió sin querer.
+Devuelve cuántas quedaron iguales y una hoja de antes y después solo con las que cambiaron, con el cambio en un recuadro rojo. Sirve para dos cosas: confirmar que el cambio que se quería sí se ve, y cazar lo que se movió sin querer. La primera vez contra un commit tarda el doble, porque fotografía también lo de antes; esas fotos se guardan.
 
-Para que dos fotos de la misma pantalla salgan idénticas, la página corre con el reloj detenido en una fecha fija, el navegador en modo de dibujo completo y el trazo vivo fijo en un segundo. Si `--prueba` marca una pantalla, algo ahí se mueve con su propio reloj: se arregla en `pagina` o `fotoFija` (`scripts/lib/soma.cjs`), no se ignora.
+Para que dos fotos de la misma pantalla salgan idénticas (medido: 107 de 107, varias vueltas seguidas), la página corre con el reloj detenido en una fecha fija, las animaciones de CSS pasan en el acto, el trazo vivo queda fijo en un segundo y el guion espera a que la red se calme antes de mover el reloj. Si `--prueba` marca una pantalla, algo ahí se mueve con su propio reloj: se arregla en `pagina`, `asentada` o `fotoFija` (`scripts/lib/soma.cjs`), no se ignora.
 
 ### Listo: ¿se puede subir?
 
@@ -119,6 +119,7 @@ El estilo lo decide `ui-soma`, el movimiento de interfaz `animate`, lo dibujado 
 
 ## 7. Lo que falta
 
-- `scripts/intro.cjs` sigue tardando 24 s: mide cuadros por segundo en tiempo de verdad y fotografía la película cuadro por cuadro.
-- Las fotos de «antes» de un commit anterior al aviso de ruta montada (`data-montadas`, 16 dic) pueden salir con diferencias falsas en lo dibujado.
+- `scripts/intro.cjs` sigue tardando 24 s (32 s cuando corre junto con lo demás): mide cuadros por segundo en tiempo de verdad y fotografía la película cuadro por cuadro. `scripts/configurador.cjs` (15 s) todavía espera en tiempo de verdad.
+- Comparar contra un commit anterior a `e4d9ce7` (16 dic) da diferencias falsas en lo dibujado: esa versión de la app no trae los avisos para fotos repetibles.
+- `cambio.cjs` no ve las animaciones: fotografía cada pantalla ya asentada. El movimiento se revisa con `ojo.cjs --t`.
 - Hay guiones sueltos de revisiones viejas en `scripts/` (el mapa los marca): se pueden borrar cuando Alex lo apruebe.

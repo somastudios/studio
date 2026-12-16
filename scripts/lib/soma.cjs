@@ -59,9 +59,10 @@ async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = t
   }, nombre)
   // cuántas peticiones siguen en el aire: sirve para saber si la página ya terminó de cargar
   p.enElAire = 0
-  p.on('request', () => p.enElAire++)
-  p.on('requestfinished', () => p.enElAire--)
-  p.on('requestfailed', () => p.enElAire--)
+  p.ultimaRed = 0
+  p.on('request', () => (p.enElAire++, (p.ultimaRed = Date.now())))
+  p.on('requestfinished', () => (p.enElAire--, (p.ultimaRed = Date.now())))
+  p.on('requestfailed', () => (p.enElAire--, (p.ultimaRed = Date.now())))
   p.conReloj = !!reloj
   if (reloj === 'quieto') {
     await p.addInitScript(() => {
@@ -132,12 +133,14 @@ async function quieta(p, { max = 4000 } = {}) {
  * vuelo, por ejemplo) antes de mover el reloj. Sin esto, lo que se monta tarde arranca en un
  * instante distinto cada vez. Cuesta unas centésimas de tiempo de verdad.
  */
-async function asentada(p, { max = 3000 } = {}) {
-  let limpias = 0
-  for (const t0 = Date.now(); limpias < 2 && Date.now() - t0 < max; ) {
-    await new Promise((r) => setTimeout(r, 12))
+async function asentada(p, { max = 4000, calma = 100 } = {}) {
+  // Un módulo que se carga al vuelo pide otros al llegar: entre una petición y la siguiente hay
+  // un hueco. Por eso no basta con que no haya peticiones en el aire: tiene que pasar un rato
+  // (`calma`, en milisegundos de verdad) sin que la red se mueva.
+  for (const t0 = Date.now(); Date.now() - t0 < max; ) {
     await p.evaluate(() => 0).catch(() => {}) // una vuelta completa por la página
-    limpias = p.enElAire > 0 ? 0 : limpias + 1
+    if (p.enElAire <= 0 && Date.now() - p.ultimaRed >= calma) return
+    await new Promise((r) => setTimeout(r, 15))
   }
 }
 
