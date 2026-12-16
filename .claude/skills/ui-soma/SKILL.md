@@ -194,6 +194,7 @@ Lo que no cambia aunque cambie la marca: los radios generosos, la luz de arriba,
 - Con cursor (`@media (hover: hover)`): las fichas suben 3 px y su canto crece; el aro gira 90° en 0.7 s; el botón principal se vuelve del color de acento.
 - Nada se mueve solo, salvo que cuente algo (un reloj, un avance, una escena). Si hay animaciones con personajes o trazos dibujados, eso es la skill `animacion-soma`.
 - `prefers-reduced-motion` apaga las transiciones.
+- En el repositorio de Soma están instaladas las skills de Emil Kowalski. El estilo lo decide esta skill; ellas deciden el tacto: `animate` para construir movimiento de interfaz, `emil-design-eng` para los detalles de pulido y `review-animations` para revisarlo.
 
 ## 8. Lo que hace que se use bien
 
@@ -218,6 +219,11 @@ Lo que no cambia aunque cambie la marca: los radios generosos, la luz de arriba,
 | Canto en todo | Si todo está levantado, nada lo está |
 | Radios de 4 a 8 px | Rompen el lenguaje |
 | `#fff` de fondo | Las piezas ya no pueden ser más claras que la mesa; Blanco es un blanco cálido |
+| Barras o subrayados azules pegados a un título | Se enciman con el texto de abajo cuando el título se parte en dos renglones. Alex las quitó del CRM (16 dic): el título va solo |
+| Cejillas en versales chicas y con letras separadas | No se leen del otro lado de la mesa. La cejilla va como se escribe, de 15 px para arriba (`.t-ceja` en la visita) |
+| Muchas opciones en la misma pantalla | Frente a un cliente con prisa, una cosa a la vez: una pregunta, una respuesta al toque y entra la siguiente |
+| Botones que cambian de lugar entre un paso y otro | Quien contesta varias cosas seguidas no debe buscarlos: el texto crece hacia arriba y los botones se quedan |
+| Preguntar por precios o formas de pago en la primera visita | Presiona al cliente. La primera visita es para entender; el dinero se ve en la segunda, con su sistema enfrente |
 
 ## 10. Cómo trabajar
 

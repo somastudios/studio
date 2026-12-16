@@ -14,6 +14,8 @@ Hay dos maneras de animar en este proyecto. Elige por lo que se quiere contar:
 
 El gusto es el mismo en los dos: tinta, papel y el azul de Soma; pocas cosas y bien puestas; el movimiento cuenta algo (no adorna); nada parpadea ni se reinicia solo.
 
+**Orden con las skills de fuera.** Lo dibujado es de aquí: películas, viñetas, personajes y trazo vivo (para el trazo, `soma-animation`). El movimiento de interfaz no: cómo entra una pantalla, cómo sube una hoja, cómo responde un botón o cómo cambia una lista se decide con `animate` (y `choreograph` cuando se mueven varias piezas a la vez). Si piden «una animación» sin más y es algo dibujado o con historia, es de aquí.
+
 ## 1. Películas de pixel art
 
 Lee primero `src/crm/peli-puertas.js`: es el ejemplo completo. Una película es una lista de planos, y cada plano una función que dibuja su cuadro.
