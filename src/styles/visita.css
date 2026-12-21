@@ -899,8 +899,9 @@ textarea.v-in {
 
 .ve {
   display: grid;
-  grid-template-columns: calc(var(--u) * 30) 1fr;
+  grid-template-columns: calc(var(--u) * 34) 1fr;
   column-gap: calc(var(--u) * 5);
+  align-items: center;
 }
 
 .ve-cab {
@@ -909,8 +910,9 @@ textarea.v-in {
   min-height: 0;
 }
 
+/* «ENTENDIMOS» es la palabra más larga: a este tamaño llena su columna sin tocar la ficha. */
 .ve-h {
-  font-size: calc(var(--u) * 5.4);
+  font-size: calc(var(--u) * 7.2);
 }
 
 .ve-sello {
@@ -937,7 +939,7 @@ textarea.v-in {
 }
 
 .ve-falta {
-  margin-top: auto;
+  margin-top: calc(var(--u) * 3);
   display: grid;
   gap: 0.4em;
   color: var(--fg-2);
@@ -1618,14 +1620,14 @@ textarea.v-in {
 
 /* Una escena que ya tiene su lugar pero todavía no su contenido: a la izquierda el título y
    lo que irá ahí; a la derecha, los huecos por llenar. */
-.ve {
+.ve--obra {
   display: grid;
   grid-template-columns: calc(var(--u) * 36) 1fr;
   column-gap: calc(var(--u) * 7);
   align-items: center;
 }
 
-.ve-obra {
+.ve--obra .ve-obra {
   width: fit-content;
   display: inline-flex;
   align-items: center;
@@ -1636,25 +1638,25 @@ textarea.v-in {
   color: var(--fg-2);
 }
 
-.ve-obra i {
+.ve--obra .ve-obra i {
   width: 0.62em;
   height: 0.62em;
   border-radius: 50%;
   background: var(--color-blue);
 }
 
-.ve-h {
+.ve--obra .ve-h {
   margin-top: calc(var(--u) * 2);
   font-size: calc(var(--u) * 8.6);
 }
 
-.ve-intro {
+.ve--obra .ve-intro {
   margin-top: calc(var(--u) * 2.2);
   max-width: 26em;
   color: var(--fg-2);
 }
 
-.ve-huecos {
+.ve--obra .ve-huecos {
   display: grid;
   gap: calc(var(--u) * 1.3);
   margin: 0;
@@ -1662,7 +1664,7 @@ textarea.v-in {
   list-style: none;
 }
 
-.ve-hueco {
+.ve--obra .ve-hueco {
   display: grid;
   grid-template-columns: auto 1fr;
   column-gap: calc(var(--u) * 2);
@@ -1673,29 +1675,29 @@ textarea.v-in {
   border-radius: calc(var(--u) * 1.6);
 }
 
-.ve-n {
+.ve--obra .ve-n {
   grid-row: span 2;
   color: var(--fg-3);
 }
 
-.ve-t {
+.ve--obra .ve-t {
   font-weight: 700;
   font-size: calc(var(--fs-body) * 1.25);
   line-height: 1.15;
 }
 
-.ve-d {
+.ve--obra .ve-d {
   color: var(--fg-2);
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .ve {
+  .ve--obra {
     grid-template-columns: 1fr;
     row-gap: calc(var(--u) * 4);
     align-content: center;
   }
 
-  .ve-h {
+  .ve--obra .ve-h {
     font-size: calc(var(--u) * 11);
   }
 }
@@ -3269,6 +3271,237 @@ textarea.v-in {
   width: 100%;
   height: auto;
   overflow: visible;
+}
+
+/* La lista de «¿Cuál le pesa más?» deja libre el lugar de la madeja. */
+@media (min-aspect-ratio: 1/1) {
+  .vk-zona[data-t='pesa'] {
+    max-width: calc(var(--u) * 62);
+  }
+}
+
+/* ───────── «Por dentro»: el local en corte, detrás de las cartas (local.js) ───────── */
+
+.vk-local {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vk-local > .lo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* La línea se mide en unidades del local: la cámara la engorda al acercarse, como un lente. La
+   gente va a 0.4 de su tamaño, por eso la suya es más gruesa. */
+.tv.cine.lo {
+  --pelo: #41434f;
+  --problema: #ff4b3a;
+}
+
+.tv.cine.lo .ln {
+  stroke-width: 1.35;
+}
+
+.tv.cine.lo .fino {
+  stroke-width: 1;
+}
+
+.tv.cine.lo .gordo {
+  stroke-width: 2.9;
+}
+
+.tv.cine.lo .ps .ln {
+  stroke-width: 3.3;
+}
+
+.tv.cine.lo .ps .fino {
+  stroke-width: 2.4;
+}
+
+.lo .lo-luz {
+  fill: color-mix(in srgb, var(--fg) 7.5%, var(--bg));
+}
+
+.lo .cuerda {
+  fill: none;
+  stroke: var(--problema);
+  stroke-width: calc(var(--cuerda, 2.2) * var(--floja, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lo .punteada {
+  stroke-dasharray: 0.07 0.055;
+}
+
+.lo .vidrio {
+  fill: var(--bloque);
+}
+
+/* Lo que es papel (comandas, la carta, la tira de la sumadora) va claro: se sigue con la vista. */
+.tv.cine.lo .papel {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 0.9;
+}
+
+.tv.cine.lo .tintero {
+  stroke: var(--bg);
+  stroke-width: 1;
+}
+
+.lo-nombre {
+  fill: var(--fg);
+  text-anchor: middle;
+  font-family: var(--font-sans);
+  font-stretch: 62%;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* El texto va del lado izquierdo (arriba, en vertical, va el dibujo): ahí el local se apaga. */
+.lo-velo {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  background:
+    linear-gradient(180deg, var(--bg) 5%, transparent 13%, transparent 87%, var(--bg) 95%),
+    linear-gradient(90deg, var(--bg) 43%, color-mix(in srgb, var(--bg) 55%, transparent) 48.5%, transparent 53%);
+  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.1, 1) 0.1s;
+  will-change: opacity;
+}
+
+[data-modo='frente'] > .lo-velo {
+  opacity: 0;
+}
+
+[data-modo='general'] > .lo-velo {
+  background: linear-gradient(90deg, var(--bg) 43%, transparent 51%);
+}
+
+/* La fachada: dos hojas con bisagra en la orilla, como la puerta de una casa de muñecas. */
+.lo-fachada {
+  position: absolute;
+  perspective: 1500px;
+}
+
+.lo-hoja {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  height: 100%;
+  background: var(--bg);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.lo-hoja + .lo-hoja {
+  left: 50%;
+  transform-origin: 100% 50%;
+}
+
+.lo-hoja svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+}
+
+.lo-ancla {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+}
+
+.vk--local .vk-zona {
+  max-width: calc(var(--u) * 43);
+}
+
+.vk--local .vk-zona[data-t='pesa'] {
+  max-width: calc(var(--u) * 48);
+}
+
+.vk--local .vk-t {
+  font-size: calc(var(--u) * 4.6);
+}
+
+.vk--local .vk-op {
+  padding: calc(var(--u) * 1.15) calc(var(--u) * 1.6);
+  font-size: max(15px, calc(var(--u) * 1.72));
+}
+
+/* Con cinco o más, las opciones se aprietan para que quepan sin desplazar. */
+.vk-zona .vk-ops--muchas {
+  gap: calc(var(--u) * 0.5);
+  margin-top: calc(var(--u) * 1.5);
+}
+
+.vk-zona .vk-ops--muchas .vk-op {
+  padding-top: calc(var(--u) * 0.6);
+  padding-bottom: calc(var(--u) * 0.6);
+}
+
+.vk--local .vk-zona[data-t='pesa'] .vk-s {
+  max-width: none;
+}
+
+.vk--local .vk-puntos {
+  margin-bottom: calc(var(--u) * 2);
+}
+
+.vk--local .vk-sn {
+  margin-top: calc(var(--u) * 2.6);
+}
+
+.vk--local .vk-liga {
+  margin-top: calc(var(--u) * 0.8);
+}
+
+.vk--local .vk-sn {
+  gap: calc(var(--u) * 0.8);
+}
+
+.vk--local .vd-v--g {
+  min-width: 0;
+  gap: calc(var(--u) * 0.9);
+  padding: calc(var(--u) * 1.3) calc(var(--u) * 1.3);
+  font-size: calc(var(--u) * 1.9);
+}
+
+/* En vertical el local va arriba y el texto abajo. */
+@media (max-aspect-ratio: 1/1) {
+  .lo-velo,
+  [data-modo='general'] > .lo-velo {
+    background: linear-gradient(180deg, var(--bg) 3%, transparent 9%, transparent calc(var(--suelo, 46%) - 44px), var(--bg) calc(var(--suelo, 46%) + 4px));
+  }
+
+  .vk--local .vk-zona {
+    max-width: 100%;
+  }
+
+  .vk--local .vk-t {
+    font-size: calc(var(--u) * 4.6);
+  }
+
+  .vk--local .vk-s {
+    max-width: 46ch;
+  }
+
+  .vk--local .vd-v--g {
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 1.2);
+    font-size: max(15px, calc(var(--u) * 1.75));
+  }
+}
+
+.vk--local .vk-s {
+  max-width: 36ch;
 }
 
 /* ───────── Lo que entendimos ───────── */

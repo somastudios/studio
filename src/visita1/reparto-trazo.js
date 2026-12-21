@@ -88,6 +88,7 @@ export function actua(q, k, { gira = 0, dy = 0, sy = 1, mira = [0, 0], abre = 1,
   ve(q(k + 'rub'), rubor)
   pon(q(k + 'gota'), { x: 177.5, y: 104 + 15 * Math.max(0, gota), o: gota < 0 ? 0 : salto(Math.min(1, gota)) ** 0.4 })
   for (const n of ['torso', 'tblq', 'tinte']) pon(q(k + n), { ox: 150, oy: 214, sx: 1, sy: 1 + resp })
+  if (q(k + 'ante')._v.duerme) return // sin este brazo: la escena le puso otros
   const w = muneca(brazo)
   w[0] += mano[0]
   w[1] += mano[1]

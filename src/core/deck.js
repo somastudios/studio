@@ -136,6 +136,8 @@ export function createDeck({ stage, band, dot, scenes, reduced, onChange }) {
     const bottom = dir > 0 ? outEl : inEl
     top.style.zIndex = 3
     bottom.style.zIndex = 1
+    // solo mientras corre el iris: en reposo, esa capa extra le quita cuadros a lo que se anima adentro
+    top.style.willChange = 'clip-path'
 
     // Entre escenas del mismo tono el borde contrasta; entre tonos distintos
     // toma el color que llega, y el color entra antes que el contenido.
@@ -157,6 +159,7 @@ export function createDeck({ stage, band, dot, scenes, reduced, onChange }) {
       onUpdate: render,
       onComplete() {
         deactivate(from)
+        top.style.willChange = ''
         inEl.style.clipPath = ''
         inEl.style.zIndex = ''
         band.style.display = 'none'

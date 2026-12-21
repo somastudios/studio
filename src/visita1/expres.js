@@ -7,6 +7,7 @@ import { esc } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { sueleVivo } from './trazos-escenas.js'
 import { ordenCartas } from './sugerencias.js'
+import { hayLocal, montaLocal } from './local.js'
 
 // La visita corta. Dos láminas que antes eran cinco:
 //   · el trato: cuánto dura y qué no va a pasar, de un vistazo
@@ -56,7 +57,7 @@ export const cartas = (E) =>
     id: 'cartas',
     theme: 'ink',
     title: V1.cartas.nav,
-    pinta(el, { dot, deck, dir, on }) {
+    pinta(el, { dot, deck, dir, on, reduced }) {
       const T = V1.cartas
       // lo que contestó en cada carta: { id: 'si' | 'aveces' | 'no' }
       const R = (E.datos.cartas ||= {})
@@ -78,6 +79,12 @@ export const cartas = (E) =>
       }
       let paso = dir < 0 ? pasos().length - 1 : primeraSinContestar()
       let cambio = null
+      // «Por dentro»: el local en corte detrás de las cartas (local.js). La primera vez, la
+      // fachada está cerrada y el punto toca la puerta; los giros sin local llevan el carrete.
+      const conLocal = hayLocal(E.nicho.id)
+      let abriendo = conLocal && !reduced && dir > 0 && paso === 0 && !E.localVisto
+      let local = null
+      let vivo = null
 
       /** Con un solo problema no hay nada que elegir: ese es el que pesa. */
       function fijaUrgente() {
@@ -125,7 +132,7 @@ export const cartas = (E) =>
             ${ceja(T.pesaK)}
             <h2 class="vk-t">${esc(T.pesaT)}</h2>
             <p class="vk-s">${esc(T.pesaD)}</p>
-            <div class="vk-ops" role="radiogroup" aria-label="${esc(T.pesaT)}">
+            <div class="vk-ops ${marcados().length > 4 ? 'vk-ops--muchas' : ''}" role="radiogroup" aria-label="${esc(T.pesaT)}">
               ${marcados()
                 .map((p) => `<button type="button" class="vk-op" role="radio" data-urge="${esc(p.id)}" aria-checked="${E.datos.urgente === p.id}" aria-pressed="${E.datos.urgente === p.id}">${esc(p.titulo)}</button>`)
                 .join('')}
@@ -136,7 +143,7 @@ export const cartas = (E) =>
         const u = urgente() || marcados()[0]
         const f = E.datos.frecuencia?.[u.id]
         return `
-          ${ceja(T.frecK)}
+          ${local?.sitio(u.id) ? `<p class="t-ceja vk-k"><span>${esc(T.frecK)}</span></p>` : ceja(T.frecK)}
           <h2 class="vk-t">${esc(T.frecT)}</h2>
           <p class="vk-s">«${esc(u.titulo)}»</p>
           <div class="vk-sn vk-sn--col" role="radiogroup" aria-label="${esc(T.frecT)}">
@@ -144,7 +151,42 @@ export const cartas = (E) =>
           </div>`
       }
 
-      const posar = () => !deck.busy && dot.to($(el, '.vk-a') || $(el, '.vk-a0'), { duration: 0.55, ease: 'expo.out' })
+      /** Dónde va el punto: en la cejilla o, al medir lo que más pesa, parado en el problema. */
+      const lugar = () => {
+        if (abriendo) return local.puerta()
+        const x = pasos()[paso]
+        return (local && x.t === 'frec' && local.sitio((urgente() || marcados()[0]).id)) || $(el, '.vk-a') || $(el, '.vk-a0')
+      }
+      const posar = () => !deck.busy && dot.to(lugar(), { duration: 0.55, ease: 'expo.out' })
+      /** La cámara va a lo que se está preguntando. */
+      const mira = (seco = false) => {
+        if (!local) return
+        local.piso($(el, '.vk-zona').getBoundingClientRect().top - el.getBoundingClientRect().top)
+        const x = pasos()[paso]
+        if (x.t === 'carta') local.ve(x.p.id, { seco })
+        else if (x.t === 'frec') local.elige((urgente() || marcados()[0]).id) || local.general({ seco })
+        else local.general({ seco })
+      }
+      /** Le avisa al dibujo cuántos problemas van. */
+      const cuenta = () => vivo?.pon(E.datos.marcados.length)
+
+      /** Lo que hay que conectar cada vez que se pinta la zona (también la primera). */
+      function enlaza() {
+        $(el, '.vk-otra')?.addEventListener('submit', (e) => {
+          e.preventDefault() // sin esto, el formulario recarga la página
+          const v = e.target.otra.value.trim()
+          if (!v) return
+          E.agregaPropio(v)
+          fijaUrgente()
+          E.guardaDatos()
+          cuenta()
+          dot.pulse(1.2)
+          pinta()
+        })
+        // al pasar por una opción se enciende su hilo en el local
+        const ops = local && $(el, '.vk-ops')
+        if (ops) for (const e of ['pointerover', 'focusin']) ops.addEventListener(e, (ev) => local.senala(ev.target.closest('[data-urge]')?.dataset.urge))
+      }
 
       /** Cambia lo que hay en la zona: lo viejo sale hacia donde se avanza y lo nuevo entra detrás. */
       function pinta(sentido = 0) {
@@ -152,18 +194,11 @@ export const cartas = (E) =>
         cambio?.kill()
         const entra = () => {
           zona.innerHTML = cuerpo()
+          zona.dataset.t = pasos()[paso].t
+          gsap.set(zona, { x: 0 }) // el punto se mide con la zona en su sitio, no a medio camino
+          mira()
           posar()
-          $(el, '.vk-otra')?.addEventListener('submit', (e) => {
-            e.preventDefault()
-            const v = e.target.otra.value.trim()
-            if (!v) return
-            E.agregaPropio(v)
-            fijaUrgente()
-            E.guardaDatos()
-            vivo.pon(E.datos.marcados.length)
-            dot.pulse(1.2)
-            pinta()
-          })
+          enlaza()
         }
         if (!sentido) return entra()
         cambio = gsap
@@ -194,9 +229,11 @@ export const cartas = (E) =>
         fijaUrgente()
         E.guardaDatos()
         $$(el, '.vk-sn [data-r]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
-        vivo.pon(E.datos.marcados.length)
+        cuenta()
+        local?.contesta(x.p.id, v)
         if (v !== 'no') dot.pulse(1.25)
-        luego()
+        // con el local se alcanza a ver el tirón del hilo antes de pasar a la que sigue
+        luego(local ? { si: 620, aveces: 480, no: 300 }[v] : 240)
       })
       on('[data-basta]', () => ir(lista.length))
       on('[data-sigue]', () => ir(paso + 1) || deck.next())
@@ -206,7 +243,8 @@ export const cartas = (E) =>
         E.guardaDatos()
         $$(el, '[data-urge]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
         dot.pulse(1.2)
-        luego(320)
+        local?.senala(b.dataset.urge)
+        luego(local ? 420 : 320)
       })
       on('[data-frec]', (b) => {
         E.ponFrecuencia(b.dataset.p, b.dataset.frec)
@@ -216,25 +254,59 @@ export const cartas = (E) =>
       })
 
       el.innerHTML = `
-        <div class="scene-inner vk">
+        ${conLocal ? '<div class="vk-local"></div>' : ''}
+        <div class="scene-inner vk ${conLocal ? 'vk--local' : ''}">
           <div class="vk-zona"></div>
-          <div class="vk-tv"><svg class="tv cine" viewBox="0 0 300 240" aria-hidden="true"></svg></div>
+          ${conLocal ? '' : '<div class="vk-tv"><svg class="tv cine" viewBox="0 0 300 240" aria-hidden="true"></svg></div>'}
           <i class="vk-a0"></i>
         </div>`
-      const vivo = sueleVivo($(el, '.vk-tv svg'), E.datos.marcados.length)
-      $(el, '.vk-tv svg')._vivo = vivo
-      $(el, '.vk-zona').innerHTML = cuerpo()
-
+      const zona = $(el, '.vk-zona')
+      if (conLocal) local = montaLocal($(el, '.vk-local'), { negocio: E.negocio, respuestas: R, reduced, cerrado: abriendo })
+      zona.innerHTML = cuerpo()
+      zona.dataset.t = pasos()[paso].t
+      enlaza()
       const tl = linea()
-      tl.fromTo($(el, '.vk-zona'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
-      tl.fromTo($(el, '.vk-tv'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.4)
+      if (conLocal) {
+        if (import.meta.env.DEV) window.__local = local // scripts/local.cjs
+        if (abriendo) {
+          const entra = local.abre(tl, { dot })
+          tl.call(
+            () => {
+              abriendo = false
+              E.localVisto = true
+              mira()
+              gsap.set(zona, { y: 0 }) // el punto se mide con el texto ya en su lugar
+              posar()
+            },
+            null,
+            entra - 0.12,
+          )
+          tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' }, entra + 0.22)
+        } else {
+          E.localVisto = true
+          mira(true)
+          tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
+          tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.15)
+        }
+      } else {
+        vivo = sueleVivo($(el, '.vk-tv svg'), E.datos.marcados.length)
+        $(el, '.vk-tv svg')._vivo = vivo
+        tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
+        tl.fromTo($(el, '.vk-tv'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.4)
+      }
       return {
         tl,
-        anchor: () => $(el, '.vk-a') || $(el, '.vk-a0'),
-        next: () => ir(paso + 1),
-        prev: () => ir(paso - 1),
+        anchor: lugar,
+        // mientras se abre la fachada, cualquier avance se brinca la entrada
+        next: () => (abriendo ? (tl.progress(1), true) : ir(paso + 1)),
+        prev: () => !abriendo && ir(paso - 1),
+        resize() {
+          if (local) local.piso($(el, '.vk-zona').getBoundingClientRect().top - el.getBoundingClientRect().top)
+          local?.encuadra()
+          dot.snap(lugar())
+        },
         key(e) {
-          if (e.target?.matches?.('input, textarea')) return false
+          if (abriendo || e.target?.matches?.('input, textarea')) return false
           const b = { s: 'si', a: 'aveces', n: 'no' }[e.key.toLowerCase()]
           const boton = b && pasos()[paso]?.t === 'carta' && $(el, `.vk-sn [data-r="${b}"]`)
           return boton ? (boton.click(), true) : false

@@ -231,7 +231,6 @@ svg {
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
-  will-change: clip-path;
 }
 
 .scene.is-on {

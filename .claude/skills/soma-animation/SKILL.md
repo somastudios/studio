@@ -131,6 +131,7 @@ Esto no es teoría, es lo que Alex dijo al ver cada animación. Antes de planear
 | La mano que escribe en la libreta y en «El siguiente paso» | «Me encanta la animación», pero «la mano está fea» (16 dic, dos veces) | El concepto sigue gustando: el dibujo cambia con lo que él contesta. La mano se quitó de la cita mientras se vuelve a dibujar; hay que rehacerla antes de regresarla |
 | La madeja que cae sobre la ficha de «Lo que entendimos» | «La animación está fea, el motion design está horrible» (16 dic) | Se quitó: la ficha entra sola y los renglones suben uno tras otro. Menos texto y nada que estorbe |
 | La intro de la portada, «Lo que lo detiene» (16 dic): un dueño atorado por hilos espera en bucle; el toque del cliente trae al punto, el nudo se abre en el aro del logo y el dueño se va libre | Sin veredicto todavía | Se hizo con las siete reglas y a pantalla completa: persona, su problema, el punto llega en el giro, un solo morph con sentido (el nudo es el aro), tres planos con corte y remate. Lo nuevo: no arranca sola, la dispara quien la mira |
+| «Por dentro» (21 dic): el negocio en corte, como casa de muñecas. El punto toca la puerta, la fachada se abre y cada pregunta es la cámara entrando a un cuarto donde a alguien le está pasando ese problema; al contestar «sí», un hilo rojo lo amarra | Sin veredicto todavía | Sale de lo que ya gustó: el problema de quien la mira, los zooms, algo que reacciona a lo que él contesta. Lo nuevo: un solo lugar con cámara en vez de un dibujo por lámina, y el nombre de su negocio en el letrero |
 
 De ahí salen siete reglas. Van en orden de importancia:
 
@@ -313,6 +314,21 @@ Lo que une varias láminas puede quedarse a la vista: la madeja de problemas se 
 - Vive donde no estorba y **cuenta algo que cambia**: cuántos problemas van y cuántos ya tienen solución.
 - Si el contenedor se pinta por diferencia con el fondo (`mix-blend-mode: difference`), los colores salen invertidos: la línea va en blanco y el color de acento se elige por tema para que al mezclarse dé el que quieres.
 - Se esconde en las láminas donde la pieza grande vuelve a ser protagonista.
+
+### Un lugar con cámara, en vez de un dibujo por pregunta
+
+Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un restaurante), no se hacen siete dibujos: se hace **un lugar** con sus cuartos y la cámara viaja. Está en `src/visita1/local.js` (cámara, luces, hilos, fachada) y `src/visita1/local-comida.js` (los cuartos y las escenas).
+
+- **Una escena es una función del tiempo** con su encuadre: `{ cuartos, foco: [x, y, ancho], dur, nudo, svg(k), paso(q, t, k) }`. Se revisa congelándola en cada segundo, sin correrla (`node scripts/local.cjs 5180 <carpeta> <escena>`).
+- **El chiste va al final y cuenta cuánto lleva pasando**: la telaraña en el dedo de quien levantó la mano, la vela que se acaba esperando la cuenta, el sol que sale antes de terminar de barrer.
+- **La cámara** mezcla el acercamiento en razón (`z0 * (z1 / z0) ** u`), se echa tantito atrás a medio viaje y, ya parada, empuja despacio. El cuarto de donde sale se queda prendido hasta la mitad del camino: si se apaga antes, hay un instante negro.
+- **La luz es información**: prendido donde pasa algo, apagado donde contestó que no.
+- **Lo que es papel va claro** (comandas, la carta, la tira de la sumadora). En un dibujo de línea sobre negro, es lo que se sigue con la vista.
+- **Abrir algo de verdad**: la fachada son dos `<div>` con `perspective` y `rotateY`, cada uno con su dibujo adentro. El motor dibuja y CSS da la tercera dimensión, sin librerías.
+- **De lejos no se ven los ojos.** Si todos voltean y el plano es abierto, la reacción necesita algo más grande: un «!» sobre cada cabeza y un brinquito.
+- **Un brazo es un tubo con codo**, no dos cápsulas con una bolita (parecen de robot): `tubo(puntos, ancho)` y el puño de `manoSvg` girado hacia donde apunta el antebrazo. Y quien está de pie necesita talle: el torso de `gente` es un busto, ancho de abajo.
+
+**Para que corra fluido** con 700 trazos: `Trazo.duerme(grupo, true)` esconde un grupo y deja de calcularlo; `lienzo.cada = 3` reparte el hervor en tres cuadros (lo que se mueve se dibuja siempre); `pon`, `ve`, `traza` y `forma` ya no tocan el DOM si el valor no cambió. Se mide con `node scripts/local.cjs 5180 <carpeta> fps`.
 
 ### Dos colores, cada uno con un solo sentido
 

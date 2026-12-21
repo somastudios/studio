@@ -25,7 +25,7 @@ import { CUERPO, muneca, bocaPts, actua, gente } from './reparto-trazo.js'
 const { P, D, T, G, monta, rectPts, corre, capsula, circulo, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, brinco, sacude, pon, traza, ve, forma, camara, punto, corona, manoSvg, indice } = Trazo
 
 // ── El cocinero: las mismas piezas que la persona de la galería, con gorro y filipina ──
-function cocinero(k) {
+export function cocinero(k) {
   const w = muneca(0)
   return (
     T(P.suave(corre(CUERPO, 6, 6), true), { cls: 'blq', n: k + 'tblq' }) +
@@ -241,7 +241,7 @@ const pelo = (pts, mas = '') => T(P.suave(pts, true), { cls: 'ln cabello', amp: 
 const fino = (formas) => T(formas, { cls: 'ln fino', amp: 0.3 })
 
 // tiendas: la tendera, de chongo y mandil
-const tendera = (k) =>
+export const tendera = (k) =>
   gente(k, {
     pelo: T(P.circ(150, 50, 13, 10), { cls: 'ln cabello', amp: 0.5 }) + pelo([[115, 100], [114, 80], [124, 65], [140, 58], [160, 58], [176, 65], [186, 80], [185, 100], [178, 84], [164, 74], [150, 72], [136, 74], [122, 84]]),
     pecho: T(P.poli([[134, 152], [166, 152], [172, 212], [128, 212]], true), { cls: 'ln fino tapa', amp: 0.3 }) + fino([P.linea(136, 152, 140, 146, 3), P.linea(164, 152, 160, 146, 3), P.linea(140, 182, 160, 182, 3)]),
@@ -266,7 +266,7 @@ const doctora = (k) =>
     ropa: 'tapa',
   })
 // estancia: el recepcionista, bien peinado, de chaleco y moño
-const recepcionista = (k) =>
+export const recepcionista = (k) =>
   gente(k, {
     pelo: pelo([[116, 98], [115, 78], [126, 62], [146, 56], [166, 58], [180, 68], [186, 84], [185, 98], [176, 80], [160, 70], [140, 72], [126, 82]]),
     pecho: T([P.poli([[150, 153], [137, 146], [137, 160]], true), P.poli([[150, 153], [163, 146], [163, 160]], true)], { cls: 'ln fino cabello', amp: 0.2 }) + fino([P.linea(138, 162, 150, 204, 4), P.linea(162, 162, 150, 204, 4)]),

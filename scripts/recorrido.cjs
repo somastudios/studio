@@ -50,9 +50,10 @@ const fs = require('fs')
   await sigue()
   await foto('trato', 2600)
   await sigue()
-  await foto('carta', 2200)
+  await foto('fachada', 1100)
+  await foto('carta', 3400)
   // una carta a la vez: sí, no, a veces, sí; las demás se saltan con «Con estas basta»
-  const carta = async (r, espera = 800) => { await toca(`.vk-sn [data-r="${r}"]`); await avanza(p, espera) }
+  const carta = async (r, espera = 1300) => { await toca(`.vk-sn [data-r="${r}"]`); await avanza(p, espera) }
   await carta('si')
   await foto('carta-2', 300)
   await carta('no'); await carta('aveces'); await carta('si')

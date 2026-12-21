@@ -263,19 +263,38 @@
   /** Lo que se sacude la cámara después de un golpe en `c`. */
   const sacude = (t, c, fuerza = 2.4, largo = 0.32) => fuerza * golpe(t, c, largo) * Math.sin((t - c) * 70)
 
+  // Escribir en el DOM cuesta aunque se escriba lo mismo: solo se toca lo que cambió.
+  const mueve = (el, t) => el._mv !== t && el.setAttribute('transform', (el._mv = t))
+  const ve = (el, o) => (o = F(o)) !== el._ve && (el.style.opacity = el._ve = o)
   function pon(el, { x = 0, y = 0, r = 0, sx = 1, sy = sx, ox = 0, oy = 0, o } = {}) {
-    el.setAttribute('transform', `translate(${F(x + ox)} ${F(y + oy)}) rotate(${F(r)}) scale(${F(sx)} ${F(sy)}) translate(${-ox} ${-oy})`)
-    if (o !== undefined) el.style.opacity = F(o)
+    mueve(el, `translate(${F(x + ox)} ${F(y + oy)}) rotate(${F(r)}) scale(${F(sx)} ${F(sy)}) translate(${-ox} ${-oy})`)
+    if (o !== undefined) ve(el, o)
   }
   /** Encuadra: (x, y) queda al centro del cuadro, con acercamiento z. (cx, cy) es el centro del lienzo: 160, 100 en uno de 320 × 200. */
-  const camara = (el, x, y, z = 1, cx = 160, cy = 100) => el.setAttribute('transform', `translate(${cx} ${cy}) scale(${F(z)}) translate(${F(-x)} ${F(-y)})`)
-  const traza = (el, p) => (el.style.strokeDashoffset = F(1.06 * (1 - p)))
-  const ve = (el, o) => (el.style.opacity = F(o))
+  const camara = (el, x, y, z = 1, cx = 160, cy = 100) => mueve(el, `translate(${cx} ${cy}) scale(${F(z)}) translate(${F(-x)} ${F(-y)})`)
+  const traza = (el, p) => (p = F(1.06 * (1 - p))) !== el._tz && (el.style.strokeDashoffset = el._tz = p)
   /** Cambia los puntos de un trazo (siempre el mismo número): se mueve, se deforma o se vuelve otra cosa. */
-  const forma = (el, pts) => (el._v.lista[0].nudos = nudosDe(pts, el._v.lista[0].closed))
+  const forma = (el, pts) => {
+    const v = el._v
+    const antes = v.pts
+    if (antes && antes.length === pts.length && pts.every((p, i) => p[0] === antes[i][0] && p[1] === antes[i][1])) return
+    v.pts = pts
+    v.lista[0].nudos = nudosDe(pts, v.lista[0].closed)
+    v.fresco = true
+  }
+  /** Esconde un grupo y deja de calcular sus trazos (o lo despierta). Para escenas con muchas piezas donde solo se ve una parte. */
+  const duerme = (g, si) => {
+    if (g._duerme === si) return
+    g._duerme = si
+    g.style.display = si ? 'none' : ''
+    for (const el of (g._hv ||= [...g.querySelectorAll('[data-hv]')])) if (el._v) el._v.duerme = si || !!el._v.nunca
+  }
   /** Qué tan fuerte hierve ese trazo (1 es lo normal). */
   const agita = (el, f) => (el._v.fuerza = f)
   const ojo = (el, x, y, rx, ry) => {
+    const igual = `${F(x)} ${F(y)} ${F(rx)} ${F(ry)}`
+    if (el._oj === igual) return
+    el._oj = igual
     el.setAttribute('cx', F(x))
     el.setAttribute('cy', F(y))
     el.setAttribute('rx', F(rx))
@@ -359,6 +378,7 @@
   const ojos = 'IntersectionObserver' in global ? new IntersectionObserver((vistos) => vistos.forEach((v) => DE.get(v.target) && (DE.get(v.target).visto = v.isIntersecting)), { rootMargin: '120px' }) : null
   let fijo = null
   let absoluto = false
+  let turno = 0
   let andando = false
 
   /**
@@ -377,7 +397,10 @@
       svg.innerHTML = corto.planos.map((p, i) => `<g data-plano="${i}">${p.svg()}</g>`).join('') + (corto.cierra || corto.abre ? '<circle class="telon" data-n="telon" r="0"/>' : '')
     } else svg.innerHTML = obra.svg()
     const cache = new Map()
-    const q = (n) => cache.get(n) || (cache.set(n, svg.querySelector(`[data-n="${n}"]`)), cache.get(n))
+    const q = (n) => {
+      if (!cache.has(n)) cache.set(n, svg.querySelector(`[data-n="${n}"]`))
+      return cache.get(n)
+    }
     const vivos = [...svg.querySelectorAll('[data-hv]')].map((el) => {
       const g = el.closest('[data-plano]')
       return (el._v = { el, lista: VIVOS.get(el.dataset.hv), fuerza: 1, plano: g ? +g.dataset.plano : -1 })
@@ -424,6 +447,7 @@
   function pinta(s, todo) {
     const hervor = modo === 'quieto' ? 0 : modo === 'treses' ? Math.floor(s * TRESES) * 7.31 : s
     const quieto = reducido && fijo === null
+    turno++
     for (let k = LIENZOS.length - 1; k >= 0; k--) {
       const l = LIENZOS[k]
       if (!l.svg.isConnected) {
@@ -434,7 +458,14 @@
       if (!l.visto && !todo) continue
       if (l.corto) proyecta(l, quieto ? l.corto.cartel || 0 : s)
       else l.bucle.paso(l.q, quieto ? l.bucle.cartel || 0 : s % l.bucle.dur)
-      for (const v of l.vivos) if (v.plano < 0 || v.plano === l.plano) v.el.setAttribute('d', dibuja(v.lista, hervor, v.fuerza))
+      l.vivos.forEach((v, i) => {
+        if (v.duerme || (v.plano >= 0 && v.plano !== l.plano)) return
+        // con `l.cada` en 2 o 3, el hervor se reparte: cada trazo se vuelve a dibujar cada tantos
+        // cuadros (lo que cambió de forma, siempre). Con muchas piezas chicas no se nota y cuesta menos.
+        if (!todo && l.cada > 1 && !v.fresco && (turno + i) % l.cada) return
+        v.fresco = false
+        v.el.setAttribute('d', dibuja(v.lista, hervor, v.fuerza))
+      })
     }
   }
   function cuadro(ms) {
@@ -450,7 +481,7 @@
     // tiempo
     tope, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, campana, brinco, sacude,
     // mover
-    pon, camara, traza, ve, forma, agita, ojo,
+    pon, camara, traza, ve, forma, agita, ojo, duerme,
     // piezas hechas
     punto, rayos, corona, manoSvg, indice, manoLapiz, lapiz,
     // utilería

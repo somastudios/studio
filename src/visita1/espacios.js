@@ -19,7 +19,7 @@ const espacio = (clave, tema = 'paper') =>
       const T = ESPACIOS[clave]
       const ultima = T.titulo.length - 1
       el.innerHTML = `
-        <div class="scene-inner ve">
+        <div class="scene-inner ve ve--obra">
           <header class="ve-cab">
             <p class="t-label ve-obra"><i></i>${esc(ESPACIOS.obra)}</p>
             <h2 class="t-display ve-h">${T.titulo.map((t, i) => `<span class="ln">${i === ultima ? wordsDot(t) : words(t)}</span>`).join('')}</h2>

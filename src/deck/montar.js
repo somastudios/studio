@@ -24,6 +24,9 @@ const esCampo = (t) => t instanceof Element && !!t.closest('input, textarea, sel
  */
 export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCambiar, alSalir, extraHud = '' }) {
   document.body.dataset.modo = 'deck'
+  // Lo que estaba abierto (el CRM, la presala) se desmonta: escondido seguía animándose detrás de
+  // la presentación. Al regresar, la vista se vuelve a pintar completa (app/vista.js, crm/marco.js).
+  document.getElementById('app')?.replaceChildren()
   const stage = document.getElementById('stage')
   const band = document.getElementById('band')
   const hudEl = document.getElementById('hud')

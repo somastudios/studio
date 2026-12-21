@@ -74,6 +74,14 @@ node scripts/entrega.mjs mensaje.txt --ensayo      revisa y dice qué subiría, 
 
 Escribe el mapa, corre `listo.mjs`, copia la app compilada, hace el commit con el mensaje del archivo y sube la rama y luego `main`. Se detiene en lo primero que falle y nunca fuerza una subida. Lo único que queda a mano es publicar el artefacto.
 
+### Video: enseñar una animación por mensaje
+
+```
+node scripts/video.cjs v1:trato salida.mp4 --dur 12 --pasos "0.5:ArrowRight, 9:s"
+```
+
+Graba cuadro por cuadro con el reloj detenido, así sale parejo aunque la máquina vaya lenta. Sirve para que Alex y Dalí la vean desde el teléfono y para reels. Tarda unas tres veces lo que dura el video.
+
 ### El mapa
 
 `docs/MAPA.md` lista las rutas, cada archivo con lo que es y lo que exporta, en qué hoja de estilos vive cada prefijo de clase, los guiones y las skills. Se lee al empezar una sesión o al buscar dónde va algo. Lo regenera `node scripts/mapa.mjs` (y cada entrega).
@@ -110,7 +118,9 @@ Un arreglo chico (un texto, un color, un margen) hace 3 y 6: menos de un minuto 
 - Lo que se afirma, se corrió. Si no se corrió, se dice.
 - Antes de editar un archivo que cambió, se vuelve a leer el pedazo.
 - Los reemplazos por guion llevan `assert` de que el texto estaba una sola vez: si el archivo no es el esperado, truena en vez de romper algo en silencio.
-- Animaciones: se revisan en cuadros detenidos (`ojo.cjs --t` o `scripts/intro.cjs`), no a ojo en tiempo real.
+- Animaciones: se revisan en cuadros detenidos (`ojo.cjs --t`, `scripts/intro.cjs` o `scripts/local.cjs`), no a ojo en tiempo real. Si la escena es una función del tiempo, se congela con `Trazo.fija(segundo)`: siete escenas salen en 17 s.
+- Fluidez: se mide con el procesador frenado 4 veces y se compara contra la intro en la misma corrida (da 60). Un número solo no dice nada, porque la máquina de prueba cambia de un día a otro.
+- Antes de optimizar, se saca el perfil. El 21 de diciembre el gasto no estaba en la animación nueva: el CRM seguía animándose escondido detrás de la presentación.
 - Una pantalla que `cambio.cjs` marca y no se esperaba es un hallazgo: se mira antes de subir.
 
 ## 6. Gusto
