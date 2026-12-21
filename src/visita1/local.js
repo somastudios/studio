@@ -50,11 +50,30 @@ function letrero(negocio) {
   )
 }
 
+/** El gato de la banqueta: no hace nada, pero voltea cuando tocan. */
+const gato = () =>
+  G(
+    'gato',
+    T(D([[14, -2], [22, -4], [26, -12], [21, -18], [24, -23]], false), { cls: 'ln', amp: 0.3, n: 'gaCola' }) +
+      T(P.suave([[-9, 0], [-10, -12], [-6, -21], [3, -22], [11, -14], [14, -3], [12, 0]], true), { cls: 'ln tapa', amp: 0.3 }) +
+      G('gaCab', T(P.suave([[-9, -4], [-10.5, -13], [-7.5, -9.5], [-1, -10.5], [4.5, -9.5], [7.5, -13], [6.5, -4], [3, 1], [-5, 1]], true), { cls: 'ln tapa', amp: 0.25 }) + '<ellipse class="lleno" data-n="gaOi" cx="-5" cy="-4.4" rx="1.2" ry="1.5"/><ellipse class="lleno" data-n="gaOd" cx="2" cy="-4.4" rx="1.2" ry="1.5"/>' + T([L(-12, -2, -7, -2.6, 2), L(9, -2, 4, -2.6, 2)], { cls: 'ln fino tenue', amp: 0.1 })),
+  )
+function mueveGato(q, t, susto) {
+  const c = 0.5 + 0.5 * Math.sin(t * 1.3)
+  pon(q('gato'), { x: 636, y: 388 })
+  forma(q('gaCola'), [[13, -2], [21, -3 - 2 * c], [26, -10 - 4 * c], [21 + 4 * c, -17 - 3 * c], [25 + 5 * Math.sin(t * 1.3 + 1), -23]])
+  pon(q('gaCab'), { x: -2 - 1.6 * susto, y: -19 - 3 * susto, r: -5 + 4 * Math.sin(t * 0.6) - 6 * susto })
+  const ojo = t % 3.7 < 0.14 ? 0.15 : 1 + 0.5 * susto
+  for (const n of ['gaOi', 'gaOd']) q(n).setAttribute('ry', (1.5 * ojo).toFixed(2))
+}
+
 const armazon = () =>
   // la banqueta y los postes de la calle
   T([L(-700, 389, -8, 389), L(608, 389, 1300, 389)], { cls: 'ln', amp: 0.4 }) +
   T([L(664, 389, 664, 262), P.suave([[664, 262], [664, 250], [652, 248]])], { cls: 'ln', amp: 0.3 }) +
   T(P.poli([[644, 248], [660, 248], [656, 258], [648, 258]], true), { cls: 'ln tapa', amp: 0.2 }) +
+  T(P.poli([[646, 259], [658, 259], [688, 388], [616, 388]], true), { cls: 'cono', amp: 0.2 }) +
+  gato() +
   // el entrepiso, los muros y el marco
   T(P.rect(-8, 186, 616, 8, 1), { cls: 'ln tapa', amp: 0.2 }) +
   G('muroA', T(P.rect(319, -8, 8, 194, 0.5), { cls: 'ln tapa', amp: 0.15 })) +
@@ -85,6 +104,7 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
   let elegida = null
   let dormido = cerrado // nadie se mueve hasta que se abre
   let volteo = -99 // cuándo voltearon todos
+  let tocan = -99 // el último toc
   let deja = null // lo que estaba prendido antes de viajar
   let antesDe = new Set()
   const desde = {}
@@ -208,6 +228,9 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       duerme(q('cu_' + c), lejosDeAqui)
       if (c !== 'cocina') duerme(q('fr_' + c), lejosDeAqui)
       if (!lejosDeAqui && (luz[c] > 0.02 || seco)) CUARTOS[c].paso?.(q, t)
+      // profundidad: lo del fondo se mueve menos que la gente cuando la cámara viaja
+      const [rx, , rw] = CUARTOS[c].caja
+      pon(q('cu_' + c), { x: Math.max(-14, Math.min(14, (cx - rx - rw / 2) * 0.06)) * (modo === 'carta' ? 1 : 0) })
     }
     for (const id of IDS) {
       const seApaga = id === activa && modo === 'carta' && resp[id]?.r === 'no' && t - resp[id].t < 1.2
@@ -232,6 +255,8 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
     ve(q('muroB'), seis ? 0 : 1)
     duerme(q('fr_cocina'), seis || (quieta && !prendidos.has('cocina') && !alcanzaAVer('cocina')))
     duerme(q('letrero'), quieta)
+    duerme(q('gato'), quieta)
+    if (!quieta) mueveGato(q, t, reduced ? 0 : Math.max(sala.susto, golpe(t, tocan, 0.5)))
     ve(q('focosA'), 0.35 + 0.65 * (Math.sin(t * 5) > 0 ? 1 : 0))
     ve(q('focosB'), 0.35 + 0.65 * (Math.sin(t * 5) > 0 ? 0 : 1))
 
@@ -400,7 +425,7 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
     abre(tl, { dot, toca = 0.62 }) {
       const [izq, der] = hojas
       const toc = (en) => {
-        tl.call(() => dot.pulse(1.34), null, en)
+        tl.call(() => (dot.pulse(1.34), (tocan = ya)), null, en)
         tl.fromTo(izq, { rotateY: 0 }, { rotateY: 1.6, duration: 0.05, ease: 'power2.out', yoyo: true, repeat: 1 }, en)
         tl.fromTo(der, { rotateY: 0 }, { rotateY: -1.6, duration: 0.05, ease: 'power2.out', yoyo: true, repeat: 1 }, en)
       }

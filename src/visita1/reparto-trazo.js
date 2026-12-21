@@ -5,7 +5,7 @@ import Trazo from '../core/trazo-vivo.js'
 // Alex; otros personajes (el cocinero de cortos-giro.js) usan los mismos nombres de piezas para
 // que `actua` los mueva igual. Coordenadas de un cuadro de 320 × 200, con la cabeza en (150, 100).
 
-const { P, D, T, G, corre, capsula, circulo, mezcla, grados, salto, pon, ve, forma, ojo, manoSvg, indice } = Trazo
+const { P, D, T, G, corre, capsula, circulo, mezcla, grados, salto, pon, ve, forma, ojo, manoSvg, dedos } = Trazo
 
 export const CODO = [219, 207]
 /** Dónde queda la muñeca: 0 es el puño en la barbilla y 1 el brazo en alto. */
@@ -71,7 +71,7 @@ export function persona(k) {
 }
 
 /** Pone a la persona en una pose. Lo que no se da queda en reposo. */
-export function actua(q, k, { gira = 0, dy = 0, sy = 1, mira = [0, 0], abre = 1, feliz = 0, cejas = [0, 0, 0, 0], boca = [0, 0, 0], brazo = 0, dedo = 0, mano = [0, 0, 0], pelo = 0, lentes = [0, 0], rubor = 0, gota = -1, resp = 0 } = {}) {
+export function actua(q, k, { gira = 0, dy = 0, sy = 1, mira = [0, 0], abre = 1, feliz = 0, cejas = [0, 0, 0, 0], boca = [0, 0, 0], brazo = 0, dedo = 0, palma = 0, va = 0, mano = [0, 0, 0], pelo = 0, lentes = [0, 0], rubor = 0, gota = -1, resp = 0 } = {}) {
   const [ai, ad] = Array.isArray(abre) ? abre : [abre, abre]
   pon(q(k + 'cab'), { r: gira, y: dy, ox: 150, oy: 136, sx: 2 - sy, sy })
   ojo(q(k + 'oi'), 139 + mira[0], 98 + mira[1], 3.1 + 0.3 * Math.max(0, ai - 1), 3.1 * ai)
@@ -95,7 +95,8 @@ export function actua(q, k, { gira = 0, dy = 0, sy = 1, mira = [0, 0], abre = 1,
   forma(q(k + 'ante'), capsula(CODO, w, 18))
   forma(q(k + 'manga'), capsula(CODO, w, 18))
   pon(q(k + 'm'), { x: w[0], y: w[1], r: mezcla(-39, 3, brazo) + mano[2] })
-  forma(q(k + 'mi'), indice(dedo))
+  // la mano: el dedo que señala, la palma abierta o el pulgar de «va»
+  dedos(q, k + 'm', { i: Math.max(dedo, palma), m: palma, a: palma, g: palma, va, abre: palma })
 }
 
 /**

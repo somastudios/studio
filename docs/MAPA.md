@@ -59,7 +59,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 `abarrotes.js` · `bar.js` · `barberia.js` · `cafeteria.js` · `carniceria.js` · `consultorio.js` · `dentista.js` · `escuela.js` · `eventos.js` · `farmacia.js` · `ferreteria.js` · `general.js` · `gimnasio.js` · `hotel.js` · `index.js` · `optica.js` · `papeleria.js` · `restaurante.js` · `ropa.js` · `salon.js` · `spa.js` · `taqueria.js` · `veterinaria.js`
 
-### src/core · 8 archivos, 1286 líneas
+### src/core · 8 archivos, 1343 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -70,7 +70,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `fx.js` | 67 |  | $, $$, pad, words, wordsDot, rise, fade, pop, draw, swap, put |
 | `hud.js` | 209 | HUD e índice | createHud |
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
-| `trazo.js` | 513 | Trazo vivo · el motor |  |
+| `trazo.js` | 570 | Trazo vivo · el motor |  |
 
 ### src/crm · 19 archivos, 5823 líneas
 
@@ -193,7 +193,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 19 archivos, 7487 líneas
+### src/visita1 · 19 archivos, 7524 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -209,10 +209,10 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 100 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
 | `intro.js` | 417 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, montaCorto, encuadra |
-| `local-comida.js` | 1014 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | sala, CUARTOS, ESCENAS, DIA, fachada |
-| `local.js` | 445 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `local-comida.js` | 1025 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | sala, CUARTOS, ESCENAS, DIA, fachada |
+| `local.js` | 470 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
 | `portada.js` | 512 | La portada de una visita | portada |
-| `reparto-trazo.js` | 146 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
+| `reparto-trazo.js` | 147 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
 | `trazos-escenas.js` | 2033 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
 | `trazos.js` | 491 | El dibujo grande de «Antes de empezar» | parpadea, DUENO, acuerdoVivo |
@@ -240,7 +240,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2121 | Composición de cada escena | `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s0-` `s6-` `s7-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 3847 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vg-` `vs-` `va-` `wp-` `es-` `wx-` `vt-` `v-` `vr-` `wd-` |
+| `visita.css` | 3852 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vg-` `vs-` `va-` `wp-` `es-` `wx-` `vt-` `v-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 

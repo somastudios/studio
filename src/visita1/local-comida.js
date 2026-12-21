@@ -14,7 +14,7 @@ import { cocinero, dueno, recepcionista, tendera } from './cortos-giro.js'
 // (por dónde llega) dicen cómo la agarra el hilo cuando el cliente contesta que sí; `ata`, de dónde se ve agarrada con todo el local a la vista. `encima`
 // va delante de los muebles del cuarto. `cartel` es el segundo que se enseña si no hay movimiento.
 
-const { P, D, T, G, corre, capsula, madeja, manoSvg, tope, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, pon, traza, ve, forma } = Trazo
+const { P, D, T, G, corre, capsula, madeja, manoSvg, dedos, tope, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, pon, traza, ve, forma } = Trazo
 
 // Lo que comparten todas las escenas y decide `local.js`: 1 cuando algo los sorprende (se abre
 // la fachada, los jala un hilo) y todos voltean con los ojos abiertos.
@@ -117,7 +117,7 @@ function tubo(pts, w) {
 }
 /** Un brazo libre, de hombro a muñeca, con el puño de la galería. El codo se dobla solo. */
 const brazo = (n) => T(D(Array.from({ length: 14 }, (_, i) => [i, i % 3])), { cls: 'ln tapa', amp: 0.2, n: n + 'a' }) + G(n + 'm', `<g class="ps" transform="scale(0.4)">${manoSvg(n + 'f')}</g>`)
-function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6) {
+function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = null) {
   let dx = mano[0] - hombro[0]
   let dy = mano[1] - hombro[1]
   let d = Math.hypot(dx, dy) || 0.01
@@ -136,9 +136,18 @@ function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6) {
     return [0, 1].map((j) => (1 - p) ** 2 * hombro[j] + 2 * p * (1 - p) * c[j] + p * p * m[j])
   })
   forma(q(n + 'a'), tubo(eje, w))
-  pon(q(n + 'm'), { x: m[0], y: m[1], r: (Math.atan2(m[1] - eje[5][1], m[0] - eje[5][0]) * 180) / Math.PI + 90 })
+  pon(q(n + 'm'), { x: m[0], y: m[1], r: (Math.atan2(m[1] - eje[5][1], m[0] - eje[5][0]) * 180) / Math.PI + 90 + (pose?.r || 0) })
+  dedos(q, n + 'f', pose || PUNO)
   return m
 }
+// Las poses de una mano (ver `dedos` en el motor)
+const PUNO = {}
+const PALMA = { i: 1, m: 1, a: 1, g: 1, abre: 0.7 }
+const VISERA = { i: 1, m: 1, a: 1, g: 0.3 }
+const SENALA = { i: 1 }
+const VA = { va: 1 }
+/** Entre el puño y una pose. */
+const aMedias = (pose, p) => Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v * p]))
 const verBrazo = (q, n, o) => (ve(q(n + 'a'), o), ve(q(n + 'm'), o))
 /** Dónde queda el hombro de alguien de pie en (x, y), de tamaño `s` y girado `r` grados. */
 function hombro(x, y, s, r, lado) {
@@ -231,7 +240,7 @@ export const CUARTOS = {
       raya([L(268, 217.5, 268, 220, 2), L(268, 240, 268, 242.5, 2), L(255.5, 230, 258, 230, 2), L(278, 230, 280.5, 230, 2)]) +
       G('hora', T(L(0, 0, 0, -6.5, 2), { cls: 'ln', amp: 0.05 })) +
       G('minuto', T(L(0, 0, 0, -10, 2), { cls: 'ln fino', amp: 0.05 })) +
-      G('lampara', raya([L(170, 194, 170, 220)]) + T(P.poli([[162, 220], [178, 220], [188, 235], [152, 235]], true), { cls: 'ln tapa', amp: 0.25 }) + T(P.arco(170, 235, 5, 0, 180, 6), { cls: 'ln fino', amp: 0.1 })),
+      G('lampara', T(P.poli([[153, 236], [187, 236], [232, 372], [108, 372]], true), { cls: 'cono', amp: 0.2 }) + raya([L(170, 194, 170, 220)]) + T(P.poli([[162, 220], [178, 220], [188, 235], [152, 235]], true), { cls: 'ln tapa', amp: 0.25 }) + T(P.arco(170, 235, 5, 0, 180, 6), { cls: 'ln fino', amp: 0.1 })),
     frente: () => '',
     paso(q, t) {
       // el reloj va rápido: aquí el tiempo se va volando
@@ -313,7 +322,7 @@ const servicioLento = {
     camina(q, k + 'w', t * 19, 1.25)
     act(q, k + 'w', { mira: [3.4, -0.6], cejas: [-1, -5, -1, 5], boca: [0, -0.1, 0.1] })
     const wy = 376 - PIE * 0.37 - 2.4 * trote
-    const m = dobla(q, k + 'wd', hombro(mx, wy, 0.37, 8 * hacia, hacia), [mx + 30 * hacia, wy - 38], -hacia, 16, 7)
+    const m = dobla(q, k + 'wd', hombro(mx, wy, 0.37, 8 * hacia, hacia), [mx + 30 * hacia, wy - 38], -hacia, 16, 7, { i: 0.62, m: 0.62, a: 0.62, g: 0.8, abre: 1.2 })
     dobla(q, k + 'wi', hombro(mx, wy, 0.37, 8 * hacia, -hacia), [mx - 22 * hacia, wy + 6 * Math.sin(t * 19)], -hacia, 16, 7)
     verBrazo(q, k + 'wd', va)
     verBrazo(q, k + 'wi', va)
@@ -338,6 +347,7 @@ const servicioLento = {
       boca: [0, 0.7 * (1 - desanimo) - 0.55 * desanimo, 0.4 * insiste * Math.abs(Math.sin(t * 6)) + 0.2 * laVe],
       brazo: tope(sube),
       dedo: tope(sube) * 0.95,
+      palma: insiste,
       mano: [7 * Math.sin(t * 18) * insiste, 0, 12 * Math.sin(t * 18) * insiste - 3 * cansa],
       pelo: -7 * viento,
       resp: 0.012 * Math.sin(t * 2.4),
@@ -364,6 +374,7 @@ const servicioLento = {
       boca: [0, -0.2 - 0.2 * desanimo, 0.35 * insiste + 0.28 * cae * (0.6 + 0.4 * Math.sin(t * 2.2))],
       brazo: tope(subeB),
       dedo: tope(subeB),
+      palma: insiste * (1 - tramo(t, 4.0, 4.1)),
       mano: [-7 * Math.sin(t * 16) * insiste, 0, -12 * Math.sin(t * 16) * insiste],
       resp: 0.012 * Math.sin(t * 2.2 + 1) + 0.02 * cae * Math.sin(t * 2.2),
     })
@@ -446,7 +457,7 @@ const cuentaTarda = {
     // la mano de visera cuando busca; si no, dice que sí con el puño en alto
     const wy = 182 - PIE * 0.37 - 2.4 * wCorre * Math.abs(Math.sin(t * 19))
     const wr = 7 * wCorre * wDir
-    dobla(q, k + 'wd', hombro(wx, wy, 0.37, wr, wDir), busca ? [wx + 12 * wDir, wy - 43] : [wx + 23 * wDir, wy - 26 - 5 * asiente], wDir, 16, 7)
+    dobla(q, k + 'wd', hombro(wx, wy, 0.37, wr, wDir), busca ? [wx + 15 * wDir, wy - 40] : [wx + 23 * wDir, wy - 26 - 5 * asiente], wDir, 16, 7, busca ? { ...VISERA, r: -46 * wDir } : wCorre ? PUNO : VA)
     dobla(q, k + 'wi', hombro(wx, wy, 0.37, wr, -wDir), [wx - 21 * wDir, wy + 4 + 7 * wCorre * Math.sin(t * 19)], -wDir, 16, 7)
     for (const n of ['wi', 'wd']) verBrazo(q, k + n, wx > -70 ? 1 : 0)
     pon(s('d'), { x: wx + 4 * wDir, y: 74 - 3 * Math.abs(Math.sin(t * 8)), sx: busca ? 1 : 0, o: busca })
@@ -658,7 +669,7 @@ const comandasPerdidas = {
     const mete = suave(tramo(t, 3.1, 3.45)) * (1 - suave(tramo(t, 6.2, 6.5)))
     const arriba = [mezcla(428, 452, saca), mezcla(306, 290, saca)]
     mano = [mezcla(mano[0], arriba[0], mete), mezcla(mano[1], arriba[1], mete)]
-    const m = dobla(q, k + 'b', base, mano, -1, 23)
+    const m = dobla(q, k + 'b', base, mano, -1, 23, 7.6, aMedias(PALMA, Math.max(manotazo, mete * (1 - tramo(t, 3.35, 3.5)), tramo(t, 6.0, 6.15) * mete)))
     verBrazo(q, k + 'b', tramo(Math.max(manotazo, mete), 0.02, 0.2)) // si no lo usa, lo tiene detrás de la barra
     // la comanda mojada, colgando de su mano
     const colgada = t > 3.5 && t < 6.3 ? 1 : 0
@@ -818,7 +829,7 @@ const ofrecenAgotado = {
     // la carta en la mano: la enseña, y al final se tapa la cara
     const carta = [mezcla(mezcla(268, 252, presume), 283, esconde), mezcla(mezcla(338, 312, presume), 297, esconde)]
     const mano = manda > 0.02 ? [mezcla(carta[0], 313, manda), mezcla(carta[1], 304, manda)] : carta
-    dobla(q, k + 'wd', hombro(283 + 2 * manda, wy, 0.42, 0, manda > 0.3 ? 1 : -1), mano, manda > 0.3 ? 1 : -1, 19)
+    dobla(q, k + 'wd', hombro(283 + 2 * manda, wy, 0.42, 0, manda > 0.3 ? 1 : -1), mano, manda > 0.3 ? 1 : -1, 19, 7.6, manda > 0.3 ? SENALA : PUNO)
     pon(s('mn'), { x: carta[0] - 3, y: carta[1] - 14, r: -7 * presume + 3 * Math.sin(t * 6) * presume, sx: 1 + 0.35 * esconde, sy: 1 + 0.35 * esconde })
     // la comanda cruza la ventanita
     const cruza = suave(tramo(t, 2.85, 3.35))
@@ -950,7 +961,7 @@ const cajaNoCuadra = {
     })
     // el dedo que cuenta
     const cuentaYa = suave(tramo(t, 0.1, 0.35)) * (1 - suave(tramo(t, 1.9, 2.1))) + suave(tramo(t, 2.5, 2.75)) * (1 - suave(tramo(t, 3.65, 3.85)))
-    dobla(q, k + 'd', [444, 141], [mezcla(446, 441, cuentaYa), mezcla(152, y0 - va * 4.9 + 5 - 1.5 * Math.abs(Math.sin(va * 3.14)), cuentaYa)], 1, 14)
+    dobla(q, k + 'd', [444, 141], [mezcla(446, 441, cuentaYa), mezcla(152, y0 - va * 4.9 + 5 - 1.5 * Math.abs(Math.sin(va * 3.14)), cuentaYa)], 1, 14, 7.6, { ...SENALA, r: -74 })
     verBrazo(q, k + 'd', tramo(cuentaYa, 0.05, 0.3))
     pon(s('pu'), { x: 463, y: 134, sx: 1.2, sy: 0.7, o: golpe(t, golpeMesa, 0.3) })
     // ahí va la que faltaba

@@ -1015,79 +1015,123 @@ paso(q, t) {
     const corona = (n, k, r0, r1) => rayos(n, Array.from({ length: k }, (_, i) => [Math.cos((i / k) * TAU + 0.3) * r0, Math.sin((i / k) * TAU + 0.3) * r0, Math.cos((i / k) * TAU + 0.3) * r1, Math.sin((i / k) * TAU + 0.3) * r1]))
 
     // ═══════════════ La mano ═══════════════
-    // Un puño visto de frente, con la muñeca en (0, 0) y los nudillos hacia arriba: la palma,
-    // las tres rayas que separan los dedos, la línea donde se doblan, el pulgar cruzado por
-    // delante y el índice, que puede estirarse.
-    const PALMA = [[-10.5, 3.5], [-12.2, -8], [-10.8, -19], [-5.2, -24.2], [1.2, -24.9], [7.5, -23.7], [11.5, -18.4], [12.4, -8], [10.4, 3.5], [0, 5.5]]
-    const indice = (e) => capsula([-7.8, -18], [-7.8, -19 - 27 * e], 7.6, 4)
+    // Una mano de caricatura: palma redonda, tres dedos gordos y el pulgar. La muñeca está en
+    // (0, 0) y los dedos van hacia arriba. Un dedo es una U abierta por la base: así sale de la
+    // palma sin raya en medio. Doblado, la U se cierra y queda la bolita del nudillo.
+    /** Un dedo que sigue el eje `pts` (2 o más puntos), con el ancho de cada uno. */
+    function dedo(pts, anchos, cierra) {
+      const n = pts.length
+      const lado = pts.map((_, i) => {
+        const [a, b] = [pts[Math.max(0, i - 1)], pts[Math.min(n - 1, i + 1)]]
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
+        const r = (Array.isArray(anchos) ? anchos[i] : anchos) / 2
+        return [(-(b[1] - a[1]) / l) * r, ((b[0] - a[0]) / l) * r]
+      })
+      const vuelta = (i, sentido) => {
+        // media vuelta alrededor de una punta, sin repetir las orillas
+        const [x, y] = lado[i]
+        return [36, 72, 108, 144].map((g) => {
+          const a = grados(g) * sentido
+          return [pts[i][0] + x * Math.cos(a) - y * Math.sin(a), pts[i][1] + x * Math.sin(a) + y * Math.cos(a)]
+        })
+      }
+      const izq = pts.map((p, i) => [p[0] + lado[i][0], p[1] + lado[i][1]])
+      const der = pts.map((p, i) => [p[0] - lado[i][0], p[1] - lado[i][1]]).reverse()
+      const out = [...izq, ...vuelta(n - 1, -1), ...der]
+      if (cierra) {
+        const base = vuelta(0, 1).reverse()
+        out.push(...base, izq[0])
+      }
+      return out
+    }
+    /** Puntos de una curva que pasa cerca de los que se dan: para dedos y brazos que se doblan. */
+    const curvo = (a, c, b, n = 7) => Array.from({ length: n }, (_, i) => bezier(i / (n - 1), a[0], a[1], (a[0] + 2 * c[0]) / 3, (a[1] + 2 * c[1]) / 3, (b[0] + 2 * c[0]) / 3, (b[1] + 2 * c[1]) / 3, b[0], b[1]))
+
+    const PALMA = [[-7.4, 3], [-11.6, -4], [-13, -12.5], [-11.4, -20], [-6, -23.4], [0, -24.2], [6, -23.4], [11.4, -20], [13, -12.5], [11.2, -4], [7.4, 3], [0, 4.4]]
+    const NUDILLOS = [-8, 0, 8] // índice, medio y anular
+    const LARGOS = [21, 23.5, 19.5]
+    /** Un dedo de la mano: `e` 0 doblado, 1 estirado; `abre` los separa. */
+    function dedoDe(cual, e, abre = 0) {
+      const x = NUDILLOS[cual]
+      if (e < 0.3) return dedo([[x, mezcla(-19.6, -20.6, e / 0.3)], [x * 0.97, -15], [x * 0.94, mezcla(-10.6, -16, e / 0.3)]], [8.7, 8.7, 8.2], true)
+      const g = grados((cual - 1) * 13 * abre - (cual === 0 ? 2 : 0))
+      const l = LARGOS[cual] * tramo(e, 0.3, 1)
+      const p = (d) => [x * 0.96 + Math.sin(g) * d, -16.5 - Math.cos(g) * d]
+      return dedo([p(0), p(4 + l * 0.5), p(4 + l)], [8.8, 8.5, 7.7], false)
+    }
+    /** El pulgar: `g` 0 cruzado sobre los dedos, 1 hacia afuera; con `arriba`, de «va». */
+    function pulgarDe(g, arriba = 0) {
+      const cruza = [[-9.6, -4.4], [-5, -8.6], [3.2, -8.8]]
+      const afuera = [[-8.2, -6], [-15, -11], [-19.6, -18.4]]
+      const va = [[-8.4, -12], [-9.6, -22], [-8.4, -32]]
+      const eje = cruza.map((p, i) => [0, 1].map((j) => mezcla(mezcla(p[j], afuera[i][j], g), va[i][j], arriba)))
+      return dedo(curvo(eje[0], eje[1], eje[2], 5), [9, 8.8, 8.4, 8, 7.4], false)
+    }
+    /** El dedo índice de `manoSvg`, para moverlo con `forma`. */
+    const indice = (e) => dedoDe(0, e)
     function manoSvg(k) {
       return G(
         k,
-        T(D(indice(0)), { cls: 'ln tapa', amp: 0.25, n: k + 'i' }) +
-          T(P.suave(PALMA, true), { cls: 'ln tapa', amp: 0.35 }) +
-          T([P.linea(-4.8, -23.6, -5.2, -14.2, 3), P.linea(1.2, -24.4, 1, -14.5, 3), P.linea(7, -23.2, 7.2, -14.7, 3)], { cls: 'ln fino', amp: 0.15 }) +
-          T(P.suave([[-10.8, -14.6], [-7.9, -13.3], [-5.1, -14.2], [-2, -13.3], [1, -14.5], [4.2, -13.5], [7.2, -14.7], [9.7, -13.7], [11.8, -15.2]]), { cls: 'ln fino', amp: 0.15 }) +
-          T(D(capsula([-11.3, -1.2], [1.6, -8.4], 7.4, 4)), { cls: 'ln tapa', amp: 0.25 }),
+        T(P.suave(PALMA, true), { cls: 'ln tapa', amp: 0.35, n: k + 'p' }) +
+          T(D(dedoDe(2, 0), false), { cls: 'ln tapa', amp: 0.22, n: k + 'a' }) +
+          T(D(dedoDe(1, 0), false), { cls: 'ln tapa', amp: 0.22, n: k + 'd' }) +
+          T(D(dedoDe(0, 0), false), { cls: 'ln tapa', amp: 0.22, n: k + 'i' }) +
+          T(D(pulgarDe(0), false), { cls: 'ln tapa', amp: 0.22, n: k + 'g' }) +
+          T(P.rect(-10.6, -1.6, 21.2, 7.4, 2.4), { cls: 'ln tapa puno', amp: 0.2 }),
       )
+    }
+    /**
+     * Pone los dedos de `manoSvg`: `i`, `m`, `a` (índice, medio, anular) van de 0 doblado a 1
+     * estirado; `g` saca el pulgar, `va` lo levanta y `abre` separa los dedos.
+     */
+    function dedos(q, k, { i = 0, m = 0, a = 0, g = 0, va = 0, abre = 0 } = {}) {
+      forma(q(k + 'i'), dedoDe(0, i, abre))
+      forma(q(k + 'd'), dedoDe(1, m, abre))
+      forma(q(k + 'a'), dedoDe(2, a, abre))
+      forma(q(k + 'g'), pulgarDe(g, va))
     }
 
     // ═══════════════ La mano que escribe ═══════════════
-    // Una mano derecha con lápiz, vista desde arriba y un poco de lado. El origen es la punta
-    // del lápiz: se coloca diciendo dónde escribe. El índice baja sobre el lápiz, el pulgar
-    // cierra la pinza y los otros tres dedos van doblados sobre el papel. La goma es el punto.
-    const L_INDICE = (ap) => [[33, -19], [24 - 1.2 * ap, -27.5 + 1.4 * ap], [14.4, -18.6 + 0.6 * ap]]
-    const L_PULGAR = (ap) => [[34, 1], [23.5, -4 - 0.8 * ap], [13.8, -11.4 - 0.6 * ap]]
+    // Una mano derecha con lápiz, como la ve quien escribe. El origen es la punta del lápiz: se
+    // coloca diciendo dónde escribe. El índice baja sobre el lápiz, el pulgar lo sostiene de este
+    // lado y los otros dedos van doblados, apoyados en el papel. La goma es el punto.
+    const L_INDICE = (ap) => [[42, -31], [26 - 1.4 * ap, -47 + 2.6 * ap], [15.4, -26.4 + 0.8 * ap]]
+    const L_PULGAR = (ap) => [[42, -8], [29, -9.5 - 1.4 * ap], [18.6, -20.6 - 0.8 * ap]]
+    const lIndice = (ap) => dedo(curvo(...L_INDICE(ap), 8), [13, 12.6, 12, 11.2, 10.4, 9.8, 9.2, 8.4], false)
+    const lPulgar = (ap) => dedo(curvo(...L_PULGAR(ap), 6), [13.4, 12.6, 11.6, 10.6, 9.8, 8.8], false)
     function manoLapiz(k) {
-      const i = L_INDICE(0)
-      const p = L_PULGAR(0)
       return G(
         k,
-        T(D(capsula([52, 8], [150, 132], 21)), { cls: 'ln tapa', amp: 0.5 }) +
-          T(P.suave([[14, 2.5], [17.5, -3.5], [24, -4], [27.5, 0.5], [32, -0.5], [36, 3.5], [40.5, 4.5], [43, 9.5], [40, 14], [31, 13.5], [22, 11], [15.5, 7.5]], true), { cls: 'ln tapa', amp: 0.3 }) +
-          T([P.linea(26.5, 1.2, 25, 8.6, 3), P.linea(35, 4.4, 33.4, 11.2, 3)], { cls: 'ln fino', amp: 0.15 }) +
-          T(P.suave([[31, -21], [41, -19], [50.5, -11], [57, 0], [56, 12], [47, 17], [40, 12], [36, 2], [30, -8]], true), { cls: 'ln tapa', amp: 0.4 }) +
-          // la pinza: pulgar, lápiz e índice. Gira sobre los nudillos para levantar la punta.
+        // la manga, hasta fuera del cuadro (el <svg> lleva overflow: hidden)
+        T(D(capsula([84, 32], [180, 150], 32)), { cls: 'ln tapa', amp: 0.5 }) +
+          T(D(capsula([84, 32], [180, 150], 32)), { cls: 'blq', amp: 0.5 }) +
+          // los dedos que se apoyan en el papel, de atrás hacia adelante
+          T(D(dedo(curvo([56, 15], [44, 21], [34, 15.5], 5), [13.6, 13.2, 12.6, 12, 11], false), false), { cls: 'ln tapa', amp: 0.25 }) +
+          T(D(dedo(curvo([54, 9], [38, 14.5], [26, 5.5], 5), [14, 13.6, 13, 12, 10.8], false), false), { cls: 'ln tapa', amp: 0.25 }) +
+          // el lápiz, atrás del índice y del pulgar
           G(
             k + 'p',
-            T(D(capsula(p[0], p[1], 8.6, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'p1' }) +
-              T(D(capsula(p[1], p[2], 7.8, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'p2' }) +
-              T(D(capsula([4.6, -7.4], [31, -52], 6.6, 3)), { cls: 'ln tapa', amp: 0.2 }) +
-              T(P.poli([[2.2, -9.4], [0, 0], [7.4, -5.2]], true), { cls: 'ln tapa', amp: 0.1 }) +
-              T(P.poli([[0.9, -3.6], [0, 0], [2.9, -2]], true), { cls: 'lleno', amp: 0.05 }) +
-              T(P.linea(26.2, -47.2, 32.2, -43.6, 2), { cls: 'ln fino', amp: 0.1 }) +
-              '<circle class="azul" cx="32.4" cy="-54.4" r="4.7"/>' +
-              T(D(capsula(i[0], i[1], 8.4, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'i1' }) +
-              T(D(capsula(i[1], i[2], 7.6, 4)), { cls: 'ln tapa', amp: 0.25, n: k + 'i2' }),
-          ),
+            T(D(capsula([6.6, -10.2], [38, -59], 7.4)), { cls: 'ln tapa', amp: 0.2 }) +
+              T(P.poli([[3.4, -12.2], [0, 0], [9.9, -8]], true), { cls: 'ln tapa', amp: 0.1 }) +
+              T(P.poli([[1.2, -4.6], [0, 0], [3.8, -2.9]], true), { cls: 'lleno', amp: 0.05 }) +
+              T(P.linea(33.2, -58.2, 39.6, -54, 2), { cls: 'ln fino', amp: 0.1 }) +
+              '<circle class="azul" cx="39.6" cy="-61.4" r="5"/>',
+          ) +
+          // el dorso y la muñeca
+          T(P.suave([[41, -38], [52, -34.5], [65, -23], [77, -6], [84, 12], [77, 26], [66, 26.5], [55, 21.5], [48, 13], [43, 2], [38, -9], [35.5, -25]], true), { cls: 'ln tapa', amp: 0.4 }) +
+          T(D(lIndice(0), false), { cls: 'ln tapa', amp: 0.25, n: k + 'i1' }) +
+          T(D(lPulgar(0), false), { cls: 'ln tapa', amp: 0.25, n: k + 'p1' }) +
+          // el puño de la camisa
+          T(D(capsula([75, 36], [92, 13], 14)), { cls: 'ln tapa', amp: 0.3 }),
       )
     }
-    /** Pone la mano con la punta en (x, y). `sube` levanta la punta, `aprieta` cierra la pinza y `r` mece la muñeca. */
+    /** Pone la mano de `manoLapiz` con la punta en (x, y). `sube` (0 a 1) levanta la punta sin
+     *  mover la mano, `aprieta` (0 a 1) cierra la pinza y `r` mece la muñeca. */
     function lapiz(q, k, x, y, { r = 0, sube = 0, aprieta = 0 } = {}) {
       pon(q(k), { x, y, r })
-      pon(q(k + 'p'), { ox: 34, oy: -8, r: 9 * sube })
-      const i = L_INDICE(aprieta)
-      const p = L_PULGAR(aprieta)
-      forma(q(k + 'i1'), capsula(i[0], i[1], 8.4, 4))
-      forma(q(k + 'i2'), capsula(i[1], i[2], 7.6, 4))
-      forma(q(k + 'p1'), capsula(p[0], p[1], 8.6, 4))
-      forma(q(k + 'p2'), capsula(p[1], p[2], 7.8, 4))
-    }
-    /** Reparte n puntos a lo largo de una línea abierta, y el punto que va a la fracción p. */
-    function abierta(v, n) {
-      const L = [0]
-      for (let i = 1; i < v.length; i++) L.push(L[i - 1] + Math.hypot(v[i][0] - v[i - 1][0], v[i][1] - v[i - 1][1]))
-      let j = 1
-      return Array.from({ length: n }, (_, i) => {
-        const d = (L[L.length - 1] * i) / (n - 1)
-        while (j < v.length - 1 && L[j] < d) j++
-        const p = (d - L[j - 1]) / (L[j] - L[j - 1] || 1)
-        return [mezcla(v[j - 1][0], v[j][0], p), mezcla(v[j - 1][1], v[j][1], p)]
-      })
-    }
-    const sobre = (pts, p) => {
-      const f = Math.max(0, Math.min(1, p)) * (pts.length - 1)
-      const i = Math.min(pts.length - 2, Math.floor(f))
-      return [mezcla(pts[i][0], pts[i + 1][0], f - i), mezcla(pts[i][1], pts[i + 1][1], f - i)]
+      pon(q(k + 'p'), { ox: 17, oy: -24, r: 11 * sube })
+      forma(q(k + 'i1'), lIndice(aprieta - 0.6 * sube))
+      forma(q(k + 'p1'), lPulgar(aprieta - 0.4 * sube))
     }
 
     // ═══════════════ Corto 1 · Pensando ═══════════════
