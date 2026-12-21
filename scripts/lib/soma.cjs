@@ -57,6 +57,9 @@ async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = t
       localStorage.setItem('soma.nombre', n)
     } catch {}
   }, nombre)
+  // Vite avisa por aquí cuando cambia un archivo y la página se recarga: si acaba de guardarse
+  // algo, la recarga caía a media revisión y la última acción se perdía.
+  await p.routeWebSocket((u) => u.hostname === 'localhost', () => {})
   // cuántas peticiones siguen en el aire: sirve para saber si la página ya terminó de cargar
   p.enElAire = 0
   p.ultimaRed = 0
@@ -170,6 +173,7 @@ async function entra(p, puerto, ruta = '/') {
  *   negocio, nicho, contacto   quién es
  *   escena                     en qué lámina se abre (0 portada, 1 trato, 2 cartas, 3 diagnóstico, 4 entendimos, 5 fecha, 6 gracias)
  *   marcados                   cuántos problemas frecuentes ya dijo que sí
+ *   ids                        o cuáles, por su id
  *   cartas: 'todas'            las demás cartas ya contestadas con «no»
  *   urgente                    el primero marcado es el que más le pesa, y le pasa a diario
  *   conSolucion                ese ya tiene su solución elegida
@@ -183,7 +187,7 @@ function siembra(p, o = {}) {
     const pr = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: n.id, etapa: 'nuevo', contacto: o.contacto || '', telefono: o.contacto ? '523411234567' : '' })
     const frecuentes = n.problemas.filter((x) => x.frecuente)
     const lista = (frecuentes.length >= 3 ? frecuentes : n.problemas).slice(0, 7)
-    const ids = lista.slice(0, o.marcados || 0).map((x) => x.id)
+    const ids = o.ids || lista.slice(0, o.marcados || 0).map((x) => x.id)
     const cartas = Object.fromEntries(ids.map((id) => [id, 'si']))
     if (o.cartas === 'todas') for (const x of lista) cartas[x.id] ||= 'no'
     const urgente = o.urgente && ids[0] ? ids[0] : null
@@ -235,7 +239,8 @@ const ESTADOS = {
   'v1:pesa': { visita: { escena: 2, marcados: 3, cartas: 'todas' }, pasos: [SIGUE] },
   'v1:frecuencia': { visita: { escena: 2, marcados: 1, cartas: 'todas' }, pasos: [SIGUE] },
   'v1:diagnostico': { visita: { escena: 3, ...TRES } },
-  'v1:propuesta': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]']] },
+  'v1:propuesta': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]'], ['espera', 7000]] },
+  'v1:anotado': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]'], ['espera', 7000], ['clic', '[data-voto="interesa"]'], ['espera', 900]] },
   'v1:entendimos': { visita: { escena: 4, ...TRES, conSolucion: true } },
   'v1:fecha': { visita: { escena: 5, ...TRES, conSolucion: true } },
   'v1:fecha-dia': { visita: { escena: 5, ...TRES, conSolucion: true }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900]] },
@@ -246,9 +251,11 @@ const ESTADOS = {
   'v2:portada': { visita2: true },
 }
 
-/** Qué estado es `que`: uno con nombre, «demo:<módulo>/<vista>» o una ruta que empiece con /. */
+/** Qué estado es `que`: uno con nombre, «demo:<módulo>/<vista>», «v1:problema=<id>» (el diagnóstico
+ *  con ese solo problema marcado) o una ruta que empiece con /. */
 function estadoDe(que, o = {}) {
   if (que.startsWith('demo:')) return { ruta: `/demo/${que.slice(5)}?n=${o.giro || 'restaurante'}&b=${encodeURIComponent(o.negocio || 'La Casona')}` }
+  if (que.startsWith('v1:problema=')) return { visita: { escena: 3, ids: [que.slice(12)], urgente: true } }
   return ESTADOS[que] || (/^[#/]/.test(que) ? { ruta: que.replace(/^#/, '') } : null)
 }
 

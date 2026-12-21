@@ -35,6 +35,7 @@ node scripts/ojo.cjs v1:diagnostico --tam lap,tab,cel --giro bar
 node scripts/ojo.cjs v1:espera --tecla ArrowRight --t 0.1,0.4,0.8,1.2,1.7   cuadros de una animación
 node scripts/ojo.cjs /crm/agenda --clic "[data-nueva]"                       una ruta y una acción
 node scripts/ojo.cjs demo:comandero/mesas
+node scripts/ojo.cjs v1:problema=cuenta-tarda --tecla ArrowRight --t 0.8,2.4,3.9,5.6   el diagnóstico con ese solo problema
 ```
 
 Imprime una línea con los errores de la página, lo que se sale de la lámina en cada tamaño y dónde quedó la hoja. Sin argumentos lista los estados con nombre. Un estado nuevo se agrega en `ESTADOS` de `scripts/lib/soma.cjs`.

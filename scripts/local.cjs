@@ -1,7 +1,7 @@
 // «Por dentro» (src/visita1/local.js) cuadro por cuadro: una tira por escena, y la entrada.
 //   node scripts/local.cjs <puerto> <carpeta> [qué, separado por comas] [--n 10] [--tam lap] [--rapido]
-// Qué: una escena (servicio-lento, cuenta-tarda…), entrada, si, aveces, no, elige, quieto (con
-// movimiento reducido), fps o todo.
+// Qué: una escena (servicio-lento, cuenta-tarda…), ya:<escena> (cómo queda resuelta; «ya» son las
+// siete), entrada, si, aveces, no, elige, quieto (con movimiento reducido), fps o todo.
 // Las tiras de escenas recortan la mitad derecha, donde vive el dibujo. `fps` mide con el
 // procesador frenado 4 veces, en tiempo de verdad: se corre solo, no junto con lo demás.
 const fs = require('fs')
@@ -72,14 +72,55 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
       )
     await new Promise((r) => setTimeout(r, 1500))
     for (const [q, ms] of [['escena', 3000], ['viajes', 4500], ['general', 3000]]) console.log(await mide(q, ms))
+    // y la película de la propuesta, de que se toca a que queda el sistema en su lugar
+    await entra(p, +puerto, '/crm')
+    const x = await siembra(p, { escena: 3, negocio: 'La Casona', marcados: 1, urgente: true })
+    await entra(p, +puerto, `/visita/${x.visita}`)
+    await new Promise((r) => setTimeout(r, 3500))
+    await p.keyboard.press('ArrowRight')
+    console.log(await mide('película', 5200))
     await b.close()
     process.exit(0)
   }
   const RESPUESTAS = { si: 's', aveces: 'a', no: 'n' }
-  const pide = cuales === 'todo' ? ['entrada', ...lista.map(([id]) => id), 'si', 'aveces', 'no', 'elige', 'quieto'] : cuales.split(',')
+  const YA = lista.map(([id]) => 'ya:' + id)
+  const pide = cuales === 'todo' ? ['entrada', ...lista.map(([id]) => id), ...YA, 'si', 'aveces', 'no', 'elige', 'quieto'] : cuales.split(',').flatMap((x) => (x === 'ya' ? YA : [x]))
   const recorte = ancho > alto ? { x: Math.round(ancho * 0.44), y: 0, width: Math.round(ancho * 0.56), height: alto } : undefined
   const filas = {}
+  /** El local solo, sin lámina, del golpe del punto a que enseñan el celular. */
+  const resuelta = async (que) => {
+    const id = que.slice(3)
+    const p = await pagina(b, { ancho, alto, reloj: 'quieto' })
+    await entra(p, +puerto, '/crm')
+    const fin = await p.evaluate(async (i) => {
+      const { montaLocal } = await import('/src/visita1/local.js')
+      const caja = document.createElement('div')
+      caja.dataset.theme = 'paper'
+      caja.style.cssText = 'position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--fg)'
+      caja.innerHTML = '<div class="vk-local"></div>'
+      document.body.append(caja)
+      window.Trazo.fija(50)
+      const L = (window.__local = montaLocal(caja.firstChild, { negocio: 'La Casona', respuestas: { [i]: 'si' }, solo: [i], resueltas: true }))
+      L.ve(i, { seco: true })
+      window.Trazo.fija(53)
+      return L.suelta(i)
+    }, id)
+    const fotos = []
+    const n = RAPIDO ? 2 : N
+    for (let i = 0; i < n; i++) {
+      const t = RAPIDO ? [0.12, fin][i] : 0.02 + ((fin + 0.12) * i) / (n - 1)
+      // de poco en poco, como corre de verdad: hay cosas que dependen del cuadro anterior
+      await p.evaluate(([a, z]) => { for (let x = a; x < z; x += 0.05) window.Trazo.fija(x); window.Trazo.fija(z) }, [53 + (i ? fotos.at(-1).t : 0), 53 + t])
+      const f = path.join(dir, `${que.replace(':', '-')}-${String(i).padStart(2, '0')}.png`)
+      await p.screenshot({ path: f, clip: recorte })
+      fotos.push({ f, t, rotulo: `${t.toFixed(2)} s` })
+    }
+    errores.push(...p.errores.map((e) => `${que}: ${e}`))
+    await p.close()
+    filas[que] = fotos
+  }
   await enTandas(pide, RAPIDO ? 2 : 4, async (id) => {
+    if (id.startsWith('ya:')) return resuelta(id)
     const p = await abre(id === 'elige' ? { marcados: 5, cartas: 'todas' } : {}, 'quieto', id === 'quieto' ? { reducedMotion: 'reduce' } : {})
     const fotos = []
     const foto = async (rotulo, clip) => {
@@ -153,7 +194,7 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
     filas[id] = fotos
   })
   const fotos_ = (f) => !!f && !lista.some(([id]) => f[0]?.f.includes(`/${id}-`))
-  for (const id of pide) await hojaPorFilas(b, [{ rotulo: id, fotos: filas[id] }], path.join(dir, `_${id}.png`), { alto: fotos_(filas[id]) ? 210 : 300, ancho: 1560 })
+  for (const id of pide) await hojaPorFilas(b, [{ rotulo: id, fotos: filas[id] }], path.join(dir, `_${id.replace(':', '-')}.png`), { alto: fotos_(filas[id]) ? 210 : 300, ancho: 1560 })
   await b.close()
   for (const id of pide) for (const x of filas[id]) fs.rmSync(x.f, { force: true })
   console.log(errores.length ? [...new Set(errores)].slice(0, 12).join('\n') : 'sin errores')

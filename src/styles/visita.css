@@ -3170,6 +3170,28 @@ textarea.v-in {
   stroke-width: 1;
 }
 
+/* Sobre papel (la propuesta), lo prendido es blanco: la luz se nota en claro, no en gris. */
+[data-theme='paper'] .lo .lo-luz {
+  fill: color-mix(in srgb, #fff 78%, var(--bg));
+}
+
+[data-theme='paper'] .tv.cine.lo .papel {
+  fill: #fff;
+  stroke: var(--fg);
+}
+
+[data-theme='paper'] .tv.cine.lo .tintero {
+  stroke: var(--fg);
+}
+
+[data-theme='paper'] .lo .cono {
+  fill: rgb(255 214 92 / 0.16);
+}
+
+[data-theme='paper'] .tv.cine.lo .vidrio {
+  fill: color-mix(in srgb, var(--fg) 9%, var(--bg));
+}
+
 .lo-nombre {
   fill: var(--fg);
   text-anchor: middle;
@@ -3853,5 +3875,149 @@ textarea.v-in {
 
   .vg-contacto {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ───────── El problema, ya resuelto (diagnostico.js con local) ─────────
+   Dos mitades: a la izquierda el texto, con las piezas de las cartas; a la derecha la escena y,
+   al terminar la película, el sistema de verdad en el mismo lugar. */
+
+.vd--local .vd-der {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: calc(var(--u) * 45);
+}
+
+.vd--local .vd-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.vd--local .vd-pregunta {
+  margin-top: calc(var(--u) * 1.2);
+  max-width: none;
+  font-stretch: 88%;
+  font-size: calc(var(--u) * 4.6);
+  font-weight: 700;
+  line-height: 1.02;
+}
+
+.vd--local .vk-k {
+  text-wrap: balance;
+}
+
+.vd--local .vd-izq {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: calc(var(--u) * 2.4);
+  max-width: calc(var(--u) * 43);
+  margin-top: calc(var(--u) * 3);
+  padding: 0;
+}
+
+.vd--local .vd-izq[hidden] {
+  display: none;
+}
+
+.vd--local .vd-nota {
+  flex: 1;
+  margin: 0;
+  font-size: max(16px, calc(var(--u) * 1.7));
+}
+
+.vd--local .vd-izq .vd-otro {
+  flex: none;
+  margin: 0;
+}
+
+.vd--local .vd-pt {
+  width: 100%;
+}
+
+.vd--local .vd-sol {
+  margin-top: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 6);
+  text-wrap: balance;
+}
+
+.vd--local .vd-para {
+  max-width: 34ch;
+  font-size: max(17px, calc(var(--u) * 2.1));
+}
+
+/* Probarlo va en su renglón y las respuestas abajo: al anotar, nada cambia de lugar. */
+.vd--local .vd-acc {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 1.5);
+  margin-top: calc(var(--u) * 2.8);
+}
+
+.vd--local .vd-voto {
+  margin: 0;
+  justify-content: flex-start;
+}
+
+.vd--local .vd-voto .vd-cambia,
+.vd--local .vd-voto .vd-otro {
+  order: 1;
+  margin: 0 0 0 calc(var(--u) * 0.6);
+  font: inherit;
+  font-size: max(14px, calc(var(--u) * 1.3));
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vd--local .vd-voto .vd-otro {
+  order: 2;
+}
+
+.vd--local .vd-acc .vd-demo {
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 2);
+  font-size: max(17px, calc(var(--u) * 1.9));
+}
+
+.vd-lado {
+  position: absolute;
+  inset: 9% 2.5% 9% 53.5%;
+  z-index: 1;
+  display: grid;
+  pointer-events: none;
+}
+
+.vd-lado .vd-vista {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  pointer-events: auto;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .vd-lado {
+    inset: 6.4% 6% auto;
+    height: calc(var(--suelo, 42%) - 6.4% - 18px);
+  }
+
+  .vd--local .vd-der,
+  .vd--local .vd-izq {
+    max-width: 100%;
+  }
+
+  .vd--local .vd-izq {
+    margin-top: calc(var(--u) * 2.2);
+  }
+
+  .vd--local .vd-sol {
+    font-size: calc(var(--u) * 5.4);
+  }
+
+  .vd--local .vd-para {
+    max-width: 44ch;
+    font-size: max(16px, calc(var(--u) * 1.9));
   }
 }

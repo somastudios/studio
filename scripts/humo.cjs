@@ -71,8 +71,15 @@ const { avanza } = require('./lib/soma.cjs')
       await p.locator('[data-salta]').click()
       await avanza(p, 700)
     }
-    const pasos = await p.locator('.fl-paso').count()
-    if (pasos !== 3) errores.push(`${donde}: el flujo tiene ${pasos} pasos`)
+    if (await p.locator('.vd-lado').count()) {
+      // en los giros con local, la película acaba con el sistema de verdad en su lugar
+      await avanza(p, 6000)
+      const listo = await p.locator('.vd-lado .dv-marco').isVisible().catch(() => false)
+      if (!listo || !(await p.locator('.vd-acc').isVisible())) errores.push(`${donde}: la propuesta no terminó de llegar`)
+    } else {
+      const pasos = await p.locator('.fl-paso').count()
+      if (pasos !== 3) errores.push(`${donde}: el flujo tiene ${pasos} pasos`)
+    }
   }
 
   console.log(`${demos.length} demos × 3 giros · ${nichos.length} giros`)

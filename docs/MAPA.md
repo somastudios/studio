@@ -46,14 +46,14 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `config.js` | 25 | Conexión con el proyecto de Supabase "SOMA CRM", en la organización SOMA | SUPABASE_URL, SUPABASE_KEY, FUNCIONES, MONEDA, REGION, ESPACIOS_EN_OBRA, MINUTOS_VISITA |
 | `main.js` | 41 | Arranque |  |
 
-### src/content · 4 archivos, 931 líneas
+### src/content · 4 archivos, 932 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `base.js` | 53 | Piezas comunes del contenido: áreas, familias de nichos y vocabulario | AREAS, AREA, FAMILIAS, VOCAB, vocab, txt |
 | `es.js` | 202 | Todo el texto de la presentación vive aquí | CONTACT, C |
 | `soluciones.js` | 379 | Catálogo de soluciones | EJES, SOLUCIONES, SOL, MODULOS |
-| `visita.js` | 297 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
+| `visita.js` | 298 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
 
 ### src/content/nichos · 23 archivos, 6120 líneas
 
@@ -193,7 +193,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 20 archivos, 7628 líneas
+### src/visita1 · 22 archivos, 8384 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -202,7 +202,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `cierre.js` | 321 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
 | `cita.js` | 261 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
 | `cortos-giro.js` | 326 | Los cortos del aro de la portada: uno por familia de giro | cocinero, tendera, recepcionista, dueno, FAMILIAS_CON_CORTO, hayCorto, cortoGiro |
-| `diagnostico.js` | 345 | El diagnóstico, una cosa a la vez | diagnostico |
+| `diagnostico.js` | 513 | El diagnóstico, una cosa a la vez | diagnostico |
 | `espacios.js` | 54 | Espacios: escenas que ya tienen su lugar en la presentación pero todavía no su contenido | conEspacios |
 | `estado.js` | 160 | El estado de una visita en curso | crearEstado |
 | `expres.js` | 323 | La visita corta | juntos, trato, cartas |
@@ -210,8 +210,10 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 101 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
 | `intro.js` | 417 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, montaCorto, encuadra |
-| `local-comida.js` | 1025 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | sala, CUARTOS, ESCENAS, DIA, fachada |
-| `local.js` | 470 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `local-comida.js` | 851 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, fachada |
+| `local-piezas.js` | 266 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (53) |
+| `local-resuelto.js` | 387 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
+| `local.js` | 579 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
 | `portada.js` | 512 | La portada de una visita | portada |
 | `reparto-trazo.js` | 147 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
@@ -241,7 +243,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2121 | Composición de cada escena | `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s0-` `s6-` `s7-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 3858 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` `v-` |
+| `visita.css` | 4024 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` `v-` |
 
 ## Guiones (`scripts/`)
 

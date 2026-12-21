@@ -83,6 +83,7 @@ export const V1 = {
     no: 'Ver otra opción',
     urgeK: 'Lo que más le pesa',
     otro: 'Ver otro de los que marcó',
+    otroCorto: 'Ver otro problema',
     // La misma pieza que ya eligió para otro problema: no se le vuelve a ofrecer.
     yaK: 'Ya lo tiene',
     ya: 'Es la misma pieza que eligió para «{problema}», también resuelve esto.',
