@@ -72,6 +72,12 @@ node scripts/entrega.mjs mensaje.txt --copia <ruta del html que se publica>
 node scripts/entrega.mjs mensaje.txt --ensayo      revisa y dice qué subiría, sin subir
 ```
 
+Con `--aparte` le toma una foto al código y hace todo desde otra carpeta: mientras se comprueba y se sube (uno o dos minutos), aquí se sigue editando la parte que sigue. Es la forma normal de entregar por partes; se corre de fondo.
+
+```
+node scripts/entrega.mjs mensaje.txt --aparte --grupos visita,visita2 --copia <ruta>
+```
+
 Escribe el mapa, corre `listo.mjs`, copia la app compilada, hace el commit con el mensaje del archivo y sube la rama y luego `main`. Se detiene en lo primero que falle y nunca fuerza una subida. Lo único que queda a mano es publicar el artefacto.
 
 ### Video: enseñar una animación por mensaje

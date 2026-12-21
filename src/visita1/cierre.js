@@ -7,14 +7,15 @@ import { V1 } from '../content/visita.js'
 import { AREA } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
-import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
+import { esc, fecha, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { fichaViva, alcanceVivo, urgeVivo, rondaVivo, citaViva } from './trazos-escenas.js'
+import { fichaViva, alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
+import { citaDe } from './cita.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
-// a la vista, la fecha de la siguiente visita y la despedida.
+// a la vista y la despedida. La fecha de la siguiente visita está en cita.js.
 
 const titular = (T, cls) => `<h2 class="t-display ${cls}"><span class="ln">${words(T[0])}</span><span class="ln">${wordsDot(T[1])}</span></h2>`
 
@@ -265,9 +266,6 @@ export const expediente = (E) =>
     },
   })
 
-const HORAS = [9, 10, 11, 12, 13, 16, 17, 18, 19]
-const horaTexto = (h) => `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`
-
 /** Quiénes de Soma van en esta visita. Sirve igual para la primera y para la segunda. */
 function quienesVan(E) {
   if (E.presentadores) return E.presentadores()
@@ -276,172 +274,6 @@ function quienesVan(E) {
   const van = todos.filter((p) => ids.includes(p.id))
   return van.length ? van : todos.slice(0, 1)
 }
-
-/** La cita de esta visita, si ya existe. */
-export const citaDe = (E) => store.lista('citas', (c) => c.prospecto_id === E.prospecto.id && c.tipo === 'visita2' && c.estado !== 'cancelada').sort((a, b) => (b.creado > a.creado ? 1 : -1))[0] || null
-
-/** Siguiente paso: una fecha real en un calendario real, y con quién quedamos. */
-export const agenda = (E) =>
-  escena({
-    id: 'agenda',
-    theme: 'ink',
-    title: V1.agenda.nav,
-    pinta(el, { on, dot, deck }) {
-      const T = V1.agenda
-      const previa = citaDe(E)
-      const dias = Array.from({ length: 7 }, (_, k) => sumaDias(new Date(), k + 1)) // una semana: menos que elegir
-      let selDia = previa?.inicio && !previa.por_mensaje ? dia(previa.inicio) : null
-      let selHora = previa?.inicio && !previa.por_mensaje ? new Date(previa.inicio).getHours() : null
-      let porMensaje = !!previa?.por_mensaje
-      // Quién decide: si no es quien nos atiende, la segunda visita se aparta con esa persona.
-      const decisor = { decide: '', nombre: '', ...(E.datos.decisor || {}) }
-      const quienDecide = () => decisor.nombre.trim() || 'quien decide'
-      const listo = (inicio) => plantilla(decisor.decide === 'no' ? T.listoCon : T.listo, { fecha: fecha(inicio, 'larga'), hora: fecha(inicio, 'hora'), quien: quienDecide() })
-      function pintaDecisor() {
-        $$(el, '[data-decide]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.decide === decisor.decide)))
-        $(el, '.vg-decisor').hidden = decisor.decide !== 'no'
-        $(el, '.vg-k-dia').textContent = decisor.decide === 'no' ? plantilla(T.diaDecisor, { quien: quienDecide() }) : T.dia
-      }
-      const ocupadas = (d) => new Set(store.lista('citas', (c) => c.inicio && c.estado !== 'cancelada' && c.id !== previa?.id && dia(c.inicio) === d).map((c) => new Date(c.inicio).getHours()))
-
-      function horas() {
-        const oc = selDia ? ocupadas(selDia) : new Set()
-        $(el, '.vg-horas').innerHTML = HORAS.map((h) => `<button type="button" class="v-chip" data-hora="${h}" aria-pressed="${selHora === h}" ${oc.has(h) || porMensaje || !selDia ? 'disabled' : ''}>${horaTexto(h)}</button>`).join('')
-      }
-      const ancla = () => $(el, '.vg-dia[aria-pressed="true"] .vg-a') || $(el, '.period')
-      const estado = (t, ok) => {
-        const e = $(el, '.vg-estado')
-        e.textContent = t
-        e.classList.toggle('es-ok', !!ok)
-      }
-
-      el.innerHTML = `
-        <div class="scene-inner vg">
-          <header class="vg-cab"><div class="vg-tv"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>${titular(T.titulo, 'vg-h')}<p class="t-body vg-intro">${tx(T.intro, { negocio: E.negocio })}</p><ol class="vg-sigue">${T.sigue.map((x) => `<li>${esc(x)}</li>`).join('')}</ol><p class="vg-estado" aria-live="polite"></p></header>
-          <form class="vg-cuerpo" novalidate>
-            <div class="vg-bloque"><p class="t-label vg-k vg-k-dia">${esc(T.dia)}</p>
-              <div class="vg-dias">${dias
-                .map((d) => `<button type="button" class="vg-dia" data-dia="${dia(d)}" aria-pressed="${selDia === dia(d)}"><i class="vg-a"></i><span class="t-label">${esc(fecha(d, 'media').split(' ')[0])}</span><span class="t-display vg-dn">${d.getDate()}</span></button>`)
-                .join('')}</div>
-            </div>
-            <div class="vg-bloque"><p class="t-label vg-k">${esc(T.hora)}</p><div class="vg-horas"></div>
-              <button type="button" class="v-chip vg-msj" data-mensaje aria-pressed="${porMensaje}">${esc(T.mensaje)}</button>
-            </div>
-            <div class="vg-bloque"><p class="t-label vg-k">${esc(T.quien)}</p>
-              <div class="vg-campos">
-                <input class="v-in" name="contacto" autocomplete="off" placeholder="${esc(T.nombre)}" aria-label="${esc(T.nombre)}" value="${esc(E.prospecto.contacto || '')}" />
-                <input class="v-in" name="puesto" autocomplete="off" placeholder="${esc(T.puesto)}" aria-label="${esc(T.puesto)}" value="${esc(E.prospecto.puesto || '')}" />
-                <input class="v-in" name="telefono" inputmode="tel" autocomplete="off" placeholder="${esc(T.tel)}" aria-label="${esc(T.tel)}" value="${esc(E.prospecto.telefono ? telBonito(E.prospecto.telefono) : '')}" />
-              </div>
-              <div class="vg-decide">
-                <p class="t-label vg-k">${tx(T.decide, { negocio: E.negocio })}</p>
-                <button type="button" class="v-chip" data-decide="si" aria-pressed="false">${esc(T.decideSi)}</button>
-                <button type="button" class="v-chip" data-decide="no" aria-pressed="false">${esc(T.decideNo)}</button>
-              </div>
-              <div class="vg-decisor" hidden>
-                <input class="v-in" name="decisor" autocomplete="off" placeholder="${esc(T.decisorPh)}" aria-label="${esc(T.decisorPh)}" value="${esc(decisor.nombre)}" />
-                <p class="t-body vg-nota">${esc(T.decisorNota)}</p>
-              </div>
-            </div>
-            ${ringBtn(T.agendar, { cls: 'vg-ok', attrs: 'data-agendar' })}
-          </form>
-        </div>`
-      horas()
-      pintaDecisor()
-      const cualDia = () => $$(el, '.vg-dia').findIndex((x) => x.getAttribute('aria-pressed') === 'true')
-      const numDia = () => (selDia ? Number(selDia.slice(8, 10)) : null)
-      const digitos = (v) => v.replace(/\D/g, '').length
-      const F = $(el, '.vg-cuerpo')
-      const vivo = citaViva($(el, '.vg-tv svg'), {
-        dia: numDia(),
-        hora: selHora,
-        mensaje: porMensaje,
-        nombre: F.contacto.value.trim().length,
-        puesto: F.puesto.value.trim().length,
-        tel: digitos(F.telefono.value),
-        decide: decisor.decide,
-        decisor: decisor.nombre.trim().length,
-        hecho: !!previa,
-      })
-      F.contacto.addEventListener('input', (e) => vivo.pon('nombre', e.target.value.trim().length))
-      F.puesto.addEventListener('input', (e) => vivo.pon('puesto', e.target.value.trim().length))
-      F.telefono.addEventListener('input', (e) => vivo.pon('tel', digitos(e.target.value)))
-      $(el, '.vg-tv svg')._vivo = vivo
-      if (previa) estado(previa.por_mensaje ? T.listoMsg : listo(previa.inicio), true)
-
-      const guardaDecisor = () => {
-        E.datos.decisor = { decide: decisor.decide, nombre: decisor.nombre.trim() }
-        E.guardaDatos()
-      }
-      on('[data-decide]', (b) => {
-        decisor.decide = decisor.decide === b.dataset.decide ? '' : b.dataset.decide
-        pintaDecisor()
-        guardaDecisor()
-        vivo.pon('decide', decisor.decide)
-        if (decisor.decide === 'no') $(el, '[name="decisor"]').focus()
-      })
-      $(el, '[name="decisor"]').addEventListener('input', (e) => {
-        decisor.nombre = e.target.value
-        pintaDecisor()
-        guardaDecisor()
-        vivo.pon('decisor', decisor.nombre.trim().length)
-      })
-
-      on('[data-dia]', (b) => {
-        selDia = b.dataset.dia
-        porMensaje = false
-        if (selHora != null && ocupadas(selDia).has(selHora)) selHora = null
-        $$(el, '.vg-dia').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-        vivo.pon('mensaje', false)
-        vivo.pon('hora', selHora)
-        vivo.pon('dia', numDia())
-        $(el, '.vg-msj').setAttribute('aria-pressed', 'false')
-        horas()
-        if (!deck.busy) dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
-      })
-      on('[data-hora]', (b) => {
-        selHora = +b.dataset.hora
-        vivo.pon('hora', selHora)
-        horas()
-      })
-      on('[data-mensaje]', (b) => {
-        porMensaje = !porMensaje
-        b.setAttribute('aria-pressed', String(porMensaje))
-        if (porMensaje) {
-          selDia = selHora = null
-          $$(el, '.vg-dia').forEach((x) => x.setAttribute('aria-pressed', 'false'))
-          vivo.pon('dia', null)
-          vivo.pon('hora', null)
-          if (!deck.busy) dot.to(ancla(), { duration: 0.6, ease: 'expo.out' })
-        }
-        vivo.pon('mensaje', porMensaje)
-        horas()
-      })
-      const guardar = () => {
-        const f = $(el, '.vg-cuerpo')
-        E.ponProspecto({ contacto: f.contacto.value.trim() || null, puesto: f.puesto.value.trim() || null, telefono: f.telefono.value.replace(/\D/g, '') || null })
-        if (!porMensaje && (!selDia || selHora == null)) return estado(T.falta, false)
-        const inicio = porMensaje ? null : new Date(`${selDia}T${String(selHora).padStart(2, '0')}:00:00`).toISOString()
-        store.guardar('citas', { ...(previa ? { id: previa.id } : {}), prospecto_id: E.prospecto.id, tipo: 'visita2', inicio, minutos: 45, lugar: E.negocio, estado: 'pendiente', por_mensaje: porMensaje, quien: E.visita.presentadores || [] })
-        estado(porMensaje ? T.listoMsg : listo(inicio), true)
-        vivo.listo()
-        dot.pulse(1.3)
-      }
-      on('[data-agendar]', guardar)
-      $(el, '.vg-cuerpo').addEventListener('submit', (e) => {
-        e.preventDefault()
-        guardar()
-      })
-
-      const tl = linea()
-      rise(tl, $$(el, '.vg-h .wi'), 0, { stagger: 0.07 })
-      fade(tl, [$(el, '.vg-intro'), $(el, '.vg-estado')], 0.4)
-      tl.fromTo($$(el, '.vg-dia'), { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.025 }, 0.4)
-      tl.fromTo($(el, '.vg-tv'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.2)
-      fade(tl, [...$$(el, '.vg-bloque'), $(el, '.vg-ok')], 0.6, { stagger: 0.1 })
-      return { tl, anchor: ancla }
-    },
-  })
 
 /** Despedida: el punto vuelve a su anillo. Aquí la visita queda cerrada y guardada. */
 export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>

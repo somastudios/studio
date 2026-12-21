@@ -169,6 +169,8 @@ export const V1 = {
     puesto: 'Puesto',
     tel: 'WhatsApp',
     agendar: 'Apartar fecha',
+    seguir: 'Seguir',
+    cambiar: 'Cambiar la fecha',
     guardar: 'Guardar contacto',
     listo: 'Quedamos el {fecha} a las {hora}.',
     listoCon: 'Quedamos el {fecha} a las {hora}, con {quien}.',

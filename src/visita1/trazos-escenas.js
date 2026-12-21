@@ -1521,6 +1521,7 @@ export function citaViva(svg, inicial = {}) {
   // las manecillas: 'libre' (giran solas), 'hora' (van a la hora y se pasan) o 'cuelga'
   let H = S.msj.v ? { modo: 'cuelga', t: -9, h0: 180, m0: 180, h1: 180, m1: 180 } : S.hora.v != null ? { modo: 'hora', t: -9, h0: 0, m0: 0, h1: (S.hora.v % 12) * 30, m1: 0 } : { modo: 'libre', t: 0, h0: 200, m0: 0 }
   let mano = { campo: '', de: REPOSO, t: -9, lejos: false }
+  let base = GENERAL // a dónde regresa la cámara: todo, o la pieza de la que se está preguntando
   let cam = { de: GENERAL, a: GENERAL, t: -9, hasta: 0 }
   let pt = { de: BRINCOS[0], t: -9, via: '' }
   let ultimo = BRINCOS[0]
@@ -1568,7 +1569,7 @@ export function citaViva(svg, inicial = {}) {
   const camEn = (t) => {
     const k = t - cam.t
     const va3 = (A, B, p) => [mezcla(A[0], B[0], p), mezcla(A[1], B[1], p), mezcla(A[2], B[2], p)]
-    return k < cam.hasta ? va3(cam.de, cam.a, suave(tramo(k, 0, 0.45))) : va3(cam.a, GENERAL, suave(tramo(k, cam.hasta, cam.hasta + 0.7)))
+    return k < cam.hasta ? va3(cam.de, cam.a, suave(tramo(k, 0, 0.45))) : va3(cam.a, base, suave(tramo(k, cam.hasta, cam.hasta + 0.7)))
   }
   const silla = (n, extra) =>
     G(
@@ -1831,7 +1832,7 @@ export function citaViva(svg, inicial = {}) {
         dur = 1.7
       }
       if (escribe) mano = { campo: escribe, de: mano0, t: te, lejos: Math.hypot(mano0[0] - meta(te)[0], mano0[1] - meta(te)[1]) > 16 }
-      if (foco) cam = { de: cam0, a: foco, t: te, hasta: dur }
+      if (foco && base === GENERAL) cam = { de: cam0, a: foco, t: te, hasta: dur }
       const a = astroDe()
       if (a !== astro.v) astro = { v: a, antes: astro.v, t: te }
       const mm = modoManos()
@@ -1841,10 +1842,19 @@ export function citaViva(svg, inicial = {}) {
       if (via) pt = { de: [...ultimo], t: te, via }
       else if (modoPunto() !== punto0) pt = { de: [...ultimo], t: te, via: '' }
     },
+    /** Deja la cámara en una pieza ('cal', 'rel', 'tar', 'sil'), en todo junto ('junto') o en el plano general. */
+    mira(cual, seco) {
+      const te = ahora()
+      const de = camEn(te)
+      base = { cal: [57, 58, 2], rel: [190, 54, 2.05], tar: [172, 146, 1.42], sil: [46, 151, 2.1], junto: [126, 98, 0.9] }[cual] || GENERAL
+      cam = seco ? { de: base, a: base, t: -9, hasta: 0 } : { de, a: base, t: te, hasta: 0.46 }
+    },
     /** La cita quedó apartada. */
     listo(t) {
       const te = t ?? ahora()
-      cam = { de: camEn(te), a: GENERAL, t: te, hasta: 0.1 }
+      const de = camEn(te)
+      if (base !== GENERAL) base = [126, 98, 0.9]
+      cam = { de, a: base, t: te, hasta: 0.46 }
       S.listo = { v: true, t: te }
       pt = { de: [...ultimo], t: te, via: '' }
     },

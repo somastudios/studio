@@ -4,7 +4,12 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 
 // El build produce un único dist/index.html (JS, CSS y fuentes incrustados)
 // para poder abrir la presentación con doble clic, sin servidor ni internet.
+// Una entrega aparte (`scripts/entrega.mjs --aparte`) corre desde otra carpeta y lee node_modules
+// por un enlace: necesita permiso para salir de su carpeta y su propia caché.
+const aparte = process.env.SOMA_APARTE
+
 export default defineConfig({
   plugins: [tailwindcss(), viteSingleFile()],
-  server: { port: 5173, strictPort: true },
+  server: { port: 5173, strictPort: true, ...(aparte ? { fs: { strict: false } } : {}) },
+  ...(aparte ? { cacheDir: '/tmp/soma-aparte-vite' } : {}),
 })

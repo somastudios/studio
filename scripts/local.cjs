@@ -79,7 +79,7 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
   const pide = cuales === 'todo' ? ['entrada', ...lista.map(([id]) => id), 'si', 'aveces', 'no', 'elige', 'quieto'] : cuales.split(',')
   const recorte = ancho > alto ? { x: Math.round(ancho * 0.44), y: 0, width: Math.round(ancho * 0.56), height: alto } : undefined
   const filas = {}
-  await enTandas(pide, 4, async (id) => {
+  await enTandas(pide, RAPIDO ? 2 : 4, async (id) => {
     const p = await abre(id === 'elige' ? { marcados: 5, cartas: 'todas' } : {}, 'quieto', id === 'quieto' ? { reducedMotion: 'reduce' } : {})
     const fotos = []
     const foto = async (rotulo, clip) => {
