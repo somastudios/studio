@@ -5,6 +5,7 @@ import { V1 } from '../content/visita.js'
 import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { citaViva } from './trazos-escenas.js'
+import { sonido } from '../core/sonido.js'
 
 // «El siguiente paso»: apartar la demostración, una pregunta a la vez. Primero quién decide (si
 // es otra persona, el día se le pregunta pensando en ella), luego el día, la hora y con quién
@@ -194,6 +195,7 @@ export const agenda = (E) =>
         }
         previa = store.guardar('citas', { ...(previa ? { id: previa.id } : {}), prospecto_id: E.prospecto.id, tipo: 'visita2', inicio: inicio(), minutos: 45, lugar: E.negocio, estado: 'pendiente', por_mensaje: porMensaje, quien: E.visita.presentadores || [] })
         vivo.listo()
+        sonido.toca('sello', { en: 0.12 }) // cuando el sello pega en el calendario
         dot.pulse(1.3)
         ir('listo')
       }
@@ -203,6 +205,7 @@ export const agenda = (E) =>
         marca('[data-decide]', b)
         guardaDecisor()
         vivo.pon('decide', decisor.decide)
+        sonido.toca('aro', { vol: 0.8 })
         dot.pulse(1.2)
         const f = $(el, '.vg-decisor')
         f.hidden = decisor.decide !== 'no'
@@ -219,6 +222,7 @@ export const agenda = (E) =>
         vivo.pon('mensaje', false)
         vivo.pon('hora', selHora)
         vivo.pon('dia', numDia())
+        sonido.toca('aro', { vol: 0.8, tono: 2 }) // cada respuesta, un escalón más arriba
         luego(1000)
       })
       on('[data-mensaje]', (b) => {
@@ -234,6 +238,7 @@ export const agenda = (E) =>
         selHora = +b.dataset.hora
         marca('[data-hora]', b)
         vivo.pon('hora', selHora)
+        sonido.toca('aro', { vol: 0.8, tono: 4 })
         luego(960)
       })
       on('[data-cambiar]', () => ir('dia'))

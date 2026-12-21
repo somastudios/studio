@@ -1,0 +1,484 @@
+<title>Sonidos de Soma</title>
+<meta name="claude:search" content="Página para elegir cómo suena la presentación de Soma. Arriba corre un clip de la animación y al lado están los sonidos de ese momento, cada uno en tres versiones: madera, burbuja y cristal. Se tocan, se eligen y se oyen en su segundo exacto; también se puede probar un audio propio. Parece un banco de efectos con reproductor de video.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efece4,#0b0b0d);--alto:light-dark(#fbfaf5,#232329);--bajo:light-dark(#ebe8df,#17171b);--ink:light-dark(#050506,#f1eee6);--ink2:light-dark(#4b4a47,#b3b0a8);--hoyo:light-dark(#e1ddd2,#050506);--luz:light-dark(#fff,#3a3a42);--cae:light-dark(rgb(40 34 20/.14),rgb(0 0 0/.55));--azul:#216fff;--rojo:light-dark(#b42318,#ff7a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Archivo,ui-sans-serif,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1500px;margin-inline:auto}
+h1,h2{font-stretch:62%;font-weight:800;line-height:.95;letter-spacing:-.005em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,4.6vw,66px)}h2{font-size:clamp(30px,3.2vw,46px)}
+p{margin:0}button,label.sube{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.pz{background:linear-gradient(var(--alto),var(--bajo));box-shadow:inset 0 1px 0 var(--luz),0 1px 1px var(--cae),0 5px 12px -4px var(--cae);border-radius:999px;transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s}
+.pz:active{transform:scale(.965)}
+.pz[aria-pressed=true],.pz[aria-checked=true]{background:linear-gradient(#4f8dff,#216fff);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 1px 2px rgb(12 50 140/.5),0 6px 14px -4px rgb(33 111 255/.5)}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 40px;align-items:end;padding-block:clamp(22px,3vw,40px) clamp(16px,2vw,26px)}
+.cab p{max-width:52ch;margin-top:12px;color:var(--ink2);font-size:17px}
+.juegos{display:flex;gap:10px}
+.juegos button{padding:12px 20px 13px;text-align:left;border-radius:22px;display:grid;gap:1px;min-width:148px}
+.juegos b{font-size:19px;font-weight:700;letter-spacing:-.01em}.juegos span{font-size:14px;opacity:.78;line-height:1.3}
+.mesa{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:clamp(18px,2.4vw,40px);align-items:start;padding-bottom:clamp(36px,5vw,72px)}
+.cine{position:sticky;top:max(14px,env(safe-area-inset-top,0px))}
+.tv{position:relative;aspect-ratio:16/9;border-radius:26px;overflow:hidden;background:#050506;box-shadow:0 1px 2px var(--cae),0 24px 50px -22px var(--cae)}
+.tv video{width:100%;height:100%;display:block;object-fit:cover}
+.play{position:absolute;inset:0;margin:auto;width:92px;height:92px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.45),0 14px 34px -8px rgb(0 0 0/.55);transition:transform .25s cubic-bezier(.16,1,.3,1),opacity .2s}
+.play:hover{transform:scale(1.06)}.play svg{width:34px;fill:currentColor;margin-left:5px}
+.anda .play{opacity:0;transform:scale(.8)}.anda .play:focus-visible{opacity:1}
+.mando{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin:14px 0 12px}
+.regla{position:relative;height:44px;margin:0 13px}
+.regla::before{content:"";position:absolute;left:-13px;right:-13px;top:17px;height:10px;border-radius:9px;background:var(--hoyo)}
+.regla i{position:absolute;left:0;top:17px;height:10px;width:calc(var(--p,0)*100% + 13px);margin-left:-13px;border-radius:9px;background:color-mix(in srgb,var(--azul) 38%,transparent)}
+.regla button{position:absolute;top:0;width:28px;height:44px;margin-left:-14px;padding:0;background:none;display:grid;place-items:center}
+.regla button::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:transform .3s cubic-bezier(.16,1,.3,1),background .3s}
+.regla button.suena::before{transform:scale(1.8);background:var(--azul);transition-duration:.03s}
+.clips{display:flex;gap:8px;flex-wrap:wrap}
+.clips button,#repite{padding:0 17px;min-height:44px;font-weight:600;font-size:15px}
+.lista{display:grid;gap:12px}
+.fila{display:grid;gap:10px;padding:15px 16px 16px;border-radius:24px;background:linear-gradient(var(--alto),var(--bajo));box-shadow:inset 0 1px 0 var(--luz),0 1px 1px var(--cae),0 8px 20px -12px var(--cae);position:relative}
+.fila.suena{box-shadow:inset 0 1px 0 var(--luz),0 0 0 2.5px var(--azul),0 8px 20px -12px var(--cae)}
+.fila h3{margin:0;font-size:19px;font-weight:700;letter-spacing:-.012em;line-height:1.2;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.fila h3 span{font-size:15px;font-weight:500;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0}
+.fila>p{font-size:15px;color:var(--ink2);line-height:1.35;margin-top:-6px}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.ops>*{min-height:46px;padding:0 6px;font-size:15px;font-weight:600;display:grid;place-items:center;text-align:center;line-height:1.1}
+.ops .sube{border-radius:999px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 24%,transparent);background:none;overflow:hidden;position:relative}
+.ops .sube.lleno{box-shadow:inset 0 0 0 1.5px var(--azul)}.ops .sube[aria-checked=true]{background:var(--azul);color:#fff}
+.sube input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.sube.lleno input{pointer-events:none}.sube span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;padding:0 8px}
+.encima .sube{background:color-mix(in srgb,var(--azul) 25%,transparent)}
+.quita{justify-self:end;background:none;padding:4px 2px;font-size:14px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;min-height:30px}
+.mel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding-top:2px}
+.mel button{min-height:54px;padding:6px 8px;font-size:15px;font-weight:600;border-radius:18px;line-height:1.15}.mel small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.nota{font-size:14px;color:var(--ink2)}.nota a{color:inherit}
+.fl{border-top:3px solid var(--ink);padding-block:clamp(26px,3.4vw,48px) clamp(40px,6vw,90px)}
+.fl .dos{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:clamp(22px,4vw,64px);margin-top:20px}
+.fl ul{margin:0 0 20px;padding:0;list-style:none;display:grid;gap:10px}.fl li{padding-left:22px;position:relative}.fl li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:50%;background:var(--azul)}
+.baja{padding:0 26px;min-height:56px;font-weight:700;font-size:17px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-weight:700;padding:0 12px 9px 0;border-bottom:2px solid var(--ink)}td{padding:11px 12px 11px 0;vertical-align:top;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent);line-height:1.35}td:first-child{font-weight:700}
+.dice{min-height:1.5em;font-size:15px;color:var(--ink2);margin-top:10px}.dice.mal{color:var(--rojo)}
+@media(max-width:1080px){.cab{grid-template-columns:minmax(0,1fr)}.juegos{overflow:visible}.juegos button{flex:1;min-width:0}}
+@media(max-width:860px){.mesa{grid-template-columns:minmax(0,1fr)}.cine{z-index:3;background:var(--bg);padding-bottom:10px;top:0;padding-top:max(8px,env(safe-area-inset-top,0px))}.tv{border-radius:20px}.play{width:74px;height:74px}.mando{margin:8px 0 6px}.clips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 8px}.clips button{flex:none}.fl .dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.juegos{gap:7px}.juegos button{padding:10px 12px 11px;border-radius:18px}.juegos b{font-size:17px}.juegos span{font-size:13px}.ops>*{font-size:14px;padding:0 3px}table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid color-mix(in srgb,var(--ink) 16%,transparent)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td:first-child{padding-inline-start:0;font-size:17px}.stack td:not(:first-child)::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:500;color:var(--ink2)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band cab">
+  <div>
+    <h1>Sonidos de Soma</h1>
+    <p>Toca una opción para oírla, la última que toques se queda elegida. Aquí se guarda sola: cuando acabes, dime «ya elegí» en el chat.</p>
+  </div>
+  <div class="juegos" role="group" aria-label="Poner todos los sonidos en un juego"></div>
+</header>
+
+<main class="band mesa">
+  <section class="cine" aria-label="La animación">
+    <div class="tv"><video playsinline muted preload="auto"></video><button type="button" class="play" aria-label="Ver con sonido"><svg viewBox="0 0 30 34"><path d="M3 2.6v28.8a2 2 0 0 0 3 1.7l22.6-14.4a2 2 0 0 0 0-3.4L6 .9a2 2 0 0 0-3 1.7z"/></svg></button></div>
+    <div class="mando"><div class="regla"><i></i></div><button type="button" class="pz" id="repite" aria-pressed="false">Repetir</button></div>
+    <nav class="clips" aria-label="Momentos"></nav>
+  </section>
+  <section class="lista" aria-live="off"></section>
+</main>
+
+<section class="band fl">
+  <h2>Para diseñarlos en FL</h2>
+  <div class="dos">
+    <div>
+      <ul>
+        <li>El ZIP trae los 54 audios, un MIDI por sonido, los clips en video y la hoja de tiempos.</li>
+        <li>Cada MIDI viene con una pista por voz: nota, golpe, puerta, hilo, tensa, aire y abre. Con siete parches tuyos se arma todo.</li>
+        <li>Pon el proyecto a 120 para que un segundo sean dos tiempos. Todo está en re mayor.</li>
+        <li>Cuando tengas uno, súbelo con «Tuyo +» y lo oirás en su segundo, parejo de volumen con los demás. Se queda en este navegador, a mí mándamelo por el chat.</li>
+      </ul>
+      <button type="button" class="pz baja" id="baja">Bajar el ZIP</button>
+      <p class="dice" id="dice" role="status"></p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>3x Osc</th><th>Osc 1</th><th>Osc 2</th><th>Osc 3</th><th>Volumen</th><th>Tono</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+/*RECETAS*/
+/*ARCHIVOS*/
+{
+const CLIPS = /*CLIPS*/[]
+const NOMBRE = { madera: 'Madera', burbuja: 'Burbuja', cristal: 'Cristal' }
+const ES = { madera: 'Seco, de marimba y nudillos', burbuja: 'Redondo, de gotas y ligas', cristal: 'Fino, de campana y vidrio' }
+const QUE = {
+  toque: ['Tocar un botón', 'Un clic chiquito en cada botón.'],
+  cambia: ['Cambia la lámina', 'El círculo crece hasta tapar la pantalla.'],
+  toc: ['Tocan la puerta', 'El punto llega al negocio y toca dos veces.'],
+  fachada: ['Se abre la fachada', 'Las dos hojas se abren como casa de muñecas.'],
+  voltean: ['Todos voltean', 'Les sale el signo de admiración.'],
+  hilo: ['«Sí, me pasa»', 'El hilo se estira y lo amarra de un tirón.'],
+  flojo: ['«A veces»', 'El hilo cae flojo.'],
+  apaga: ['«No»', 'Se apaga la luz del cuarto.'],
+  golpe: ['Cae el punto', 'Le pega al nudo.'],
+  tuerce: ['El nudo se tuerce', 'Agarra vuelo antes de soltarse.'],
+  suelta: ['El nudo se suelta', 'Se abre y se vuelve el aro.'],
+  aro: ['El aro', 'Alguien lo toca. También suena con cada dato de la cita, un escalón más arriba cada vez.'],
+  logo: ['El logo', 'El aro llega y empuja las letras de SOMA.'],
+  luz: ['La luz parpadea', 'En ese parpadeo la escena cambia a resuelta.'],
+  entra: ['Entra al celular', 'La cámara se mete y el dibujo ya es el sistema.'],
+  anota: ['Queda anotado', 'Suena cuando dice «Así me sirve».'],
+  sello: ['Cita agendada', 'El sello pega en el calendario.'],
+  gracias: ['Gracias', 'La melodía baja y descansa.'],
+}
+const MEL = { suelta: ['Se suelta', 're mi RE'], punto: ['El punto', 'la la RE'], seis: ['Las seis', 're mi RE la fa# RE'] }
+const OSC = [
+  ['Nota de madera', 'Seno', 'Seno, coarse +24, fine −31, vol 30 %', 'Ruido, vol 10 %', 'Cae en 0.5 s. Osc 2 y 3 en otro canal, que caigan en 0.14 s', 'Fijo'],
+  ['Nota de burbuja', 'Seno', 'Seno, coarse +12, vol 20 %', 'Seno, fine +5, vol 45 %', 'Cae en 0.45 s', 'Entra 5 semitonos abajo y sube en 0.03 s'],
+  ['Nota de cristal', 'Seno', 'Seno, coarse +18, fine −45, vol 24 %', 'Seno, coarse +12, vol 16 %', 'Cae en 0.8 s. Osc 2 en otro canal, que caiga en 0.25 s', 'Fijo'],
+  ['Golpe de madera', 'Seno', 'Seno, coarse +7, fine −33, vol 55 %', 'Seno, coarse +13, fine −24, vol 40 %', 'Cae en 0.08 s', 'Entra 1 semitono arriba y baja en 0.01 s'],
+  ['Golpe de burbuja', 'Seno', 'Seno, coarse +12, vol 10 %', 'Apagado', 'Cae en 0.09 s', 'Entra 14 semitonos abajo y sube en 0.03 s'],
+  ['Hilo de burbuja', 'Seno, saturado', 'Seno, coarse +12, vol 25 %', 'Apagado', 'Cae en 0.8 s', 'Entra 5 semitonos arriba, baja en 0.1 s y tiembla a 12 Hz'],
+]
+const $ = (s, r = document) => r.querySelector(s)
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+const seg = (t) => `${t.toFixed(2)} s`
+
+// ── Lo elegido ──
+let E = { juego: 'madera', aparte: {}, melodia: 'suelta' }
+const CLAVE = 'sonidos-soma'
+try { E = { ...E, ...JSON.parse(localStorage.getItem(CLAVE) || '{}') } } catch {}
+const sano = (d) => ({ juego: JUEGOS.includes(d?.juego) ? d.juego : 'madera', melodia: MELODIAS[d?.melodia] ? d.melodia : 'suelta', aparte: Object.fromEntries(Object.entries(d?.aparte || {}).filter(([k, v]) => SONIDOS[k] && (JUEGOS.includes(v) || v === 'tuyo'))) })
+E = sano(E)
+const cual = (id) => (E.aparte[id] === 'tuyo' && !mios.has(id) ? E.juego : E.aparte[id] || E.juego)
+let hoja = null
+let turno = 0
+let ocupado = false
+const antes = [] // lo que se tocó mientras llegaba lo guardado
+/** Todo cambio pasa por aquí. */
+function cambia(fn) {
+  fn(E)
+  if (!hoja) antes.push(fn)
+  guarda()
+}
+function guarda() {
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)) } catch {}
+  clearTimeout(turno)
+  turno = setTimeout(async () => {
+    if (!hoja) return
+    if (ocupado) return guarda()
+    ocupado = true
+    const archivos = Object.fromEntries(Object.entries(E.aparte).filter(([k, v]) => v === 'tuyo' && mios.has(k)).map(([k]) => [k, mios.get(k).nombre]))
+    try { await hoja.set({ ...E, archivos, cuando: new Date().toISOString() }) } catch { di('No se pudo guardar tu elección, cópiame en el chat lo que elegiste.', true) }
+    ocupado = false
+  }, 500)
+}
+
+// ── Audio ──
+let ctx = null
+const hechos = new Map()
+const mios = new Map()
+function audio() {
+  ctx ||= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' })
+  if (ctx.state !== 'running') ctx.resume()
+  return ctx
+}
+function datos(id, juego) {
+  const k = id === 'logo' ? `${id}/${juego}/${E.melodia}` : `${id}/${juego}`
+  if (!hechos.has(k)) hechos.set(k, hace(id, juego, { partitura: id === 'logo' ? MELODIAS[E.melodia] : SONIDOS[id].partitura }))
+  return hechos.get(k)
+}
+function pieza(id, juego) {
+  if (juego === 'tuyo') return mios.get(id).buffer
+  const d = datos(id, juego)
+  if (!d.b) {
+    d.b = ctx.createBuffer(2, d.izq.length, d.sr)
+    d.b.copyToChannel(d.izq, 0)
+    d.b.copyToChannel(d.der, 1)
+  }
+  return d.b
+}
+const vivos = new Set()
+function toca(id, juego = cual(id), { en = 0, vol = 1, tono = 0 } = {}) {
+  const c = audio()
+  const s = c.createBufferSource()
+  s.buffer = pieza(id, juego)
+  s.playbackRate.value = 2 ** (tono / 12)
+  const g = c.createGain()
+  g.gain.value = vol * (juego === 'tuyo' ? mios.get(id).g : 1)
+  s.connect(g).connect(c.destination)
+  s.start(c.currentTime + Math.max(0, en))
+  const x = { s, g }
+  vivos.add(x)
+  s.onended = () => vivos.delete(x)
+}
+function calla() {
+  for (const { s, g } of vivos) {
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.015)
+    s.stop(ctx.currentTime + 0.09)
+  }
+  vivos.clear()
+}
+
+// ── El clip: cada sonido se agenda un pelito antes, así se puede cambiar de opción mientras corre ──
+const v = $('video')
+const tv = $('.tv')
+let clip = CLIPS[0]
+let anda = false
+let repite = false
+let van = 0
+let reloj = null // segundos de clip = performance.now() / 1000 + reloj
+let cada = 0
+let tirada = 0
+function para() {
+  anda = false
+  clearInterval(cada)
+  v.pause()
+  tv.classList.remove('anda')
+}
+function paso() {
+  if (!anda || reloj == null) return
+  const t = performance.now() / 1000 + reloj
+  while (van < clip.suena.length && clip.suena[van].t < t + 0.13) {
+    const x = clip.suena[van++]
+    const falta = x.t - t
+    if (falta > -0.05) {
+      toca(x.id, cual(x.id), { en: falta - (ctx.outputLatency || 0), vol: x.vol, tono: x.tono })
+      setTimeout(() => prende(x), Math.max(0, falta * 1000))
+    }
+  }
+  $('.regla').style.setProperty('--p', Math.min(1, t / clip.seg))
+}
+function prende(x) {
+  for (const e of [$(`.fila[data-id="${x.id}"]`), $(`.regla [data-n="${clip.suena.indexOf(x)}"]`)]) {
+    if (!e) continue
+    e.classList.add('suena')
+    clearTimeout(e._t)
+    e._t = setTimeout(() => e.classList.remove('suena'), 260)
+  }
+}
+async function corre(desde = 0) {
+  audio()
+  calla()
+  clearInterval(cada)
+  reloj = null
+  van = clip.suena.findIndex((x) => x.t >= desde - 0.01)
+  if (van < 0) van = clip.suena.length
+  anda = true
+  tv.classList.add('anda')
+  v.currentTime = desde
+  const mio = ++tirada
+  const engancha = (ahora, m) => {
+    if (!anda || mio !== tirada) return
+    reloj = m ? m.mediaTime - m.expectedDisplayTime / 1000 : v.currentTime - performance.now() / 1000
+    if (m) v.requestVideoFrameCallback(engancha)
+  }
+  try { await v.play() } catch { return para() }
+  if (mio !== tirada) return
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(engancha)
+  setTimeout(() => reloj == null && engancha(), v.requestVideoFrameCallback ? 200 : 0)
+  cada = setInterval(paso, 25)
+}
+v.addEventListener('ended', () => (repite ? corre() : (para(), $('.regla').style.setProperty('--p', 1))))
+tv.addEventListener('click', () => (anda ? (para(), calla()) : corre(v.ended || v.currentTime > clip.seg - 0.1 ? 0 : v.currentTime)))
+
+// ── Lo que se ve ──
+function fila(id) {
+  const [n, d] = QUE[id]
+  const ts = clip.suena.filter((x) => x.id === id).map((x) => x.t)
+  const c = cual(id)
+  const m = mios.get(id)
+  return `<article class="fila" data-id="${id}"><h3>${n}<span>${ts.length > 2 ? `${ts.length} veces` : ts.map(seg).join(' y ')}</span></h3><p>${d}</p>
+    ${id === 'logo' ? `<div class="mel" role="radiogroup" aria-label="Las notas del logo">${Object.entries(MEL).map(([k, [a, b]]) => `<button type="button" class="pz" role="radio" data-mel="${k}" aria-checked="${E.melodia === k}">${a}<small>${b}</small></button>`).join('')}</div>` : ''}
+    <div class="ops" role="radiogroup" aria-label="${esc(n)}">${JUEGOS.map((j) => `<button type="button" class="pz" role="radio" data-j="${j}" aria-checked="${c === j}">${NOMBRE[j]}</button>`).join('')}
+      <label class="sube ${m ? 'lleno' : ''}" ${m ? 'role="radio" tabindex="0"' : ''} data-mio aria-checked="${c === 'tuyo'}"><span>${m ? esc(m.nombre) : 'Tuyo +'}</span><input type="file" accept="audio/*,.wav,.mp3,.ogg,.flac,.aif,.aiff" ${m ? 'tabindex="-1"' : ''} aria-label="Probar un audio tuyo en ${esc(n)}"></label></div>
+    ${m ? '<button type="button" class="quita" data-quita>Quitar el mío</button>' : ''}
+    ${id === 'logo' ? '<p class="nota">En un experimento de 2012, los logos sonoros de seis tonos se valoraron más que los de tres y los de nueve (<a href="https://dx.doi.org/10.1108/10610421211246685">Krishnan, Kellaris y Aurand</a>).</p>' : ''}</article>`
+}
+const ids = () => [...new Set(clip.suena.map((x) => x.id))]
+function pinta() {
+  $('.lista').innerHTML = ids().map(fila).join('')
+  $('.regla').innerHTML = '<i></i>' + clip.suena.map((x, i) => `<button type="button" data-n="${i}" style="left:${(x.t / clip.seg) * 100}%" aria-label="${esc(QUE[x.id][0])}, ${seg(x.t)}" title="${esc(QUE[x.id][0])} · ${seg(x.t)}"></button>`).join('')
+  document.querySelectorAll('.juegos button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.todo === E.juego && !Object.keys(E.aparte).length))
+  document.querySelectorAll('.clips button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.clip === clip.id))
+}
+function pon(id) {
+  para()
+  if (ctx) calla()
+  clip = CLIPS.find((c) => c.id === id) || CLIPS[0]
+  v.src = clip.src
+  v.poster = clip.poster || ''
+  $('.regla').style.setProperty('--p', 0)
+  pinta()
+}
+$('.juegos').innerHTML = JUEGOS.map((j) => `<button type="button" class="pz" data-todo="${j}"><b>${NOMBRE[j]}</b><span>${ES[j]}</span></button>`).join('')
+$('.clips').innerHTML = CLIPS.map((c) => `<button type="button" class="pz" data-clip="${c.id}">${esc(c.nombre)}</button>`).join('')
+$('tbody').innerHTML = OSC.map((f) => `<tr>${f.map((x, i) => `<td data-l="${['', 'Osc 1', 'Osc 2', 'Osc 3', 'Volumen', 'Tono'][i]}">${x}</td>`).join('')}</tr>`).join('')
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button, .sube.lleno')
+  if (!b || b.classList.contains('play')) return
+  const f = b.closest('.fila')
+  if (b.dataset.todo) {
+    cambia((e) => ((e.juego = b.dataset.todo), (e.aparte = {})))
+    pinta()
+    if (!anda) {
+      calla2()
+      toca('toc', E.juego)
+      toca('voltean', E.juego, { en: 0.62 })
+      toca('logo', E.juego, { en: 1.25 })
+    }
+  } else if (b.dataset.clip) pon(b.dataset.clip)
+  else if (b.dataset.n) {
+    const x = clip.suena[+b.dataset.n]
+    corre(Math.max(0, x.t - 0.45))
+  } else if (b.dataset.j) {
+    cambia((e) => (b.dataset.j === e.juego ? delete e.aparte[f.dataset.id] : (e.aparte[f.dataset.id] = b.dataset.j)))
+    elige(f.dataset.id)
+  } else if (b.dataset.mel) {
+    cambia((e) => (e.melodia = b.dataset.mel))
+    elige('logo')
+  } else if (b.hasAttribute('data-mio')) {
+    e.preventDefault()
+    cambia((x) => (x.aparte[f.dataset.id] = 'tuyo'))
+    elige(f.dataset.id)
+  } else if (b.hasAttribute('data-quita')) {
+    mios.delete(f.dataset.id)
+    cambia((x) => delete x.aparte[f.dataset.id])
+    cajon('readwrite', (c) => c.delete(f.dataset.id))
+    pinta()
+  } else if (b.id === 'repite') {
+    repite = !repite
+    b.setAttribute('aria-pressed', repite)
+  }
+})
+const calla2 = () => ctx && calla()
+function elige(id) {
+  pinta()
+  if (!anda) {
+    calla2()
+    toca(id)
+  }
+  const s = $(`.fila[data-id="${id}"] [aria-checked=true]:not([data-mel])`)
+  s?.focus({ preventScroll: true })
+}
+document.addEventListener('keydown', (e) => {
+  if (e.target.matches('input, a')) return
+  if (e.key === ' ' && !e.target.closest('button, .sube')) (e.preventDefault(), tv.click())
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const i = CLIPS.indexOf(clip) + (e.key === 'ArrowRight' ? 1 : -1)
+    if (CLIPS[i]) pon(CLIPS[i].id)
+  }
+})
+
+// ── Un audio de Alex: se empareja de volumen y se recuerda en este navegador ──
+function cajon(modo, fn) {
+  return new Promise((ok) => {
+    try {
+      const a = indexedDB.open('sonidos-soma', 1)
+      a.onupgradeneeded = () => a.result.createObjectStore('mios')
+      a.onerror = () => ok(null)
+      a.onsuccess = () => {
+        const r = fn(a.result.transaction('mios', modo).objectStore('mios'))
+        r.onsuccess = () => ok(r.result)
+        r.onerror = () => ok(null)
+      }
+    } catch { ok(null) }
+  })
+}
+async function mete(id, nombre, bytes) {
+  const c = ctx || new OfflineAudioContext(2, 44100, 44100)
+  const buffer = await c.decodeAudioData(bytes.slice(0))
+  const [a, b] = [buffer.getChannelData(0), buffer.getChannelData(buffer.numberOfChannels > 1 ? 1 : 0)]
+  mios.set(id, { nombre, buffer, g: Math.min(12, 10 ** ((SONIDOS[id].nivel - fuerza(a, b, buffer.sampleRate)) / 20)) })
+}
+async function sube(id, archivo) {
+  if (!archivo) return
+  const bytes = await archivo.arrayBuffer()
+  try { await mete(id, archivo.name, bytes) } catch { return di(`No pude leer «${archivo.name}», prueba con un WAV.`, true) }
+  cajon('readwrite', (c) => c.put({ nombre: archivo.name, bytes }, id))
+  cambia((e) => (e.aparte[id] = 'tuyo'))
+  audio()
+  elige(id)
+}
+document.addEventListener('change', (e) => e.target.type === 'file' && sube(e.target.closest('.fila').dataset.id, e.target.files[0]))
+for (const ev of ['dragover', 'dragleave', 'drop'])
+  document.addEventListener(ev, (e) => {
+    const f = e.target.closest?.('.fila')
+    document.querySelectorAll('.encima').forEach((x) => x.classList.remove('encima'))
+    e.preventDefault()
+    if (f && ev === 'dragover') f.classList.add('encima')
+    if (f && ev === 'drop') sube(f.dataset.id, e.dataTransfer.files[0])
+  })
+Promise.all([cajon('readonly', (c) => c.getAllKeys()), cajon('readonly', (c) => c.getAll())]).then(async ([ks, xs]) => {
+  for (let i = 0; i < (ks || []).length; i++) try { await mete(ks[i], xs[i].nombre, xs[i].bytes) } catch {}
+  if (mios.size) pinta()
+})
+
+// ── El ZIP ──
+const di = (t, mal = false) => (($('#dice').textContent = t), $('#dice').classList.toggle('mal', mal))
+const tiempos = () => [
+  'Hoja de tiempos de la presentación de Soma', 'Segundos desde que empieza cada clip.', '',
+  ...CLIPS.flatMap((c) => [`${c.nombre} (clips/${c.id}.mp4, ${c.seg} s)`, ...c.suena.map((x) => `  ${x.t.toFixed(3).padStart(7)} s   ${x.id.padEnd(9)} ${QUE[x.id][0]}${x.vol !== 1 ? `, al ${Math.round(x.vol * 100)} %` : ''}${x.tono ? `, ${x.tono > 0 ? '+' : ''}${x.tono} semitonos` : ''}`), '']),
+].join('\r\n')
+let zipListo = null
+$('#baja').addEventListener('click', async () => {
+  const b = $('#baja')
+  const bajar = window.claude?.use ? await claude.use('downloads') : null
+  if (!bajar && window.claude) return di('Aquí no se puede bajar. El mismo ZIP va en el chat.', true)
+  b.disabled = true
+  if (!zipListo) {
+    const fs = [['tiempos.txt', tiempos()]]
+    const todos = Object.keys(SONIDOS)
+    for (const [i, id] of todos.entries()) {
+      di(`Haciendo los audios, van ${i} de ${todos.length}.`)
+      await new Promise((r) => setTimeout(r))
+      for (const j of JUEGOS) {
+        const s = hace(id, j)
+        fs.push([`wav/${j}/${id}.wav`, wav(s.izq, s.der, s.sr)])
+      }
+      fs.push([`midi/${id}.mid`, midi(pistas(SONIDOS[id].partitura))])
+    }
+    for (const [k, p] of Object.entries(MELODIAS)) fs.push([`midi/logo-${k}.mid`, midi(pistas(p))])
+    di('Juntando los clips.')
+    for (const c of CLIPS) try { fs.push([`clips/${c.id}.mp4`, new Uint8Array(await (await fetch(c.src)).arrayBuffer())]) } catch {}
+    zipListo = new Blob([zip(fs)], { type: 'application/zip' })
+  }
+  b.disabled = false
+  di(`Listo, pesa ${(zipListo.size / 1e6).toFixed(0)} MB.`)
+  if (!bajar) return
+  try {
+    await bajar.save({ filename: 'sonidos-de-soma.zip', data: zipListo })
+    di('El ZIP se guardó.')
+  } catch (x) {
+    di(x.code === 'declined' ? 'No se bajó. Toca otra vez si lo quieres.' : 'No se pudo bajar. El mismo ZIP va en el chat.', x.code !== 'declined')
+  }
+})
+
+pon(CLIPS.find((c) => c.id === location.hash.slice(1))?.id || CLIPS[0].id)
+// Los del clip a la vista se hacen de una vez, para que el primer toque no espere.
+const lejos = window.requestIdleCallback || ((f) => setTimeout(f, 50))
+const cola = [...new Set(CLIPS.flatMap((c) => c.suena.map((x) => x.id)))].flatMap((id) => JUEGOS.map((j) => [id, j]))
+const uno = () => cola.length && (datos(...cola.shift()), lejos(uno))
+lejos(uno)
+;(async () => {
+  const db = window.claude?.use ? await claude.use('db') : null
+  if (!db) return
+  const d = db.doc('eleccion/actual')
+  for (let vuelta = 0; vuelta < 4; vuelta++) {
+    try {
+      const s = await d.get()
+      if (s.exists) E = sano(s.data())
+      antes.forEach((fn) => fn(E))
+      hoja = d
+      if (s.exists) pinta()
+      if (antes.length) guarda()
+      return
+    } catch {
+      await new Promise((r) => setTimeout(r, 1500 * (vuelta + 1)))
+    }
+  }
+  di('No se pudo leer tu elección guardada. Escríbeme en el chat lo que elijas.', true)
+})()
+}
+</script>

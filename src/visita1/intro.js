@@ -208,6 +208,15 @@ const ENTREGA = 1.66 // la portada toma el aro y el punto
 const FIN = 2.15 // el dueño ya salió de cuadro
 const DURA_LIBRE = 2.7
 
+/** Qué suena en el corto y en qué segundo: [sonido, segundo, cómo]. */
+export const SUENA = [
+  ['golpe', CAE],
+  ['golpe', REBOTE, { vol: 0.32, tono: 5 }],
+  ['tuerce', HUNDE[0]],
+  ['suelta', SUELTA],
+  ['aro', DURA_DETALLE + TOQUE],
+]
+
 /**
  * Monta el corto en un <svg viewBox="0 0 640 360"> vacío y lo echa a andar.
  *  · `mueve(estado)` coloca el punto azul: { x, y, d, r, sx, sy } en pixeles de pantalla.

@@ -7,7 +7,8 @@ import { C } from '../content/es.js'
 import { V1 } from '../content/visita.js'
 import { esc, fecha, mayus } from '../app/util.js'
 import { cortoGiro, hayCorto } from './cortos-giro.js'
-import { montaEspera, montaCorto, encuadra, ANCHO, ALTO } from './intro.js'
+import { montaEspera, montaCorto, encuadra, ANCHO, ALTO, SUENA } from './intro.js'
+import { sonido } from '../core/sonido.js'
 import { escena, tx, linea } from './base.js'
 
 // La portada de una visita. El protagonista es el punto azul de la presentación (el mismo que
@@ -128,6 +129,8 @@ const letras = (t, punto = false) => {
     .map((w, i) => `<span class="s0p-pal">${[...w].map((c) => `<span class="w"><span class="wi">${esc(c)}</span></span>`).join('')}${punto && i === pals.length - 1 ? '<i class="period" data-dot></i>' : ''}</span>`)
     .join(' ')
 }
+
+const SUBE = [-12, -10, -8, -5, -3, 0, 2, 4, 7] // re mayor en cinco notas
 
 export const portada = (E, T = V1.portada) =>
   escena({
@@ -284,6 +287,7 @@ export const portada = (E, T = V1.portada) =>
           requestAnimationFrame((ms) => {
             if (!corriendo || peli) return
             peli = montaCorto(lCorto, { mueve, t0: ms / 1000, alEntregar: entrega, alAcabar: () => (peli?.destruir(), (peli = null)) })
+            SUENA.forEach(([id, en, x]) => sonido.toca(id, { en, ...x }))
             // se enseña en el cuadro siguiente, ya con sus trazos en su sitio: ese cuadro negro es el corte
             requestAnimationFrame(() => lCorto.classList.add('se-ve'))
           })
@@ -300,6 +304,7 @@ export const portada = (E, T = V1.portada) =>
         enIntro(false)
         const VIAJE = 0.85
         cartel = gsap.timeline({ onComplete: () => (corriendo = false) })
+        sonido.toca('logo', { cae: VIAJE - 0.04 }) // la nota fuerte cae cuando el aro llega y empuja las letras
         cartel.to(aro, { x: 0, y: 0, scale: 1, duration: VIAJE, ease: 'expo.inOut' }, 0)
         dot.to(centroAro, { duration: VIAJE, ease: 'expo.inOut' })
         // al llegar se asienta, y ese golpe empuja las letras desde el aro hacia afuera
@@ -311,6 +316,7 @@ export const portada = (E, T = V1.portada) =>
       /** Otro toque a medio corto: se salta y queda el cartel completo. */
       function salta() {
         corriendo = false
+        sonido.calla()
         cartel?.kill()
         espera?.destruir()
         peli?.destruir()
@@ -362,7 +368,13 @@ export const portada = (E, T = V1.portada) =>
         sueltos.forEach((x) => tl.to(x, { autoAlpha: 0, y: 14, duration: 0.3, ease: 'power2.in' }, rec.cuando(sitio(x)[0], 0.2, 0.88)))
         tiembla(tl, 0.88, 4)
         // cada letra del nombre brota cuando el punto pasa por ella
-        letrasN.forEach((w) => tl.fromTo(w, { yPercent: 118 }, { yPercent: 0, duration: 0.55, ease: 'back.out(2.2)' }, rec.cuando(sitio(w.parentNode)[0], 0.96, 1.62) - 0.07))
+        sonido.al(tl, 0.88, 'golpe', { vol: 0.5, tono: 3 })
+        letrasN.forEach((w, i) => {
+          const t = rec.cuando(sitio(w.parentNode)[0], 0.96, 1.62) - 0.07
+          tl.fromTo(w, { yPercent: 118 }, { yPercent: 0, duration: 0.55, ease: 'back.out(2.2)' }, t)
+          sonido.al(tl, t, 'toque', { vol: 1.3, tono: SUBE[i % SUBE.length] }) // y cada una suena un escalón arriba
+        })
+        sonido.al(tl, 1.62, 'aro')
         tl.fromTo(rotulo, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
         tl.fromTo(meta, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.6)
         // en el aro vacío se dibuja el giro, trazo por trazo, y luego cobra vida

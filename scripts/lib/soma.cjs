@@ -247,6 +247,7 @@ const ESTADOS = {
   'v1:fecha-hora': { visita: { escena: 5, ...TRES, conSolucion: true }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900], ['clic', '[data-dia]:nth-child(4)'], ['espera', 1200]] },
   'v1:fecha-contacto': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900], ['clic', '[data-dia]:nth-child(4)'], ['espera', 1200], ['clic', '[data-hora="16"]'], ['espera', 1300]] },
   'v1:fecha-lista': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900], ['clic', '[data-dia]:nth-child(4)'], ['espera', 1200], ['clic', '[data-hora="16"]'], ['espera', 1300], ['clic', '[data-agendar]'], ['espera', 1800]] },
+  'v1:cita': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' } },
   'v1:gracias': { visita: { escena: 6, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' } },
   'v2:portada': { visita2: true },
 }

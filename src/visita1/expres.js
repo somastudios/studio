@@ -8,6 +8,7 @@ import { escena, tx, linea } from './base.js'
 import { sueleVivo } from './trazos-escenas.js'
 import { ordenCartas } from './sugerencias.js'
 import { hayLocal, montaLocal } from './local.js'
+import { sonido } from '../core/sonido.js'
 
 // La visita corta. Dos láminas que antes eran cinco:
 //   · el trato: cuánto dura y qué no va a pasar, de un vistazo
@@ -109,7 +110,7 @@ export const cartas = (E) =>
             ${ceja(T.ceja)}
             <h2 class="vk-t">${esc(p.titulo)}</h2>
             ${p.senal ? `<p class="vk-s">${esc(p.senal)}</p>` : ''}
-            <div class="vk-sn" role="radiogroup" aria-label="${esc(p.titulo)}">
+            <div class="vk-sn" role="radiogroup" ${local ? 'data-mudo' : ''} aria-label="${esc(p.titulo)}">
               ${boton(`role="radio" data-r="si" aria-checked="${r === 'si'}" aria-pressed="${r === 'si'}"`, T.si, 'S')}
               ${boton(`role="radio" data-r="aveces" aria-checked="${r === 'aveces'}" aria-pressed="${r === 'aveces'}"`, T.aveces, 'A')}
               ${boton(`role="radio" data-r="no" aria-checked="${r === 'no'}" aria-pressed="${r === 'no'}"`, T.no, 'N')}
@@ -231,6 +232,7 @@ export const cartas = (E) =>
         $$(el, '.vk-sn [data-r]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
         cuenta()
         local?.contesta(x.p.id, v)
+        if (local) sonido.toca({ si: 'hilo', aveces: 'flojo', no: 'apaga' }[v])
         if (v !== 'no') dot.pulse(1.25)
         // con el local se alcanza a ver el tirón del hilo antes de pasar a la que sigue
         luego(local ? { si: 620, aveces: 480, no: 300 }[v] : 240)
@@ -244,6 +246,7 @@ export const cartas = (E) =>
         $$(el, '[data-urge]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
         dot.pulse(1.2)
         local?.senala(b.dataset.urge)
+        sonido.toca('anota')
         luego(local ? 420 : 320)
       })
       on('[data-frec]', (b) => {

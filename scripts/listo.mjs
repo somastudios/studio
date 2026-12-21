@@ -94,6 +94,7 @@ const sinNavegador = [
   () => corre('contenido', 'node', ['scripts/validar.mjs']),
   () => corre('reglas de piso', 'node', ['scripts/operacion.mjs']),
   () => corre('fotos', 'node', ['scripts/fotos.mjs']),
+  () => corre('sonidos', 'node', ['scripts/sonidos.mjs']),
   () => corre('compilar', 'npx', ['vite', 'build']),
 ]
 resultados.push(...(await enTandas(sinNavegador, 4)))

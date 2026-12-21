@@ -84,7 +84,8 @@ Escribe el mapa, corre `listo.mjs`, copia la app compilada, hace el commit con e
 ### Video: enseñar una animación por mensaje
 
 ```
-node scripts/video.cjs v1:trato salida.mp4 --dur 12 --pasos "0.5:ArrowRight, 9:s"
+node scripts/video.cjs v1:trato salida.mp4 --dur 12 --pasos "0.5:ArrowRight, 9:s"   con --sonido madera lleva audio
+node scripts/sonidos.mjs                                   mide los 18 sonidos en 2 s
 ```
 
 Graba cuadro por cuadro con el reloj detenido, así sale parejo aunque la máquina vaya lenta. Sirve para que Alex y Dalí la vean desde el teléfono y para reels. Tarda unas tres veces lo que dura el video.

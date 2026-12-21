@@ -2,6 +2,7 @@ import gsap from 'gsap'
 import { createDeck } from '../core/deck.js'
 import { createDot } from '../core/dot.js'
 import { createHud } from '../core/hud.js'
+import { sonido } from '../core/sonido.js'
 import { capas } from '../app/capas.js'
 
 // Monta una presentación con la lista de escenas que se le pase y devuelve cómo desmontarla.
@@ -10,6 +11,10 @@ import { capas } from '../app/capas.js'
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 if (reduced) gsap.globalTimeline.timeScale(40)
+
+const BOCINA = `<button type="button" class="hud-son" data-act="sonido" data-mudo aria-label="Sonido" aria-pressed="false">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5.5 12.6h4.6l6.4-5.4v17.6l-6.4-5.4H5.5z"/><path class="son-si" d="M20.6 12.2c2 2.2 2 5.4 0 7.6M24.2 9c3.8 4.2 3.8 9.8 0 14"/><path class="son-no" d="M21 13l6 6M27 13l-6 6"/></svg>
+</button>`
 
 const esCampo = (t) => t instanceof Element && !!t.closest('input, textarea, select, [contenteditable="true"]')
 
@@ -40,7 +45,13 @@ export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCamb
 
   const dot = createDot(dotEl)
   const hud = createHud({ root: hudEl, menuEl, dot, scenes, reduced })
-  if (extraHud) hudEl.querySelector('.hud-menu').insertAdjacentHTML('beforebegin', `<div class="hud-extra">${extraHud}</div>`)
+  hudEl.querySelector('.hud-menu').insertAdjacentHTML('beforebegin', `<div class="hud-extra">${extraHud}${BOCINA}</div>`)
+  const bocina = hudEl.querySelector('.hud-son')
+  const pintaBocina = () => {
+    bocina.setAttribute('aria-pressed', String(sonido.on))
+    bocina.title = sonido.on ? 'Apagar el sonido (V)' : 'Prender el sonido (V)'
+  }
+  pintaBocina()
 
   const deck = createDeck({
     stage,
@@ -58,10 +69,24 @@ export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCamb
 
   const libre = () => !capas.abiertas
 
+  // Cada botón hace un clic chiquito, menos los que ya tienen su propio sonido.
+  on(
+    document,
+    'pointerdown',
+    (e) => {
+      sonido.despierta()
+      const b = e.target instanceof Element && e.target.closest('button, a[href], [role="button"]')
+      if (b && !b.disabled && !b.closest('[data-mudo]')) sonido.toca('toque')
+    },
+    { capture: true },
+  )
+  on(window, 'keydown', () => sonido.despierta(), { capture: true })
+
   on(document, 'click', (e) => {
     const b = e.target.closest('[data-act]')
     if (!b || !libre()) return
     const act = b.dataset.act
+    if (act === 'sonido') return sonido.cambia(), pintaBocina()
     if (act === 'menu') return hud.toggle()
     if (hud.isOpen) return act === 'home' ? hud.close(0) : undefined
     if (act === 'next') deck.next()
@@ -93,6 +118,7 @@ export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCamb
     }
     if (k === 'm' || k === 'M') return hud.open()
     if (k === 'f' || k === 'F') return fullscreen()
+    if (k === 'v' || k === 'V') return sonido.cambia(), pintaBocina()
     if (deck.key(e)) return e.preventDefault()
     const onControl = e.target instanceof Element && e.target.closest('button, a, input')
     if (k === 'ArrowRight' || k === 'PageDown') deck.next()
@@ -147,6 +173,7 @@ export function montarDeck({ scenes, inicial = 0, titulo = 'Soma Studio', alCamb
     reduced,
     destruir() {
       vivo = false
+      sonido.calla()
       ctl.abort()
       gsap.killTweensOf(dot.state)
       stage.innerHTML = ''

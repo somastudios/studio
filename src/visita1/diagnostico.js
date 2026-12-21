@@ -8,6 +8,7 @@ import { hayDemo } from '../demos/index.js'
 import { esc, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { hayLocal, montaLocal } from './local.js'
+import { sonido } from '../core/sonido.js'
 
 // El diagnóstico, una cosa a la vez. A la izquierda queda fijo el problema; a la derecha solo
 // hay una cosa que contestar:
@@ -263,6 +264,9 @@ export const diagnostico = (E) =>
         const marco = v && $(v, '.dv-marco')
         const tableta = !!marco && marco.offsetWidth > marco.offsetHeight
         tl.call(() => (dot.pulse(1.6), local.suelta(id, { tableta })), null, golpe)
+        sonido.al(tl, golpe, 'golpe', { vol: 0.8 })
+        sonido.al(tl, golpe + 0.04, 'suelta', { vol: 0.8 })
+        sonido.al(tl, golpe + 0.02, 'luz')
         tl.call(() => dot.to(ancla(), { duration: 0.6, ease: 'expo.out' }), null, golpe + 0.26)
         tl.to(k, { autoAlpha: 1, duration: 0.4 }, golpe + 0.4) // sin moverse: ahí aterriza el punto
         tl.fromTo([sol, ya].filter(Boolean), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08 }, golpe + 0.48)
@@ -279,6 +283,7 @@ export const diagnostico = (E) =>
             null,
             enseña,
           )
+          sonido.al(tl, enseña, 'entra')
           const va = { p: 0 }
           tl.to(
             va,
@@ -311,6 +316,7 @@ export const diagnostico = (E) =>
         gsap.set([...$(el, '.vd-pt').children, $(el, '.vd-vista')].filter(Boolean), { clearProps: 'transform,opacity,visibility' })
         guarda()
         if (!corria) return
+        sonido.calla()
         animacion = gsap.timeline()
         animacion.fromTo([$(el, '.vd-vista'), $(el, '.vd-acc')].filter(Boolean), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 }, 0)
         if ($(el, '.vd-flujo')) animacion.add(animaFlujo($(el, '.vd-flujo')), 0)
@@ -399,7 +405,10 @@ export const diagnostico = (E) =>
         ponReaccion(r.sol, nuevo)
         E.hilo?.actualiza()
         if (nuevo === 'no') E.hilo?.latigazo()
-        if (nuevo === 'interesa') dot.pulse(1.3)
+        if (nuevo === 'interesa') {
+          dot.pulse(1.3)
+          sonido.toca('anota')
+        }
         // pidió otra opción: la siguiente que aún no ha visto
         if (nuevo === 'no' && !todasNo()) {
           const R = rutas()

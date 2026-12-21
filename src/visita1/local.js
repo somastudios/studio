@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import Trazo from '../core/trazo-vivo.js'
 import { esc } from '../app/util.js'
+import { sonido } from '../core/sonido.js'
 import { CUARTOS, DIA, ESCENAS, fachada } from './local-comida.js'
 import { TABLETA, destello, recuerdaPoses, sala } from './local-piezas.js'
 import { RESUELTAS } from './local-resuelto.js'
@@ -541,6 +542,9 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       toc(toca)
       toc(toca + 0.18)
       const abre = toca + 0.4
+      sonido.al(tl, toca, 'toc')
+      sonido.al(tl, abre, 'fachada')
+      sonido.al(tl, abre + 0.5, 'voltean')
       tl.to(izq, { rotateY: -128, duration: 0.92, ease: 'power3.inOut' }, abre)
       tl.to(der, { rotateY: 128, duration: 0.92, ease: 'power3.inOut' }, abre + 0.05)
       tl.call(() => (volteo = ya), null, abre + 0.5)

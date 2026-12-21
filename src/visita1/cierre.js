@@ -13,6 +13,7 @@ import { fichaViva, alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
 import { citaDe } from './cita.js'
+import { sonido } from '../core/sonido.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista y la despedida. La fecha de la siguiente visita está en cita.js.
@@ -310,7 +311,8 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
         </div>`
       const tl = linea()
       rise(tl, $$(el, '.s9-h .wi'), 0, { stagger: 0.09, duration: 1.15 })
-      // el punto vuelve a su aro: el aro se hunde, rebota y suelta dos ondas
+      // el punto vuelve a su aro: el aro se hunde, rebota y suelta dos ondas. Ahí descansa la melodía
+      tl.call(() => tl.time() < 0.3 && sonido.toca('gracias', { cae: 1.2 }), null, 0.05)
       tl.fromTo($(el, '.s9-logo svg'), { scale: 0.9 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1.1, 0.38)', transformOrigin: '50% 50%' }, 1.25)
       tl.fromTo($$(el, '.s9-onda'), { scale: 0.92, autoAlpha: 0.55 }, { scale: 1.45, autoAlpha: 0, duration: 1.2, ease: 'power2.out', stagger: 0.22, immediateRender: false }, 1.3)
       tl.fromTo($(el, '.s9-ring'), { '--draw': 1.06 }, { '--draw': 0, duration: 1.6, ease: 'expo.inOut' }, 0.1)

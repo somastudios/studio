@@ -46,29 +46,33 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `config.js` | 25 | Conexión con el proyecto de Supabase "SOMA CRM", en la organización SOMA | SUPABASE_URL, SUPABASE_KEY, FUNCIONES, MONEDA, REGION, ESPACIOS_EN_OBRA, MINUTOS_VISITA |
 | `main.js` | 41 | Arranque |  |
 
-### src/content · 4 archivos, 932 líneas
+### src/content · 5 archivos, 944 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `base.js` | 53 | Piezas comunes del contenido: áreas, familias de nichos y vocabulario | AREAS, AREA, FAMILIAS, VOCAB, vocab, txt |
 | `es.js` | 202 | Todo el texto de la presentación vive aquí | CONTACT, C |
 | `soluciones.js` | 379 | Catálogo de soluciones | EJES, SOLUCIONES, SOL, MODULOS |
+| `sonidos.js` | 12 | Cómo suena Soma | ELECCION |
 | `visita.js` | 298 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
 
 ### src/content/nichos · 23 archivos, 6120 líneas
 
 `abarrotes.js` · `bar.js` · `barberia.js` · `cafeteria.js` · `carniceria.js` · `consultorio.js` · `dentista.js` · `escuela.js` · `eventos.js` · `farmacia.js` · `ferreteria.js` · `general.js` · `gimnasio.js` · `hotel.js` · `index.js` · `optica.js` · `papeleria.js` · `restaurante.js` · `ropa.js` · `salon.js` · `spa.js` · `taqueria.js` · `veterinaria.js`
 
-### src/core · 8 archivos, 1343 líneas
+### src/core · 11 archivos, 2011 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `boil.js` | 147 | Boil: el trazo "a mano" que hierve | semilla, P, guide, boilD, boil |
-| `deck.js` | 188 | En desarrollo, el reloj de las animaciones queda a la mano para revisarlas a cámara lenta (scripts/portada.cjs) | createDeck |
+| `deck.js` | 190 | En desarrollo, el reloj de las animaciones queda a la mano para revisarlas a cámara lenta (scripts/portada.cjs) | createDeck |
 | `dot.js` | 94 | El punto: un solo elemento que nunca desaparece | createDot |
 | `flujo.js` | 37 | El dibujo de una solución: tres momentos unidos por un trazo que hierve | flujo, animaFlujo |
 | `fx.js` | 67 |  | $, $$, pad, words, wordsDot, rise, fade, pop, draw, swap, put |
 | `hud.js` | 209 | HUD e índice | createHud |
+| `sonido-archivos.js` | 134 | Archivos de audio y de música hechos a mano, sin librerías: WAV de 24 bits, MIDI con una pista por voz, y un ZIP sin comprimir pa… | wav, midi, pistas, zip |
+| `sonido-recetas.js` | 410 | Los sonidos de Soma, hechos con cuentas: aquí no hay ni un archivo de audio | JUEGOS, hz, MELODIAS, SONIDOS, fuerza, hace |
+| `sonido.js` | 122 | El sonido de la presentación | sonido |
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
 | `trazo.js` | 570 | Trazo vivo · el motor |  |
 
@@ -104,12 +108,12 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `esquema.js` | 107 | El mapa de datos | ESQUEMA, TABLAS, ETAPAS, MODALIDADES, METODOS, AJUSTES_BASE |
 | `store.js` | 252 | Almacén local primero | store |
 
-### src/deck · 2 archivos, 189 líneas
+### src/deck · 2 archivos, 216 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `general.js` | 23 | La presentación general: las diez escenas originales, para cuando no hubo tiempo de preparar una visita o se quiere contar qué es… | vistaGeneral |
-| `montar.js` | 166 | Monta una presentación con la lista de escenas que se le pase y devuelve cómo desmontarla | montarDeck |
+| `montar.js` | 193 | Monta una presentación con la lista de escenas que se le pase y devuelve cómo desmontarla | montarDeck |
 
 ### src/demos · 7 archivos, 1007 líneas
 
@@ -193,28 +197,28 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 22 archivos, 8384 líneas
+### src/visita1 · 22 archivos, 8428 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `apertura.js` | 206 | Las tres primeras escenas de la visita: la portada con el nombre del negocio, el acuerdo (por qué no hay que ponerse en guardia)… | acuerdo, suele |
 | `base.js` | 69 | Base de las escenas dinámicas | escena, tx, linea |
-| `cierre.js` | 321 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
-| `cita.js` | 261 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
+| `cierre.js` | 323 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
+| `cita.js` | 266 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
 | `cortos-giro.js` | 326 | Los cortos del aro de la portada: uno por familia de giro | cocinero, tendera, recepcionista, dueno, FAMILIAS_CON_CORTO, hayCorto, cortoGiro |
-| `diagnostico.js` | 513 | El diagnóstico, una cosa a la vez | diagnostico |
+| `diagnostico.js` | 522 | El diagnóstico, una cosa a la vez | diagnostico |
 | `espacios.js` | 54 | Espacios: escenas que ya tienen su lugar en la presentación pero todavía no su contenido | conEspacios |
 | `estado.js` | 160 | El estado de una visita en curso | crearEstado |
-| `expres.js` | 323 | La visita corta | juntos, trato, cartas |
+| `expres.js` | 326 | La visita corta | juntos, trato, cartas |
 | `grabadora.js` | 112 | Graba el audio de la visita | grabadora, rescatarGrabacion |
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 101 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
-| `intro.js` | 417 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, montaCorto, encuadra |
+| `intro.js` | 426 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, SUENA, montaCorto, encuadra |
 | `local-comida.js` | 851 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, fachada |
 | `local-piezas.js` | 266 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (53) |
 | `local-resuelto.js` | 387 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
-| `local.js` | 579 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
-| `portada.js` | 512 | La portada de una visita | portada |
+| `local.js` | 583 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `portada.js` | 524 | La portada de una visita | portada |
 | `reparto-trazo.js` | 147 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
 | `trazos-escenas.js` | 2043 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
@@ -243,7 +247,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2121 | Composición de cada escena | `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s0-` `s6-` `s7-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4024 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` `v-` |
+| `visita.css` | 4075 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 
@@ -268,6 +272,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `humo.cjs` | Prueba de humo: abre todas las demos y arranca una visita en cada giro, buscando errores | de planta |
 | `intro.cjs` | La intro de la portada («Lo que lo detiene»), cuadro por cuadro | de planta |
 | `lib/grupos.cjs` | Qué toca revisar según qué archivos cambiaron | biblioteca |
+| `lib/mezcla.mjs` | De la bitácora de la app (qué sonido tocó y en qué segundo) a una pista de audio | biblioteca |
 | `lib/png.cjs` | Leer una foto PNG y comparar dos, sin librerías | biblioteca |
 | `lib/soma.cjs` | Lo que comparten los guiones de navegador de Soma: una página lista para probar, un reloj que se adelanta a mano, estados sembrad… | biblioteca |
 | `listo.mjs` | ¿Está listo para subirse? Corre las comprobaciones que tocan, varias a la vez, y dice en una pantalla qué pasó y cuánto tardó cad… | de planta |
@@ -280,6 +285,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `portada.cjs` | La portada de una visita, cuadro por cuadro | suelto |
 | `recorrido.cjs` | Recorre una primera visita completa (presala → cierre) y guarda una captura de cada paso | de planta |
 | `sin-almacen.cjs` | Abre la versión compilada dentro de un marco aislado (sin almacenamiento del navegador), como la muestran algunas vistas previas,… | suelto |
+| `sonidos.mjs` | Mide y exporta los sonidos de Soma (src/core/sonido-recetas.js) | de planta |
 | `validar.mjs` | Revisa que el contenido esté completo y bien formado: nichos, problemas, rutas, soluciones, iconos y demos | de planta |
 | `video.cjs` | Graba en video un pedazo de la presentación, cuadro por cuadro: sale parejo aunque la máquina vaya lenta, porque el reloj de la p… | suelto |
 | `vinetas.cjs` | node scripts/vinetas.cjs <puerto> <carpeta> Fotos de las viñetas de cada sección: doce momentos repartidos a lo largo de la anima… | suelto |

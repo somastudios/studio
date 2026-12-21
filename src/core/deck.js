@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import { sonido } from './sonido.js'
 
 // En desarrollo, el reloj de las animaciones queda a la mano para revisarlas a cámara lenta
 // (scripts/portada.cjs). Es la misma copia de GSAP que usa la app.
@@ -129,6 +130,7 @@ export function createDeck({ stage, band, dot, scenes, reduced, onChange }) {
     }
 
     busy = true
+    sonido.toca('cambia')
     const c = dir > 0 ? { x: dot.state.x, y: dot.state.y } : { x: target.x, y: target.y }
     const R = Math.hypot(Math.max(c.x, innerWidth - c.x), Math.max(c.y, innerHeight - c.y)) + 4
     const outEl = els[from]
