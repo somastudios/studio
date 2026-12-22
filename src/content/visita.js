@@ -212,6 +212,8 @@ export const V2 = {
     tocar: 'Puede tocarlo, los datos son de ejemplo.',
     otras: 'Y otras {n} cosas que nos contó',
     incluye: ['Esto', 'incluye'],
+    mas: 'Y {n} cosas más',
+    medida: 'Se hace a la medida de su negocio.',
     // cuando la propuesta trae la dirección de su sistema ya hecho
     propio: 'Su sistema',
     intro: 'Puede tocar lo que quiera y tratar de romperlo.',

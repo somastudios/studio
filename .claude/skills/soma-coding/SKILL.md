@@ -40,6 +40,8 @@ node scripts/escenas.cjs 5180 <carpeta> --giro cafeteria        las escenas de u
 node scripts/escenas.cjs 5180 <carpeta> --giro bar botella:ya --t 0.3,1.1,2.4 --ancho 440    una, grande, en esos segundos
 node scripts/escena.cjs 5180 <carpeta> agenda cafeteria 390x844  «El siguiente paso» respuesta por respuesta, 50 cuadros en 14 s
 node scripts/locales.cjs 5180                                    los 22 giros por dentro, cada problema y su solución (1 min)
+node scripts/sistema.cjs 5180 --giro bar --tam cel --salida x.png   «Su sistema» pieza por pieza; sin `--giro` revisa los 22 en 45 s
+node scripts/ojo.cjs v2:sistema --propuesta '{"demo_url":"…"}'   la segunda visita con otra propuesta (incluye, precio, prueba…)
 node scripts/importa.mjs                                         arregla los import de las escenas; Vite no avisa si falta uno
 ```
 

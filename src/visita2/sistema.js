@@ -20,6 +20,7 @@ import { montaLocal } from '../visita1/local.js'
 // Si la propuesta trae la dirección de su sistema ya hecho, esa es la única pieza.
 
 const DESDE = 0.25 // la escena resuelta empieza ya empezada: el parpadeo del hilo no hace falta
+const CABEN = 12 // renglones de lo que incluye: más de eso nadie lo lee en una pantalla
 const TURNO = 1.25 // con todo el local a la vista, cada cuánto le toca a otro cuarto volver a contar lo suyo
 const mezcla = (a, b, p) => a + (b - a) * p
 const curva = gsap.parseEase('power3.inOut')
@@ -53,7 +54,8 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       const T = V2.demo
       const pr = propuesta() || {}
       const piezas = armaPiezas({ hallazgos, nicho: E.nicho, v: E.v, negocio: E.negocio, pr })
-      const incluye = (pr.incluye || []).filter(Boolean)
+      const lista = (pr.incluye || []).filter(Boolean)
+      const incluye = lista.length > CABEN ? [...lista.slice(0, CABEN - 1), plantilla(T.mas, { n: lista.length - CABEN + 1 })] : lista
       const pasos = [...piezas, ...(incluye.length ? [{ todo: true }] : [])]
       if (!pasos.length) pasos.push({ todo: true, vacio: true })
 
@@ -64,7 +66,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         p.todo
           ? `<section class="ws-paso ws-paso--todo" data-paso="${k}" ${tapado}>
               ${titular(p.vacio ? T.titulo : T.incluye, 'ws-h')}
-              ${p.vacio ? `<p class="ws-d">${esc(V2.recap.vacio)}</p>` : `<ul class="ws-lista" style="--n:${incluye.length}">${incluye.map((x) => `<li>${PALOMA}<span>${esc(x)}</span></li>`).join('')}</ul>`}
+              ${p.vacio ? `<p class="ws-d">${esc(T.medida)}</p>` : `<ul class="ws-lista" style="--n:${incluye.length}">${incluye.map((x) => `<li>${PALOMA}<span>${esc(x)}</span></li>`).join('')}</ul>`}
             </section>`
           : `<section class="ws-paso" data-paso="${k}" ${tapado}>
               <div class="ws-dijo">${dijo(p).map((x) => `<p class="t-ceja vk-k"><i class="vk-a"></i><span>${esc(x)}</span></p>`).join('')}</div>
@@ -114,12 +116,21 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
 
       const vertical = () => el.clientWidth < el.clientHeight
       const techo = () => (document.querySelector('.hud-top')?.getBoundingClientRect().bottom || 0) - el.getBoundingClientRect().top
-      /** En vertical el local va arriba del texto: hay que decirle a qué altura empieza. */
+      /** En vertical el local va arriba del texto: hay que decirle a qué altura empieza. Las piezas
+       *  miden todas lo mismo; la lista de lo que incluye, lo suyo. */
+      const primero = dir < 0 ? pasos.length - 1 : 0
+      const esTodo = (k) => !!pasos[k]?.todo
+      function asienta(k) {
+        if (zona.hasAttribute('data-todo') === esTodo(k)) return
+        zona.toggleAttribute('data-todo', esTodo(k))
+        mide()
+      }
       function mide() {
         suelo = zona.getBoundingClientRect().top - el.getBoundingClientRect().top
         local.piso(suelo)
         lado.style.setProperty('--suelo', `${Math.round(suelo)}px`)
       }
+      zona.toggleAttribute('data-todo', esTodo(primero))
       mide()
       local.general({ seco: true })
 
@@ -178,7 +189,6 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       // ── El texto ──
       function puntos() {
         $$(el, '.vk-puntos li').forEach((x, j) => (j <= i ? x.setAttribute('data-r', 'si') : x.removeAttribute('data-r')))
-        zona.toggleAttribute('data-todo', !!pasos[i]?.todo)
       }
       /** Sale el texto de antes y sube el que sigue. Lo que se toca llega con el aparato. */
       function cambiaTexto(tl, antes, k, en) {
@@ -236,10 +246,10 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         const previo = ap
         ap = null
         const tl = (pelicula = gsap.timeline({ onComplete: () => (pelicula = null) }))
-        const va = previo ? 0.16 : 0
+        const va = previo || (antes >= 0 && esTodo(antes) !== esTodo(k)) ? 0.16 : 0 // primero se va lo de antes
         if (previo) tl.to(previo.caja, { y: 46, scale: 0.9, autoAlpha: 0, duration: 0.26, ease: 'power2.in', onComplete: () => retira(previo) }, 0)
         cambiaTexto(tl, antes, k, va + 0.1)
-        tl.call(() => aqui() && !deck.busy && dot.to(ancla(), { duration: 0.6 }), null, va)
+        tl.call(() => (asienta(k), aqui() && !deck.busy && dot.to(ancla(), { duration: 0.6 })), null, va)
         if (p.todo) {
           tl.call(() => (local.general(), puntos(), trabajan(1.4)), null, va)
           return true
@@ -297,6 +307,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         vuelo?.kill()
         turno?.kill()
         pelicula = null
+        asienta(i)
         const p = pasos[i]
         for (const x of $$(el, '.ws-paso')) {
           gsap.set([x, ...$$(x, '*')], { clearProps: 'transform,opacity,visibility,strokeDashoffset' })
@@ -347,7 +358,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0)
       if (dir < 0 || reduced) {
         // al regresar no se vuelve a contar: está como se quedó
-        i = dir < 0 ? pasos.length - 1 : 0
+        i = primero
         pasos.forEach((_, k) => vistas.add(k))
         compon()
         tl.fromTo([zona, lado], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.1)

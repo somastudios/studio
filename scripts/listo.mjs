@@ -112,6 +112,9 @@ if (grupos.includes('visita')) conNavegador.push(() => corre('visita 1 · recorr
 if (grupos.includes('visita')) conNavegador.push(() => corre('por dentro · los 22', 'node', ['scripts/locales.cjs', P]))
 if (grupos.includes('visita')) for (const g of ['restaurante', 'bar', 'cafeteria', 'taqueria', 'barberia', 'abarrotes']) conNavegador.push(() => corre(`por dentro · ${g}`, 'node', ['scripts/local.cjs', P, join(dir, 'local-' + g), 'entrada,si,aveces,elige,ya', '--rapido', '--giro', g]))
 if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · recorrido', 'node', ['scripts/visita2.cjs', P, join(dir, 'v2')]))
+// «Su sistema», pieza por pieza: que el texto quepa y que el aparato salga, en los 22 giros y en el teléfono más chico
+if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · su sistema, los 22', 'node', ['scripts/sistema.cjs', P]))
+if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · su sistema, teléfono', 'node', ['scripts/sistema.cjs', P, '--giro', 'restaurante,hotel,bar,escuela', '--tam', 'cel-chico']))
 if (grupos.includes('intro')) conNavegador.push(() => corre('intro', 'node', ['scripts/intro.cjs', P, join(dir, 'intro')]))
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño', 'node', ['scripts/para.cjs', P]))
 if (grupos.includes('demos')) for (let k = 0; k < NUCLEOS; k++) conNavegador.push(() => corre(`demos y giros · ${k + 1}/${NUCLEOS}`, 'node', ['scripts/humo.cjs', P, String(k), String(NUCLEOS)]))

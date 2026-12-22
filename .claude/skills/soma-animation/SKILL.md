@@ -350,6 +350,11 @@ Veredicto de Alex (22 dic): «eso de que se esté moviendo siempre algo al fondo
 | Esto entendimos | `repaso.js` | Su local vivo: cada renglón prende su cuarto y el punto suelta un hilo |
 | El siguiente paso | `azotea.js` | De noche en la azotea: cada respuesta deja algo |
 | Gracias | `cortina.js` | Baja la cortina y queda el letrero de cuándo volvemos |
+| 2.ª visita · Lo que nos contó | `repaso.js` | El mismo local, con lo que marcó aquel día |
+| 2.ª visita · Su sistema | `visita2/sistema.js` | Cada cuarto ya resuelto: alguien enseña el aparato y el de verdad sale de su mano, listo para tocarse |
+| 2.ª visita · Cómo se paga | `visita2/precio.js` | La azotea, de día: cada mes es una hoja en el tendedero |
+| 2.ª visita · Formas de pago | `visita2/pago.js` | Una mesa en la banqueta, afuera de su negocio |
+| 2.ª visita · Su decisión | `visita2/decision.js` | El rótulo de su local se prende con lo que eligió |
 
 - **Cada respuesta deja algo a la vista.** Quien decide se sienta en la silla, vuela una hoja por cada día que falta, el sol se pone a la hora que eligió, su nombre queda en la lona. Al final la cámara se abre y ahí está todo junto.
 - **Lo que se queda esperando también actúa**: el gato ocupa la silla mientras nadie decide y se quita cuando alguien llega.

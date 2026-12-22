@@ -4040,8 +4040,9 @@ textarea.v-in {
 
 /* ───────── «Su sistema»: una pieza a la vez (visita2/sistema.js) ─────────
    A la izquierda el texto, con las piezas de las cartas; a la derecha su local de noche y, junto a
-   quien lo enseña, el aparato de verdad. Todos los pasos se escriben en el mismo hueco, que mide lo
-   que el más alto: así ni la cejilla ni el botón cambian de lugar de una pieza a otra. */
+   quien lo enseña, el aparato de verdad. Las piezas se escriben en el mismo hueco, que mide lo que
+   la más alta: así ni la cejilla ni el botón cambian de lugar de una a otra. Lo que incluye mide lo
+   suyo: una lista larga no le quita lugar al dibujo de las piezas. */
 
 .ws-pila {
   display: grid;
@@ -4054,6 +4055,11 @@ textarea.v-in {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+}
+
+.vk-zona:not([data-todo]) .ws-paso--todo,
+.vk-zona[data-todo] .ws-paso:not(.ws-paso--todo) {
+  display: none;
 }
 
 /* lo que contó: el punto se para en el primer renglón; si la pieza resuelve algo más, va abajo */
@@ -4122,16 +4128,8 @@ textarea.v-in {
 }
 
 /* Esto incluye */
-.ws .vk-puntos {
-  transition: opacity 0.3s;
-}
-
 .ws [data-todo] > .vk-puntos {
-  opacity: 0;
-}
-
-.ws-paso--todo {
-  justify-content: flex-end;
+  display: none;
 }
 
 .ws-h {
@@ -4241,10 +4239,6 @@ textarea.v-in {
 
   .ws-t[data-largo] {
     font-size: calc(var(--u) * 4.4);
-  }
-
-  .ws-paso--todo {
-    justify-content: flex-start;
   }
 
   .ws-h {
