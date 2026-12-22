@@ -78,7 +78,7 @@ vec2 u=vec2(mix(co.x,co.y,v.x),v.y),o=smoothstep(vec2(0.),vec2(.07),min(u,1.-u))
 
 // Una lámpara: se renderizó sola en lo oscuro y aquí se suma, del color y con la fuerza que toque.
 const SUMA = `precision highp float;varying vec2 v;uniform sampler2D c;uniform vec3 ti;
-void main(){vec2 o=smoothstep(vec2(0.),vec2(.24),min(v,1.-v));gl_FragColor=vec4(min(texture2D(c,v).rgb*ti*o.x*o.y,1.),0.);}`
+void main(){gl_FragColor=vec4(min(texture2D(c,v).rgb*ti,1.),0.);}`
 
 // Lo ve desde la cámara: recorre la profundidad de adelante hacia atrás hasta topar con algo.
 const MIRA = `precision highp float;varying vec2 v;uniform sampler2D f;uniform vec4 z;uniform vec2 o;uniform float d,t,g;uniform vec3 k;
@@ -231,9 +231,11 @@ function pintorGL(lienzo, S, fotos) {
 // ───────────────────────── Pintor de repuesto, sin tarjeta de video ─────────────────────────
 
 function pintor2D(lienzo, S, fotos) {
-  const c = lienzo.getContext('2d')
+  const c = lienzo.getContext('2d', { alpha: false })
   const P = {}
   const nuevo = () => document.createElement('canvas').getContext('2d')
+  const junto = nuevo()
+  Object.assign(junto.canvas, { width: S.w, height: S.h })
   const rgb = (v) => `rgb(${v.map((n) => Math.round(Math.max(0, Math.min(1, n)) * 255)).join(' ')})`
   /** `x` empieza en limpio, del tamaño dado, con esa imagen (o ese pedazo) puesta. */
   const copia = (x, w, h, img, ...de) => {
@@ -247,28 +249,48 @@ function pintor2D(lienzo, S, fotos) {
     x.fillStyle = color
     x.fillRect(0, 0, x.canvas.width, x.canvas.height)
   }
-  let piezas = {}
-  let luces = {}
 
-  /** El pedazo de una pieza en su cuadro `i`, ya pintado de su color. Se rehace solo si algo cambió. */
+  /** Desvanece la orilla de un pedazo, igual que la tarjeta de video: en seco se ve una rayita. */
+  function orilla(x, a, b) {
+    const { width: w, height: h } = x.canvas
+    x.globalCompositeOperation = 'destination-in'
+    for (const [x0, y0, x1, y1] of [
+      [(-a / (b - a)) * w, 0, ((1 - a) / (b - a)) * w, 0],
+      [0, 0, 0, h],
+    ]) {
+      const g = x.createLinearGradient(x0, y0, x1, y1)
+      for (const [k, v] of [[0, 0], [0.018, 0.16], [0.035, 0.5], [0.053, 0.84], [0.07, 1]]) {
+        g.addColorStop(k, `rgb(0 0 0 / ${v})`)
+        g.addColorStop(1 - k, `rgb(0 0 0 / ${v})`)
+      }
+      x.fillStyle = g
+      x.fillRect(0, 0, w, h)
+    }
+  }
+
+  /** El pedazo de una pieza en su cuadro `i`, listo para ponerse. Hay lugar para dos, el de ahora y el
+   *  que sigue, y cada uno se rehace solo si cambia de cuadro o de color. */
   function pedazo(id, i, tinte) {
     const q = P[id]
     const { cols, filas, corte: [a, b] } = S.piezas[id]
     const celda = (img) => [(((i % cols) + a) * img.naturalWidth) / cols, (Math.floor(i / cols) * img.naturalHeight) / filas, ((b - a) * img.naturalWidth) / cols, img.naturalHeight / filas]
     const de = celda(q.img)
-    if (!q.t || !tinte) return [q.img, ...de]
-    const clave = `${i} ${tinte}`
-    if (q.clave !== clave) {
-      q.clave = clave
-      q.x ||= nuevo()
-      // lo mismo que hace la tarjeta de video, imagen × (1 − máscara × (1 − color)), a puras capas
-      copia(q.x, de[2], de[3], q.t, ...celda(q.t))
-      capa(q.x, 'multiply', rgb(tinte.map((n) => 1 - n)))
-      capa(q.x, 'difference', '#fff')
-      q.x.globalCompositeOperation = 'multiply'
-      q.x.drawImage(q.img, ...de, 0, 0, q.x.canvas.width, q.x.canvas.height)
+    const clave = `${i} ${tinte || ''}`
+    const v = ((q.van ||= [{}, {}])[i % 2])
+    if (v.clave !== clave) {
+      v.clave = clave
+      v.x ||= nuevo()
+      if (q.t && tinte) {
+        // lo mismo que hace la tarjeta de video, imagen × (1 − máscara × (1 − color)), a puras capas
+        copia(v.x, de[2], de[3], q.t, ...celda(q.t))
+        capa(v.x, 'multiply', rgb(tinte.map((n) => 1 - n)))
+        capa(v.x, 'difference', '#fff')
+        v.x.globalCompositeOperation = 'multiply'
+        v.x.drawImage(q.img, ...de, 0, 0, v.x.canvas.width, v.x.canvas.height)
+      } else copia(v.x, de[2], de[3], q.img, ...de)
+      orilla(v.x, a, b)
     }
-    return [q.x.canvas, 0, 0, q.x.canvas.width, q.x.canvas.height]
+    return v.x.canvas
   }
 
   function lampara(id, l) {
@@ -286,45 +308,45 @@ function pintor2D(lienzo, S, fotos) {
   return {
     pieza: (id, img, _, t) => (P[id] = { img, t }),
     luz: (id, img) => (P[id] = { img }),
-    junta: (x, l) => ((piezas = x), (luces = l)),
-    pinta(z, o, foco, _, luz) {
-      const { width: W, height: H } = lienzo
-      const kx = W / (z.x1 - z.x0)
-      const ky = H / (z.y1 - z.y0)
-      c.setTransform(1, 0, 0, 1, 0, 0)
-      c.clearRect(0, 0, W, H)
-      // sin profundidad, la cámara se mece con todo junto
-      c.setTransform(kx, 0, 0, ky, (o.x * (1 - foco) - z.x0) * kx, (o.y * (1 - foco) - z.y0) * ky)
-      if (S.libre) {
-        // más allá de la foto sigue su orilla, estirada, para que no se note dónde acaba
-        const { naturalWidth: w, naturalHeight: h } = fotos.foto
-        c.drawImage(fotos.foto, 0, 0, w, 2, -1, -1, 3, 1.5)
-        c.drawImage(fotos.foto, 0, h - 2, w, 2, -1, 0.5, 3, 1.5)
-        c.drawImage(fotos.foto, 0, 0, 2, h, -1, 0, 1.5, 1)
-        c.drawImage(fotos.foto, w - 2, 0, 2, h, 0.5, 0, 1.5, 1)
-      }
-      c.drawImage(fotos.foto, 0, 0, 1, 1)
+    /** La foto con el cuadro en que va cada pieza y las lámparas prendidas. Solo cuando algo cambia. */
+    junta(piezas, luces) {
+      const en = (x, [x0, y0, x1, y1]) => junto.drawImage(x, x0 * S.w, y0 * S.h, (x1 - x0) * S.w, (y1 - y0) * S.h)
+      junto.drawImage(fotos.foto, 0, 0, S.w, S.h)
       for (const [id, x] of Object.entries(piezas)) {
         if (!P[id] || x.peso <= 0) continue
         const { region: r, corte: [a, b], n } = S.piezas[id]
         const ancho = r[2] - r[0]
-        const donde = [r[0] + ancho * a, r[1], ancho * (b - a), r[3] - r[1]]
-        c.globalAlpha = x.peso
-        c.drawImage(...pedazo(id, x.i, x.tinte), ...donde)
+        const donde = [r[0] + ancho * a, r[1], r[0] + ancho * b, r[3]]
+        junto.globalAlpha = x.peso
+        en(pedazo(id, x.i, x.tinte), donde)
         // entre un cuadro y el que sigue, uno encima del otro
-        if (x.mezcla > 0 && x.i < n - 1 && !P[id].t) {
-          c.globalAlpha = x.peso * x.mezcla
-          c.drawImage(...pedazo(id, x.i + 1, x.tinte), ...donde)
+        if (x.mezcla > 0 && x.i < n - 1) {
+          junto.globalAlpha = x.peso * x.mezcla
+          en(pedazo(id, x.i + 1, x.tinte), donde)
         }
-        c.globalAlpha = 1
       }
-      c.globalCompositeOperation = 'screen'
-      for (const [id, l] of Object.entries(luces)) {
-        if (!P[id] || l.r + l.g + l.b < 0.01) continue
-        const r = S.piezas[id].region
-        c.drawImage(lampara(id, l), r[0], r[1], r[2] - r[0], r[3] - r[1])
+      junto.globalAlpha = 1
+      junto.globalCompositeOperation = 'screen'
+      for (const [id, l] of Object.entries(luces)) if (P[id] && l.r + l.g + l.b >= 0.01) en(lampara(id, l), S.piezas[id].region)
+      junto.globalCompositeOperation = 'source-over'
+    },
+    pinta(z, o, foco, _, luz) {
+      const { width: W, height: H } = lienzo
+      // sin profundidad, la cámara se mece con todo junto
+      const [x0, x1] = [z.x0, z.x1].map((v) => v - o.x * (1 - foco))
+      const [y0, y1] = [z.y0, z.y1].map((v) => v - o.y * (1 - foco))
+      const kx = W / (x1 - x0)
+      const ky = H / (y1 - y0)
+      c.setTransform(kx, 0, 0, ky, -x0 * kx, -y0 * ky)
+      if (S.libre) {
+        // más allá de la foto sigue su orilla, estirada, para que no se note dónde acaba
+        const { naturalWidth: w, naturalHeight: h } = fotos.foto
+        const m = 0.003
+        for (const [a, b, sx, sw] of [[x0, m, 0, 2], [m, 1 - m, 0, w], [1 - m, x1, w - 2, 2]])
+          for (const [d, e, sy, sh] of [[y0, m, 0, 2], [m, 1 - m, 0, h], [1 - m, y1, h - 2, 2]])
+            if (b > a && e > d && (sw < w || sh < h)) c.drawImage(fotos.foto, sx, sy, sw, sh, a, d, b - a, e - d)
       }
-      c.globalCompositeOperation = 'source-over'
+      c.drawImage(junto.canvas, 0, 0, 1, 1)
       if (luz.r < 0.996 || luz.g < 0.996 || luz.b < 0.996) {
         c.setTransform(1, 0, 0, 1, 0, 0)
         capa(c, 'multiply', rgb([luz.r, luz.g, luz.b]))

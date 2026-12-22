@@ -157,7 +157,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `general.js` | 23 | La presentación general: las diez escenas originales, para cuando no hubo tiempo de preparar una visita o se quiere contar qué es… | vistaGeneral |
 | `montar.js` | 193 | Monta una presentación con la lista de escenas que se le pase y devuelve cómo desmontarla | montarDeck |
 
-### src/demos/escenas · 7 archivos, 1939 líneas
+### src/demos/escenas · 7 archivos, 1961 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -167,7 +167,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `monedas.js` | 542 | El dinero, en pilas |  |
 | `pizarron.js` | 142 | Lo que se acabó: el pizarrón con su carta y tres frascos con lo que se puede acabar |  |
 | `salon.js` | 276 | El salón de noche, en maqueta |  |
-| `set.js` | 671 | Un set en 3D: la foto que renderizó Blender, los pedazos que cambian (cuadro por cuadro) y lo que se escribe encima en vivo | haySet, preparaSet, todoLo3D, montarSet |
+| `set.js` | 693 | Un set en 3D: la foto que renderizó Blender, los pedazos que cambian (cuadro por cuadro) y lo que se escribe encima en vivo | haySet, preparaSet, todoLo3D, montarSet |
 
 ### src/demos · 7 archivos, 1105 líneas
 

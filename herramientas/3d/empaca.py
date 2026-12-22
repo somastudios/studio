@@ -67,6 +67,16 @@ def profundidad(im, libre):
     return Image.fromarray(np.clip(lleno, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.8))
 
 
+def desvanece(im):
+    """La luz de una lámpara, apagándose hacia las orillas de su recorte: cortada en seco se ve el cuadro."""
+    a = np.asarray(im, dtype=np.float32)
+    def ventana(n):
+        t = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (n * 0.24), 0, 1)
+        return t * t * (3 - 2 * t)
+    a = np.maximum(a - 2, 0) * (255 / 253) * ventana(a.shape[0])[:, None, None] * ventana(a.shape[1])[None, :, None]
+    return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
+
+
 def main():
     lista = os.path.join(REPO, 'src/demos/escenas/sets.json')
     sets = json.load(open(lista)) if os.path.exists(lista) else {}
@@ -94,7 +104,10 @@ def main():
         if os.path.exists(os.path.join(de, 'foto-p.png')):
             guarda(profundidad(Image.open(os.path.join(de, 'foto-p.png')), d.get('libre')).convert('RGB'), 'foto-p.webp', 90)
         for p, x in d['piezas'].items():
-            im, cols, filas = rejilla([Image.open(os.path.join(de, f'{p}-{i:03d}.png')).convert('RGB') for i in range(x['n'])], 'RGB')
+            cuadros = [Image.open(os.path.join(de, f'{p}-{i:03d}.png')).convert('RGB') for i in range(x['n'])]
+            if p in d.get('luces', []):
+                cuadros = [desvanece(c) for c in cuadros]
+            im, cols, filas = rejilla(cuadros, 'RGB')
             guarda(im, f'{p}.webp', 80)
             if p not in d.get('luces', []) and os.path.exists(os.path.join(de, f'{p}-p-000.png')):
                 # la profundidad va más chica, en la misma rejilla que los cuadros
