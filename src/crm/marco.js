@@ -10,6 +10,8 @@ import { esc, fecha, dinero } from '../app/util.js'
 import { resumenCobranza } from './cobranza.js'
 import { animaEmblema, ponHora } from './emblemas.js'
 import { animaVinetas } from './vinetas.js'
+import { ico } from './iconos.js'
+import { abreMas } from './mas.js'
 import { DURACION, BANDA, lejos, irisA } from '../app/transicion.js'
 
 // El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el
@@ -90,6 +92,7 @@ function construir(app) {
         </div>
       </nav>
       <main class="crm-main"><div class="a-pagina"></div></main>
+      <button type="button" class="crm-mas" data-mas aria-label="Agregar">${ico('mas')}</button>
     </div>`
   const crm = app.querySelector('.crm')
 
@@ -102,6 +105,7 @@ function construir(app) {
       irisA({ x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 }, 'ink', () => ir('/presala'))
       return
     }
+    if (e.target.closest('[data-mas]')) return abreMas()
     if (e.target.closest('[data-sync]')) {
       // Aquí sí se muestra el «Sincronizando…»: alguien lo pidió y espera una respuesta.
       insistir = true

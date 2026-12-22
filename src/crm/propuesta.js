@@ -112,4 +112,3 @@ export const estadoPropuesta = (q) =>
             ? { chip: 'liso', t: 'Borrador' }
             : { chip: 'liso', t: 'Lista para presentar' }
 
-export { nombreModalidad, esc }

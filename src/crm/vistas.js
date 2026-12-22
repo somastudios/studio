@@ -89,75 +89,6 @@ function acciones(main) {
   ]
 }
 
-// ───────────────────────── Hoy ─────────────────────────
-
-export function vistaHoy() {
-  const m = marco('hoy', (main) => {
-    const hoy = dia()
-    const limite = dia(new Date(Date.now() + 7 * 864e5))
-    const citas = store.lista('citas', (c) => c.estado !== 'cancelada' && c.estado !== 'hecha' && (!c.inicio || (dia(c.inicio) >= hoy && dia(c.inicio) <= limite))).sort((a, b) => (a.inicio || '9') .localeCompare(b.inicio || '9'))
-    const cobrar = store.lista('membresias', requiereAtencion).sort((a, b) => (a.vence || '').localeCompare(b.vence || ''))
-    const conCita = new Set(store.lista('citas', (c) => c.estado !== 'cancelada' && c.estado !== 'hecha').map((c) => c.prospecto_id))
-    const frios = store.lista('prospectos', (p) => ['visitado', 'demo', 'propuesta'].includes(p.etapa) && !conCita.has(p.id) && diasPara(p.actualizado) <= -5)
-    const porVisitar = store.lista('prospectos', { etapa: 'nuevo' }).length
-    const r = resumenCobranza()
-    const total = store.lista('prospectos').length
-    const porDia = [...agrupar(citas, (c) => (c.inicio ? dia(c.inicio) : 'por-acordar'))]
-    // La lectura: una frase que dice cómo viene el día, antes de los números. Solo afirma lo
-    // que es cierto ahora mismo; hay una variante por estado.
-    const hoyCitas = citas.filter((c) => c.inicio && dia(c.inicio) === hoy)
-    const cuantas = (n, una, varias) => (n === 1 ? una : varias.replace('{n}', n))
-    const lectura = r.vencidas.length
-      ? cuantas(r.vencidas.length, 'Una membresía ya venció, deberías avisarle hoy.', '{n} membresías ya vencieron, deberías avisarles hoy.')
-      : r.porVencer.length
-        ? cuantas(r.porVencer.length, 'Una membresía está por vencer, podrías avisarle antes.', '{n} membresías están por vencer, podrías avisarles antes.')
-        : hoyCitas.length
-          ? cuantas(hoyCitas.length, `Hoy tienes una cita, es a las ${fecha(hoyCitas[0].inicio, 'hora')}.`, `Hoy tienes {n} citas, la primera es a las ${fecha(hoyCitas[0].inicio, 'hora')}.`)
-          : total === 0
-            ? 'Este es tu día, aquí verás tus citas y lo que hay por cobrar.'
-            : porVisitar
-              ? cuantas(porVisitar, 'No tienes citas hoy, te falta visitar a un prospecto.', 'No tienes citas hoy, te falta visitar a {n} prospectos.')
-              : new Date().getHours() >= 19
-                ? 'Es tarde, lo que no termines hoy seguirá aquí mañana.'
-                : 'No tienes pendientes hoy, el día estará tranquilo.'
-    main.innerHTML = `
-      ${cab({ extra: `<p class="hoy-lectura">${esc(lectura)}</p>`, k: `${ICO_CITA}<span>${esc(fecha(new Date(), 'larga'))}</span>`, t: sesion.nombre ? `${saludo()}, ${esc(sesion.nombre.split(' ')[0])}` : saludo(), emblema: emblemaFecha(), acc: `<button type="button" class="a-btn hoy-cita" data-nueva-cita><i></i><span class="hoy-cita-tx">${ICO_CITA}Nueva cita</span>${ICO_IR}</button>` })}
-      <div class="crm-fichas">
-        ${ficha('azul', 'puertas', '/crm/prospectos', total - store.lista('prospectos', (p) => ['cliente', 'perdido'].includes(p.etapa)).length, 'Prospectos en proceso')}
-        ${ficha('amarillo', 'agentes', '/crm/prospectos', store.lista('prospectos', { etapa: 'cliente' }).length, 'Clientes')}
-        ${ficha('verde', 'billetes', '/crm/cobranza', r.cobradoMes, 'Cobrado este mes', 'dinero')}
-        ${ficha('rojo', 'cobro', '/crm/cobranza', r.vencidas.length + r.porVencer.length, 'Por cobrar o por vencer')}
-      </div>
-      ${
-        total === 0
-          ? `<section class="a-seccion">${vacio('Todavía no tienes prospectos', 'Deberías preparar tu primera visita, su expediente aparecerá aquí al terminar.', '<a class="a-btn a-btn--pri" href="#/presala">Preparar visita</a>')}</section>`
-          : `
-      <section class="a-seccion">${cabHoy('Próximos siete días', 'Ver la agenda', '/crm/agenda')}
-        ${
-          citas.length
-            ? porDia.map(([d, lista]) => `<p class="a-k crm-dia">${d === 'por-acordar' ? 'Por acordar por mensaje' : `${esc(fecha(d, 'larga'))} · ${esc(relativo(d))}`}</p><div class="a-lista">${lista.map(filaCita).join('')}</div>`).join('')
-            : vacio('No tienes citas esta semana', 'Las citas que apartes en una visita aparecerán aquí.')
-        }
-      </section>
-      <section class="a-seccion">${cabHoy('Por cobrar', 'Ver cobranza', '/crm/cobranza')}
-        ${cobrar.length ? `<div class="a-lista">${cobrar.map(filaMembresia).join('')}</div>` : vacio('Nadie te debe nada', 'Las membresías por vencer aparecerán aquí con su aviso listo.')}
-      </section>
-      ${
-        frios.length
-          ? `<section class="a-seccion"><div class="a-seccion-cab"><h2 class="a-h2">Se están enfriando</h2><span class="a-k">Sin cita ni noticias en 5 días</span></div>
-              <div class="a-lista">${frios.map((p) => `<a class="a-item" style="--cols:1fr auto auto" href="#/crm/prospecto/${p.id}"><span><span class="a-item-t">${esc(p.negocio)}</span><br><span class="a-item-s">${esc(giro(p))}${p.proxima_accion ? ` · ${esc(p.proxima_accion)}` : ''}</span></span>${chipEtapa(p.etapa)}<span class="a-item-s">${esc(relativo(p.actualizado))}</span></a>`).join('')}</div></section>`
-          : ''
-      }
-      ${porVisitar ? `<p class="a-p" style="margin-top:28px">${porVisitar === 1 ? 'Te falta visitar a 1 prospecto' : `Te falta visitar a ${porVisitar} prospectos`}. <a class="a-enlace" href="#/crm/prospectos">Verlos</a></p>` : ''}`
-      }`
-  }, { despues: proyecta })
-  const q = [...acciones(m.main), alTocar(m.main, '[data-nueva-cita]', () => editarCita())]
-  return () => {
-    q.forEach((f) => f())
-    m.cerrar()
-  }
-}
-
 // ───────────────────────── Prospectos ─────────────────────────
 
 export function vistaProspectos() {
@@ -412,4 +343,4 @@ export function vistaSistemas() {
   }
 }
 
-export { etapa, chipEtapa, giro, filaCita, filaMembresia, acciones, vacio, tipoCita }
+export { etapa, chipEtapa, giro, filaCita, filaMembresia, acciones, vacio, tipoCita, cabHoy, ficha }

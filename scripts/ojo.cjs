@@ -18,6 +18,7 @@
 //   --espera 800           deja pasar ese tiempo
 //   --t 0.1,0.4,1.2        en vez de una foto, una por instante (segundos desde la última acción), cuadro por cuadro
 //   --alto 400             alto de cada foto en la hoja
+//   --largo 2400           alto de la pantalla: para ver entera una página que se desplaza (el CRM)
 //   --van dali,alex        quiénes presentan esa visita (dali si no se dice)
 //   --propuesta '{"precio_contado":0}'  cambia datos de la propuesta sembrada (las láminas v2:…)
 //   --recorte .5,0,.5,1    solo ese pedazo de la pantalla (x, y, ancho y alto, de 0 a 1), para ver de cerca
@@ -69,7 +70,7 @@ for (const q of ques)
 
   await enTandas(tomas, 4, async (toma) => {
     const { que, tam } = toma
-    const [ancho, alto] = TAM[tam]
+    const [ancho, alto] = [TAM[tam][0], +o.largo || TAM[tam][1]]
     const p = await pagina(b, { ancho, alto })
     const foto = async (rotulo) => {
       const f = path.join(dir, `ojo-${toma.i}-${tam}-${toma.fotos.length}-${Math.random().toString(36).slice(2, 6)}.png`)

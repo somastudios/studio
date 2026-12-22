@@ -1,5 +1,6 @@
 import { ruta } from '../app/router.js'
-import { vistaHoy, vistaProspectos, vistaAgenda, vistaCobranza, vistaSistemas } from './vistas.js'
+import { vistaProspectos, vistaAgenda, vistaCobranza, vistaSistemas } from './vistas.js'
+import { vistaHoy } from './hoy.js'
 import { vistaExpediente } from './expediente.js'
 import { vistaAjustes } from './ajustes.js'
 import { vistaOperacion } from './operacion.js'

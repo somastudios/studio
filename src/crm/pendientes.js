@@ -1,7 +1,7 @@
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { dia, diasPara, dinero, fecha, mayus, relativo, sumaDias } from '../app/util.js'
-import { comoLlegar } from '../app/mapa.js'
+import { comoLlegar, distancia, metros } from '../app/mapa.js'
 import { EN_PROCESO } from '../data/esquema.js'
 import { TIPOS_CITA } from './dialogos.js'
 import { estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
@@ -20,7 +20,7 @@ import { nombreDe, porHacer } from './tareas.js'
 //   acc     la acción: { t, hace } la resuelve hoy.js, { t, ir } lleva a una pantalla, { t, url } sale
 //   de      de quién es: ids de los presentadores; vacío, de los dos
 
-const PESO = { visita: 0, cobro: 1, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8 }
+const PESO = { visita: 0, cobro: 1, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8, ruta: 9 }
 const SI = ['mensual', 'semestral', 'anual', 'contado', 'prueba']
 const hace = (iso) => (iso ? (Date.now() - new Date(iso)) / 864e5 : Infinity) // en días, con decimales
 const minuscula = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '')
@@ -61,6 +61,15 @@ export function pendientes() {
   }
   const pon = (x) => salen.push({ otra: null, hora: '', t: x.p?.negocio || 'Sin prospecto', de: x.p?.responsable ? [x.p.responsable] : [], ...x })
 
+  // «Venció hace 2 días» → «Su membresía venció hace 2 días»; lo que no encaja se dice tal cual
+  const debe = (m) => {
+    const e = estadoMembresia(m)
+    const que = m.modalidad === 'contado' ? 'Pago único' : m.modalidad === 'prueba' ? 'La prueba' : 'Su membresía'
+    return /^(Venció|Vence)/.test(e.texto) ? `${que} ${minuscula(e.texto)}` : e.texto
+  }
+  const porCobrar = membresias.filter(requiereAtencion)
+  const conCobro = new Set() // a quien ya se va a ver hoy para cobrarle no se le repite el aviso
+
   // ── Citas ──
   for (const c of citas) {
     const p = P.get(c.prospecto_id)
@@ -89,7 +98,9 @@ export function pendientes() {
               : c.tipo === 'llamada' && p?.telefono
                 ? { t: 'Llamar', url: `tel:${p.telefono}` }
                 : { t: 'Ya se hizo', hace: 'cita-hecha' }
-      pon({ ...base, id: `cita:${c.id}`, que: 'visita', nivel: paso ? 0 : 1, hora: c.inicio, d: paso ? `${tipoDe(c)}, era a las ${hora}` : `${tipoDe(c)} a las ${hora}`, acc, otra: paso ? { t: 'Mover', hace: 'cita' } : mapa ? { t: 'Cómo llegar', url: mapa } : null })
+      const suya = c.tipo === 'cobro' && porCobrar.find((m) => m.prospecto_id === c.prospecto_id)
+      if (suya) conCobro.add(suya.id)
+      pon({ ...base, id: `cita:${c.id}`, que: 'visita', nivel: paso ? 0 : 1, hora: c.inicio, membresia: suya || null, d: `${tipoDe(c)}${paso ? `, era a las ${hora}` : ` a las ${hora}`}${suya ? `. ${debe(suya)}${suya.monto ? `, son ${dinero(suya.monto)}` : ''}` : ''}`, acc, otra: paso ? { t: 'Mover', hace: 'cita' } : mapa ? { t: 'Cómo llegar', url: mapa } : null })
     } else if (falta <= 36 && c.estado === 'pendiente' && p) {
       const a = avisado(p.id, ['cita'], 2)
       pon({ ...base, id: `confirmar:${c.id}`, que: 'confirmar', nivel: a ? 2 : 1, d: a ? `Le preguntaste ${relativo(a.enviado)}, falta que conteste` : `Su cita es ${relativo(c.inicio)} a las ${hora}, falta confirmarla`, acc: a ? { t: 'Ya confirmó', hace: 'cita-confirmada' } : { t: 'Confirmarle', hace: 'confirmar' }, otra: a ? null : { t: 'Ya confirmó', hace: 'cita-confirmada' } })
@@ -97,19 +108,16 @@ export function pendientes() {
   }
 
   // ── Lo que hay que cobrar ──
-  for (const m of membresias.filter(requiereAtencion)) {
+  for (const m of porCobrar) {
     const p = P.get(m.prospecto_id)
-    if (!p) continue
+    if (!p || conCobro.has(m.id)) continue
     const e = estadoMembresia(m)
     const vencida = e.id === 'vencida' || e.id === 'prueba_vencida'
     const a = avisado(p.id, ['vencida', 'por_vencer'], 3, (x) => !x.membresia_id || x.membresia_id === m.id)
-    const que = m.modalidad === 'contado' ? 'Pago único' : m.modalidad === 'prueba' ? 'La prueba' : 'Su membresía'
-    // «Venció hace 2 días» → «Su membresía venció hace 2 días»; lo que no encaja se dice tal cual
-    const dice = /^(Venció|Vence)/.test(e.texto) ? `${que} ${minuscula(e.texto)}` : e.texto
     pon({
       id: `cobro:${m.id}`, que: 'cobro', p, membresia: m,
       nivel: a ? 2 : vencida ? 0 : 1,
-      d: `${dice}${a ? `, le avisaste ${relativo(a.enviado)}` : m.monto ? ` · ${dinero(m.monto)}` : ''}`,
+      d: `${debe(m)}${a ? `, le avisaste ${relativo(a.enviado)}` : m.monto ? `, son ${dinero(m.monto)}` : ''}`,
       acc: a ? { t: 'Ya pagó', hace: 'pagar' } : { t: 'Avisarle', hace: 'avisar' },
       otra: a ? { t: 'Avisarle', hace: 'avisar' } : { t: 'Ya pagó', hace: 'pagar' },
     })
@@ -125,7 +133,7 @@ export function pendientes() {
     const p = P.get(v.prospecto_id)
     if (!p) continue
     const d = hace(v.inicio)
-    if (v.estado === 'en_curso' && d > 1 / 12 && d < 15) pon({ id: `abierta:${v.id}`, que: 'visita', nivel: 0, p, d: `La visita de ${relativo(v.inicio)} quedó sin cerrar`.replace('de hace', 'de hace'), acc: { t: 'Cerrarla', ir: `/visita/${v.id}/cierre` } })
+    if (v.estado === 'en_curso' && d > 1 / 12 && d < 15) pon({ id: `abierta:${v.id}`, que: 'visita', nivel: 0, p, d: `La visita de ${relativo(v.inicio)} quedó sin cerrar`, acc: { t: 'Cerrarla', ir: `/visita/${v.id}/cierre` } })
   }
   for (const p of prospectos.filter((x) => EN_PROCESO.includes(x.etapa || 'nuevo'))) {
     const suyas = visitas.filter((v) => v.prospecto_id === p.id && v.estado !== 'en_curso')
@@ -135,7 +143,7 @@ export function pendientes() {
     const faltaAlgo = faltaEnPropuesta(q)
     if (segunda && diasPara(segunda.inicio) <= 4 && faltaAlgo) {
       const n = diasPara(segunda.inicio)
-      pon({ id: `preparar:${p.id}`, que: 'propuesta', nivel: n <= 1 ? 1 : 2, p, propuesta: q, d: `La segunda visita es ${relativo(segunda.inicio)}. ${faltaAlgo}`.replace(/\.$/, ''), acc: { t: 'Prepararla', hace: 'preparar' } })
+      pon({ id: `preparar:${p.id}`, que: 'propuesta', nivel: n <= 1 ? 1 : 2, p, propuesta: q, d: `Su segunda visita es ${relativo(segunda.inicio)}, ${minuscula(faltaAlgo).replace(/\.$/, '')}`, acc: { t: 'Prepararla', hace: 'preparar' } })
     }
     if (!q || q.estado === 'rechazada') continue
     if (SI.includes(q.modalidad) && !membresias.some((m) => m.prospecto_id === p.id && m.estado !== 'cancelada')) pon({ id: `activar:${q.id}`, que: 'propuesta', nivel: 1, p, propuesta: q, d: `Dijo que sí: ${minuscula(nombreModalidad(q.modalidad))}`, acc: { t: 'Activarlo', hace: 'activar' } })
@@ -172,9 +180,33 @@ export function pendientes() {
       pon({ id: `frio:${p.id}`, que: 'sigue', nivel: diasPara(p.actualizado) <= -7 ? 1 : 2, p, d: `Nadie lo ha buscado desde ${relativo(p.actualizado)}`, acc: p.telefono ? { t: 'Escribirle', hace: 'escribir' } : { t: 'Abrirlo', ir: `/crm/prospecto/${p.id}` } })
   }
 
+  // ── Salir a visitar ──
+  const faltan = prospectos.filter((p) => (p.etapa || 'nuevo') === 'nuevo')
+  if (faltan.length) {
+    const cerca = lugar && Math.min(...faltan.map((p) => distancia(lugar, p.ubicacion?.lat ? p.ubicacion : null)))
+    const n = faltan.length
+    const esta = cerca && isFinite(cerca) ? metros(cerca) : ''
+    if (n > 1) pon({ id: 'ruta', que: 'ruta', nivel: 1, p: null, t: 'Salir a visitar', de: [], d: `Hay ${n} negocios sin visitar${esta && `, el más cerca está ${esta}`}`, acc: { t: 'Ver la ruta', hace: 'ruta' } })
+    else {
+      const p = faltan[0]
+      const mapa = comoLlegar(p)
+      pon({ id: `falta:${p.id}`, que: 'ruta', nivel: 1, p, d: `Falta hacerle la primera visita${esta && `, está ${esta}`}`, acc: { t: 'Visitarlo', ir: `/presala?p=${p.id}` }, otra: mapa ? { t: 'Cómo llegar', url: mapa } : null })
+    }
+  }
+
   const luego = luegos()
-  return salen.filter((x) => !(luego[x.id] > hoy)).sort((a, b) => a.nivel - b.nivel || (a.hora || '9').localeCompare(b.hora || '9') || PESO[a.que] - PESO[b.que])
+  const orden = (a, b) => a.nivel - b.nivel || PESO[a.que] * (a.nivel === 1 && a.que === 'ruta' ? 1 : 0) - PESO[b.que] * (b.nivel === 1 && b.que === 'ruta' ? 1 : 0) || (a.hora || '9').localeCompare(b.hora || '9') || PESO[a.que] - PESO[b.que]
+  const lista = salen.filter((x) => !(luego[x.id] > hoy)).sort(orden)
+  // De un mismo negocio, dos cosas a la vez como mucho: lo demás puede esperar.
+  const van = {}
+  for (const x of lista) if (x.p && x.nivel === 1 && (van[x.p.id] = (van[x.p.id] || 0) + 1) > 2) x.nivel = 2
+  return lista.sort(orden)
 }
+
+// Desde dónde se mide lo que queda cerca. Lo pone la pantalla cuando ya hay permiso; no se guarda.
+let lugar = null
+export const estoyEn = (l) => (lugar = l?.lat ? l : null)
+export const miLugar = () => lugar
 
 /** Quién está usando el CRM, si su nombre coincide con alguien del equipo. */
 export function yo() {

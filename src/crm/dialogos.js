@@ -108,7 +108,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
   // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
   const enlace = membresia && t !== 'compra' ? store.lista('pagos', (p) => p.membresia_id === membresia.id && p.estado === 'pendiente' && p.enlace)[0]?.enlace : null
   const texto = (textoPropio || mensaje(t, { prospecto, membresia, cita })) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
-  await dialogo({
+  return dialogo({
     titulo: `Avisar a ${prospecto.negocio}`,
     html: `
       <p class="dlg-texto">El mensaje saldrá desde tu WhatsApp o tu correo, puedes ajustarlo antes.${enlace ? ' Ya lleva el enlace de pago con tarjeta.' : membresia && t !== 'compra' ? ' Si quiere pagar con tarjeta, crea primero el enlace en «Registrar pago» y saldrá aquí.' : ''}</p>

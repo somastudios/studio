@@ -102,8 +102,8 @@ export async function confirmar({ titulo, texto = '', si = 'Sí, continuar', no 
   return r === 'si'
 }
 
-/** Aviso breve al pie de la pantalla. */
-export function aviso(texto, { tipo = '', ms = 3200 } = {}) {
+/** Aviso breve al pie de la pantalla. Con `boton: { texto, hace }` se puede deshacer lo que se acaba de hacer. */
+export function aviso(texto, { tipo = '', boton = null, ms = boton ? 6500 : 3200 } = {}) {
   let z = document.getElementById('avisos')
   if (!z) {
     z = document.createElement('div')
@@ -114,12 +114,22 @@ export function aviso(texto, { tipo = '', ms = 3200 } = {}) {
   const el = document.createElement('div')
   el.className = `aviso ${tipo ? 'aviso--' + tipo : ''}`
   el.textContent = texto
-  z.appendChild(el)
-  requestAnimationFrame(() => el.classList.add('entra'))
-  setTimeout(() => {
+  const quita = () => {
     el.classList.remove('entra')
     setTimeout(() => el.remove(), 300)
-  }, ms)
+  }
+  if (boton) {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.className = 'aviso-boton'
+    b.textContent = boton.texto
+    b.addEventListener('click', () => (quita(), boton.hace()))
+    el.classList.add('aviso--boton')
+    el.appendChild(b)
+  }
+  z.appendChild(el)
+  requestAnimationFrame(() => el.classList.add('entra'))
+  setTimeout(quita, ms)
 }
 
 /** Lee los campos con `name` de un contenedor y devuelve un objeto. */

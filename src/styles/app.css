@@ -827,6 +827,29 @@ a.a-item:hover {
   color: #fff;
 }
 
+.aviso--boton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px 5px 18px;
+  text-align: left;
+  pointer-events: auto;
+}
+
+.aviso-boton {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+  font-weight: 700;
+}
+
+.aviso-boton:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+
 /* ───────────────────────── Iconos de nicho, vivos ───────────────────────── */
 
 .ico-n .ico-parte {
