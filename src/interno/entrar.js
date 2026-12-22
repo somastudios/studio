@@ -3,7 +3,7 @@ import { ir } from '../app/router.js'
 import { reducido } from '../app/transicion.js'
 import { entrar, crearCuenta, usarSinCuenta, sesion } from '../app/sesion.js'
 import { leerCampos } from '../app/capas.js'
-import { esc } from '../app/util.js'
+import { esc, sinAcentos } from '../app/util.js'
 import { store } from '../data/store.js'
 import { ico } from '../crm/iconos.js'
 import { cajaFachada, montaFachada } from './fachada.js'
@@ -23,6 +23,7 @@ export function vistaEntrar({ consulta = {} } = {}) {
   const app = abrirApp({ tema: 'paper', titulo: 'Entrar · Soma' })
   const $ = (s) => app.querySelector(s)
   const guarda = store.estado.persistente
+  const equipo = store.ajuste('presentadores') || []
   let modo = consulta.codigo ? 'crear' : 'entrar'
   let ocupado = false
   // el código no se queda en la dirección ni en el historial
@@ -36,7 +37,9 @@ export function vistaEntrar({ consulta = {} } = {}) {
         <h1 class="a-h1 ps-h"></h1>
         <p class="ps-sub"></p>
         <form class="en-caja" novalidate>
-          <label class="a-campo" data-solo="crear"><span>Tu nombre</span><input class="a-in" name="nombre" autocomplete="name" autocapitalize="words" value="${esc(sesion.nombre)}" /></label>
+          <div class="a-campo" data-solo="crear"><label for="en-nombre"><span>Tu nombre</span></label><input class="a-in" id="en-nombre" name="nombre" autocomplete="name" autocapitalize="words" value="${esc(sesion.nombre)}" />
+            <div class="en-soy" role="group" aria-label="Quién eres">${equipo.map((p) => `<button type="button" class="ps-persona" data-soy="${esc(p.nombre)}"><i>${ico('listo')}</i>${esc(p.nombre)}</button>`).join('')}</div>
+            <small class="a-ayuda">Por tu nombre el CRM sabrá qué te toca a ti.</small></div>
           <label class="a-campo"><span>Correo</span><input class="a-in" name="correo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" /></label>
           <div class="a-campo"><label for="en-clave"><span>Contraseña</span></label><div class="en-clave"><input class="a-in" id="en-clave" name="clave" type="password" /><button type="button" class="en-ojo" data-ver aria-pressed="false" aria-label="Ver la contraseña">${ico('ojo')}</button></div><small class="a-ayuda" data-solo="crear">Mínimo 8 caracteres.</small></div>
           <label class="a-campo" data-solo="crear"><span>Código de equipo</span><input class="a-in" name="codigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(consulta.codigo || '')}" /><small class="a-ayuda">Sin él nadie de fuera puede crear una cuenta.</small></label>
@@ -51,9 +54,15 @@ export function vistaEntrar({ consulta = {} } = {}) {
       </div>
     </div>`
 
-  const local = montaFachada($('.ps-vista .tv'), { gente: store.ajuste('presentadores') || [], reducido })
+  const local = montaFachada($('.ps-vista .tv'), { gente: equipo, reducido })
   local.pon({ negocio: 'SOMA', giro: 'general', familia: 'otro', icono: 'general' })
-  local.van((store.ajuste('presentadores') || []).map((p) => p.id))
+  local.van(equipo.map((p) => p.id))
+
+  // con un toque en vez de escribirlo; si alguien escribe otro nombre, ninguno queda puesto
+  const quien = () => {
+    const n = sinAcentos($('#en-nombre').value.trim())
+    app.querySelectorAll('[data-soy]').forEach((b) => b.setAttribute('aria-pressed', String(!!n && n.split(' ')[0] === sinAcentos(b.dataset.soy).split(' ')[0])))
+  }
 
   function error(texto = '') {
     const e = $('.a-error')
@@ -72,6 +81,7 @@ export function vistaEntrar({ consulta = {} } = {}) {
     error()
   }
   pinta()
+  quien()
 
   const enviar = async (e) => {
     e.preventDefault()
@@ -103,9 +113,15 @@ export function vistaEntrar({ consulta = {} } = {}) {
   // los de la banqueta se voltean mientras se escribe la contraseña
   const mira = () => local.voltea(document.activeElement?.id === 'en-clave' && $('#en-clave').type === 'password')
   app.addEventListener('submit', enviar)
+  app.addEventListener('input', quien)
   app.addEventListener('focusin', mira)
   app.addEventListener('focusout', mira)
   const q = [
+    alTocar(app, '[data-soy]', (b) => {
+      $('#en-nombre').value = b.dataset.soy
+      quien()
+      error()
+    }),
     alTocar(app, '[data-modo]', (b) => {
       if (ocupado || modo === b.dataset.modo) return
       modo = b.dataset.modo
@@ -129,6 +145,7 @@ export function vistaEntrar({ consulta = {} } = {}) {
     local.quita()
     q.forEach((f) => f())
     app.removeEventListener('submit', enviar)
+    app.removeEventListener('input', quien)
     app.removeEventListener('focusin', mira)
     app.removeEventListener('focusout', mira)
   }

@@ -15,7 +15,8 @@ import { dlgClaude, dlgCodigo, dlgTarjeta } from './conexiones.js'
 import { dlgRespaldo, ultimoRespaldo } from './respaldo.js'
 import { instalada, instalar } from './alistar.js'
 import { ico } from './iconos.js'
-import { campo, GUARDAR } from './dialogos.js'
+import { campo, GUARDAR, lista } from './dialogos.js'
+import { yo } from './pendientes.js'
 
 // Ajustes: una lista corta donde cada renglón dice cómo está esa parte de Soma. Al tocarlo se
 // abre solo eso; lo que falta por llenar se nota sin tener que buscarlo.
@@ -64,14 +65,23 @@ const AJUSTES = {
   presentan: {
     ico: 'persona',
     t: 'Quién presenta',
-    esta: () => (store.ajuste('presentadores') || []).map((p) => p.nombre).join(' y '),
+    esta() {
+      const L = store.ajuste('presentadores') || []
+      const soy = L.find((p) => p.id === yo())
+      return `${L.map((p) => p.nombre).join(' y ')}${soy ? `, este dispositivo es de ${soy.nombre}` : ''}`
+    },
     abre() {
       const L = store.ajuste('presentadores') || []
       return formulario(
         'Quién presenta',
-        'Lo que hace cada quien sale en «Antes de empezar», cuando esa persona va a la visita.',
-        L.map((p, i) => `${campo('Nombre', `nombre_${i}`, p.nombre)}${campo('Qué hace', `linea_${i}`, p.linea)}`).join(''),
-        (f) => store.ponAjuste('presentadores', L.map((p, i) => ({ ...p, nombre: f[`nombre_${i}`] || p.nombre, linea: f[`linea_${i}`] || '' }))),
+        'Con estos nombres se presentan en la visita y en la página del dueño.',
+        `${L.map((p, i) => campo(`Nombre ${i + 1}`, `nombre_${i}`, p.nombre)).join('')}
+         <div class="a-ancho">${lista('¿De quién es este dispositivo?', 'soy', [...L.map((p) => [p.id, p.nombre]), ['ambos', 'De los dos']], yo() || 'ambos')}<small class="a-ayuda">Así «Para hoy» sabrá qué te toca, y lo que anotes quedará a tu nombre.</small></div>`,
+        (f) => {
+          store.ponAjuste('presentadores', L.map((p, i) => ({ ...p, nombre: f[`nombre_${i}`] || p.nombre })))
+          sesion.soy = f.soy
+          sesion.nombre = (store.ajuste('presentadores') || []).find((p) => p.id === f.soy)?.nombre
+        },
       )
     },
   },
@@ -94,7 +104,7 @@ const AJUSTES = {
       const b = store.ajuste('banco') || {}
       return formulario(
         'Cuenta para depositar',
-        'Se la enseñas al cliente en «Formas de pago», y sale en su propuesta cuando elige transferencia.',
+        'Se la enseñas al cliente en «Formas de pago», y se la mandas por WhatsApp con «Datos para transferir».',
         `${campo('A nombre de', 'titular', b.titular, 'autocomplete="name"')}${campo('Banco', 'banco', b.banco)}${campo('CLABE', 'clabe', b.clabe, 'inputmode="numeric" placeholder="18 números"')}${campo('Cuenta o tarjeta', 'cuenta', b.cuenta, 'inputmode="numeric"')}`,
         (f) => {
           const clabe = (f.clabe || '').replace(/\D/g, '')
@@ -130,12 +140,10 @@ const AJUSTES = {
         `${campo('Avisarte cuántos días antes de que venza', 'dias_aviso', store.ajuste('dias_aviso'), 'type="number" min="1" max="30"')}
          ${campo('Lo pagado que se toma a cuenta (%)', 'abono', c.abono, 'type="number" min="0" max="100"')}
          ${campo('Sin pasar de este % del precio', 'tope', c.tope, 'type="number" min="0" max="100"')}
-         ${campo('Meses de hospedaje y soporte al comprar', 'meses', c.meses, 'type="number" min="0" max="60"')}
-         <label class="a-campo a-ancho"><span>Rangos de presupuesto, uno por renglón</span><textarea class="a-in" name="presupuestos" rows="5">${esc((store.ajuste('presupuestos') || []).join('\n'))}</textarea></label>`,
+         ${campo('Meses de hospedaje y soporte al comprar', 'meses', c.meses, 'type="number" min="0" max="60"')}`,
         (f) => {
           store.ponAjuste('dias_aviso', num(f.dias_aviso, 7) || 7)
           store.ponAjuste('compra', { abono: num(f.abono, 50), tope: num(f.tope, 40), meses: num(f.meses, 12) })
-          store.ponAjuste('presupuestos', renglones(f.presupuestos))
         },
       )
     },

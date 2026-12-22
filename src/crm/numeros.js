@@ -31,10 +31,13 @@ export function metas() {
   return L.filter((x) => x.meta > 0)
 }
 
+/** Las que ya son venta: a quien está a prueba todavía le falta decidir. */
+const vendidas = () => store.lista('membresias', (m) => m.modalidad !== 'prueba')
+
 /** Quién se volvió cliente en ese mes: cuenta su primera membresía. */
 const nuevos = (mes) => {
   const primera = new Map()
-  store.lista('membresias').forEach((m) => {
+  vendidas().forEach((m) => {
     const d = m.inicio || (m.creado || '').slice(0, 10)
     if (d && (!primera.has(m.prospecto_id) || d < primera.get(m.prospecto_id))) primera.set(m.prospecto_id, d)
   })
@@ -50,10 +53,12 @@ const cobrado = (mes) => {
 function camino() {
   const visto = new Set(store.lista('visitas').map((v) => v.prospecto_id))
   const conPropuesta = new Set(store.lista('propuestas', (q) => q.enviada || ['presentada', 'aceptada', 'rechazada'].includes(q.estado)).map((q) => q.prospecto_id))
-  const paga = new Set(store.lista('membresias').map((m) => m.prospecto_id))
+  const paga = new Set(vendidas().map((m) => m.prospecto_id))
+  const aPrueba = new Set(store.lista('membresias', (m) => m.modalidad === 'prueba').map((m) => m.prospecto_id))
   const orden = ['nuevo', 'visitado', 'demo', 'propuesta', 'cliente']
   const todos = store.lista('prospectos').map((p) => {
     const e = orden.indexOf(p.etapa || 'nuevo')
+    if (aPrueba.has(p.id) && !paga.has(p.id)) return { p, llego: 3 }
     return { p, llego: Math.max(e, visto.has(p.id) ? 1 : 0, conPropuesta.has(p.id) ? 3 : 0, paga.has(p.id) ? 4 : 0) }
   })
   const cuantos = (k) => todos.filter((x) => x.llego >= k).length

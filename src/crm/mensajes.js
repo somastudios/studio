@@ -3,6 +3,7 @@ import { sesion } from '../app/sesion.js'
 import { aviso, dialogo } from '../app/capas.js'
 import { dinero, esc, fecha, plantilla, sumaDias, sumaMeses } from '../app/util.js'
 import { AJUSTES_BASE } from '../data/esquema.js'
+import { cuentaParaDepositar } from './cobranza.js'
 import { ico } from './iconos.js'
 
 // Los mensajes que se le mandan al cliente, en el orden en que pasan con un negocio. Cada uno se
@@ -16,8 +17,11 @@ export const MENSAJES = [
   { id: 'cita', t: 'Confirmar la cita', d: 'Un día antes de verlo', usa: ['fecha', 'hora'] },
   { id: 'propuesta', t: 'Su propuesta', d: 'Con el enlace para verla y contestar', usa: ['enlace'] },
   { id: 'sin_respuesta', t: 'No ha contestado', d: 'Cuando ya tiene la propuesta y no dice nada' },
+  { id: 'prueba', t: 'Se acaba su prueba', d: 'Para saber si se queda con el sistema' },
+  { id: 'cobro', t: 'Cobrarle', d: 'Su primer pago o su pago único', usa: ['monto'] },
   { id: 'por_vencer', t: 'Está por vencer', d: 'Unos días antes de cobrar', usa: ['vence', 'monto'] },
   { id: 'vencida', t: 'Ya venció', d: 'Cuando se le pasó el pago', usa: ['vence', 'monto'] },
+  { id: 'transferencia', t: 'Datos para transferir', d: 'La cuenta donde te deposita', usa: ['cuenta', 'monto'] },
   { id: 'pago_recibido', t: 'Pago recibido', d: 'Sale con su recibo', usa: ['monto', 'cobertura', 'enlace'] },
   { id: 'compra', t: 'Comprar su sistema', d: 'Para quien paga membresía y quiere quedárselo', usa: ['monto', 'meses'] },
   { id: 'recomendar', t: 'Pedir una recomendación', d: 'A un cliente contento' },
@@ -34,6 +38,7 @@ const DATOS = {
   monto: 'Cuánto es',
   cobertura: 'Hasta cuándo cubre',
   meses: 'Meses incluidos',
+  cuenta: 'Tu cuenta',
   demo: 'Cuál demo',
   enlace: 'El enlace',
 }
@@ -48,6 +53,7 @@ const muestra = () => ({
   cobertura: `Queda cubierto hasta el ${fecha(sumaMeses(new Date(), 1), 'completa')}. `,
   meses: store.ajuste('compra')?.meses ?? 12,
   demo: 'Comandas en el celular',
+  cuenta: cuentaParaDepositar() || 'Tu banco\nA nombre de quien recibe\nCLABE de 18 números',
   enlace: 'somastudios.github.io/…',
 })
 

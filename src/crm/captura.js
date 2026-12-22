@@ -41,7 +41,10 @@ const GIRO = (g, si) => `<button type="button" class="cap-giro" data-giro="${g}"
 export async function anotarNegocio(inicio = {}) {
   let giro = inicio.nicho || ''
   let lugar = null
-  let foto = null // { blob, ancho, alto }
+  // la foto y la ubicación tardan en un teléfono lento: se guardan como promesas para que, si
+  // alguien toca «Guardar» antes, lleguen solas al negocio ya anotado
+  let foto = null
+  let buscando = null
   let vista = null
   const enCelular = matchMedia('(pointer: coarse)').matches
   const giros = girosFrecuentes()
@@ -88,12 +91,9 @@ export async function anotarNegocio(inicio = {}) {
         $('[data-lugar]').setAttribute('aria-pressed', String(!!l))
         $('[data-lugar-tx]').textContent = l ? (l.precision > 150 ? 'Ubicación aproximada' : 'Ubicación guardada') : 'Guardar la ubicación'
       }
-      const ubica = async () => {
+      const ubica = () => {
         $('[data-lugar-tx]').textContent = 'Buscando dónde estás…'
-        const l = await dondeEstoy()
-        if (l.error) return ponLugar(null), l
-        ponLugar(l)
-        return l
+        return (buscando = dondeEstoy().then((l) => (ponLugar(l.error ? null : l), l)))
       }
       // en el teléfono y con permiso, la ubicación se toma sola: quien anota está en la puerta
       if (enCelular) yaDioPermiso().then((si) => si && ubica())
@@ -106,7 +106,7 @@ export async function anotarNegocio(inicio = {}) {
           return marca(quita ? '' : g.dataset.giro)
         }
         if (e.target.closest('[data-lugar]')) {
-          if (lugar) return ponLugar(null)
+          if (lugar) return (buscando = null), ponLugar(null)
           const l = await ubica()
           if (l.error) aviso(PORQUE[l.error], { tipo: 'mal' })
           return
@@ -114,13 +114,18 @@ export async function anotarNegocio(inicio = {}) {
         if (e.target.closest('[data-foto]')) {
           const [a] = await pideFotos({ camara: enCelular })
           if (!a) return
-          try {
-            foto = await achica(a)
-          } catch {
+          const esta = (foto = achica(a).catch(() => null))
+          $('[data-foto-tx]').textContent = 'Preparando la foto…'
+          const f = await esta
+          if (foto !== esta) return // mientras tanto eligió otra
+          if (!f) {
+            foto = null
+            $('[data-foto-tx]').textContent = 'Foto de la fachada'
             return aviso('No se pudo leer esa foto.', { tipo: 'mal' })
           }
+          if (!dlg.isConnected) return
           if (vista) URL.revokeObjectURL(vista)
-          vista = URL.createObjectURL(foto.blob)
+          vista = URL.createObjectURL(f.blob)
           const b = $('[data-foto]')
           b.classList.add('con-foto')
           b.style.setProperty('--foto', `url("${vista}")`)
@@ -164,7 +169,8 @@ export async function anotarNegocio(inicio = {}) {
         responsable: yo(),
       })
       store.anotar(p.id, 'alta', 'Se anotó el negocio.', null, sesion.nombre)
-      if (foto) guardaFoto(p.id, foto, { tipo: 'fachada' })
+      foto?.then((x) => x && guardaFoto(p.id, x, { tipo: 'fachada' }))
+      if (!lugar) buscando?.then((l) => l.error || store.guardar('prospectos', { id: p.id, ubicacion: { lat: l.lat, lng: l.lng } }))
       return { p, otro: id === 'otro' }
     },
   })

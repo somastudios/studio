@@ -7,7 +7,7 @@ import { MODALIDADES, ORIGENES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
 import { dlgRecibo } from './recibo.js'
-import { estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
+import { cuentaParaDepositar, DE_COBRO, estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
 import { nombreMensaje } from './mensajes.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
@@ -120,6 +120,7 @@ function otrosMensajes(p, t, membresia) {
   const con = store.lista('propuestas', (q) => q.prospecto_id === p.id && q.estado === 'presentada')[0]
   const L = [
     suya && requiereAtencion(suya) && tipoAviso(suya),
+    suya && requiereAtencion(suya) && suya.modalidad !== 'prueba' && cuentaParaDepositar() && 'transferencia',
     cita && 'cita',
     con && 'sin_respuesta',
     'seguimiento',
@@ -139,7 +140,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
     if (cual === t && textoPropio) return textoPropio
     const m = membresia || otros.suya
     // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
-    const enlace = m && ['por_vencer', 'vencida'].includes(cual) ? store.lista('pagos', (g) => g.membresia_id === m.id && g.estado === 'pendiente' && g.enlace)[0]?.enlace : null
+    const enlace = m && ['cobro', 'por_vencer', 'vencida'].includes(cual) ? store.lista('pagos', (g) => g.membresia_id === m.id && g.estado === 'pendiente' && g.enlace)[0]?.enlace : null
     return mensaje(cual, { prospecto, membresia: m, cita: cita || otros.cita }) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
   }
   const original = t
@@ -180,7 +181,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
         else if (canal === 'correo') location.href = enlaceCorreo(prospecto.correo, `Soma, ${prospecto.negocio}`, msj)
         else if (await copiar(msj)) aviso('Mensaje copiado.', { tipo: 'ok' })
         else return area.select(), aviso('No se pudo copiar, el texto ya está seleccionado.')
-        const m = membresia || (['por_vencer', 'vencida'].includes(t) ? otros.suya : null)
+        const m = membresia || ([...DE_COBRO, 'prueba'].includes(t) ? otros.suya : null)
         store.guardar('avisos', { prospecto_id: prospecto.id, membresia_id: m?.id || null, tipo: t, canal, mensaje: msj, enviado: ahora(), quien: sesion.nombre })
         store.anotar(prospecto.id, 'aviso', `${canal === 'whatsapp' ? 'Se le escribió por WhatsApp' : canal === 'correo' ? 'Se le escribió por correo' : 'Se copió un mensaje para él'}: ${nombreMensaje(t).toLowerCase()}.`, null, sesion.nombre)
         cerrar('enviado')
@@ -238,6 +239,8 @@ export async function dlgHacerloSuyo({ prospecto, membresia }) {
 
 /** Registrar un pago: transferencia, efectivo o tarjeta con enlace de Stripe. */
 export async function dlgPago({ prospecto, membresia = null }) {
+  // quien está a prueba todavía no tiene plan: primero se elige, y de ahí sale cuánto paga
+  if (membresia?.modalidad === 'prueba') return (await import('./propuesta.js')).dlgQueda(prospecto, membresia)
   const sugerido = membresia?.monto || ''
   const hasta = membresia ? siguienteVencimiento(membresia) : null
   const hecho = await dialogo({
@@ -354,6 +357,13 @@ export async function editarMembresia(m, prospecto) {
 
 // ───────────────────────── Sistemas ─────────────────────────
 
+/** El sistema casi siempre se registra después del sí: su membresía se le enlaza sola, porque sin eso no avisa ni se pausa al vencer. */
+function enlazaMembresia(s) {
+  const suyas = s.prospecto_id ? store.lista('membresias', (m) => m.prospecto_id === s.prospecto_id && m.estado !== 'cancelada') : []
+  const suelta = suyas.find((m) => !m.sistema_id)
+  if (suelta && !suyas.some((m) => m.sistema_id === s.id)) store.guardar('membresias', { id: suelta.id, sistema_id: s.id })
+}
+
 export const nuevaLlave = () => `soma_${uid().replace(/-/g, '')}`
 
 export async function editarSistema(s, prospecto_id = null) {
@@ -375,7 +385,9 @@ export async function editarSistema(s, prospecto_id = null) {
       if (id !== 'ok') return
       const f = leerCampos(dlg)
       if (!f.nombre) return aviso('Falta el nombre del sistema.'), false
-      return store.guardar('sistemas', { ...(s ? { id: s.id } : { llave: nuevaLlave(), config: {} }), ...f, prospecto_id: f.prospecto_id || null, url: f.url || null })
+      const fila = store.guardar('sistemas', { ...(s ? { id: s.id } : { llave: nuevaLlave(), config: {} }), ...f, prospecto_id: f.prospecto_id || null, url: f.url || null })
+      enlazaMembresia(fila)
+      return fila
     },
   })
   return r && r !== 'no' ? r : null

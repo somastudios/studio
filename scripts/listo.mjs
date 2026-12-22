@@ -34,7 +34,7 @@ if (process.argv.includes('--aparte')) {
   const lugar = join(tmpdir(), `soma-listo-${foto.slice(0, 10)}`)
   g(['worktree', 'add', '--detach', '-q', lugar, foto])
   symlinkSync(resolve('node_modules'), join(lugar, 'node_modules'), 'dir')
-  const r = spawnSync('node', ['scripts/listo.mjs', ...process.argv.slice(2).filter((a) => a !== '--aparte')], { cwd: lugar, stdio: 'inherit' })
+  const r = spawnSync('node', ['scripts/listo.mjs', ...process.argv.slice(2).filter((a) => a !== '--aparte')], { cwd: lugar, stdio: 'inherit', env: { ...process.env, SOMA_APARTE: '1' } }) // sin esto el servidor no puede leer las letras y todo se mide con otra
   g(['worktree', 'remove', '--force', lugar])
   process.exit(r.status ?? 1)
 }

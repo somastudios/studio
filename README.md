@@ -107,7 +107,7 @@ node scripts/configurador.cjs <puerto> <carpeta>  # el configurador de operació
 node scripts/recorrido.cjs <puerto> <carpeta>   # recorre una primera visita completa con capturas
 node scripts/visita2.cjs <puerto> <carpeta>     # recorre la segunda visita
 node scripts/crm.cjs <puerto> <carpeta>         # captura cada pantalla del CRM con datos de ejemplo
-node scripts/crm-flujo.cjs <puerto> [carpeta/] [caso…]   # usa el CRM a clics, como en un día de trabajo: 27 casos en teléfono y laptop
+node scripts/crm-flujo.cjs <puerto> [carpeta/] [caso…]   # usa el CRM a clics, como en un día de trabajo: 33 casos en teléfono y laptop
 node scripts/ancho.cjs <puerto> [anchos]       # busca desplazamiento de lado en el CRM, en seis anchos
 npx vite build && node scripts/sin-senal.cjs   # abre sin señal y avisa cuando hay versión nueva
 node scripts/sin-almacen.cjs                   # la app cuando el navegador no deja guardar

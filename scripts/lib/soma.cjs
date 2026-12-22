@@ -314,7 +314,7 @@ function siembraMes(p) {
     // lo que se movió «hace días» no se quede como recién movido
     for (const x of Object.values(N)) void x
     localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos')))
-    return { prospecto: N.casona.id, optica: N.optica.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
+    return { prospecto: N.casona.id, optica: N.optica.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, gym: N.gym.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
   })
 }
 

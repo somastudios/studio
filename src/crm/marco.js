@@ -322,7 +322,7 @@ export function marco(activa, pintar, { despues, quieto = false } = {}) {
     pon(crm.querySelector('[data-quien]'), 'textContent', sesion.nombre || 'Sin nombre')
     pon(crm.querySelector('[data-salir]'), 'textContent', sesion.usuario ? 'Cerrar sesión' : 'Iniciar sesión')
     const r = resumenCobranza()
-    const n = r.vencidas.length + r.porVencer.length
+    const n = r.vencidas.length + r.porVencer.length + r.porDecidir.length
     const c = crm.querySelector('[data-cobrar]')
     pon(c, 'textContent', n ? String(n) : '')
     pon(c, 'hidden', !n)

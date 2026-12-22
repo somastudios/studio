@@ -839,6 +839,13 @@ button.pend-tx:hover b {
     0 10px 18px -10px rgb(20 70 190 / 0.6);
 }
 
+/* el mensaje se ve completo: el cuadro crece con lo que lleva dentro */
+.dlg textarea[name='mensaje'],
+.dlg textarea[name='texto'] {
+  field-sizing: content;
+  min-height: 132px;
+  max-height: 40dvh;
+}
 .msj-falta {
   margin-bottom: 16px;
 }

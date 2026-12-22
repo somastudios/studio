@@ -46,6 +46,17 @@ export const sesion = {
   get nombre() {
     return ls.lee('soma.nombre') || ''
   },
+  /** Sin cuenta, firma quien diga en Ajustes que usa este dispositivo; con cuenta, manda la cuenta. */
+  set nombre(n) {
+    if (!sesion.usuario && n) ls.pon('soma.nombre', n)
+  },
+  /** De quién es este dispositivo: el id de quien presenta, «ambos» si lo comparten, o '' si no se ha dicho. */
+  get soy() {
+    return ls.lee('soma.soy') || ''
+  },
+  set soy(id) {
+    id ? ls.pon('soma.soy', id) : ls.quita('soma.soy')
+  },
   get local() {
     return ls.lee('soma.local') === '1'
   },
@@ -184,6 +195,7 @@ export async function salir({ borrarLocal = true } = {}) {
     await sb.auth.signOut()
   } catch {}
   ls.quita('soma.local')
+  ls.quita('soma.soy')
   if (borrarLocal) store.vaciar()
   fijar(null)
 }

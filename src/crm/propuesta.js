@@ -1,10 +1,10 @@
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { aviso, dialogo, leerCampos } from '../app/capas.js'
-import { ahora, dia, dinero, esc, relativo, sumaDias } from '../app/util.js'
+import { ahora, dia, dinero, esc, fecha, relativo, sumaDias } from '../app/util.js'
 import { SOL } from '../content/soluciones.js'
-import { activarMembresia, base, mensaje, precioPlazo } from './cobranza.js'
-import { area, avisar, campo, GUARDAR } from './dialogos.js'
+import { activarMembresia, base, mensaje, montoModalidad, precioPlazo, quedarse } from './cobranza.js'
+import { area, avisar, campo, dlgPago, editarMembresia, GUARDAR } from './dialogos.js'
 import { creaEntrega } from './tareas.js'
 import { menu } from './menu.js'
 
@@ -115,6 +115,8 @@ const RESPUESTAS = [
   ['no', 'Dijo que no', 'cerrar'],
 ]
 
+const PLANES = ['mensual', 'semestral', 'anual', 'contado']
+
 /** «¿Qué contestó?»: un toque y queda anotado. Si dijo que sí, se activa y arranca su entrega. */
 export async function dlgRespuesta(p, q) {
   const puede = { mensual: q.precio_mensual, semestral: q.precio_mensual, anual: q.precio_mensual, contado: q.precio_contado }
@@ -122,11 +124,7 @@ export async function dlgRespuesta(p, q) {
   const r = RESPUESTAS.find(([k]) => k === que)
   if (!r) return null
   store.anotar(p.id, 'propuesta', `Contestó la propuesta: ${r[1].toLowerCase()}.`, { propuesta_id: q.id }, sesion.nombre)
-  if (que === 'no') {
-    store.guardar('propuestas', { id: q.id, estado: 'rechazada', respondida: ahora() })
-    const { pideMotivo } = await import('./motivo.js')
-    return pideMotivo(p, 'perdido')
-  }
+  if (que === 'no') return dijoNo(p, q)
   if (que === 'pensar') {
     store.guardar('propuestas', { id: q.id, modalidad: 'pensar', respondida: ahora() })
     store.guardar('prospectos', { id: p.id, etapa: 'propuesta', proxima_accion: 'Preguntarle qué pensó de la propuesta', proxima_fecha: dia(sumaDias(dia(), 3)) })
@@ -137,14 +135,47 @@ export async function dlgRespuesta(p, q) {
   return activa(p, { ...q, modalidad: que })
 }
 
+async function dijoNo(p, q) {
+  store.guardar('propuestas', { id: q.id, estado: 'rechazada', respondida: ahora() })
+  const { pideMotivo } = await import('./motivo.js')
+  return pideMotivo(p, 'perdido')
+}
+
 /** Dijo que sí: se crea su membresía, su lista de entrega y pasa a cliente. */
 export function activa(p, q) {
   const sistema = store.lista('sistemas', { prospecto_id: p.id })[0]
-  activarMembresia({ prospecto: p, propuesta: q, modalidad: q.modalidad, sistema_id: sistema?.id || null })
+  // si estaba a prueba, su misma membresía pasa al plan que eligió
+  const prueba = q.modalidad === 'prueba' ? null : store.lista('membresias', (m) => m.prospecto_id === p.id && m.modalidad === 'prueba' && m.estado !== 'cancelada')[0]
+  const m = prueba ? quedarse(prueba, q, q.modalidad) : activarMembresia({ prospecto: p, propuesta: q, modalidad: q.modalidad, sistema_id: sistema?.id || null })
   store.guardar('propuestas', { id: q.id, estado: 'aceptada', respondida: q.respondida || ahora() })
   const n = creaEntrega(p, sistema?.id)
-  aviso(n ? `Ya es cliente, su entrega tiene ${n} pasos.` : 'Ya es cliente, su cobro aparece en Cobranza.', { tipo: 'ok' })
+  if (prueba) aviso('Se queda con el sistema, falta su primer pago.', { tipo: 'ok', boton: { texto: 'Registrarlo', hace: () => dlgPago({ prospecto: p, membresia: m }) } })
+  else aviso(n ? `Ya es cliente, su entrega tiene ${n} pasos.` : 'Ya es cliente, su cobro aparece en Cobranza.', { tipo: 'ok' })
   return 'activada'
+}
+
+/** Se acaba su prueba y ya contestó: se queda con un plan, necesita más días o no sigue. */
+export function dlgQueda(p, m) {
+  const q = (m.propuesta_id && store.uno('propuestas', m.propuesta_id)) || propuestaDe(p.id)
+  const planes = q ? RESPUESTAS.filter(([k]) => PLANES.includes(k) && montoModalidad(q, k) > 0) : []
+  const elige = (modalidad) => {
+    store.guardar('propuestas', { id: q.id, modalidad, respondida: ahora() })
+    return activa(p, { ...q, modalidad, respondida: ahora() })
+  }
+  const masDias = () => {
+    const vence = dia(sumaDias(m.vence > dia() ? m.vence : dia(), 7))
+    const hasta = fecha(vence, 'larga')
+    store.guardar('membresias', { id: m.id, vence })
+    store.anotar(p.id, 'membresia', `Pidió más días de prueba, hasta el ${hasta}.`, { membresia_id: m.id }, sesion.nombre)
+    aviso(`Su prueba dura hasta el ${hasta}.`, { tipo: 'ok', boton: { texto: 'Deshacer', hace: () => store.guardar('membresias', { id: m.id, vence: m.vence }) } })
+    return 'dias'
+  }
+  return menu('¿Se queda con el sistema?', [
+    ...planes.map(([id, t, i]) => ({ id, t: `${t}, ${dinero(montoModalidad(q, id))}`, ico: i, hace: () => elige(id) })),
+    !planes.length && { id: 'si', t: 'Sí, falta ponerle precio', ico: 'listo', hace: () => editarMembresia({ ...m, modalidad: 'mensual', monto: '', inicio: dia(), vence: dia(), estado: 'activa' }, p) },
+    { id: 'dias', t: 'Necesita 7 días más', ico: 'reloj', hace: masDias },
+    { id: 'no', t: 'No se queda', ico: 'cerrar', hace: () => (q ? dijoNo(p, q) : import('./motivo.js').then((x) => x.pideMotivo(p, 'perdido'))) },
+  ])
 }
 
 /** En qué va: para la pestaña y para «Para hoy». */

@@ -150,13 +150,17 @@ export const AJUSTES_BASE = {
   plantillas: {
     primer_mensaje: 'Hola, {contacto}. Soy {quien}, de Soma. Hacemos sistemas para negocios como {negocio} y me gustaría mostrarle uno en 10 minutos. ¿Qué día lo encuentro?',
     por_vencer:
-      'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} vence el {vence}. ¿Le comparto el enlace de pago o prefiere transferencia? Cualquier duda, aquí estoy.',
+      'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} vence el {vence}, son {monto}. ¿Cómo prefiere pagarla? Si es por transferencia le mando los datos.',
     vencida:
-      'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} venció el {vence} y queremos evitar que el sistema se pause. ¿Le ayudo a ponerla al corriente hoy? Son {monto}.',
+      'Hola, {contacto}. Le escribe {quien} de Soma. La membresía de {negocio} venció el {vence}, son {monto}. ¿La ponemos al corriente hoy? Si es por transferencia le mando los datos.',
+    prueba:
+      'Hola, {contacto}. Le escribe {quien} de Soma. ¿Cómo le ha ido con la prueba en {negocio}? Si quiere quedarse con el sistema le ayudo a activarlo, y si algo no le convenció dígame y lo ajustamos.',
+    cobro: 'Hola, {contacto}. Le escribe {quien} de Soma. El pago del sistema de {negocio} es de {monto}. ¿Cómo prefiere hacerlo? Si es por transferencia le mando los datos.',
+    transferencia: 'Estos son los datos para su transferencia:\n\n{cuenta}\n\nSon {monto}. Cuando la haga mándeme el comprobante por aquí y le envío su recibo.',
     pago_recibido: 'Hola, {contacto}. Recibimos su pago de {monto}, gracias. {cobertura}Aquí está su recibo:\n\n{enlace}',
     cita: 'Hola, {contacto}. Le escribe {quien} de Soma. Le confirmo nuestra visita a {negocio} el {fecha} a las {hora}. Llevamos la demostración que preparamos para usted.',
     compra:
-      'Hola, {contacto}. Le escribe {quien} de Soma. Si quiere hacer suyo el sistema de {negocio}, hoy le quedaría en {monto}, porque tomamos a cuenta parte de lo que ya pagó en membresía. Incluye {meses} meses de hospedaje y soporte. ¿Le comparto el enlace de pago o prefiere transferencia?',
+      'Hola, {contacto}. Le escribe {quien} de Soma. Si quiere hacer suyo el sistema de {negocio}, hoy le quedaría en {monto}, porque tomamos a cuenta parte de lo que ya pagó en membresía. Incluye {meses} meses de hospedaje y soporte. ¿Cómo prefiere pagarlo?',
     pagina:
       'Hola, {contacto}. Le escribe {quien} de Soma. Preparamos esta página con lo que vimos en {negocio} y cómo se resuelve, puede compartirla con quien guste.\n\n{enlace}',
     demo: 'Hola, {contacto}. Le escribe {quien} de Soma. Así se vería «{demo}» en {negocio}. Es de prueba, puede tocar todo desde su teléfono:\n\n{enlace}',

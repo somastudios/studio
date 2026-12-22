@@ -4,7 +4,7 @@ import { dia, diasPara, dinero, fecha, mayus, relativo, sumaDias } from '../app/
 import { comoLlegar, distancia, metros } from '../app/mapa.js'
 import { EN_PROCESO } from '../data/esquema.js'
 import { TIPOS_CITA } from './dialogos.js'
-import { estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
+import { DE_COBRO, estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
 import { faltaRecibo } from './recibo.js'
 import { enlacePagina, mandada } from './pagina.js'
 import { faltaEnPropuesta, propuestaDe } from './propuesta.js'
@@ -20,7 +20,7 @@ import { nombreDe, porHacer } from './tareas.js'
 //   acc     la acción: { t, hace } la resuelve hoy.js, { t, ir } lleva a una pantalla, { t, url } sale
 //   de      de quién es: ids de los presentadores; vacío, de los dos
 
-const PESO = { visita: 0, cobro: 1, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8, ruta: 9 }
+const PESO = { visita: 0, cobro: 1, prueba: 1.5, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8, ruta: 9 }
 const SI = ['mensual', 'semestral', 'anual', 'contado', 'prueba']
 const hace = (iso) => (iso ? (Date.now() - new Date(iso)) / 864e5 : Infinity) // en días, con decimales
 const minuscula = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '')
@@ -64,7 +64,7 @@ export function pendientes() {
   // «Venció hace 2 días» → «Su membresía venció hace 2 días»; lo que no encaja se dice tal cual
   const debe = (m) => {
     const e = estadoMembresia(m)
-    const que = m.modalidad === 'contado' ? 'Pago único' : m.modalidad === 'prueba' ? 'La prueba' : 'Su membresía'
+    const que = m.modalidad === 'contado' ? 'Pago único' : 'Su membresía'
     return /^(Venció|Vence)/.test(e.texto) ? `${que} ${minuscula(e.texto)}` : e.texto
   }
   const porCobrar = membresias.filter(requiereAtencion)
@@ -112,8 +112,17 @@ export function pendientes() {
     const p = P.get(m.prospecto_id)
     if (!p || conCobro.has(m.id)) continue
     const e = estadoMembresia(m)
-    const vencida = e.id === 'vencida' || e.id === 'prueba_vencida'
-    const a = avisado(p.id, ['vencida', 'por_vencer'], 3, (x) => !x.membresia_id || x.membresia_id === m.id)
+    const suyo = (x) => !x.membresia_id || x.membresia_id === m.id
+    // a prueba no se le cobra: se le pregunta si se queda
+    if (m.modalidad === 'prueba') {
+      const a = avisado(p.id, ['prueba'], 3, suyo)
+      const queda = { t: '¿Se queda?', hace: 'queda' }
+      const pregunta = { t: 'Preguntarle', hace: 'avisar' }
+      pon({ id: `prueba:${m.id}`, que: 'prueba', p, membresia: m, nivel: a ? 2 : e.dias < 0 ? 0 : 1, d: a ? `${e.texto}, le preguntaste ${relativo(a.enviado)}` : `${e.texto}, falta saber si se queda`, acc: a ? queda : pregunta, otra: a ? pregunta : queda })
+      continue
+    }
+    const vencida = e.id === 'vencida' || (e.id === 'por_cobrar' && e.dias <= -3)
+    const a = avisado(p.id, DE_COBRO, 3, suyo)
     pon({
       id: `cobro:${m.id}`, que: 'cobro', p, membresia: m,
       nivel: a ? 2 : vencida ? 0 : 1,
@@ -232,8 +241,10 @@ let lugar = null
 export const estoyEn = (l) => (lugar = l?.lat ? l : null)
 export const miLugar = () => lugar
 
-/** Quién está usando el CRM, si su nombre coincide con alguien del equipo. */
+/** Quién está usando el CRM: lo que se dijo en Ajustes o, si no, su nombre cuando coincide con alguien del equipo. */
 export function yo() {
+  if (sesion.soy === 'ambos') return null
+  if (sesion.soy && (store.ajuste('presentadores') || []).some((x) => x.id === sesion.soy)) return sesion.soy
   const n = (sesion.nombre || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   if (!n) return null
   const plano = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')

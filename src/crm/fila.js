@@ -7,6 +7,7 @@ import { ico } from './iconos.js'
 export const ASPECTO = {
   visita: ['agenda', 'azul'],
   cobro: ['dinero', 'rojo'],
+  prueba: ['reloj', 'azul'],
   propuesta: ['propuesta', 'amarillo'],
   recibo: ['recibo', 'verde'],
   confirmar: ['mensaje', 'azul'],

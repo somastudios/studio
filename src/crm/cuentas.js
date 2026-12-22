@@ -24,12 +24,13 @@ export const filaCuenta = (m, suya = false) => {
   const e = estadoMembresia(m)
   const urge = requiereAtencion(m)
   const tarde = ['vencida', 'prueba_vencida'].includes(e.id)
-  const que = suya ? '' : `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}`
+  const prueba = m.modalidad === 'prueba'
+  const que = suya || prueba ? '' : `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}`
   const hasta = m.vence && !urge && m.estado !== 'cancelada' ? `${m.modalidad === 'contado' ? 'soporte hasta el' : 'cubre hasta el'} ${fecha(m.vence, 'media')}` : ''
   return `<li class="pend" data-membresia="${m.id}">
     <span class="pend-ico pend-ico--${COLOR[e.id] || 'tinta'}">${ico(e.id === 'pausada' ? 'reloj' : e.id === 'cancelada' ? 'cerrar' : 'dinero')}</span>
     ${suya ? '<div class="pend-tx">' : `<a class="pend-tx" href="#/crm/prospecto/${m.prospecto_id}?t=cuenta">`}<b>${esc(suya ? `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}` : negocio(m.prospecto_id))}</b><span class="${tarde ? 'es-tarde' : ''}">${esc([urge || suya || ['pausada', 'cancelada', 'prueba', 'liquidada'].includes(e.id) ? e.texto : '', que, hasta].filter(Boolean).join('. ').replace(/\. (cubre|soporte)/, ', $1'))}</span>${suya && m.inicio ? `<span>Desde el ${esc(fecha(m.inicio, 'completa'))}</span>` : ''}${suya ? '</div>' : '</a>'}
-    <div class="pend-acc">${urge ? `<button type="button" class="a-btn" data-avisar>Avisarle</button><button type="button" class="a-btn a-btn--fantasma" data-pagar>Ya pagó</button>` : ''}</div>
+    <div class="pend-acc">${urge ? `<button type="button" class="a-btn" data-avisar>${prueba ? 'Preguntarle' : 'Avisarle'}</button><button type="button" class="a-btn a-btn--fantasma" data-pagar>${prueba ? '¿Se queda?' : 'Ya pagó'}</button>` : ''}</div>
     ${botonMas(negocio(m.prospecto_id))}
   </li>`
 }
@@ -54,6 +55,7 @@ export function vistaCobranza() {
     const mem = store.lista('membresias').sort((a, b) => (ORDEN[estadoMembresia(a).id] ?? 9) - (ORDEN[estadoMembresia(b).id] ?? 9) || (a.vence || '').localeCompare(b.vence || ''))
     const pagos = store.lista('pagos').sort((a, b) => (b.fecha || b.creado || '').localeCompare(a.fecha || a.creado || ''))
     const urgen = mem.filter(requiereAtencion)
+    const cobrar = urgen.filter((x) => x.modalidad !== 'prueba')
     const bien = mem.filter((x) => !requiereAtencion(x) && !['cancelada', 'pausada'].includes(x.estado))
     const fuera = mem.filter((x) => ['cancelada', 'pausada'].includes(x.estado))
     const st = store.ajuste('stripe') || {}
@@ -78,7 +80,7 @@ export function vistaCobranza() {
       <div class="crm-cuerpo" data-cuerpo>${
         pestana === 'membresias'
           ? mem.length
-            ? `${grupo('Hay que cobrar', urgen, `<span class="hoy-n a-num">${urgen.length}</span>`)}${grupo('Al corriente', bien)}${grupo('En pausa o cancelados', fuera)}`
+            ? `${grupo('Hay que cobrar', cobrar, `<span class="hoy-n a-num">${cobrar.length}</span>`)}${grupo('Se les acaba la prueba', urgen.filter((x) => x.modalidad === 'prueba'))}${grupo('Al corriente', bien)}${grupo('En pausa o cancelados', fuera)}`
             : vacio('Todavía no cobras membresías', 'Aparecerán aquí cuando un cliente acepte su propuesta.')
           : pagos.length
             ? [...agrupar(pagos, (p) => (p.fecha || p.creado || '').slice(0, 7))]
@@ -128,7 +130,7 @@ export function accionesCuenta(main) {
       const aqui = rutaActual().startsWith('/crm/prospecto/')
       const va = !['cancelada', 'pausada'].includes(x.estado)
       menu(p?.negocio || 'Membresía', [
-        { t: 'Registrar un pago', ico: 'dinero', hace: () => dlgPago({ prospecto: p, membresia: x }) },
+        { t: x.modalidad === 'prueba' ? '¿Se queda con el sistema?' : 'Registrar un pago', ico: x.modalidad === 'prueba' ? 'listo' : 'dinero', hace: () => dlgPago({ prospecto: p, membresia: x }) },
         { t: 'Mandarle un mensaje', ico: 'mensaje', hace: () => avisar({ prospecto: p, membresia: x }) },
         puedeComprar(x) && { t: 'Quiere comprar su sistema', ico: 'llave', hace: () => dlgHacerloSuyo({ prospecto: p, membresia: x }) },
         { t: 'Editar la membresía', ico: 'lapiz', hace: () => editarMembresia(x, p) },

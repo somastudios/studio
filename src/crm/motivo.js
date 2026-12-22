@@ -1,11 +1,21 @@
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
-import { dialogo } from '../app/capas.js'
+import { aviso, dialogo } from '../app/capas.js'
+import { ir } from '../app/router.js'
 import { dia, sumaMeses } from '../app/util.js'
 import { ETAPAS, MOTIVOS } from '../data/esquema.js'
 
 // Cuando un negocio no avanza, saber por qué es lo que mejora la siguiente visita. Se pregunta en
 // el momento, con un toque, y si solo es pausa se deja puesto cuándo volver.
+
+/** Quien ya no sigue deja de salir en Cobranza. Su sistema no se apaga solo: se dice que sigue prendido. */
+function cierraCuenta(p) {
+  const vivas = store.lista('membresias', (m) => m.prospecto_id === p.id && !['cancelada', 'liquidada'].includes(m.estado))
+  if (!vivas.length) return
+  vivas.forEach((m) => store.guardar('membresias', { id: m.id, estado: 'cancelada' }))
+  const prendido = store.lista('sistemas', (s) => s.prospecto_id === p.id && !['suspendido', 'baja'].includes(s.estado)).length
+  aviso(prendido ? 'Ya no se le cobrará, pero su sistema sigue prendido.' : 'Ya no se le cobrará, su membresía quedó cancelada.', prendido ? { boton: { texto: 'Suspenderlo', hace: () => ir('/crm/sistemas') } } : { tipo: 'ok' })
+}
 
 /** Pasa el negocio a «No avanzó» o «En pausa» con su motivo. Devuelve null si se arrepiente. */
 export async function pideMotivo(p, etapa) {
@@ -25,6 +35,7 @@ export async function pideMotivo(p, etapa) {
   if (!r || r === 'no' || typeof r !== 'object') return null
   const porque = MOTIVOS.find((m) => m.id === r.motivo)?.nombre
   store.guardar('prospectos', { id: p.id, etapa, motivo: r.motivo, proxima_accion: r.vuelve ? 'Volver a buscarlo' : null, proxima_fecha: r.vuelve })
+  if (!pausa) cierraCuenta(p)
   store.anotar(p.id, 'etapa', `Pasó a «${ETAPAS.find((e) => e.id === etapa).nombre}»${porque ? `: ${porque.toLowerCase()}` : ''}.`, { motivo: r.motivo }, sesion.nombre)
   return etapa
 }

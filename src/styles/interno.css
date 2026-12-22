@@ -51,6 +51,25 @@
   font-size: 17px;
 }
 
+/* quién eres, con un toque: por el nombre se sabe qué pendientes son suyos */
+.en-soy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.en-soy .ps-persona {
+  min-height: 44px;
+  gap: 9px;
+  padding: 0 18px 0 10px;
+  font-size: 15.5px;
+}
+
+.en-soy .ps-persona i {
+  width: 24px;
+  height: 24px;
+}
+
 .en-caja .a-campo > span,
 .en-caja .a-campo > label > span {
   color: var(--fg-2);

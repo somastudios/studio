@@ -3,7 +3,7 @@ import { ir } from '../app/router.js'
 import { aviso } from '../app/capas.js'
 import { mensaje, requiereAtencion } from './cobranza.js'
 import { avisar, dlgPago, editarCita } from './dialogos.js'
-import { activa, dlgRespuesta, editarPropuesta, enlacePropuesta, propuestaDe } from './propuesta.js'
+import { activa, dlgQueda, dlgRespuesta, editarPropuesta, enlacePropuesta, propuestaDe } from './propuesta.js'
 import { dlgRecibo } from './recibo.js'
 import { mandarPagina } from './pagina.js'
 import { cambiaTarea } from './tareas.js'
@@ -27,6 +27,7 @@ const HACE = {
   },
   respuesta: (x) => dlgRespuesta(x.p, x.propuesta),
   activar: (x) => activa(x.p, x.propuesta),
+  queda: (x) => dlgQueda(x.p, x.membresia),
   preparar: (x) => editarPropuesta(x.propuesta || propuestaDe(x.p.id), x.p),
   recibo: (x) => dlgRecibo(x.pago),
   pagina: (x) => mandarPagina(x.p),

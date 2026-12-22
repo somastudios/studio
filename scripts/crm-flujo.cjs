@@ -17,7 +17,12 @@ if (carpeta) fs.mkdirSync(carpeta, { recursive: true })
 const TAMS = { cel: { ancho: 390, alto: 844, isMobile: true, hasTouch: true }, lap: { ancho: 1280, alto: 800 } }
 
 const casos = {}
-const caso = (id, ruta, fn) => (casos[id] = { ruta, fn })
+/** `mas` agrega datos al mes sembrado, solo para ese caso: { tabla: [filas] } */
+const caso = (id, ruta, fn, mas = null) => (casos[id] = { ruta, fn, mas })
+const enDias = (n) => {
+  const d = new Date(Date.now() + n * 864e5)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 const cierto = (que, texto) => {
   if (!que) throw new Error(texto)
 }
@@ -43,8 +48,32 @@ caso('anotar', '/crm', async (t) => {
   await t.foto('guardado')
   const p = await t.uno('prospectos', (x) => x.negocio === 'Mariscos El Farito')
   cierto(p && p.nicho === 'restaurante', 'no se guardó el negocio')
-  cierto(p.ubicacion?.lat, 'no guardó la ubicación')
-  cierto((await t.lista('fotos')).some((f) => f.prospecto_id === p.id), 'no guardó la foto')
+  await t.hasta(async () => (await t.negocio('Mariscos El Farito')).ubicacion?.lat, 'no guardó la ubicación')
+  await t.hasta(async () => (await t.lista('fotos')).some((f) => f.prospecto_id === p.id), 'no guardó la foto')
+})
+
+// En un teléfono lento la foto y el GPS tardan: quien toca «Guardar» antes no los pierde.
+caso('anotar-rapido', '/crm', async (t) => {
+  await t.p.evaluate(() => {
+    const luego = (ms) => new Promise((r) => setTimeout(r, ms))
+    const bitmap = window.createImageBitmap
+    window.createImageBitmap = async (...a) => (await luego(1500), bitmap(...a))
+    const donde = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation)
+    navigator.geolocation.getCurrentPosition = (...a) => void luego(1500).then(() => donde(...a))
+    document.querySelector('[data-anotar]').click()
+  })
+  await t.espera(300)
+  await t.pon('negocio', 'Tortas La Prisa')
+  const [fc] = await Promise.all([t.p.waitForEvent('filechooser'), t.p.click('[data-foto]')])
+  await fc.setFiles('public/para/tarjeta.png')
+  if (t.tam === 'lap') await t.p.click('[data-lugar]')
+  await t.foto('todavía no llegan')
+  await t.p.click('.dlg [data-accion="ok"]')
+  await t.hasta(() => t.negocio('Tortas La Prisa'), 'no se guardó el negocio')
+  const p = await t.negocio('Tortas La Prisa')
+  cierto(!p.ubicacion, 'la ubicación llegó antes de tiempo: este caso ya no prueba nada')
+  await t.hasta(async () => (await t.negocio('Tortas La Prisa')).ubicacion?.lat, 'se perdió la ubicación')
+  await t.hasta(async () => (await t.lista('fotos')).some((f) => f.prospecto_id === p.id), 'se perdió la foto')
 })
 
 caso('repetido', '/crm', async (t) => {
@@ -149,6 +178,115 @@ caso('cobrar', '/crm/cobranza', async (t) => {
   await t.clic('[data-tab="pagos"]')
   await t.espera(500)
   await t.foto('pagos')
+})
+
+// Se acaba la prueba: se le pregunta, elige plan y la misma membresía queda por cobrar.
+const aPrueba = (dias) => (ids) => ({
+  propuestas: [{ id: '00000000-0000-4000-8000-0000000000a1', prospecto_id: ids.gym, titulo: 'Sistema para Gimnasio Titán', incluye: ['Accesos'], precio_contado: 18000, precio_mensual: 1500, desc_6: 10, prueba_dias: 7, estado: 'aceptada', modalidad: 'prueba' }],
+  membresias: [{ id: '00000000-0000-4000-8000-0000000000b1', prospecto_id: ids.gym, propuesta_id: '00000000-0000-4000-8000-0000000000a1', modalidad: 'prueba', monto: 0, moneda: 'MXN', inicio: enDias(dias - 7), vence: enDias(dias), estado: 'prueba' }],
+  sistemas: [{ id: '00000000-0000-4000-8000-0000000000c1', prospecto_id: ids.gym, nombre: 'Accesos Titán', estado: 'activo', llave: 'soma_prueba_gym', modo_vencido: 'aviso' }],
+})
+const laPrueba = (t) => t.uno('membresias', (x) => x.id === '00000000-0000-4000-8000-0000000000b1')
+
+caso('prueba-si', '/crm/cobranza', async (t) => {
+  const f = t.p.locator('[data-membresia]', { hasText: 'Gimnasio Titán' })
+  await f.scrollIntoViewIfNeeded()
+  await t.foto('se le acaba la prueba')
+  cierto(/terminó ayer/.test(await f.innerText()), 'no dice que la prueba terminó ayer')
+  await f.locator('[data-avisar]').click()
+  await t.espera(500)
+  await t.foto('preguntarle')
+  const m = await t.p.inputValue('[name="mensaje"]')
+  cierto(/prueba/.test(m) && !/\bvenció|\$0/.test(m), `el mensaje cobra en vez de preguntar: ${m}`)
+  await t.clic('.dlg-x')
+  await f.locator('[data-pagar]').click()
+  await t.espera(500)
+  await t.foto('¿se queda?')
+  await t.clic('[data-op="semestral"]')
+  await t.espera(500)
+  const q = await laPrueba(t)
+  cierto(q.modalidad === 'semestral' && Number(q.monto) === 8100 && q.vence === enDias(0), `no pasó a su plan: ${q.modalidad}, ${q.monto}, ${q.vence}`)
+  cierto((await t.lista('membresias')).filter((x) => x.prospecto_id === t.ids.gym).length === 1, 'quedó con dos membresías')
+  cierto(/primer pago/.test(await f.innerText()), 'no dice que falta su primer pago')
+  await t.foto('falta su primer pago')
+  await t.clic('.aviso-boton >> nth=-1')
+  await t.espera(500)
+  await t.clic('[data-m="efectivo"]')
+  await t.foto('su primer pago')
+  await t.clic('[data-accion="ok"]')
+  await t.espera(700)
+  cierto((await laPrueba(t)).vence > enDias(170), 'pagó y no quedó cubierto seis meses')
+}, aPrueba(-1))
+
+caso('prueba-no', '/crm', async (t) => {
+  if (await t.p.locator('[data-demas]').count()) await t.clic('[data-demas]')
+  const f = t.p.locator('[data-pend^="prueba:"]')
+  await f.scrollIntoViewIfNeeded()
+  cierto(/termina mañana/.test(await f.innerText()), 'un día antes no pregunta si se queda')
+  await t.foto('para hoy')
+  await f.locator('[data-haz="otra"]').click()
+  await t.espera(500)
+  await t.clic('[data-op="dias"]')
+  await t.espera(400)
+  cierto((await laPrueba(t)).vence === enDias(8), 'no le dio 7 días más')
+  await t.clic('.aviso-boton >> nth=-1')
+  await t.espera(400)
+  cierto((await laPrueba(t)).vence === enDias(1), 'deshacer no regresó la fecha')
+  await t.p.locator('[data-pend^="prueba:"] [data-haz="otra"]').click()
+  await t.espera(400)
+  await t.clic('[data-op="no"]')
+  await t.espera(500)
+  await t.clic('.dlg .crm-opcion >> nth=0')
+  await t.clic('[data-accion="ok"]')
+  await t.espera(500)
+  await t.foto('no se queda')
+  cierto((await laPrueba(t)).estado === 'cancelada', 'su prueba sigue viva')
+  cierto((await t.negocio('Gimnasio Titán')).etapa === 'perdido', 'no pasó a «No avanzó»')
+  cierto(/sigue prendido/.test(await t.texto('.aviso >> nth=-1')), 'no avisa que su sistema sigue prendido')
+}, aPrueba(1))
+
+// En cualquier estado, el mensaje que propone tiene sentido: sin huecos, sin $0 y sin fechas vacías.
+caso('mensajes-de-cobro', '/crm/cobranza', async (t) => {
+  const malos = await t.p.evaluate(async (dias) => {
+    const { estadoMembresia, mensaje, tipoAviso } = await import('/src/crm/cobranza.js')
+    const { store } = await import('/src/data/store.js')
+    store.ponAjuste('banco', { banco: 'BBVA', titular: 'Soma', clabe: '012345678901234567', cuenta: '' })
+    const p = { negocio: 'La Casona', contacto: 'Rosa Medina' }
+    const base = { monto: 1500, estado: 'activa', inicio: dias[0] }
+    const M = [
+      { ...base, modalidad: 'mensual', vence: dias[0] },
+      { ...base, modalidad: 'mensual', vence: null },
+      { ...base, modalidad: 'mensual', vence: dias[2], inicio: dias[1] },
+      { ...base, modalidad: 'anual', vence: dias[4], inicio: dias[1] },
+      { ...base, modalidad: 'contado', vence: null },
+      { ...base, modalidad: 'prueba', monto: 0, vence: dias[2], inicio: dias[1] },
+      { ...base, modalidad: 'prueba', monto: 0, vence: dias[3] },
+    ]
+    return M.flatMap((m) => [tipoAviso(m), ...(m.modalidad === 'prueba' ? [] : ['transferencia'])].map((k) => ({ k, e: estadoMembresia(m).id, x: mensaje(k, { prospecto: p, membresia: m }) }))).filter(({ x }) => !x || /[{}]|\$0|undefined|null| [.,]| {2}|el [.,]/.test(x))
+  }, [enDias(0), enDias(-30), enDias(-2), enDias(3), enDias(5)])
+  cierto(!malos.length, malos.map((m) => `${m.e}, ${m.k}: ${m.x}`).join(' | '))
+  await t.p.reload()
+  await t.espera(1500)
+  await t.p.locator('[data-membresia]', { hasText: 'Barbería Don Beto' }).locator('[data-avisar]').click()
+  await t.espera(500)
+  await t.clic('[data-tipo="transferencia"]')
+  await t.foto('datos para transferir')
+  cierto(/CLABE 012345678901234567/.test(await t.p.inputValue('[name="mensaje"]')), 'no lleva la CLABE')
+})
+
+// Registrar su sistema después de que dijo que sí lo enlaza a su membresía.
+caso('enlazar', '/crm/sistemas', async (t) => {
+  const s = await t.uno('sistemas', (x) => x.nombre === 'Barra El Gallo')
+  cierto(!(await t.uno('membresias', (x, k) => x.sistema_id === k, s.id)), 'ya venía enlazada: este caso no prueba nada')
+  await t.p.evaluate(async (id) => {
+    const { editarSistema } = await import('/src/crm/dialogos.js')
+    const { store } = await import('/src/data/store.js')
+    editarSistema(store.uno('sistemas', id))
+  }, s.id)
+  await t.espera(500)
+  await t.clic('.dlg [data-accion="ok"]')
+  await t.espera(400)
+  cierto((await t.uno('membresias', (x) => x.modalidad === 'semestral')).sistema_id === s.id, 'su membresía no quedó enlazada')
 })
 
 caso('pausar', '/crm/cobranza', async (t) => {
@@ -331,6 +469,31 @@ caso('ajustes', '/crm/ajustes', async (t) => {
     await t.espera(300)
   }
   await t.foto('ya con datos')
+})
+
+caso('soy', '/crm/ajustes', async (t) => {
+  const fija = async (quien) => {
+    await t.p.evaluate(() => (location.hash = '#/crm/ajustes'))
+    await t.p.waitForSelector('[data-ajuste="presentan"]')
+    await t.clic('[data-ajuste="presentan"]')
+    await t.espera(400)
+    await t.p.selectOption('.dlg [name="soy"]', quien)
+    if (quien === 'alex') await t.foto('de quién es')
+    await t.clic('[data-accion="ok"]')
+    await t.espera(500)
+  }
+  await fija('alex')
+  cierto((await t.p.evaluate(() => localStorage.getItem('soma.soy'))) === 'alex', 'no guardó de quién es el dispositivo')
+  cierto(/este dispositivo es de Alex/.test(await t.texto('[data-ajuste="presentan"]')), 'Ajustes no dice de quién es')
+  await t.p.evaluate(() => (location.hash = '#/crm'))
+  await t.p.waitForSelector('.pends')
+  cierto(await t.p.locator('[data-mios]').count(), 'siendo Alex no sale «Lo mío»')
+  cierto(/Alex/i.test(await t.texto('.crm h1')), 'siendo Alex saluda a otro')
+  await t.foto('hoy, siendo Alex')
+  await fija('ambos')
+  await t.p.evaluate(() => (location.hash = '#/crm'))
+  await t.p.waitForSelector('.pends')
+  cierto(!(await t.p.locator('[data-mios]').count()), 'un dispositivo de los dos no debería separar «Lo mío»')
 })
 
 caso('mensajes', '/crm/ajustes', async (t) => {
@@ -584,13 +747,28 @@ caso('invitacion', '/entrar?codigo=soma-prueba-0000', async (t) => {
   cierto((await t.p.inputValue('[name="codigo"]')) === 'soma-prueba-0000', 'la invitación no trae el código puesto')
   cierto((await t.p.getAttribute('[data-modo="crear"]', 'aria-pressed')) === 'true', 'la invitación no abre «Crear cuenta»')
   cierto(!/codigo/.test(t.p.url()), 'el código se quedó en la dirección')
+  await t.clic('[data-soy="Alex"]')
+  cierto((await t.p.inputValue('[name="nombre"]')) === 'Alex' && (await t.p.getAttribute('[data-soy="Alex"]', 'aria-pressed')) === 'true', 'tocar tu nombre no lo escribe')
   await t.foto('la invitación')
+  await t.p.fill('[name="nombre"]', 'Marina')
+  cierto(!(await t.p.locator('[data-soy][aria-pressed="true"]').count()), 'con otro nombre escrito, sigue marcado alguien del equipo')
   await t.clic('[data-local]')
   await t.espera(700)
   cierto(/#\/crm/.test(t.p.url()), 'sin cuenta no entra al CRM')
 })
 
 // ───────────────────────── Correrlos ─────────────────────────
+
+/** La copia del mes con unas filas de más. */
+const conMas = (copia, mas) => {
+  const c = new Map(copia)
+  const ya = new Date().toISOString()
+  for (const [t, filas] of Object.entries(mas)) {
+    const k = `soma.db.${t}`
+    c.set(k, JSON.stringify([...JSON.parse(c.get(k) || '[]'), ...filas.map((f) => ({ creado: ya, actualizado: ya, eliminado: null, ...f }))]))
+  }
+  return [...c]
+}
 
 ;(async () => {
   const b = await navegador()
@@ -612,7 +790,7 @@ caso('invitacion', '/entrar?codigo=soma-prueba-0000', async (t) => {
   const tareas = lista.flatMap((id) => Object.keys(TAMS).filter((t) => !soloTam || t === soloTam).map((tam) => ({ id, tam })))
   const hechos = {}
   await enTandas(tareas, juntos, async ({ id, tam }) => {
-    const { ruta, fn } = casos[id]
+    const { ruta, fn, mas } = casos[id]
     const p = await pagina(b, { ...TAMS[tam], geolocation: { latitude: 19.7055, longitude: -103.463, accuracy: 12 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], acceptDownloads: true })
     p.setDefaultTimeout(5000)
     await p.addInitScript((c) => {
@@ -622,7 +800,7 @@ caso('invitacion', '/entrar?codigo=soma-prueba-0000', async (t) => {
       }
       window.__abrio = []
       window.open = (u) => (window.__abrio.push(String(u)), null)
-    }, copia)
+    }, mas ? conMas(copia, mas(ids)) : copia)
     const fotos = []
     const tabla = (n) => p.evaluate((k) => JSON.parse(localStorage.getItem('soma.db.' + k) || '[]').filter((x) => !x.eliminado), n)
     const t = {
@@ -630,6 +808,15 @@ caso('invitacion', '/entrar?codigo=soma-prueba-0000', async (t) => {
       ids,
       tam,
       espera: (ms) => avanza(p, ms),
+      // lo que tarda de verdad (una foto, el GPS) se espera hasta que pasa, no un tiempo fijo
+      hasta: async (cual, texto, ms = 8000) => {
+        for (const t0 = Date.now(); Date.now() - t0 < ms; ) {
+          if (await cual()) return
+          await avanza(p, 100)
+          await new Promise((r) => setTimeout(r, 50))
+        }
+        throw new Error(texto)
+      },
       clic: async (sel) => {
         await p.locator(sel).first().click()
         await avanza(p, 260)

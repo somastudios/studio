@@ -81,7 +81,7 @@ Usa su propio servidor en un puerto libre, reparte el trabajo en los núcleos de
 ### A clics: que lo que se guarda, se guarde
 
 ```
-node scripts/crm-flujo.cjs 5180 [carpeta/] [caso…] [--tam cel|lap]   el CRM usado como en un día de trabajo: 27 casos en teléfono y laptop
+node scripts/crm-flujo.cjs 5180 [carpeta/] [caso…] [--tam cel|lap]   el CRM usado como en un día de trabajo: 33 casos en teléfono y laptop
 node scripts/recibo.cjs 5180        el recibo que abre el cliente, con un servidor de mentira
 node scripts/propuesta.cjs 5180     la propuesta por enlace, igual
 npx vite build && node scripts/sin-senal.cjs   abre sin señal y avisa de versión nueva
