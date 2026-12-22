@@ -43,3 +43,43 @@ export const PARA = {
   },
   roto: { t: 'Este enlace llegó incompleto', d: 'Pídanos otro por el mismo chat.' },
 }
+
+// La propuesta por enlace (propuesta/index.html): la misma página, con lo que incluye y cómo se
+// paga. La lee con calma quien decide, muchas veces con alguien más a un lado.
+export const PROPUESTA = {
+  hola: {
+    t: '{nombre}, esta es su propuesta',
+    sinNombre: 'Esta es su propuesta',
+    d: 'Es lo que platicamos para {negocio}, por escrito. Puede compartirla con quien guste.',
+  },
+  sigue: { hola: 'Ver qué incluye', incluye: 'Siguiente', incluye2: 'Siguiente', pago: 'Siguiente' },
+  incluye: { k: 'Esto incluye', mas: 'También incluye', probar: 'Probarlo' },
+  pago: {
+    t: 'Cómo se paga',
+    prueba: 'Puede probarlo {dias} sin costo.',
+    mensual: { t: 'Mes a mes', n: '{monto} al mes', d: 'Incluye soporte y mejoras.' },
+    semestral: { t: '6 meses', n: '{monto}', d: 'Un solo pago por los 6 meses, ahorra {ahorro}.', solo: 'Un solo pago por los 6 meses.' },
+    anual: { t: '12 meses', n: '{monto}', d: 'Un solo pago por los 12 meses, ahorra {ahorro}.', solo: 'Un solo pago por los 12 meses.' },
+    contado: { t: 'Comprarlo', n: '{monto}', d: 'Un solo pago y queda a su nombre.' },
+    elija: 'Toque una opción para ver cómo queda.',
+    sinPrecio: 'El precio se lo daremos en persona, según lo que decida incluir.',
+  },
+  cita: {
+    t: 'Usted decide cuándo',
+    d: 'Contéstenos con un toque y empezaremos a preparar su entrega.',
+    chat: 'Contéstenos en el mismo chat y empezaremos a preparar su entrega.',
+    si: 'Quiero empezar',
+    duda: 'Tengo una duda',
+    vigente: 'Estos precios se respetan hasta el {fecha}.',
+    vencio: 'Estos precios se respetaban hasta el {fecha}, escríbanos y los actualizamos.',
+    aceptadaT: 'Ya está en marcha',
+    aceptada: 'Estamos preparando su entrega, le avisaremos en cuanto esté lista.',
+    msjSi: 'Hola, quiero empezar con el sistema de {negocio}{forma}.',
+    msjDuda: 'Hola, tengo una duda con la propuesta de {negocio}.',
+    formas: { mensual: ', mes a mes', semestral: ', con 6 meses', anual: ', con 12 meses', contado: ', en un solo pago' },
+  },
+  abriendo: { t: 'Abriendo su propuesta', d: 'Tardará unos segundos.' },
+  no: { t: 'No encontramos esta propuesta', d: 'El enlace pudo llegar incompleto, pídanos otro por el mismo chat.' },
+  falla: { t: 'No pudimos abrir su propuesta', d: 'Revise su conexión e inténtelo de nuevo, seguirá en este mismo enlace.' },
+  borrador: 'Vista previa, todavía no se la mandas',
+}

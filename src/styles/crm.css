@@ -915,6 +915,48 @@
   height: auto;
 }
 
+/* El recibo, listo para mandarse: el papel a la izquierda, sobre su fondo negro. */
+.crm-recibo {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.crm-recibo-papel {
+  display: grid;
+  place-items: center;
+  min-height: 330px;
+  padding: 20px 22px;
+  border-radius: 20px;
+  background: #0b0b0f;
+}
+
+.crm-recibo-papel canvas {
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 620px) {
+  .crm-recibo {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .crm-recibo-papel {
+    /* solo lo de arriba: cuánto y de qué. Lo demás ya se sabe y los botones no quedan escondidos */
+    height: 176px;
+    min-height: 0;
+    padding: 16px 0 0;
+    place-items: start center;
+    overflow: hidden;
+  }
+
+  .crm-recibo-papel canvas {
+    width: 252px;
+  }
+}
+
 /* Botones: responden al dedo. */
 .crm .a-btn,
 .dlg .a-btn {

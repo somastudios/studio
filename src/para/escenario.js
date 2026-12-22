@@ -232,6 +232,30 @@ export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, 
       local.general({ seco: !enLocal(de) })
       dot.to(marca, { duration: 0.7, ease: 'expo.inOut' })
     },
+    // La propuesta no entra al local: se queda en la calle, cerca o lejos de la puerta, con ellos
+    // trabajando adentro.
+    cerca() {
+      maneja = false
+      yaAbrio = true
+      abre({ prisa: true })
+      acerca(1.42)
+      dot.to(marca, { duration: 0.7, ease: 'expo.inOut' })
+    },
+    lejos() {
+      maneja = false
+      yaAbrio = true
+      abre({ prisa: true })
+      acerca(1)
+      dot.to(marca, { duration: 0.7, ease: 'expo.inOut' })
+    },
+    // y al final el punto se mete en el botón de contestar
+    decide() {
+      PASOS.lejos()
+      const a = raiz.querySelector('[data-aqui]')
+      if (!a) return
+      if (reduced) return dot.snap(a)
+      tl.call(() => dot.to(a, { duration: 0.75, ease: 'expo.inOut' }), null, 0.75)
+    },
     cita(de) {
       maneja = false
       yaAbrio = true

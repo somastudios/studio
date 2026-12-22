@@ -2,6 +2,7 @@ import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { dia, deDia, sumaDias, sumaMeses, diasPara, fecha, dinero, plantilla, telBonito } from '../app/util.js'
 import { MODALIDADES } from '../data/esquema.js'
+import { PUBLICO } from '../config.js'
 
 // Las reglas de membresías y cobros, en un solo lugar. El servidor aplica las mismas
 // cuando un pago entra por Stripe (supabase/functions/stripe-webhook).
@@ -160,6 +161,9 @@ export function hacerloSuyo(m, cuenta) {
   return g
 }
 
+/** La dirección donde está publicada la app: de ahí salen los enlaces que se le mandan al cliente. */
+export const base = () => (store.ajuste('url_publica') || PUBLICO).replace(/\/*$/, '/')
+
 /** Mensaje listo para enviar, a partir de las plantillas de Ajustes. */
 export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace } = {}) {
   const t = store.ajuste('plantillas')?.[tipo] || ''
@@ -172,6 +176,8 @@ export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace } = {})
     fecha: cita?.inicio ? fecha(cita.inicio, 'larga') : '',
     hora: cita?.inicio ? fecha(cita.inicio, 'hora') : '',
     meses: reglasCompra().meses,
+    // lo que gana con el pago: solo si de verdad cubre un periodo
+    cobertura: pago?.cubre_hasta ? `Queda cubierto hasta el ${fecha(pago.cubre_hasta, 'completa')}. ` : '',
     enlace: enlace || '',
   })
 }

@@ -6,6 +6,7 @@ import { esc, dia, fecha, dinero, uid, copiar, enlaceWhatsApp, enlaceCorreo, aho
 import { ETAPAS, MODALIDADES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
+import { dlgRecibo } from './recibo.js'
 import { registrarPago, mensaje, tipoAviso, nombreModalidad, estadoMembresia, precioPlazo, montoModalidad, siguienteVencimiento, precioCompra, hacerloSuyo, reglasCompra } from './cobranza.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
@@ -186,7 +187,7 @@ export async function dlgHacerloSuyo({ prospecto, membresia }) {
 export async function dlgPago({ prospecto, membresia = null }) {
   const sugerido = membresia?.monto || ''
   const hasta = membresia ? siguienteVencimiento(membresia) : null
-  await dialogo({
+  const hecho = await dialogo({
     titulo: 'Registrar pago',
     ancho: 560,
     html: `
@@ -233,9 +234,9 @@ export async function dlgPago({ prospecto, membresia = null }) {
       const metodo = dlg.dataset.metodo
       if (!(f.monto > 0)) return aviso('Falta el monto.'), false
       if (metodo !== 'stripe') {
-        registrarPago({ membresia, prospecto_id: prospecto.id, monto: f.monto, metodo, fecha: f.fecha || dia(), referencia: f.referencia || null, notas: f.notas || null })
+        const pago = registrarPago({ membresia, prospecto_id: prospecto.id, monto: f.monto, metodo, fecha: f.fecha || dia(), referencia: f.referencia || null, notas: f.notas || null })
         aviso('Pago registrado.', { tipo: 'ok' })
-        return 'ok'
+        return pago
       }
       // Tarjeta: el pago nace pendiente y Stripe lo confirma.
       if (!sesion.usuario) return aviso('Para crear enlaces de pago necesitas iniciar sesión.'), false
@@ -262,6 +263,8 @@ export async function dlgPago({ prospecto, membresia = null }) {
       return false
     },
   })
+  // con el pago ya registrado, lo que sigue es su recibo
+  if (hecho?.id) return dlgRecibo(hecho)
 }
 
 // ───────────────────────── Membresía ─────────────────────────

@@ -1,18 +1,16 @@
 import { store } from '../data/store.js'
-import { PUBLICO } from '../config.js'
 import { dia, relativo } from '../app/util.js'
 import { NICHO } from '../content/nichos/index.js'
 import { SOL } from '../content/soluciones.js'
 import { MODS } from '../demos/index.js'
 import { arma } from '../para/enlace.js'
-import { mensaje } from './cobranza.js'
+import { mensaje, base } from './cobranza.js'
 import { avisar } from './dialogos.js'
 
 // «Su página»: la que se le manda al dueño después de la primera visita (para/index.html). Aquí se
 // arma su enlace con lo que quedó en el expediente. No se guarda en ningún lado: si cambia la cita
 // o la solución, el siguiente enlace ya sale con lo nuevo.
 
-const base = () => (store.ajuste('url_publica') || PUBLICO).replace(/\/*$/, '/')
 
 /** El enlace a su página. Devuelve null mientras no haya un problema marcado: no tendría qué contar. */
 export function enlacePagina(p) {

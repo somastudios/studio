@@ -152,7 +152,10 @@ async function asentada(p, { max = 4000, calma = 100 } = {}) {
  * montada. La app lo avisa en <html data-montadas> (src/app/router.js); con una versión de la
  * app anterior a ese aviso, se espera a que la página se quede quieta.
  */
-async function entra(p, puerto, ruta = '/') {
+async function entra(p, puerto, ruta = '/', { nueva = false } = {}) {
+  // `nueva` carga la página desde cero. Hace falta después de sembrar: si se acaba de editar el
+  // almacén, el servidor le da a la app otra copia y lo sembrado solo está en localStorage.
+  if (nueva) await p.goto('about:blank')
   const url = `http://localhost:${puerto}/#${ruta.replace(/^#/, '')}`
   const misma = p.url().startsWith(`http://localhost:${puerto}/`)
   const cuenta = () => p.evaluate(() => +document.documentElement.dataset.montadas || 0).catch(() => 0)
@@ -239,6 +242,82 @@ function siembraVisita2(p, o = {}) {
   }, o)
 }
 
+/**
+ * Un CRM con un mes de trabajo: negocios en todas las etapas, citas, propuestas, membresías al
+ * corriente y vencidas, pagos con y sin recibo, sistemas y pendientes. Todo inventado. Devuelve los
+ * ids que hacen falta para abrir sus pantallas.
+ */
+function siembraMes(p) {
+  return p.evaluate(async () => {
+    const { store } = await import('/src/data/store.js')
+    const { nicho } = await import('/src/content/nichos/index.js')
+    const en = (d, h = 10, m = 0) => {
+      const x = new Date()
+      x.setDate(x.getDate() + d)
+      x.setHours(h, m, 0, 0)
+      return x
+    }
+    const iso = (d, h, m) => en(d, h, m).toISOString()
+    const dia = (d) => {
+      const x = en(d)
+      return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
+    }
+    const g = (t, x, movido) => {
+      const f = store.guardar(t, x)
+      // la fecha de la última vez que alguien lo movió se pone a mano
+      if (movido != null) Object.assign(f, { creado: iso(movido - 6), actualizado: iso(movido) })
+      return f
+    }
+    const N = {}
+    const negocio = (k, nombre, giro, etapa, contacto, movido, mas = {}) => (N[k] = g('prospectos', { negocio: nombre, nicho: giro, etapa, contacto, telefono: '34112345' + String(10 + Object.keys(N).length), ...mas }, movido))
+    negocio('casona', 'La Casona', 'restaurante', 'cliente', 'Rosa Elizondo', -1, { puesto: 'Dueña', direccion: 'Av. Colón 214, Centro', origen: 'recomendado', recomendado_por: 'Toro', responsable: 'dali', mejor_hora: 'De 4 a 6 de la tarde' })
+    negocio('gallo', 'Bar El Gallo', 'bar', 'cliente', 'Memo Ruiz', -3, { origen: 'conocido', responsable: 'alex' })
+    negocio('beto', 'Barbería Don Beto', 'barberia', 'cliente', 'Beto Salas', -9, { origen: 'caminando', responsable: 'dali' })
+    negocio('girasol', 'Los Girasoles', 'restaurante', 'propuesta', 'Lupita Chávez', -4, { origen: 'caminando', responsable: 'dali', ubicacion: { lat: 19.7048, lng: -103.4617 } })
+    negocio('cafe', 'Café Nogal', 'cafeteria', 'demo', 'Iván Mora', -2, { origen: 'redes', responsable: 'alex' })
+    negocio('tacos', 'Tacos El Güero', 'taqueria', 'visitado', 'Chuy Peña', 0, { origen: 'caminando', responsable: 'dali' })
+    negocio('gym', 'Gimnasio Titán', 'gimnasio', 'visitado', 'Laura Nava', -8, { origen: 'recomendado', recomendado_por: 'Memo Ruiz', responsable: 'alex' })
+    negocio('optica', 'Óptica Central', 'optica', 'nuevo', '', -1, { telefono: '', direccion: 'Reforma 88', ubicacion: { lat: 19.7061, lng: -103.4642 }, origen: 'caminando' })
+    negocio('farma', 'Farmacia San José', 'farmacia', 'nuevo', '', -1, { telefono: '', direccion: 'Federico del Toro 310', ubicacion: { lat: 19.7093, lng: -103.4655 }, origen: 'caminando' })
+    negocio('hotel', 'Hotel Zapotlán', 'hotel', 'nuevo', 'Recepción', -2, { origen: 'claude', ubicacion: { lat: 19.7021, lng: -103.4598 } })
+    negocio('vet', 'Veterinaria Huellas', 'veterinaria', 'pausa', 'Dra. Mónica', -20, { motivo: 'no_momento', proxima_accion: 'Volver a buscarla', proxima_fecha: dia(0) })
+    negocio('spa', 'Spa Jazmín', 'spa', 'perdido', 'Jazmín', -14, { motivo: 'precio' })
+    const visita = (k, tipo, d, h, estado = 'terminada', mas = {}) => g('visitas', { prospecto_id: N[k].id, tipo, inicio: iso(d, h), fin: iso(d, h, 22), presentadores: ['dali', 'alex'], estado, animo: 'interesado', ...mas })
+    for (const [k, d] of [['casona', -26], ['gallo', -24], ['beto', -40], ['girasol', -12], ['cafe', -5], ['tacos', 0], ['gym', -8], ['spa', -20], ['vet', -20]]) visita(k, 1, d, 11)
+    for (const [k, d] of [['casona', -18], ['gallo', -15], ['beto', -33], ['girasol', -4]]) visita(k, 2, d, 17)
+    for (const k of ['casona', 'gallo', 'girasol', 'cafe', 'tacos', 'gym'])
+      nicho(N[k].nicho).problemas.filter((x) => x.frecuente).slice(0, 3).forEach((x, i) => g('hallazgos', { prospecto_id: N[k].id, problema_id: x.id, area: x.area, titulo: x.titulo, elegida: i ? null : x.rutas?.[0]?.sol, rutas: x.rutas?.[0] ? [{ sol: x.rutas[0].sol, reaccion: 'interesa' }] : [], estado: 'explorado', orden: i }))
+    const cita = (k, tipo, d, h, estado, mas = {}) => g('citas', { prospecto_id: N[k].id, tipo, inicio: iso(d, h), minutos: 45, lugar: N[k].negocio, estado, quien: ['dali', 'alex'], ...mas })
+    cita('cafe', 'visita2', 1, 17, 'pendiente')
+    cita('tacos', 'visita2', 3, 12, 'confirmada')
+    cita('beto', 'cobro', 0, 19, 'confirmada')
+    const propuesta = (k, mas) => g('propuestas', { prospecto_id: N[k].id, titulo: `Sistema para ${N[k].negocio}`, resumen: 'Comandas en el celular de cada mesero, con la cocina y la barra viendo lo mismo.', incluye: ['Comandero en el celular', 'Mapa de mesas', 'Agotados en vivo', 'Corte del día'], precio_contado: 18000, precio_mensual: 1500, desc_6: 10, desc_12: 20, prueba_dias: 7, estado: 'lista', ...mas })
+    propuesta('casona', { estado: 'aceptada', modalidad: 'mensual' })
+    propuesta('gallo', { estado: 'aceptada', modalidad: 'semestral' })
+    const pr = propuesta('girasol', { estado: 'presentada', enviada: iso(-3, 12) })
+    const sis = (k, nombre, estado, d) => g('sistemas', { prospecto_id: N[k].id, nombre, url: `https://${k}.ejemplo.mx`, estado, llave: 'soma_prueba_' + k, modo_vencido: 'aviso', ultima_senal: iso(d, 9), version: '1.2.0' })
+    const s1 = sis('casona', 'Comandas La Casona', 'activo', 0)
+    sis('gallo', 'Barra El Gallo', 'activo', -5)
+    const mem = (k, modalidad, monto, d, mas = {}) => g('membresias', { prospecto_id: N[k].id, modalidad, monto, moneda: 'MXN', inicio: dia(-30), vence: dia(d), estado: 'activa', auto: false, ...mas })
+    const m1 = mem('casona', 'mensual', 1500, 29, { sistema_id: s1.id })
+    const m2 = mem('gallo', 'semestral', 8100, 4)
+    mem('beto', 'mensual', 900, -2)
+    const pago = (k, m, monto, d, metodo, mas = {}) => g('pagos', { prospecto_id: N[k].id, membresia_id: m?.id || null, concepto: m ? { mensual: 'Membresía mensual', semestral: 'Membresía a 6 meses' }[m.modalidad] : 'Fotografía de platillos', monto, moneda: 'MXN', metodo, estado: 'confirmado', fecha: dia(d), cubre_hasta: m ? m.vence : null, registrado_por: 'Dalí', ...mas })
+    const g1 = pago('casona', m1, 1500, -1, 'transferencia', { referencia: 'SPEI 40921' })
+    pago('casona', null, 1200, -9, 'efectivo', { recibo_enviado: iso(-9, 14) })
+    pago('gallo', m2, 8100, -15, 'transferencia', { recibo_enviado: iso(-15, 14) })
+    const tarea = (k, texto, d, mas = {}) => g('tareas', { prospecto_id: k ? N[k].id : null, texto, tipo: 'manual', quien: 'dali', para: d == null ? null : dia(d), ...mas })
+    tarea('casona', 'Enseñarle a su equipo a usarlo', 0, { tipo: 'entrega', sistema_id: s1.id, quien: 'alex', orden: 3 })
+    tarea('casona', 'Cargar sus productos, precios y fotos', -1, { tipo: 'entrega', sistema_id: s1.id, quien: 'alex', orden: 0, hecha: iso(-1, 20), hecha_por: 'Alex' })
+    tarea('casona', 'Visitarlo a la semana', 7, { tipo: 'entrega', sistema_id: s1.id, quien: 'dali', orden: 6 })
+    tarea(null, 'Imprimir tarjetas para salir el viernes', 2)
+    // lo que se movió «hace días» no se quede como recién movido
+    for (const x of Object.values(N)) void x
+    localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos')))
+    return { prospecto: N.casona.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id }
+  })
+}
+
 // ── Estados con nombre: llegar a una pantalla sin recorrer la app ──
 const SIGUE = ['tecla', 'ArrowRight']
 const AL_NEGOCIO = [SIGUE, ['espera', 600], SIGUE, ['espera', 400], SIGUE, ['espera', 2400]] // de la espera al nombre del negocio
@@ -255,6 +334,17 @@ const ESTADOS = {
   'crm:cobranza': { ruta: '/crm/cobranza', con: 'negocio' },
   'crm:sistemas': { ruta: '/crm/sistemas', con: 'negocio' },
   'crm:ajustes': { ruta: '/crm/ajustes' },
+  // las mismas pantallas, con un mes de trabajo encima
+  mes: { ruta: '/crm', con: 'mes' },
+  'mes:prospectos': { ruta: '/crm/prospectos', con: 'mes' },
+  'mes:agenda': { ruta: '/crm/agenda', con: 'mes' },
+  'mes:cobranza': { ruta: '/crm/cobranza', con: 'mes' },
+  'mes:pagos': { ruta: '/crm/cobranza', con: 'mes', pasos: [['clic', '[data-tab="pagos"]']] },
+  'mes:recibo': { ruta: '/crm/cobranza', con: 'mes', pasos: [['clic', '[data-tab="pagos"]'], ['clic', '[data-recibo]']] },
+  'mes:expediente': { ruta: (x) => `/crm/prospecto/${x.prospecto}`, con: 'mes' },
+  'mes:cuenta': { ruta: (x) => `/crm/prospecto/${x.prospecto}?t=cuenta`, con: 'mes' },
+  'mes:propuesta': { ruta: (x) => `/crm/prospecto/${x.girasol}?t=propuesta`, con: 'mes' },
+  'mes:sistemas': { ruta: '/crm/sistemas', con: 'mes' },
   'v1:espera': { visita: { escena: 0 } },
   'v1:cartel': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 6600]] },
   'v1:negocio': { visita: { escena: 0 }, pasos: AL_NEGOCIO },
@@ -371,15 +461,15 @@ async function ponEstado(p, puerto, que, o = {}) {
   else if (e.visita) {
     await entra(p, puerto, '/crm')
     const x = await siembra(p, { ...quien, ...e.visita })
-    await entra(p, puerto, `/visita/${x.visita}`)
+    await entra(p, puerto, `/visita/${x.visita}`, { nueva: true })
   } else if (e.visita2) {
     await entra(p, puerto, '/crm')
     const id = await siembraVisita2(p, { ...quien, ...(e.visita2 === true ? {} : e.visita2) })
-    await entra(p, puerto, `/visita2/${id}`)
+    await entra(p, puerto, `/visita2/${id}`, { nueva: true })
   } else if (e.con) {
     await entra(p, puerto, '/crm/ajustes')
-    const x = await siembra(p, { ...quien, contacto: 'Rosa Elizondo', escena: 3, marcados: 3, urgente: true, conSolucion: true })
-    await entra(p, puerto, typeof e.ruta === 'function' ? e.ruta(x) : e.ruta)
+    const x = e.con === 'mes' ? await siembraMes(p) : await siembra(p, { ...quien, contacto: 'Rosa Elizondo', escena: 3, marcados: 3, urgente: true, conSolucion: true })
+    await entra(p, puerto, typeof e.ruta === 'function' ? e.ruta(x) : e.ruta, { nueva: true })
   } else await entra(p, puerto, e.ruta)
   await Promise.race([p.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => 0), new Promise((r) => setTimeout(r, 2500))])
   await asentada(p)
@@ -528,4 +618,4 @@ async function servidor(puerto = 5180) {
   throw new Error(`no se pudo levantar el servidor en el puerto ${puerto}`)
 }
 
-module.exports = { TAM, FECHA_FIJA, ESTADOS, navegador, pagina, avanza, entra, siembra, siembraVisita2, estadoDe, listaDemos, hazPaso, ponEstado, fotoFija, quieta, asentada, medir, hojaDeContacto, hojaPorFilas, enTandas, servidor }
+module.exports = { TAM, FECHA_FIJA, ESTADOS, navegador, pagina, avanza, entra, siembra, siembraVisita2, estadoDe, listaDemos, hazPaso, siembraMes, ponEstado, fotoFija, quieta, asentada, medir, hojaDeContacto, hojaPorFilas, enTandas, servidor }

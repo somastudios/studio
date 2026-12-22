@@ -14,6 +14,7 @@ import { NICHO } from '../content/nichos/index.js'
 import { emblemaGiro } from './emblemas.js'
 import { estadoMembresia, nombreModalidad, precioPlazo, activarMembresia, puedeComprar } from './cobranza.js'
 import { editarProspecto, editarCita, avisar, dlgPago, dlgHacerloSuyo, editarMembresia, editarPropuesta, editarSistema } from './dialogos.js'
+import { botonRecibo, dlgRecibo } from './recibo.js'
 import { giro, filaCita, filaSistema, accionesSistema, vacio, cab } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
 import { promptDe, decisorDe } from './prompt.js'
@@ -195,7 +196,7 @@ export function vistaExpediente({ id, consulta }) {
         }
         ${
           pagos.length
-            ? `<p class="a-k crm-dia">Pagos</p><div class="a-lista">${pagos.map((x) => `<div class="a-item" style="--cols:96px 1fr auto auto"><span class="a-item-s a-num">${esc(fecha(x.fecha, 'corta'))}</span><span><span class="a-item-t">${esc(x.concepto || 'Pago')}</span><br><span class="a-item-s">${esc(x.metodo || '')}${x.referencia ? ` · ${esc(x.referencia)}` : ''}${x.cubre_hasta ? ` · cubre hasta ${esc(fecha(x.cubre_hasta, 'corta'))}` : ''}</span></span><span class="a-fuerte a-num">${dinero(x.monto || 0)}</span><span class="a-chip a-chip--${x.estado === 'confirmado' ? 'ok' : x.estado === 'pendiente' ? 'alerta' : 'mal'}">${{ confirmado: 'Pagado', pendiente: 'Pendiente', fallido: 'Falló', reembolsado: 'Reembolsado' }[x.estado] || ''}</span></div>`).join('')}</div>`
+            ? `<p class="a-k crm-dia">Pagos</p><div class="a-lista">${pagos.map((x) => `<div class="a-item" style="--cols:96px 1fr auto auto auto"><span class="a-item-s a-num">${esc(fecha(x.fecha, 'corta'))}</span><span><span class="a-item-t">${esc(x.concepto || 'Pago')}</span><br><span class="a-item-s">${esc(x.metodo || '')}${x.referencia ? ` · ${esc(x.referencia)}` : ''}${x.cubre_hasta ? ` · cubre hasta ${esc(fecha(x.cubre_hasta, 'corta'))}` : ''}</span></span><span class="a-fuerte a-num">${dinero(x.monto || 0)}</span><span class="a-chip a-chip--${x.estado === 'confirmado' ? 'ok' : x.estado === 'pendiente' ? 'alerta' : 'mal'}">${{ confirmado: 'Pagado', pendiente: 'Pendiente', fallido: 'Falló', reembolsado: 'Reembolsado' }[x.estado] || ''}</span>${botonRecibo(x) || '<span></span>'}</div>`).join('')}</div>`
             : ''
         }
         <div class="a-fila" style="margin-top:14px"><button type="button" class="a-btn a-btn--ch" data-pago-suelto>Registrar un pago suelto</button></div>
@@ -293,6 +294,7 @@ export function vistaExpediente({ id, consulta }) {
     alTocar(m.main, '[data-avisar]', (b) => avisar({ prospecto: P(), membresia: deMembresia(b) })),
     alTocar(m.main, '[data-pagar]', (b) => dlgPago({ prospecto: P(), membresia: deMembresia(b) })),
     alTocar(m.main, '[data-suyo]', (b) => dlgHacerloSuyo({ prospecto: P(), membresia: deMembresia(b) })),
+    alTocar(m.main, '[data-recibo]', (b) => dlgRecibo(store.uno('pagos', b.dataset.recibo))),
     alTocar(m.main, '[data-pago-suelto]', () => dlgPago({ prospecto: P() })),
     alTocar(m.main, '[data-audio]', async (b) => {
       const z = b.closest('[data-visita]').querySelector('[data-reproductor]')

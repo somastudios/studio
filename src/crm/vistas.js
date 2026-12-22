@@ -13,6 +13,7 @@ import { proyecta } from './pixel.js'
 import { emblemaFecha } from './emblemas.js'
 import { vineta } from './vinetas.js'
 import { estadoMembresia, requiereAtencion, resumenCobranza, nombreModalidad, confirmarPago } from './cobranza.js'
+import { botonRecibo, dlgRecibo } from './recibo.js'
 import { editarProspecto, editarCita, avisar, dlgPago, editarMembresia, editarSistema, dlgConectar, dlgCredenciales, TIPOS_CITA } from './dialogos.js'
 
 // Las pantallas del CRM, menos el expediente y los ajustes (que tienen su propio archivo).
@@ -80,6 +81,7 @@ function acciones(main) {
       const m = store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
       dlgPago({ prospecto: store.uno('prospectos', m.prospecto_id), membresia: m })
     }),
+    alTocar(main, '[data-recibo]', (b) => dlgRecibo(store.uno('pagos', b.dataset.recibo))),
     alTocar(main, '[data-editar-membresia]', (b) => {
       const m = store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
       editarMembresia(m, store.uno('prospectos', m.prospecto_id))
@@ -324,7 +326,7 @@ export function vistaCobranza() {
                       <span class="a-fuerte a-num">${dinero(p.monto || 0)}</span>
                       ${
                         p.estado === 'confirmado'
-                          ? '<span class="a-chip a-chip--ok">Pagado</span>'
+                          ? `<span class="a-fila"><span class="a-chip a-chip--ok">Pagado</span>${botonRecibo(p)}</span>`
                           : p.estado === 'pendiente'
                             ? `<span class="a-fila"><span class="a-chip a-chip--alerta">Pendiente</span>${p.enlace ? '<button type="button" class="a-btn a-btn--ch a-btn--fantasma" data-copia-enlace>Copiar enlace</button>' : ''}<button type="button" class="a-btn a-btn--ch" data-confirma>Marcar pagado</button></span>`
                             : `<span class="a-chip a-chip--mal">${p.estado === 'fallido' ? 'Falló' : 'Reembolsado'}</span>`
@@ -345,7 +347,7 @@ export function vistaCobranza() {
     alTocar(m.main, '[data-copia-enlace]', async (b) => aviso((await copiar(store.uno('pagos', b.closest('[data-pago]').dataset.pago).enlace)) ? 'Enlace copiado.' : 'No se pudo copiar.')),
     alTocar(m.main, '[data-confirma]', async (b) => {
       const p = store.uno('pagos', b.closest('[data-pago]').dataset.pago)
-      if (await confirmar({ titulo: 'Marcar pago como recibido', texto: 'Hazlo solo si ya lo confirmaste por fuera, los pagos con enlace se marcan solos.', si: 'Marcar recibido' })) confirmarPago(p)
+      if (await confirmar({ titulo: 'Marcar pago como recibido', texto: 'Hazlo solo si ya lo confirmaste por fuera, los pagos con enlace se marcan solos.', si: 'Marcar recibido' })) dlgRecibo(confirmarPago(p))
     }),
   ]
   return () => {
