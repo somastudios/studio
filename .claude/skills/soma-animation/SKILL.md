@@ -340,7 +340,7 @@ Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un r
 
 ### Un escenario que llena la lámina
 
-Veredicto de Alex (22 dic): «eso de que se esté moviendo siempre algo al fondo me encanta, porque antes era un fondo negro». Una lámina de la visita ya no lleva un dibujo a un lado: lleva **un lugar completo detrás del texto**, y ese lugar cuenta lo mismo que el texto.
+Veredicto de Alex (22 dic): «eso de que se esté moviendo siempre algo al fondo me encanta porque antes pues era un fondo negro». Una lámina de la visita ya no lleva un dibujo a un lado: lleva **un lugar completo detrás del texto**, y ese lugar cuenta lo mismo que el texto.
 
 | Lámina | Archivo | Qué pasa |
 |---|---|---|
@@ -366,7 +366,7 @@ Cómo se arma, para que no pese:
 
 ### Un local para cada giro sin dibujar cien escenas
 
-Los 22 giros tienen su negocio por dentro. Cuatro (restaurante, bar, cafetería, taquería) y la barbería traen escenas propias; los demás comparten diez escenas (`local-negocio.js`) que se visten con su gente, su mueble y su producto (`local-negocio-utiles.js`, `local-negocio-giros.js`). Lo que hace que no parezcan la misma:
+Los 22 giros tienen su negocio por dentro. Los cuatro de comida (restaurante, bar, cafetería, taquería) traen escenas propias; los otros 18 comparten doce, diez en `local-negocio.js` y dos en `local-comunes.js` (la fila y las cuentas), que se visten con su gente, su mueble y su producto (`local-negocio-cosas.js`, `local-negocio-giros.js`). Lo que hace que no parezcan la misma:
 
 - Dos problemas de un giro pueden usar la misma escena, pero **no en dos cartas seguidas**.
 - El remate cambia con el producto: lo que cae, lo que se pierde y lo que trae el que se cuela son cosas de ese negocio.

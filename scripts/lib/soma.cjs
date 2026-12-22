@@ -278,6 +278,8 @@ const ESTADOS = {
   'v2:negocio': { visita2: { marcados: 3 }, pasos: AL_NEGOCIO },
   'v2:recap': { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000]] },
   'v2:recap-todas': { visita2: { marcados: 7 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 8000]] },
+  // las que siguen, cada una ya asentada
+  ...Object.fromEntries(['sistema', 'precio', 'pago', 'decision', 'gracias'].map((k, i) => ['v2:' + k, { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000], ...Array.from({ length: i + 1 }, () => [SIGUE, ['espera', 2200]]).flat()] }])),
   // la página que se le manda al dueño, en cada uno de sus pasos
   ...Object.fromEntries(['para', 'para:pesa', 'para:resuelto', 'para:todo', 'para:cita'].map((k, i) => [k, { para: true, pasos: Array.from({ length: i }, () => [['clic', '.pa-sigue'], ['espera', 2600]]).flat() }])),
 }
