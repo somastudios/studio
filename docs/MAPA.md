@@ -329,8 +329,8 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `crm-volumen.css` | 620 | El resto del CRM, con el mismo lenguaje que «Hoy»: las cosas se levantan del papel | `vn-` `a-` `crm-` |
 | `crm.css` | 1302 | El CRM | `crm-` `a-` `emb-` `es-` |
 | `demo-piso.css` | 176 | Las demos de piso (cocina, salón, cuentas, propinas, cierre) | `pi-` `dk-` |
-| `demo-soma.css` | 799 | UI Soma en las demos · una sola hoja para las 52 pantallas | `dk-` |
-| `demo.css` | 1178 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `cd-` `capa-` `es-` |
+| `demo-soma.css` | 787 | UI Soma en las demos · una sola hoja para las 52 pantallas | `dk-` |
+| `demo.css` | 1190 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `cd-` `es-` `capa-` |
 | `hoy.css` | 639 | «Hoy»: la pantalla que se ve primero | `hoy-` `ficha-` `sd-` `rj-` `crm-` `a-` `emb-` |
 | `interno.css` | 929 | Acceso, presala y cierre de visita | `ps-` `en-` `a-` `c-` |
 | `main.css` | 703 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
