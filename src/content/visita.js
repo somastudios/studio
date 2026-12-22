@@ -217,7 +217,7 @@ export const V2 = {
   precio: {
     nav: 'Cómo se paga',
     titulo: ['Cómo', 'se paga'],
-    intro: 'Puede probarlo {dias} sin costo antes de decidir.',
+    intro: 'Puede probarlo {dias} sin costo.',
     sinPrueba: 'El sistema es el mismo en las dos.',
     contadoT: 'Comprarlo',
     contadoD: 'Un solo pago y queda a su nombre, con {meses} meses de hospedaje y soporte.',

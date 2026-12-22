@@ -179,7 +179,7 @@ export function vistaVisita2({ id }) {
         <li class="wg-item" data-modo="${id}">
           <div class="wp-linea">
             <button type="button" class="wg-b" aria-pressed="false"><span class="wg-aro"><i class="wg-a"></i></span><span class="t-display wg-t">${esc(t)}</span></button>
-            <p class="t-display wp-n">${n}</p>
+            <p class="t-display wp-n"${id === 'mem' && alMes >= 10000 ? ' data-largo' : ''}>${n}</p>
           </div>
           ${resto}
         </li>`

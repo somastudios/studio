@@ -3588,7 +3588,7 @@ textarea.v-in {
 /* En un renglón: así cabe todo lo que contó, y en vertical queda más lugar para el local. */
 .ve--local .ve-h {
   display: flex;
-  column-gap: 0.24em;
+  column-gap: 0.113em; /* lo que mide un espacio de esta letra */
   font-size: calc(var(--u) * 6.1);
 }
 
@@ -3816,7 +3816,7 @@ textarea.v-in {
 /* con tarjeta son tres renglones: el título en uno solo les deja el lugar */
 .wg--tres .wg-h {
   display: flex;
-  column-gap: 0.24em;
+  column-gap: 0.113em; /* lo que mide un espacio de esta letra */
   font-size: calc(var(--u) * 6.4);
   white-space: nowrap;
 }
@@ -3934,7 +3934,7 @@ textarea.v-in {
   .wg-h,
   .wg--tres .wg-h {
     display: flex;
-    column-gap: 0.24em;
+    column-gap: 0.113em; /* lo que mide un espacio de esta letra */
     font-size: calc(var(--u) * 5.5);
     white-space: nowrap;
   }
@@ -3988,7 +3988,7 @@ textarea.v-in {
 
 .wg--precio .wg-h {
   display: flex;
-  column-gap: 0.24em;
+  column-gap: 0.113em; /* lo que mide un espacio de esta letra */
   font-size: calc(var(--u) * 6.4);
   white-space: nowrap;
 }
@@ -4062,19 +4062,29 @@ textarea.v-in {
     font-size: calc(var(--u) * 5.6);
   }
 
+  /* de $10,000 al mes en adelante */
+  .wp-n[data-largo] {
+    font-size: calc(var(--u) * 4.7);
+  }
+
   .wp-al {
     font-size: calc(var(--u) * 1.9);
   }
 
   .wp-plazos {
+    gap: calc(var(--u) * 0.6);
     margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1);
+  }
+
+  .wp-plazos .v-chip {
+    padding: 0 calc(var(--u) * 1.15);
   }
 }
 
 /* ───────── «Su decisión» (visita2/decision.js): el rótulo apagado y la palanca. Usa los renglones de arriba ───────── */
 .wg--deci .wg-h {
   display: flex;
-  column-gap: 0.24em;
+  column-gap: 0.113em; /* lo que mide un espacio de esta letra */
   font-size: calc(var(--u) * 8.2);
   white-space: nowrap;
 }

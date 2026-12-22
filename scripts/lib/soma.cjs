@@ -213,9 +213,10 @@ function siembra(p, o = {}) {
 
 /** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve
  *  el id del negocio. `escena` es la lámina en la que abre; con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes; `banco`
- *  pone una cuenta de mentira y `stripe`, el pago con tarjeta. */
+ *  pone una cuenta de mentira y `stripe`, el pago con tarjeta; `propuesta` cambia lo que haga falta de
+ *  la propuesta (o SOMA_PROPUESTA con ese JSON). */
 function siembraVisita2(p, o = {}) {
-  o = { van: (process.env.SOMA_VAN || 'dali').split(','), ...o }
+  o = { van: (process.env.SOMA_VAN || 'dali').split(','), propuesta: JSON.parse(process.env.SOMA_PROPUESTA || '{}'), ...o }
   return p.evaluate(async (o) => {
     const { store } = await import('/src/data/store.js')
     if (o.banco) store.ponAjuste('banco', { titular: 'Titular De Prueba', banco: 'Banco Ejemplo', clabe: '000000000000000000', cuenta: '' })
@@ -233,7 +234,7 @@ function siembraVisita2(p, o = {}) {
           ['inventarios', 'se-acaba-insumo', 'Se acaban ingredientes sin aviso', 'inventario'],
         ]
     lo.forEach(([area, problema_id, titulo, sol], orden) => store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area, problema_id, titulo, elegida: sol || null, estado: 'explorado', rutas: sol ? [{ sol, reaccion: 'interesa' }] : [], orden }))
-    store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, prueba_dias: o.prueba || 0, estado: 'borrador' })
+    store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, prueba_dias: o.prueba || 0, estado: 'borrador', ...o.propuesta })
     return a.id
   }, o)
 }

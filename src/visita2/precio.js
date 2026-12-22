@@ -59,7 +59,12 @@ const orilla = (t = 0, k = 0) => {
 const manta = () => G('manta', T(P.suave(orilla(), true), { cls: 'ln pr-manta', amp: 0.35, n: 'mantaF' }) + '<text class="pr-nombre" data-n="nombre"></text>' + [-84, -28, 28, 84].map(pinza).join(''))
 
 /** La horqueta: el origen es la punta de abajo. */
-const horqueta = () => G('palo', T(P.linea(0, 0, 0, -VARA + 6, 6), { cls: 'ln gordo', amp: 0.25 }) + raya([P.poli([[-5, -VARA - 3], [0, -VARA + 7], [5, -VARA - 3]])], 'ln', 0.12))
+const horqueta = () =>
+  G(
+    'palo',
+    T(P.poli([[-1.5, 0], [1.5, 0], [1.5, -VARA + 7], [-1.5, -VARA + 7]], true), { cls: 'ln tapa', amp: 0.2 }) +
+      raya([P.poli([[-6, -VARA - 4], [0, -VARA + 7], [6, -VARA - 4]])], 'ln gordo', 0.12),
+  )
 
 const canasta = () =>
   G(
@@ -109,8 +114,9 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
   let antes = -1
   let ojos = [40, -120]
   let visto = 0
-  const alturaSol = () => (est === 1 ? -146 : est === 6 ? -124 : -98)
-  let sol = alturaSol()
+  // el sol, en el hueco que deja lo que esté colgado
+  const SOLES = { 1: [83, -146], 6: [70, -112], 12: [38, -78], suyo: [74, -86] }
+  let sol = SOLES[est]
   const cuerpo = deMandil(familia) ? parado : deCalle
   const acostado = (x) => x === 6 || x === 12
   const mes0 = new Date().getMonth() + 1 // el primero que se cuelga es el que sigue
@@ -194,7 +200,7 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
 
   /** Cómo va el mes a mes en el segundo `k`: la punta, de dónde la agarra, el mes que trae y el que se va. */
   function vuelta(k) {
-    const n = Math.floor(Math.max(0, k) / CICLO)
+    const n = reduced ? 0 : Math.floor(Math.max(0, k) / CICLO)
     const c = reduced ? 2.6 : Math.max(0, k) - n * CICLO
     const punta = ruta(c, [[0.02, [-6, -170]], [0.2, [-16, -166]], [0.5, [CANASTA - 2, -30], acelera], [0.62, [CANASTA, -20]], [1.2, [COLGADO - 1, -214], frena], [PRENDE, [COLGADO, SOGA - 1]], [1.52, [COLGADO - 2, SOGA + 4]], [2.02, [-6, -170]]])
     const toma = ruta(c, [[0.02, [-6, -62]], [0.2, [-10, -58]], [0.5, [-10, -50]], [0.62, [-9, -46]], [1.2, [-9, -70], frena], [1.52, [-9, -64]], [2.02, [-6, -62]]])
@@ -299,7 +305,7 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
       const m = Math.hypot(dx, dy)
       const en = (s) => [v.toma[0] + (dx / m) * s, v.toma[1] + (dy / m) * s]
       const trae = tramo(t - palo.t, -0.3, 0)
-      d = hacia(d, en(6), trae)
+      d = hacia(d, en(6 + 12 * agacha), trae)
       i = hacia(i, en(-15), o * trae)
     }
     const alza = (lado) => [de.x + lado * (27 + 2 * Math.sin(ks * 17 + lado)), -113 - 3 * Math.cos(ks * 15 + lado)]
@@ -338,7 +344,7 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
       for (const n of ['hW', 'hia', 'him', 'hda', 'hdm', 'pies']) duerme(q(n), !dentro)
     }
     if (!dentro) return
-    const ve0 = entre(t % 9, 5.4, 5.8, 7.8, 8.2) // abre los ojos y ve sus meses
+    const ve0 = reduced ? 0 : entre(t % 9, 5.4, 5.8, 7.8, 8.2) // abre los ojos y ve sus meses
     const de = busto(q, 'h', { x: 0, y: -25, s: 0.43, r: -36 }, { ...vive(t, 0), gira: 15 + 2 * vaiven - 4 * ve0, mira: [1.6, -3], ...cara({ g: 0.95, s: 0.6 * golpe(k, BRINCO, 0.5) }), feliz: 1 - Math.max(ve0, golpe(k, BRINCO, 0.4)) }, true)
     mano(q, 'hi', de, -1, [-37, -68], PUNO, 1, 17)
     mano(q, 'hd', de, 1, [-22, -72], PUNO, -1, 17)
@@ -436,9 +442,9 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
     ]
     calle.camara(q, t, mezcla(1.14, 1, suave(tramo(t, 0.1, 1.7))))
     calle.desliza(q('casas'), 0, 0, 0.6)
-    // el sol, donde no lo tape lo que cuelga
-    sol = reduced ? alturaSol() : mezcla(sol, alturaSol(), 1 - Math.exp(-Math.abs(t - visto) * 3.2))
-    const [sx, sy] = calle.aPantalla([83, sol])
+    const llega = reduced ? 1 : 1 - Math.exp(-Math.abs(t - visto) * 3.2)
+    sol = sol.map((v, i) => mezcla(v, SOLES[est][i], llega))
+    const [sx, sy] = calle.aPantalla(sol)
     pon(q('luna'), { x: sx, y: sy, sx: calle.z1 * 0.74 })
     sigue(v)
     pintaSogas(q)
@@ -488,7 +494,7 @@ export function montaPrecio(cont, { familia = 'otro', negocio = '', modo = 1, re
       pasaA(cama, acostado(id))
       pasaA(suya, id === 'suyo')
       pasaA(segunda, id === 12)
-      pasaA(palo, id === 1, id === 1 ? (venia ? 0.62 : 0.4) : 0)
+      pasaA(palo, id === 1, id === 1 ? 0.62 : 0) // cae cuando él ya está en su lugar
       let n = 0
       hojas.forEach((h, i) => {
         const v = acostado(id) && i < id
