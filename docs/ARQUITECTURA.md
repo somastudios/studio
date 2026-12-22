@@ -185,6 +185,16 @@ Tablas y columnas: `src/data/esquema.js`. Fechas de día como `'AAAA-MM-DD'`; mo
 Utilidades de fecha, dinero, teléfono y enlaces (WhatsApp, correo, calendario): `src/app/util.js`.
 Diálogos, confirmaciones y avisos: `src/app/capas.js`.
 
+## La página del dueño
+
+`para/index.html` es una página aparte, ligera (224 KB), que se abre desde WhatsApp sin cargar la app. La compila `vite.para.config.js`, que corre solo al final de `vite build`, y queda en `dist/para/` (no se sube al repo: la compila el flujo de GitHub Pages).
+
+- **Todo va en el enlace.** `para/#negocio/nombre/quienes/código`: lo que está después del `#` no se manda a ningún servidor. `src/para/enlace.js` lo escribe (`arma`) y lo lee (`desarma`); si llegó cortado, la página lo dice y pide otro. No lleva teléfonos, notas ni precios.
+- **Los ids van en dos o tres letras** (`clave(id, n)`). Por eso cambiar el id de un giro, un problema o una solución rompe los enlaces que ya se mandaron, y dos ids no pueden dar las mismas letras. `scripts/validar.mjs` revisa lo segundo.
+- **Quién decide qué se cuenta** es `src/crm/pagina.js`: el problema es el que marcó como más urgente; la solución, la que eligió o la que le interesó.
+- **Un local nuevo se registra en dos listas:** `src/visita1/local-giros.js` (la app) y `src/para/locales.js` (la página, que baja solo el de su giro). `validar.mjs` avisa si no coinciden. Un giro sin local usa la fachada, y el hilo amarra a la persona en la puerta.
+- **Los textos** están en `src/content/para.js`.
+
 ## Trabajo en paralelo
 
 - Cada quien toca solo los archivos que le tocan. Nadie edita `demo.css`, `app.css`, `soluciones.js`,

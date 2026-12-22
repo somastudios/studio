@@ -5,6 +5,7 @@ import { ahora, duracion } from '../app/util.js'
 import { store } from '../data/store.js'
 import { crearEstado } from './estado.js'
 import { grabadora } from './grabadora.js'
+import './local-giros.js' // los locales de «Por dentro»
 import { portada } from './portada.js'
 import { trato, cartas } from './expres.js'
 import { diagnostico } from './diagnostico.js'

@@ -6,13 +6,13 @@ import { V1 } from '../content/visita.js'
 import { AREA } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
-import { diasPara, esc, fecha, plantilla } from '../app/util.js'
+import { esc, fecha, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { fichaViva, alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
 import { citaDe } from './cita.js'
-import { DURA, aLas, montaCortina } from './cortina.js'
+import { DURA, letreroDe, montaCortina } from './cortina.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista y la despedida. La fecha de la siguiente visita está en cita.js.
@@ -275,17 +275,6 @@ function quienesVan(E) {
   return van.length ? van : todos.slice(0, 1)
 }
 
-/** Lo que dice el letrero de la despedida, en dos o tres renglones. */
-function delLetrero(cita, L) {
-  if (cita?.inicio && !cita.por_mensaje) {
-    const faltan = diasPara(cita.inicio)
-    const [semana, num] = fecha(cita.inicio, 'larga').replace(',', '').split(' ')
-    const cuando = faltan === 0 ? 'hoy' : faltan === 1 ? 'mañana' : faltan > 0 && faltan < 7 ? `el ${semana} ${num}` : `el ${fecha(cita.inicio, 'corta')}`
-    return [L.vuelve, cuando, aLas(new Date(cita.inicio))]
-  }
-  return cita?.por_mensaje ? [L.vuelve, L.pronto] : [L.hasta, L.pronto]
-}
-
 /**
  * Despedida: su negocio cierra por hoy. El punto baja la cortina y se queda de clavo, con un
  * letrero que dice cuándo volvemos (cortina.js). Aquí la visita queda cerrada y guardada.
@@ -330,7 +319,7 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
         familia: E.nicho.familia,
         icono: E.nicho.icono,
         negocio: E.negocio,
-        lineas: delLetrero(cita, T.letrero),
+        lineas: letreroDe(cita, T.letrero),
         reloj,
         reduced,
         ancla,

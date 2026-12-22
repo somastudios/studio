@@ -128,7 +128,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
         else if (canal === 'correo') location.href = enlaceCorreo(prospecto.correo, `Soma · ${prospecto.negocio}`, msj)
         else aviso((await copiar(msj)) ? 'Mensaje copiado.' : 'No se pudo copiar. Selecciónalo y cópialo a mano.')
         store.guardar('avisos', { prospecto_id: prospecto.id, membresia_id: membresia?.id || null, tipo: t, canal, mensaje: msj, enviado: ahora(), quien: sesion.nombre })
-        store.anotar(prospecto.id, 'aviso', `Aviso por ${canal === 'copiado' ? 'mensaje copiado' : canal}: ${t.replace('_', ' ')}.`, null, sesion.nombre)
+        store.anotar(prospecto.id, 'aviso', `Aviso por ${canal === 'copiado' ? 'mensaje copiado' : canal}: ${t === 'pagina' ? 'su página' : t.replace('_', ' ')}.`, null, sesion.nombre)
         cerrar('enviado')
       })
     },

@@ -4,11 +4,11 @@
 //   node scripts/listo.mjs            lo que toca según los archivos cambiados (git)
 //   node scripts/listo.mjs todo       todo
 //   node scripts/listo.mjs rapido     solo lo que no abre navegador (segundos)
-//   node scripts/listo.mjs visita demos   los grupos que se pidan: datos, visita, visita2, demos, crm, intro
+//   node scripts/listo.mjs visita demos   los grupos que se pidan: datos, visita, visita2, para, demos, crm, intro
 //   node scripts/listo.mjs todo --otra-vez   repite aunque ya haya pasado con este mismo código
 //
 // Lo que ya pasó no se repite: de cada grupo que pasa se guarda la huella del código (src,
-// scripts, index.html y dependencias). Si la huella no cambió, ese grupo sale con «ya pasó».
+// scripts, las dos páginas y dependencias). Si la huella no cambió, ese grupo sale con «ya pasó».
 //
 // Levanta su propio servidor de desarrollo en un puerto libre y lo apaga al terminar: así nunca
 // corre contra un servidor viejo. Lo que abre navegador se reparte en tantos procesos como
@@ -29,7 +29,7 @@ const dir = mkdtempSync(join(tmpdir(), 'listo-'))
 
 /** La huella del código que se prueba: cambia si cambia cualquier cosa que las comprobaciones miran. */
 function huella() {
-  const que = 'src scripts index.html package.json package-lock.json vite.config.js public'
+  const que = 'src scripts index.html para package.json package-lock.json vite.config.js vite.para.config.js public'
   const h = createHash('sha1')
   try {
     h.update(execSync('git rev-parse HEAD', { encoding: 'utf8' }))
@@ -47,7 +47,7 @@ try {
   pasaron = JSON.parse(readFileSync(ARCHIVO_HUELLAS, 'utf8'))
 } catch {}
 
-const TODOS = ['datos', 'visita', 'visita2', 'intro', 'demos', 'crm']
+const TODOS = ['datos', 'visita', 'visita2', 'intro', 'para', 'demos', 'crm']
 const pedidos = args.includes('todo') ? TODOS : args.includes('rapido') ? ['datos'] : args.length ? args : grupos_.gruposDeComprobar()
 // lo que ya pasó con este mismo código no se repite (lo que no abre navegador sí: son segundos y compila)
 const yaPasaron = otraVez || !HUELLA ? [] : pedidos.filter((g) => g !== 'datos' && pasaron[g] === HUELLA)
@@ -111,6 +111,7 @@ const LOCALES = [...readFileSync(new URL('../src/visita1/local-giros.js', import
 if (grupos.includes('visita')) for (const g of LOCALES) conNavegador.push(() => corre(`por dentro · ${g}`, 'node', ['scripts/local.cjs', P, join(dir, 'local-' + g), 'entrada,si,aveces,elige,ya', '--rapido', '--giro', g]))
 if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · recorrido', 'node', ['scripts/visita2.cjs', P, join(dir, 'v2')]))
 if (grupos.includes('intro')) conNavegador.push(() => corre('intro', 'node', ['scripts/intro.cjs', P, join(dir, 'intro')]))
+if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño', 'node', ['scripts/para.cjs', P]))
 if (grupos.includes('demos')) for (let k = 0; k < NUCLEOS; k++) conNavegador.push(() => corre(`demos y giros · ${k + 1}/${NUCLEOS}`, 'node', ['scripts/humo.cjs', P, String(k), String(NUCLEOS)]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('configurador', 'node', ['scripts/configurador.cjs', P, join(dir, 'conf')]))
 
@@ -131,7 +132,7 @@ if (conNavegador.length) {
 
 // 3. El resumen. De cada grupo que pasó completo se guarda la huella.
 const malas = resultados.filter(falla)
-const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^demos/, 'demos'], [/^configurador/, 'crm']]
+const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^página del dueño/, 'para'], [/^demos/, 'demos'], [/^configurador/, 'crm']]
 if (HUELLA) {
   const conFalla = new Set(malas.map((r) => GRUPO_DE.find(([re]) => re.test(r.nombre))?.[1] || 'datos'))
   for (const g of grupos) if (g !== 'datos' && !conFalla.has(g) && !conFalla.has('datos')) pasaron[g] = HUELLA

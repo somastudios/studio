@@ -3,6 +3,7 @@ import { RESUELTAS } from './local-resuelto.js'
 import * as bar from './local-bar.js'
 import * as cafeteria from './local-cafeteria.js'
 import * as taqueria from './local-taqueria.js'
+import { LOCALES } from './local-registro.js'
 
 // Los locales de «Por dentro», uno por giro. El motor (local.js) es el mismo para todos: mueve la
 // cámara, prende las luces, amarra los hilos y abre la fachada. Cada giro pone lo suyo:
@@ -18,9 +19,10 @@ import * as taqueria from './local-taqueria.js'
 //
 // Medidas de todos: el edificio va de (0, 0) a (600, 380); arriba el piso está en y = 186 y abajo
 // en y = 380; los muros se cruzan en (323, 190).
-export const LOCALES = {
+Object.assign(LOCALES, {
   restaurante: { ...comida, RESUELTAS },
   bar,
   cafeteria,
   taqueria,
-}
+})
+export { LOCALES }

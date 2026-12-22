@@ -353,7 +353,7 @@ export const cara = ({ g = 0, e = 0, p = 0, s = 0, abre = 0 }) => {
   return { cejas: [sube, gira, sube, -gira], boca: [0, 0.85 * g - 0.5 * e - 0.55 * p, abre + 0.35 * s] }
 }
 /** Respirar y parpadear sin pensarlo, cada quien a su ritmo. `abre` es qué tan abiertos trae los ojos. */
-export const vive = (t, i = 0, abre = 1) => ({ resp: 0.012 * Math.sin(t * 2.3 + i * 1.7), abre: abre * (1 - 0.92 * campana((t + i * 1.37) % 3.3, 1.9, 0.08)) })
+export const vive = (t, i = 0, abre = 1) => ({ resp: 0.012 * Math.sin(t * 2.3 + i * 1.7), abre: abre * (1 - 0.92 * campana((((t + i * 1.37) % 3.3) + 3.3) % 3.3, 1.9, 0.08)) })
 
 /** Alguien de pie sobre `piso`: `f` y `a` son su zancada (ver `camina`). Devuelve de dónde le salen los brazos. */
 export function dePie(q, n, { x, piso = 380, s = 0.42, lado = 1, r = 0, sube = 0, f = 0, a = 0, o = 1 }, pose) {

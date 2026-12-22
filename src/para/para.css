@@ -1,0 +1,394 @@
+/* La página del dueño (para/index.html). Los dibujos traen sus estilos de scenes.css y visita.css;
+   aquí va solo el acomodo: el escenario fijo atrás y el texto que se desliza encima. */
+
+.pa-cuerpo {
+  touch-action: manipulation;
+}
+
+.pa {
+  /* un solo negro para la calle, el local y el texto */
+  --bg: #0b0b0f;
+  --orilla: max(22px, 6vw);
+  /* de aquí salen la marca, el texto y el botón: siempre alineados */
+  --margen: max(var(--orilla), calc(50vw - 780px));
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.pa-escena,
+.pa-calle,
+.pa-dentro {
+  position: absolute;
+  inset: 0;
+}
+
+.pa-escena {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+.ya .pa-escena {
+  opacity: 1;
+}
+
+.pa-dentro {
+  visibility: hidden;
+}
+
+.pa-cerca .s0i-capa {
+  will-change: auto;
+}
+
+.pa-nudo {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+/* Con la muestra encima, la animación de atrás ni se dibuja. */
+.pa-tapado .pa,
+.pa-tapado #dot {
+  display: none;
+}
+
+/* ── La marca: el punto vive en su aro cuando nadie lo ocupa ── */
+.pa-marca {
+  position: absolute;
+  left: var(--margen);
+  top: max(16px, env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(18px, 1.35vw, 24px);
+  font-weight: 700;
+  font-stretch: 88%;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+
+.pa-aro {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border: 2.4px solid currentColor;
+  border-radius: 50%;
+}
+
+.pa-aro b {
+  width: 10.5px;
+  height: 10.5px;
+}
+
+/* ── El texto ── */
+.pa-texto {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scroll-padding-top: var(--suelo, 0px);
+  scrollbar-width: none;
+  touch-action: pan-y;
+  outline: none;
+  /* al subir, el texto se borra antes de llegar al botón y a la marca */
+  --m: linear-gradient(180deg, transparent 52px, #000 84px, #000 calc(100% - 104px), transparent calc(100% - 78px));
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
+
+.pa-texto::-webkit-scrollbar {
+  display: none;
+}
+
+.pa-paso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  width: 47%;
+  min-height: 100%;
+  padding: 84px 0 104px var(--margen);
+  scroll-snap-align: start;
+}
+
+.pa-t {
+  margin-top: 0.16em;
+  font-size: clamp(27px, min(4.3vw, 8.4vh), 84px);
+  font-stretch: 88%;
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+h1.pa-t {
+  font-size: clamp(34px, min(6vw, 11vh), 112px);
+}
+
+.pa-p {
+  margin-top: 0.75em;
+  max-width: 34ch;
+  font-size: clamp(17px, 1.55vw, 29px);
+  line-height: 1.36;
+  letter-spacing: -0.006em;
+  color: rgb(239 236 228 / 0.78);
+  text-wrap: pretty;
+}
+
+.pa-paso .t-ceja {
+  font-size: clamp(15px, 1.25vw, 23px);
+}
+
+.pa-n {
+  margin-top: 1em;
+  font-size: clamp(15px, 1.15vw, 21px);
+  line-height: 1.35;
+  color: var(--fg-2);
+}
+
+.pa-acc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.pa-btn.vd-v {
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 18px;
+  font-size: clamp(17px, 1.2vw, 21px);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pa-lista {
+  margin-top: 0.9em;
+  font-size: clamp(18px, 1.7vw, 31px);
+  font-weight: 600;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.pa-lista li {
+  padding: 0.62em 0;
+  border-top: 1px solid var(--fg-4);
+}
+
+.pa-lista li:last-child {
+  border-bottom: 1px solid var(--fg-4);
+}
+
+/* ── El botón: siempre en el mismo lugar. Cuando hay algo que soltar, trae el punto ── */
+.pa-sigue {
+  position: absolute;
+  left: var(--margen);
+  bottom: max(30px, calc(env(safe-area-inset-bottom) + 14px));
+  gap: 14px;
+  transition: opacity 0.3s;
+}
+
+.pa-sigue .rbtn-ring {
+  position: relative;
+  width: 52px;
+}
+
+.pa-sigue .rbtn-label {
+  font-size: clamp(18px, 1.45vw, 25px);
+  font-stretch: 100%;
+  font-weight: 600;
+  letter-spacing: -0.006em;
+  text-transform: none;
+}
+
+.pa-sigue.no {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pa-sigue .rbtn-arrow {
+  transition: opacity 0.25s;
+}
+
+.pa-punto {
+  position: absolute;
+  inset: 13.5px;
+}
+
+.pa[data-paso='pesa'] .pa-sigue .rbtn-arrow {
+  opacity: 0;
+}
+
+.pa-sigue .rbtn-ring::before,
+.pa-sigue .rbtn-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--color-blue);
+  border-radius: 50%;
+  opacity: 0;
+}
+
+.pa[data-paso='pesa'] .pa-sigue .rbtn-ring::before {
+  animation: pa-late 2.2s 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+.pa[data-paso='pesa'] .pa-sigue .rbtn-ring::after {
+  animation: pa-late 2.2s 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+
+@keyframes pa-late {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* ── La muestra ── */
+.pa-demo {
+  --p-borde: rgb(255 255 255 / 0.14);
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0f;
+  color: var(--fg);
+}
+
+.pa-demo-cab {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pa-demo-cab .pa-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+.pa-demo-zona {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.pa-demo-zona p {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 26ch;
+  font-size: 17px;
+  line-height: 1.35;
+  text-align: center;
+  color: rgb(239 236 228 / 0.78);
+}
+
+.pa-demo .pa-espera {
+  position: relative;
+  left: auto;
+  top: auto;
+}
+
+.pa-demo iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.pa-demo.lista iframe {
+  opacity: 1;
+}
+
+.pa-demo.lista p {
+  visibility: hidden;
+}
+
+/* ── En vertical: el dibujo arriba, el texto abajo ── */
+@media (max-aspect-ratio: 1/1) {
+  .pa-texto {
+    padding-top: var(--suelo, 50%);
+    /* arriba se borra donde empieza el dibujo; abajo, antes del botón */
+    --m: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 10px), #000 calc(var(--suelo, 50%) + 16px), #000 calc(100% - 86px), transparent calc(100% - 66px));
+  }
+
+  /* la marca se lee aunque pase algo por atrás */
+  .pa-escena::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 96px;
+    background: linear-gradient(180deg, rgb(11 11 15 / 0.94) 34%, transparent);
+  }
+
+  .pa-paso {
+    justify-content: flex-start;
+    width: 100%;
+    padding: 20px var(--orilla) 90px;
+  }
+
+  .pa-t {
+    font-size: clamp(27px, min(8.6vw, 4.7vh), 56px);
+  }
+
+  h1.pa-t {
+    font-size: clamp(34px, min(11vw, 6vh), 72px);
+  }
+
+  .pa-p {
+    max-width: 40ch;
+    font-size: clamp(16.5px, min(4.6vw, 2.35vh), 26px);
+  }
+
+  .pa-paso .t-ceja,
+  .pa-n {
+    font-size: clamp(15px, min(3.95vw, 2vh), 21px);
+  }
+
+  .pa-lista {
+    font-size: clamp(17px, min(4.8vw, 2.5vh), 28px);
+  }
+
+  .pa-lista {
+    align-self: stretch;
+  }
+
+  .pa-acc {
+    margin-top: 18px;
+  }
+
+  .pa-sigue {
+    left: var(--orilla);
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pa[data-paso] .pa-sigue .rbtn-ring::before,
+  .pa[data-paso] .pa-sigue .rbtn-ring::after {
+    animation: none;
+  }
+}

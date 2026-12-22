@@ -6,6 +6,9 @@ export const SUPABASE_URL = 'https://flrblwvagcgzqgogognw.supabase.co'
 export const SUPABASE_KEY = 'sb_publishable_KwR2DTZt1zsjjj2Tr9LfOA_0y_pAb8S'
 export const FUNCIONES = `${SUPABASE_URL}/functions/v1`
 
+/** Donde está publicada la app (se puede cambiar en Ajustes). De aquí sale la página del dueño. */
+export const PUBLICO = 'https://somastudios.github.io/studio/'
+
 /** Moneda y región de todo el sistema. */
 export const MONEDA = 'MXN'
 export const REGION = 'es-MX'

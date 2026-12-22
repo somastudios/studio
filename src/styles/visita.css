@@ -3193,7 +3193,8 @@ textarea.v-in {
   stroke: none;
 }
 
-.lo .cuerda {
+.lo .cuerda,
+.cl-hilo .cuerda {
   fill: none;
   stroke: var(--problema);
   stroke-width: calc(var(--cuerda, 2.2) * var(--floja, 1));

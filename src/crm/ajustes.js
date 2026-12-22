@@ -14,7 +14,7 @@ import { reglasCompra } from './cobranza.js'
 // Ajustes: lo que cambia cómo se presenta Soma y cómo se cobra. Cada bloque se guarda por separado.
 
 const campo = (etq, nombre, valor = '', extra = '') => `<label class="a-campo"><span>${etq}</span><input class="a-in" name="${nombre}" value="${esc(valor ?? '')}" ${extra} /></label>`
-const NOMBRES = { por_vencer: 'Membresía por vencer', vencida: 'Membresía vencida', pago_recibido: 'Pago recibido', cita: 'Confirmar una cita', compra: 'Ofrecer la compra', seguimiento: 'Seguimiento' }
+const NOMBRES = { por_vencer: 'Membresía por vencer', vencida: 'Membresía vencida', pago_recibido: 'Pago recibido', cita: 'Confirmar una cita', compra: 'Ofrecer la compra', pagina: 'Su página', seguimiento: 'Seguimiento' }
 
 export function vistaAjustes() {
   const m = marco('ajustes', (main) => {
@@ -84,7 +84,7 @@ export function vistaAjustes() {
       </form>
 
       <form class="a-seccion crm-bloque" data-bloque="general"><div class="a-seccion-cab"><h2 class="a-h2">Publicación</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">La dirección donde está publicada esta aplicación. Sirve para armar la línea que enlaza los sistemas entregados.</p>
+        <p class="a-p">La dirección donde está publicada esta aplicación. De ahí salen la página que se le manda al dueño y la línea que enlaza los sistemas entregados.</p>
         <div class="a-campos">${campo('Dirección pública', 'url_publica', store.ajuste('url_publica'), 'type="url" placeholder="https://…"')}</div>
       </form>
 

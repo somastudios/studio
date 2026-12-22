@@ -4,6 +4,7 @@ import { leerCampos } from '../app/capas.js'
 import { esc, duracion } from '../app/util.js'
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
+import { enlacePagina, mandada, mandarPagina } from '../crm/pagina.js'
 
 // Al salir del negocio: un minuto para anotar cómo fue, mientras está fresco.
 // Esto no lo ve el cliente. Es lo que más ayuda a preparar la demostración.
@@ -43,6 +44,7 @@ export function vistaCierre({ id }) {
       <section class="ps-paso"><p class="a-k">¿En qué quedó?</p>
         <div class="ps-opciones">${RESULTADOS.map((r) => `<button type="button" class="a-btn" data-resultado="${r.id}" aria-pressed="${st.resultado === r.id}">${r.t}</button>`).join('')}</div>
       </section>
+      <section class="ps-paso" data-su-pagina></section>
       <section class="ps-paso"><label class="a-campo"><span>Notas</span><textarea class="a-in" name="notas" rows="5" placeholder="Qué le brilló en los ojos, qué objetó, quién más decide, qué prometiste.">${esc(visita.notas || '')}</textarea></label></section>
 
       <footer class="ps-pie">
@@ -50,6 +52,19 @@ export function vistaCierre({ id }) {
         <button type="button" class="a-btn a-btn--fantasma" data-nueva>Guardar e ir a otra visita</button>
       </footer>
     </div>`
+
+  // la página para mandarle: mientras está fresco, y para quien decide si no estuvo
+  const suPagina = () => {
+    const enlace = enlacePagina(prospecto)
+    const cuando = mandada(prospecto)
+    const caja = app.querySelector('[data-su-pagina]')
+    caja.hidden = !enlace
+    if (enlace)
+      caja.innerHTML = `<p class="a-k">Su página</p>
+        <p class="a-p" style="margin-top:10px">${cuando ? `Se la mandaste ${esc(cuando)}.` : 'Tiene su local, lo que más le pesa y cómo se resuelve. También sirve para quien decide, si hoy no estuvo.'}</p>
+        <div class="ps-opciones" style="margin-top:14px"><button type="button" class="a-btn a-btn--pri" data-pagina>${cuando ? 'Mandar otra vez' : 'Mandársela'}</button><a class="a-btn" target="_blank" rel="noopener" href="${esc(enlace)}">Verla</a></div>`
+  }
+  suPagina()
 
   const guardar = () => {
     const { notas } = leerCampos(app)
@@ -66,6 +81,10 @@ export function vistaCierre({ id }) {
   const q = [
     alTocar(app, '[data-animo]', (b) => marca('animo', (st.animo = b.dataset.animo))),
     alTocar(app, '[data-resultado]', (b) => marca('resultado', (st.resultado = b.dataset.resultado))),
+    alTocar(app, '[data-pagina]', async () => {
+      await mandarPagina(prospecto)
+      suPagina()
+    }),
     alTocar(app, '[data-guardar]', () => {
       guardar()
       ir(`/crm/prospecto/${prospecto.id}`)

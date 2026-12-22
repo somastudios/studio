@@ -1,11 +1,11 @@
 import Trazo from '../core/trazo-vivo.js'
-import { esc } from '../app/util.js'
+import { diasPara, esc, fecha } from '../app/util.js'
 import { icoNicho } from '../icons/render.js'
 import { sonido } from '../core/sonido.js'
 import { actua } from './reparto-trazo.js'
 import { barbero, doctora, dueno, recepcionista, tendera } from './cortos-giro.js'
 import { barista, cantinero, coletas, taquero } from './local-gente.js'
-import { L, PALMA, PUNO, TALLE, aMedias, alguien, bola, brazo, busto, cara, cocinero, deCalle, deCuerpo, dePie, entre, gato, mano, manco, mesero, mueveGato, parado, pierna, raya, ruta, tubo, vive } from './local-piezas.js'
+import { L, PALMA, PUNO, TALLE, aMedias, alguien, aparato, bola, brazo, busto, cara, cocinero, deCalle, deCuerpo, dePie, destello, ensena, entre, gato, mano, manco, mesero, mueveGato, parado, pierna, raya, ruta, tubo, verBrazo, vive } from './local-piezas.js'
 import { P_CERRO, cerro, cuadra, empedrado } from './pueblo.js'
 import { anchoRotulo, letrero } from './local.js'
 
@@ -25,7 +25,7 @@ import { anchoRotulo, letrero } from './local.js'
 // Va por capas, como la intro: lo quieto se dibuja una vez. Mientras está abierto se redibujan los
 // dos que saludan; cerrada la cortina, solo el gato y la ventana.
 
-const { P, D, T, G, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, sacude, monta, pon, ve, forma, duerme, grados } = Trazo
+const { P, D, T, G, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, sacude, monta, pon, ve, forma, traza, duerme, grados } = Trazo
 
 // ── Medidas, con el piso en y = 0 y la puerta al centro ──
 const VANO = [190, 146]
@@ -55,6 +55,17 @@ export const aLas = (d) => {
   const [h, m] = [d.getHours(), d.getMinutes()]
   const doce = h % 12 || 12
   return `a la${doce === 1 ? '' : 's'} ${doce}${m ? ':' + String(m).padStart(2, '0') : ''} ${h < 12 ? 'am' : 'pm'}`
+}
+
+/** Lo que dice el letrero sobre la próxima cita, en dos o tres renglones: «Volvemos / el jueves 24 / a las 10 am». */
+export function letreroDe(cita, L) {
+  if (cita?.inicio && !cita.por_mensaje) {
+    const faltan = diasPara(cita.inicio)
+    const [semana, num] = fecha(cita.inicio, 'larga').replace(',', '').split(' ')
+    const cuando = faltan === 0 ? 'hoy' : faltan === 1 ? 'mañana' : faltan > 0 && faltan < 7 ? `el ${semana} ${num}` : `el ${fecha(cita.inicio, 'corta')}`
+    return [L.vuelve, cuando, aLas(new Date(cita.inicio))]
+  }
+  return cita?.por_mensaje ? [L.vuelve, L.pronto] : [L.hasta, L.pronto]
 }
 
 /** Las letras del letrero: la primera línea en chico, las demás tan grandes como quepan (ver `ajustaLetras`). */
@@ -132,6 +143,9 @@ function propio(giro, familia) {
   return familia === 'cuidado' ? recto() : marquesina()
 }
 
+/** Una vuelta de hilo: un óvalo que se abre y se cae. */
+const vuelta = (x, y, rx, ry) => Array.from({ length: 18 }, (_, j) => [x + Math.sin((j / 18) * Math.PI * 2) * rx, y - Math.cos((j / 18) * Math.PI * 2) * ry])
+
 const vaso = (n) => G(n, T(P.poli([[-5, -10], [5, -10], [4.2, 1], [-4.2, 1]], true), { cls: 'ln papel', amp: 0.1 }) + raya([P.arco(6, -5, 3.2, -100, 100, 6)], 'ln fino', 0.1))
 
 /**
@@ -139,8 +153,12 @@ const vaso = (n) => G(n, T(P.poli([[-5, -10], [5, -10], [4.2, 1], [-4.2, 1]], tr
  *  · `reloj.t` son los segundos que lleva: lo mueve la línea de tiempo hasta DURA y luego sigue solo.
  *  · `lineas` es lo que dice el letrero.
  *  · `mueve(estado)` coloca el punto de la presentación; `ancla` es el elemento donde descansa.
+ *
+ * La página del dueño (src/para) la usa también al revés, para abrir: con `reloj.abre` el letrero se
+ * mece solo y `reloj.t` puede correr para atrás sin fin (abierto, saludan igual en los dos sentidos).
+ * Con `hilo`, al dueño lo puede amarrar su problema (`amarra`) y el punto lo suelta (`suelta`).
  */
-export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = '', negocio = '', lineas = ['Hasta', 'pronto'], reloj = { t: 0 }, mueve, ancla, reduced = false } = {}) {
+export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = '', negocio = '', lineas = ['Hasta', 'pronto'], reloj = { t: 0 }, mueve, ancla, reduced = false, hilo = false } = {}) {
   let [W, H] = [1440, 810]
   let suelo = 0 // en vertical, dónde empieza el texto
   let techo = 0 // y dónde termina el encabezado
@@ -151,6 +169,8 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
   let t = 0
   let empujon = -99
   let armado = false
+  let ahora_ = 0 // el reloj del motor: ese siempre va para adelante
+  const nudo = { en: -99, libre: null, pena: 0 } // cuándo lo amarró el hilo y cuándo lo soltó el punto
   const vertical = () => W < H
   const ayuda = AYUDA[giro] || AYUDA[familia] || AYUDA.otro
   const conMandil = familia === 'comida' || familia === 'tiendas'
@@ -185,7 +205,7 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
           T(P.poli([[-9, -146], [9, -146], [60, 0], [-60, 0]], true), { cls: 'cl-cono', amp: 0 }),
       ) +
       // quienes dicen adiós
-      `<svg class="s0i-capa s0i-viva" data-n="gente"><g data-z>${recorte([-m, -vh, vw, vh], alguien('h', conMandil ? parado(ayuda) : deCalle(ayuda)) + brazo('hb') + brazo('hc') + deCuerpo('q', dueno, conMandil) + brazo('bi') + brazo('bd'))}</g></svg>` +
+      `<svg class="s0i-capa s0i-viva" data-n="gente"><g data-z>${recorte([-m, -vh, vw, vh], alguien('h', conMandil ? parado(ayuda) : deCalle(ayuda)) + brazo('hb') + brazo('hc') + deCuerpo('q', dueno, conMandil) + brazo('bi') + brazo('bd') + (hilo ? aparato('ap') : ''))}</g></svg>` +
       // la cortina: el origen es su orilla de abajo
       capa(
         'cortina',
@@ -217,6 +237,8 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
       // la ventana prendida, con el dueño adentro
       `<svg class="s0i-capa s0i-viva" data-n="casa"><g data-z>${recorte([VENTANA[0] + 1.5, VENTANA[1] + 1.5, VENTANA[2] - 3, VENTANA[3] - 2], T(P.rect(...VENTANA, 0), { cls: 'cl-cuarto', amp: 0 }) + raya([P.suave([[34, -284], [41, -268], [34, -246]])], 'ln fino') + G('vW0', alguien('v', dueno) + vaso('va') + brazo('vb')))}${raya([P.suave([[0, 0], [2, -4], [0, -8], [2, -12]]), P.suave([[5, 1], [7, -3], [5, -7]])].map((f) => f), 'ln fino', 0.3).replace('<path', '<path data-n="vapor"')}</g></svg>` +
       capa('rotulo', `<g data-n="rot">${letrero(negocio, false)}</g>`, 'cl-fachada') +
+      // el hilo que lo amarra: baja del rótulo, porque lo que lo detiene es su propio negocio
+      (hilo ? `<svg class="s0i-capa s0i-viva cl-hilo" data-n="hilo" style="display:none"><g data-z>${T(D([[0, 0], [1, 1], [2, 2]], false), { cls: 'cuerda tz', amp: 0.35, n: 'hiC' })}${[0, 1, 2].map((i) => T(D(vuelta(0, 0, 1, 1)), { cls: 'cuerda', amp: 0.35, n: 'hiV' + i })).join('')}${G('hiP', destello('hiD', 9, 17, 11, 'ln ln-azul'))}</g></svg>` : '') +
       // la banqueta y la calle
       capa(
         'calle',
@@ -290,6 +312,17 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
       alto: ruta(t, [[0, 44], [1.42, 44], [1.5, 45.5], [1.68, 25.5], [1.78, 27.5], [2.26, 27.5], [2.35, 29], [2.56, 16], [2.86, 16], [3.0, 12], [9, 12]]) + plop + (t < 1.42 ? 0.7 * Math.sin(t * 5) : 0),
       r: ruta(t, [[0, -3], [1.5, -2], [1.7, -35], [1.8, -31], [2.35, -28], [2.56, -72], [2.86, -72], [3.0, -84], [9, -84]]) + (t < 1.42 ? 2.4 * Math.sin(t * 5.4) : 0) - plop,
     }
+    // amarrado: tres veces intenta soltarse, el hilo lo regresa
+    const pena = hilo && t < 1 ? nudo.pena : 0
+    const u = ahora_ - nudo.en
+    const esfuerzo = pena * (nudo.libre === null ? entre(u % 3.1, 0.7, 1.0, 1.35, 1.5) : 0)
+    const k = nudo.libre === null ? -1 : ahora_ - nudo.libre
+    const brinco = k < 0 ? 0 : salto(tramo(k, 0.3, 0.72)) + 0.6 * salto(tramo(k, 0.78, 1.12))
+    if (pena) {
+      c.x += 5 * esfuerzo + 0.7 * esfuerzo * Math.sin(u * 47)
+      c.r = mezcla(c.r, 5 + 9 * esfuerzo, pena)
+    }
+    c.alto += 7 * brinco
     const de = { x: c.x, y: -c.alto, s: 0.42, r: c.r, o: 1 }
     const g = grados(c.r)
     const cu = (x, y) => [de.x + x * Math.cos(g) - y * Math.sin(g), de.y + x * Math.sin(g) + y * Math.cos(g)]
@@ -297,7 +330,7 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
       [ruta(t, [[0, -36], [2.32, -36], [2.56, 58], [9, 58]]), ruta(t, [[0, 0], [2.32, 0], [2.45, -14], [2.56, -4], [9, -4]])],
       [ruta(t, [[0, -15], [2.3, -10], [2.56, 66], [9, 66]]), ruta(t, [[0, 0], [2.32, 0], [2.44, -10], [2.56, 0], [9, 0]])],
     ]
-    pies.forEach(([x, y], i) => pierna(q, 'ql' + i, cu(i ? 4.6 : -4.6, -1), [x, y - 3.6], t > 2.48 ? 62 : 0))
+    pies.forEach(([x, y], i) => pierna(q, 'ql' + i, cu(i ? 4.6 : -4.6, -1), [x, y - 3.6 - 7 * brinco], t > 2.48 ? 62 : 0))
     pon(q('qW'), { x: de.x, y: de.y, r: de.r })
     if (conMandil) pon(q('qmd'), { ox: 150, oy: 204, r: t > 2.4 ? 0 : -0.62 * c.r })
     const w = Math.sin(t * 13)
@@ -305,27 +338,83 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
     const d = ruta(t, [[0, [2, -112]], [1.5, [2, -112]], [1.7, [19, -71]], [2.34, [19, -71]], [2.56, [18, -37]], [2.9, [18, -37]], [3.02, [16, -17]], [9, [16, -17]]])
     d[0] += (t > 2.5 ? 4 : 6) * w * (t < 2.92 ? 1 : 0)
     const i = ruta(t, [[0, cu(-17, -2)], [1.5, cu(-17, -2)], [1.7, [-34, -25]], [2.34, [-34, -25]], [2.56, [-45, -9]], [9, [-45, -9]]])
+    if (hilo && t < 1) {
+      // con el hilo encima no puede ni saludar: los brazos van pegados al cuerpo
+      const festeja = k < 0 ? 0 : entre(k, 0.2, 0.36, 1.5, 1.8)
+      ;[i, d].forEach((m, j) => {
+        const lado = j ? 1 : -1
+        const pegado = cu(lado * (15 - 1.5 * esfuerzo), 1 - 3 * esfuerzo)
+        const arriba = [de.x + lado * (27 + 3 * Math.sin(k * 15 + j)), de.y - 62]
+        for (const e of [0, 1]) m[e] = mezcla(mezcla(m[e], pegado[e], pena), arriba[e], festeja)
+      })
+    }
     mano(q, 'bi', de, -1, i, PUNO, -1)
-    mano(q, 'bd', de, 1, d, { ...PALMA, r: 12 * w - 34 * tramo(t, 2.4, 2.56) }, 1)
+    mano(q, 'bd', de, 1, d, { ...aMedias(PALMA, 1 - pena), r: 12 * w * (1 - pena) - 34 * tramo(t, 2.4, 2.56) }, 1)
+    if (hilo) {
+      // ya suelto, enseña el celular; donde no hay hilo, ni sale
+      const tiene = t < 1 && k > 1.7
+      if (!tiene) ve(q('apph'), 0), verBrazo(q, 'appm', 0)
+      else ensena(q, 'ap', de, -1, k, 1.95, [de.x - 15, de.y + 1, 0.42], [de.x - 21, de.y - 44, 0.9], { desde: 1.75, suple: 'bi', codo: -1 })
+      pintaHilo(q, de, cu, u, k, esfuerzo)
+    }
     const cayendo = entre(t, 1.5, 1.56, 1.66, 1.8) + entre(t, 2.36, 2.42, 2.54, 2.66)
     actua(q, 'q', {
       ...vive(t, 0),
       gira: ruta(t, [[0, 2], [1.5, 2], [1.7, 21], [2.34, 18], [2.56, 40], [9, 40]]) + 2 * Math.sin(t * 5.4),
-      mira: [0, -0.9 * entre(t, 1.2, 1.26, 1.4, 1.5)],
-      ...cara({ g: 1, s: 0.7 * cayendo, abre: 0.34 }),
-      feliz: t < 1.2 ? entre(t, 0.55, 0.65, 1.05, 1.15) : Math.max(entre(t, 1.86, 1.92, 2.08, 2.12), entre(t, 2.66, 2.74, 9, 10)),
+      mira: [0.5 * esfuerzo, -0.9 * entre(t, 1.2, 1.26, 1.4, 1.5) + pena * (0.7 - 1.3 * esfuerzo)],
+      ...cara({ g: 1 - pena, p: 0.75 * pena, e: 0.5 * esfuerzo, s: 0.7 * cayendo + (k < 0 ? 0 : 0.9 * golpe(k, 0, 0.4)), abre: 0.34 * (1 - pena) + 0.2 * esfuerzo }),
+      feliz: pena > 0.4 ? 0 : t < 1.2 ? Math.max(entre(t, 0.55, 0.65, 1.05, 1.15), k < 0 ? 0 : entre(k, 0.35, 0.45, 1.6, 1.8)) : Math.max(entre(t, 1.86, 1.92, 2.08, 2.12), entre(t, 2.66, 2.74, 9, 10)),
       rubor: 0.6,
     })
+  }
+
+  /** El hilo rojo que lo amarra: baja del rótulo, le da tres vueltas y se tensa cuando jala. */
+  function pintaHilo(q, de, cu, u, k, esfuerzo) {
+    const hay = u < 90 && u >= 0 && k < 0.6
+    if (q('hilo')._hay !== hay) {
+      q('hilo')._hay = hay
+      q('hilo').style.display = hay ? '' : 'none'
+      duerme(q('hilo'), !hay)
+    }
+    if (!hay) return
+    const llega = frena(tramo(u, 0, 0.24))
+    const aprieta = rebota(tramo(u, 0.2, 0.5))
+    const suelto = suave(tramo(k, 0, 0.3))
+    const cae = 34 * tramo(k, 0.04, 0.42) ** 2
+    const nervio = 6 * Math.exp(-6 * Math.max(0, u - 0.24)) * Math.sin(u * 70) + 1.4 * esfuerzo * Math.sin(u * 60) + 15 * suelto * Math.sin(k * 28)
+    const de0 = [34, -190]
+    const a = cu(9, -21)
+    const panza = mezcla(18, 3, Math.max(esfuerzo, 1 - aprieta))
+    forma(q('hiC'), Array.from({ length: 13 }, (_, j) => {
+      const p = j / 12
+      const arco = Math.sin(p * Math.PI)
+      return [mezcla(de0[0], a[0], p) + nervio * Math.sin(p * 9.4) + panza * 0.5 * arco, mezcla(de0[1], a[1], p) + panza * arco * 0.4]
+    }))
+    traza(q('hiC'), llega * (1 - suave(tramo(k, 0.1, 0.44))))
+    for (const i of [0, 1, 2]) {
+      const [x, y] = cu(0, -6 - i * 7.5)
+      const g = mezcla(1.5, 1 - 0.06 * esfuerzo, aprieta) * (1 + 0.5 * suelto)
+      forma(q('hiV' + i), vuelta(x, y + cae * (1 + 0.3 * i) + 1.2 * i * suelto, (18.6 - 0.6 * i) * g, 3.6 * g).map(([a_, b]) => [a_, b + 0.9 * Math.sin(a_ * 0.4 + i * 2)]))
+      ve(q('hiV' + i), tramo(u, 0.14 + 0.07 * i, 0.22 + 0.07 * i) * (1 - tramo(k, 0.16, 0.4)))
+    }
+    const pega = k < 0 ? 0 : golpe(k, 0, 0.32)
+    const [nx, ny] = cu(0, -14)
+    pon(q('hiP'), { x: nx, y: ny, sx: 0.7 + 0.9 * frena(tramo(k, 0, 0.24)), o: pega })
   }
 
   /** Quien le ayuda: con el primer tirón ya nomás se le ve la mano. Con el segundo se va a su casa. */
   function pintaAyuda(q, t) {
     const va = tramo(t, 2.0, 2.66)
     const x = 46 + 78 * va
-    const de = dePie(q, 'h', { x, piso: -1, r: ruta(t, [[0, 2], [1.9, 2], [2.1, 6], [9, 6]]), f: va * 7.4, a: va > 0 ? 1 : 0 }, { ...vive(t, 1), ...cara({ g: 0.9, abre: 0.2 }), mira: [-0.4, -0.9 * entre(t, 1.2, 1.26, 1.4, 1.5)], feliz: entre(t, 0.8, 0.9, 1.1, 1.18) })
+    const pena = hilo && t < 1 ? nudo.pena : 0
+    const k = nudo.libre === null ? -1 : ahora_ - nudo.libre
+    const festeja = t < 1 && k > 0 ? entre(k, 0.3, 0.45, 1.5, 1.8) : 0
+    const de = dePie(q, 'h', { x, piso: -1, r: ruta(t, [[0, 2], [1.9, 2], [2.1, 6], [9, 6]]), sube: festeja * 5 * Math.abs(Math.sin(k * 8)), f: va * 7.4, a: va > 0 ? 1 : 0 }, { ...vive(t, 1), ...cara({ g: 0.9 * (1 - pena), p: 0.9 * pena, abre: 0.2 * (1 - pena) }), mira: [-0.4 - 0.9 * pena, -0.9 * entre(t, 1.2, 1.26, 1.4, 1.5) + 0.3 * pena], feliz: Math.max(festeja, entre(t, 0.8, 0.9, 1.1, 1.18)) })
     const w = Math.sin(t * 11 + 1)
     const baja = tramo(t, 1.84, 1.98)
-    mano(q, 'hb', de, 1, ruta(t, [[0, [x + 25 + 5 * w, -104]], [1.5, [x + 25 + 5 * w, -104]], [1.68, [x + 27 + 5 * w, -76]], [1.84, [x + 27 + 5 * w, -76]], [1.98, [x + 20, -46]], [9, [x + 20, -46]]]), { ...aMedias(PALMA, 1 - baja), r: 10 * w * (1 - baja) }, 1)
+    const h = ruta(t, [[0, [x + 25 + 5 * w, -104]], [1.5, [x + 25 + 5 * w, -104]], [1.68, [x + 27 + 5 * w, -76]], [1.84, [x + 27 + 5 * w, -76]], [1.98, [x + 20, -46]], [9, [x + 20, -46]]])
+    const apena = [x + 13, -71 + 0.8 * Math.sin(ahora_ * 9)] // se lleva la mano a la cara
+    mano(q, 'hb', de, 1, [0, 1].map((e) => mezcla(h[e], apena[e], pena)), { ...aMedias(PALMA, (1 - baja) * (1 - pena)), r: 10 * w * (1 - baja) * (1 - pena) }, 1)
     mano(q, 'hc', de, -1, [x - 18 + 8 * Math.sin(va * 7.4) * (va > 0 ? 1 : 0), -45], PUNO, -1)
   }
 
@@ -365,8 +454,10 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
   }
 
   function paso(q, s) {
-    ultimo = s
-    if (reduced) t = DURA + 4.4
+    const pasa = Math.min(0.1, Math.max(0, s - ahora_))
+    ultimo = ahora_ = s
+    nudo.pena += ((nudo.libre === null && s - nudo.en < 90 ? 1 : 0) - nudo.pena) * (reduced ? 1 : 1 - Math.exp(-pasa * 11))
+    if (reduced) t = reloj.abierto ? 0.5 : DURA + 4.4
     else if (reloj.t < DURA) {
       t = reloj.t
       desde = null
@@ -383,6 +474,7 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
     cam = [0, 0, z, v.x, piso + tiembla * z]
 
     for (const n of ['vecinos', 'dentro', 'gente', 'fachada', 'casa', 'rotulo', 'calle', 'luz', 'bandera', 'gatos']) desliza(q(n), 0, 0)
+    if (hilo) desliza(q('hilo'), 0, 0)
     desliza(q('lejos'), 0, -118, 0.4)
     desliza(q('cortina'), 0, y)
     q('mundo').setAttribute('transform', `translate(${cam[3].toFixed(2)} ${cam[4].toFixed(2)}) scale(${z.toFixed(4)})`)
@@ -424,7 +516,7 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
     ve(q('aro'), t >= CLAVA ? 1 : 0)
     planta(q('aro'), CLAVO, { s: Math.max(0.01, abre) })
     ve(q('cartel'), t >= CAE ? 1 : 0)
-    if (t >= CAE) planta(q('cartel'), CLAVO, { s: mezcla(0.35, 1, rebota(tramo(t, CAE, CAE + 0.24))), r: meneo(t, vuelta) })
+    if (t >= CAE) planta(q('cartel'), CLAVO, { s: mezcla(0.35, 1, rebota(tramo(t, CAE, CAE + 0.24))), r: reloj.abre ? 5 * Math.exp(-s * 1.1) * Math.cos(s * 4.6) + 1.5 * Math.sin(s * 1.35) : meneo(t, vuelta) })
 
     pintaCasa(q, t, vuelta)
 
@@ -510,6 +602,34 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
 
   return {
     encuadra,
+    /** Cambia lo que dice el letrero, mientras no se ve. */
+    letrero(nuevas) {
+      lineas = nuevas
+      const tabla = l.q('tabla')
+      tabla.querySelectorAll('text').forEach((x) => x.remove())
+      tabla.insertAdjacentHTML('beforeend', rotula(lineas))
+      ajustaLetras(tabla)
+    },
+    /** La puerta en la pantalla: su centro, por donde se entra, o a la altura que se pida (0, el piso). */
+    puerta: (y = -VANO[1] / 2) => aPantalla([0, y]),
+    /** Lo amarra el hilo; `seco`, sin verlo llegar. */
+    amarra({ seco = false } = {}) {
+      Object.assign(nudo, { en: ahora_ - (seco || reduced ? 2 : 0), libre: null })
+      if (reduced) encuadra()
+    },
+    /** El punto lo suelta. Devuelve a los cuántos segundos ya enseña el celular. */
+    suelta({ seco = false } = {}) {
+      nudo.libre = ahora_ - (seco || reduced ? 9 : 0)
+      if (reduced) encuadra()
+      return 2.5
+    },
+    /** Como si nada: ni hilo ni celular. */
+    libre() {
+      Object.assign(nudo, { en: -99, libre: null })
+      if (reduced) encuadra()
+    },
+    /** Dónde está el nudo en la pantalla. */
+    nudo: () => aPantalla([-26, -58]),
     /** Le dieron un golpecito al letrero. */
     empuja() {
       if (t < CAE + 0.3) return

@@ -2,7 +2,7 @@ import gsap from 'gsap'
 import Trazo from '../core/trazo-vivo.js'
 import { esc } from '../app/util.js'
 import { sonido } from '../core/sonido.js'
-import { LOCALES } from './local-giros.js'
+import { LOCALES } from './local-registro.js'
 import { TABLETA, destello, gato, mueveGato, recuerdaPoses, sala } from './local-piezas.js'
 
 // «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas. Va detrás de

@@ -161,7 +161,7 @@ export function hacerloSuyo(m, cuenta) {
 }
 
 /** Mensaje listo para enviar, a partir de las plantillas de Ajustes. */
-export function mensaje(tipo, { prospecto, membresia, pago, cita } = {}) {
+export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace } = {}) {
   const t = store.ajuste('plantillas')?.[tipo] || ''
   return plantilla(t, {
     contacto: (prospecto?.contacto || '').split(' ')[0] || 'buen día',
@@ -172,6 +172,7 @@ export function mensaje(tipo, { prospecto, membresia, pago, cita } = {}) {
     fecha: cita?.inicio ? fecha(cita.inicio, 'larga') : '',
     hora: cita?.inicio ? fecha(cita.inicio, 'hora') : '',
     meses: reglasCompra().meses,
+    enlace: enlace || '',
   })
 }
 

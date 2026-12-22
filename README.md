@@ -12,6 +12,7 @@ Ahora es también la herramienta completa de visita y el CRM de Soma: se prepara
 | Presala | `#/presala` | Antes de entrar: negocio, giro, quién va y si se graba. |
 | Primera visita | `#/visita/:id` | Diez minutos, sin precios: el trato, lo que le pasa (una carta a la vez), cómo se resuelve lo que más le pesa con el sistema en su mano, lo que entendimos, la fecha y las gracias. |
 | Segunda visita | `#/visita2/:id` | Recapitulación, su sistema, precios y decisión. |
+| La página del dueño | `para/#…` | La que se le manda por WhatsApp después de la primera visita: su local, lo que más le pesa, cómo se resuelve (con la muestra para probar) y la fecha. Se arma sola y se manda desde el expediente o desde el cierre de la visita. No pide cuenta. |
 | CRM | `#/crm` | Prospectos, agenda, cobranza (Membresía Soma), sistemas entregados y ajustes. En cada expediente, la pestaña «Construir» arma el prompt para Claude. |
 | Demos | `#/demos` | Todas las demostraciones, vestidas con el giro que elijas. |
 
@@ -20,7 +21,7 @@ Ahora es también la herramienta completa de visita y el CRM de Soma: se prepara
 ```
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # genera dist/ (un solo index.html más soma-connect.js)
+npm run build      # genera dist/ (un solo index.html, soma-connect.js y la carpeta para/ con la página del dueño)
 ```
 
 Funciona sin cuenta («Usar solo en este dispositivo») y sin internet: todo se guarda primero en el navegador. Con cuenta, se sincroniza con Supabase y lo ven todos los dispositivos del equipo.
@@ -76,7 +77,7 @@ Cinco herramientas hacen el trabajo de todos los días. La forma de usarlas est�
 |---|---|---|
 | `node scripts/ojo.cjs v1:trato crm` | Enseña cualquier pantalla en laptop y teléfono, sin recorrer la app. Varias de un jalón, o una animación cuadro por cuadro con `--t` | 2 s por pantalla |
 | `node scripts/cambio.cjs` | Dice qué pantallas se ven distinto que en el último commit y las enseña antes y después. `--prueba` revisa que las fotos se repitan | 15 s la visita, 40 s todo |
-| `node scripts/listo.mjs` | Corre las comprobaciones que tocan, en paralelo: `rapido`, `todo` o un grupo (`visita`, `visita2`, `intro`, `demos`, `crm`). Lo que ya pasó con el mismo código no se repite | 55 s todo |
+| `node scripts/listo.mjs` | Corre las comprobaciones que tocan, en paralelo: `rapido`, `todo` o un grupo (`visita`, `visita2`, `intro`, `para`, `demos`, `crm`). Lo que ya pasó con el mismo código no se repite | 55 s todo |
 | `node scripts/entrega.mjs mensaje.txt` | Revisa, compila, hace el commit y sube la rama y `main`. Con `--ensayo` solo dice qué haría | 1 comando |
 | `node scripts/mapa.mjs` | Escribe [`docs/MAPA.md`](docs/MAPA.md): rutas, archivos, estilos, guiones y skills | 0.1 s |
 
@@ -98,6 +99,8 @@ node scripts/local.cjs <puerto> <carpeta> [qué] [--giro bar]   # «Por dentro»
 node scripts/escenas.cjs <puerto> <carpeta> --giro bar [ya]   # todas las escenas de un local en una hoja, en unos 4 s; `ya` son las resueltas
 node scripts/importa.mjs   # deja al día los `import` de las escenas y avisa de lo que nadie declara (Vite no lo dice)
 node scripts/video.cjs <estado> <salida.mp4> --dur 12 --pasos "0.5:ArrowRight"   # graba un pedazo en video
+node scripts/para.cjs <puerto> [carpeta]   # la página del dueño: 10 casos en 5 tamaños
+node scripts/para-tarjeta.cjs [puerto]     # vuelve a sacar la imagen que arma WhatsApp con el enlace (public/para/tarjeta.png)
 node scripts/portada.cjs <puerto> <carpeta> [negocio]   # la portada en sus dos tiempos y el cambio entre ellos
 ```
 

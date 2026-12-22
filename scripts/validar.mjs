@@ -6,7 +6,7 @@
 //
 // Sale con código 1 si hay errores. Los avisos no detienen nada.
 
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -160,6 +160,44 @@ for (const [modulo, vistas] of Object.entries(MODULOS)) {
     else if (!texto(meta.titulo)) E(`demo ${modulo}/${v}`, 'falta titulo')
   }
 }
+
+// ── La página del dueño ──
+// Su enlace guarda cada id en dos o tres letras (src/para/enlace.js): dos ids no pueden dar las mismas.
+const { arma, desarma, clave, escribe, lee } = await importar('para/enlace.js')
+const sinRepetir = (donde, ids, letras) => {
+  const vistas = new Map()
+  for (const id of ids) {
+    const k = clave(id, letras)
+    if (vistas.has(k)) E(donde, `«${id}» y «${vistas.get(k)}» quedan con la misma clave en el enlace del dueño; hay que cambiar uno`)
+    if (/^0+$/.test(k)) E(donde, `la clave de «${id}» en el enlace del dueño es ${k}, que está apartada; hay que cambiar el id`)
+    vistas.set(k, id)
+  }
+}
+sinRepetir('giros', nichos.map(([, n]) => n.id), 2)
+for (const [, n] of nichos) {
+  sinRepetir(n.id, (n.problemas || []).map((p) => p.id), 3)
+  for (const p of n.problemas || []) sinRepetir(`${n.id}/${p.id}`, (p.rutas || []).map((r) => r.sol), 3)
+}
+for (const t of ['La Casona', 'Café Ñandú', 'Güero & Hijos, S.A.', 'Tacos-Pepe', '24/7 Pizza', '¿Y tú?', '🌮 Tacos']) {
+  if (lee(escribe(t)) !== t) E('enlace del dueño', `«${t}» se lee «${lee(escribe(t))}»`)
+  if (!/^[A-Za-z0-9.-]+$/.test(escribe(t))) E('enlace del dueño', `«${t}» se escribe «${escribe(t)}», y WhatsApp lo cortaría`)
+}
+{
+  const [, n] = nichos[0]
+  const cuando = new Date(2027, 2, 5, 16, 30)
+  const va = { negocio: 'Café Ñandú', contacto: 'José María', quienes: 'Dalí y Alex', giro: n.id, problema: n.problemas[0].id, solucion: n.problemas[0].rutas[1].sol, tableta: true, otros: n.problemas.slice(1, 4).map((p) => p.id), cita: { inicio: cuando.toISOString() } }
+  const enlace = arma(va)
+  const d = desarma('#' + enlace)
+  const bien = d && d.negocio === va.negocio && d.contacto === 'José' && d.quienes === va.quienes && d.giro === clave(n.id, 2) && d.problema === clave(va.problema, 3) && d.solucion === clave(va.solucion, 3) && d.tableta && d.otros.length === 3 && +d.cita.inicio === +cuando
+  if (!bien) E('enlace del dueño', `no se lee lo que se escribió: ${enlace} → ${JSON.stringify(d)}`)
+  for (let k = 1; k < enlace.length; k++) if (desarma(enlace.slice(0, k))) E('enlace del dueño', `cortado en ${k} todavía pasa por bueno`)
+  if (enlace.length > 110) A('enlace del dueño', `mide ${enlace.length} letras`)
+}
+// los locales dibujados están en dos listas: la de la app y la que la página carga por separado
+const claves = (f, re) => [...readFileSync(join(raiz, f), 'utf8').matchAll(re)].map((m) => m[1]).sort().join(' ')
+const enApp = claves('visita1/local-giros.js', /^ {2}(\w+)(?::|,$)/gm)
+const enPagina = claves('para/locales.js', /^ {2}(\w+):/gm)
+if (enApp !== enPagina) E('locales', `la app tiene ${enApp} y la página del dueño ${enPagina}`)
 
 // ── Resumen ──
 const totalProblemas = nichos.reduce((s, [, n]) => s + (n.problemas?.length || 0), 0)

@@ -16,6 +16,7 @@ const cambiados = ({ contra = '', conUltimo = false } = {}) =>
 
 const COMPARTIDO = /src\/(core|icons)\/|src\/styles\/(main|app)\.css|src\/main\.js|(^|\s)index\.html|vite\.config|package(-lock)?\.json/m
 const VISITA = /src\/(visita1|visita2|deck|scenes)\/|visita\.css|scenes\.css|content\/(visita|nichos)/
+const PARA = /src\/para\/|(^|\s)para\/|content\/para|visita1\/(cortina|local|pueblo)|demo-suelta/
 const CRM = /src\/(crm|interno|data|app|operacion)\/|crm.*\.css|hoy\.css|interno\.css|operacion\.css/
 const DEMOS = /src\/(demos|operacion)\/|demo.*\.css|content\/(nichos|soluciones)/
 
@@ -23,8 +24,9 @@ const DEMOS = /src\/(demos|operacion)\/|demo.*\.css|content\/(nichos|soluciones)
 function gruposDeComprobar(lista = cambiados({ conUltimo: true })) {
   const g = new Set(['datos'])
   const toca = (re) => re.test(lista)
-  if (toca(COMPARTIDO)) ['visita', 'visita2', 'intro', 'demos', 'crm'].forEach((x) => g.add(x))
-  if (toca(VISITA)) ['visita', 'visita2', 'intro'].forEach((x) => g.add(x))
+  if (toca(COMPARTIDO)) ['visita', 'visita2', 'intro', 'para', 'demos', 'crm'].forEach((x) => g.add(x))
+  if (toca(VISITA)) ['visita', 'visita2', 'intro', 'para'].forEach((x) => g.add(x))
+  if (toca(PARA)) g.add('para')
   if (toca(DEMOS)) g.add('demos')
   if (toca(CRM)) ['crm', 'visita'].forEach((x) => g.add(x))
   return [...g]

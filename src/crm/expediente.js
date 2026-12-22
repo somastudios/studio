@@ -17,6 +17,7 @@ import { editarProspecto, editarCita, avisar, dlgPago, dlgHacerloSuyo, editarMem
 import { giro, filaCita, filaSistema, accionesSistema, vacio, cab } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
 import { promptDe, decisorDe } from './prompt.js'
+import { enlacePagina, mandada, mandarPagina } from './pagina.js'
 
 // El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe.
 
@@ -80,6 +81,7 @@ export function vistaExpediente({ id, consulta }) {
               ${proxima ? `<p class="a-h3" style="margin-top:6px">${proxima.inicio ? `${esc(fecha(proxima.inicio, 'larga'))}, ${esc(fecha(proxima.inicio, 'hora'))}` : 'Cita por acordar por mensaje'}</p><p class="a-item-s">${proxima.inicio ? esc(relativo(proxima.inicio)) : ''}</p>` : `<p class="a-h3" style="margin-top:6px">${esc(p.proxima_accion || 'Todavía no tiene siguiente paso')}</p>${p.proxima_fecha ? `<p class="a-item-s">${esc(fecha(p.proxima_fecha, 'larga'))}</p>` : ''}`}
               <div class="a-fila" style="margin-top:12px"><button type="button" class="a-btn a-btn--ch" data-cita-nueva>Agendar</button>${p.telefono ? `<button type="button" class="a-btn a-btn--ch" data-seguimiento>Escribirle</button>` : ''}</div>
             </div>
+            ${tarjetaPagina()}
             <div class="a-tarjeta"><p class="a-k">Contacto</p>
               <dl class="a-datos" style="margin-top:8px">
                 <dt>Persona</dt><dd>${esc(p.contacto || '—')}${p.puesto ? `, ${esc(p.puesto)}` : ''}</dd>
@@ -99,6 +101,17 @@ export function vistaExpediente({ id, consulta }) {
             ${p.notas ? `<div class="a-tarjeta"><p class="a-k">Notas</p><p style="margin-top:6px;white-space:pre-wrap">${esc(p.notas)}</p></div>` : ''}
           </aside>
         </div>`
+    }
+
+    // la página que se le manda por WhatsApp: sale sola en cuanto hay un problema marcado
+    const tarjetaPagina = () => {
+      if (!visitas.length) return ''
+      const enlace = enlacePagina(p)
+      const cuando = mandada(p)
+      return `<div class="a-tarjeta"><p class="a-k">Su página</p>
+              <p class="a-item-s" style="margin-top:6px">${!enlace ? 'Marca un problema en la visita y aquí se armará su página.' : cuando ? `Se la mandaste ${esc(cuando)}.` : 'Su local, lo que más le pesa y cómo se resuelve, para que lo vea con calma.'}</p>
+              ${enlace ? `<div class="a-fila" style="margin-top:12px"><button type="button" class="a-btn a-btn--ch" data-pagina>${cuando ? 'Mandar otra vez' : 'Mandársela'}</button><a class="a-btn a-btn--ch" target="_blank" rel="noopener" href="${esc(enlace)}">Verla</a><button type="button" class="a-btn a-btn--ch" data-pagina-copia="${esc(enlace)}">Copiar enlace</button></div>` : ''}
+            </div>`
     }
 
     const lasVisitas = () =>
@@ -263,6 +276,8 @@ export function vistaExpediente({ id, consulta }) {
     alTocar(m.main, '[data-cita-nueva]', () => editarCita(null, id)),
     alTocar(m.main, '[data-cita]', (b) => editarCita(store.uno('citas', b.dataset.cita))),
     alTocar(m.main, '[data-seguimiento]', () => avisar({ prospecto: P(), tipo: 'seguimiento' })),
+    alTocar(m.main, '[data-pagina]', () => mandarPagina(P())),
+    alTocar(m.main, '[data-pagina-copia]', async (b) => aviso((await copiar(b.dataset.paginaCopia)) ? 'Enlace copiado.' : 'No se pudo copiar.')),
     alTocar(m.main, '[data-propuesta]', () => editarPropuesta(propuestaActual(), P())),
     alTocar(m.main, '[data-activar]', () => {
       const pr = propuestaActual()
