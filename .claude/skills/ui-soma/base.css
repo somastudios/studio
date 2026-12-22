@@ -415,24 +415,12 @@
   margin-left: auto;
 }
 
-/* El título con su barra. */
+/* El título va solo: sin barra al lado ni subrayado. */
 .s-titulo {
-  display: flex;
-  align-items: center;
-  gap: 0.36em;
   margin: 0;
   font: 850 clamp(30px, 6vw, 44px) / 1 var(--s-fuente);
   font-stretch: 88%;
   letter-spacing: -0.01em;
-}
-
-.s-titulo::before {
-  content: '';
-  flex: none;
-  width: 0.17em;
-  height: 0.86em;
-  border-radius: 999px;
-  background: var(--s-acento);
 }
 
 /* La etiqueta: condensada y en mayúsculas. Nunca monoespaciada. */

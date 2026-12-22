@@ -703,6 +703,17 @@ button.dk-fila:active {
   color: var(--dk-mal);
 }
 
+/* Sobre una tarjeta de su mismo color la píldora desaparece: ahí va sólida. */
+:is(.cm-mesa.es-cuenta, .iv-fila.es-bajo, .ag-turno.es-hueco, .ag-turno.es-ofreciendo) .dk-chip--alerta {
+  background: var(--dk-alerta);
+  color: #fff;
+}
+
+:is(.iv-fila.es-vencido, .iv-fila.es-agotado, .dk-col.es-mal, .dk-col.pi-tarde) .dk-chip--mal {
+  background: var(--dk-mal);
+  color: #fff;
+}
+
 .dk-chip--acento {
   background: var(--dk-acento-f);
   border-color: transparent;
@@ -1114,9 +1125,10 @@ button.dk-fila:active {
   }
 }
 
+/* No baja más: lo que avisa se tiene que poder leer en todo momento. */
 @keyframes dk-pulso {
   50% {
-    opacity: 0.45;
+    opacity: 0.68;
   }
 }
 

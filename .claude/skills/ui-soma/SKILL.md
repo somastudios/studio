@@ -75,7 +75,7 @@ El vocabulario son seis formas. Una pieza buena combina dos, a veces tres.
 | Círculo | Botón de un solo icono, sello con número o inicial, perilla del interruptor |
 | Aro (círculo de línea) | Un icono dentro de una pieza llena, avance, énfasis |
 | Tarjeta (radio 20 a 26) | Contenedores y fichas |
-| Barra | El remate azul junto a un título, el avance de un riel |
+| Barra | El avance de un riel |
 | Punto | Estado, cursor de la navegación, final de un título |
 
 Cómo se combinan:
@@ -83,7 +83,6 @@ Cómo se combinan:
 - **Píldora + aro** (el de «NUEVA VISITA»). El aro va pegado a un extremo, con el mismo margen arriba, abajo y al lado: `aro = alto − 2 × margen`. Así su curva queda concéntrica con la de la píldora, y por eso se ve bien. Adentro del aro, el icono más simple posible. El texto, condensado y en mayúsculas.
 - **Píldora hundida + círculo levantado**: el interruptor. **Píldora hundida + píldora levantada**: el selector. **Píldora hundida + barra**: el riel.
 - **Tarjeta + sello**: el renglón de una lista empieza con un círculo (inicial o número) y termina con una flecha.
-- **Barra + título**: una barra del color de acento, de 0.17 em de ancho, antes del título de la pantalla.
 - **Radios concéntricos**: una pieza dentro de otra lleva `radio de adentro = radio de afuera − relleno`. Una ficha de radio 26 con relleno 10 lleva adentro piezas de radio 16.
 
 ```html
@@ -130,7 +129,7 @@ Una sola familia con eje de ancho. En Soma es **Archivo** variable (`wdth 62–1
 
 | Uso | Ajuste |
 |---|---|
-| Título de pantalla | 850, `font-stretch: 88%`, con su barra |
+| Título de pantalla | 850, `font-stretch: 88%`, solo, sin barra ni subrayado |
 | Texto de botón | 650, ancho normal, 16 px |
 | Etiquetas, chips, botón de píldora con aro | 650–700, `font-stretch: 64–70%`, mayúsculas, `letter-spacing: .03–.06em` |
 | Cifras grandes | 900, `font-stretch: 72%`, `line-height: .86` |
@@ -219,7 +218,7 @@ Lo que no cambia aunque cambie la marca: los radios generosos, la luz de arriba,
 | Canto en todo | Si todo está levantado, nada lo está |
 | Radios de 4 a 8 px | Rompen el lenguaje |
 | `#fff` de fondo | Las piezas ya no pueden ser más claras que la mesa; Blanco es un blanco cálido |
-| Barras o subrayados azules pegados a un título | Se enciman con el texto de abajo cuando el título se parte en dos renglones. Alex las quitó del CRM (16 dic): el título va solo |
+| Barras o subrayados azules pegados a un título | Se enciman con el texto de abajo cuando el título se parte en dos renglones. Alex las quitó del CRM (16 dic) y salieron de las demos (22 dic): el título va solo |
 | Cejillas en versales chicas y con letras separadas | No se leen del otro lado de la mesa. La cejilla va como se escribe, de 15 px para arriba (`.t-ceja` en la visita) |
 | Muchas opciones en la misma pantalla | Frente a un cliente con prisa, una cosa a la vez: una pregunta, una respuesta al toque y entra la siguiente |
 | Botones que cambian de lugar entre un paso y otro | Quien contesta varias cosas seguidas no debe buscarlos: el texto crece hacia arriba y los botones se quedan |

@@ -616,18 +616,6 @@ button.dk-fila:active {
   letter-spacing: -0.01em;
 }
 
-/* El título con su barra, cuando el encabezado es claro. */
-.dk-barra:not(.dk-barra--acento) .dk-barra-t::before {
-  content: '';
-  display: inline-block;
-  width: 0.2em;
-  height: 0.86em;
-  margin-right: 0.4em;
-  border-radius: 999px;
-  background: var(--s-acento);
-  vertical-align: -0.06em;
-}
-
 .dk-barra-s {
   margin-top: 2px;
   font: 400 12.5px/1.25 var(--s-fuente);

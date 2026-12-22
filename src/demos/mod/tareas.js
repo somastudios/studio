@@ -209,7 +209,7 @@ function proceso(el, { negocio, v, nicho }) {
       <div class="dk-cols" style="grid-auto-columns:minmax(0,1fr)">
         ${pasos
           .map(
-            ([quien, que, mal], i) => `<section class="dk-col dk-aparece" style="${mal ? 'background:var(--dk-mal-f)' : cual === 'despues' ? 'background:var(--dk-ok-f)' : ''}">
+            ([quien, que, mal], i) => `<section class="dk-col dk-aparece ${mal ? 'es-mal' : ''}" style="${mal ? 'background:var(--dk-mal-f)' : cual === 'despues' ? 'background:var(--dk-ok-f)' : ''}">
               <div class="dk-col-t"><span>Paso ${i + 1}</span>${mal ? '<span class="dk-chip dk-chip--mal">Aquí se pierde</span>' : ''}</div>
               <div class="dk-tarjeta" style="margin:0"><p class="dk-fila-s">${esc(String(quien).replace(/^./, (c) => c.toUpperCase()))}</p><p class="dk-fuerte dk-mt">${esc(que)}</p></div>
             </section>`,
