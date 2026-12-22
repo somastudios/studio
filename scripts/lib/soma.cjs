@@ -403,9 +403,11 @@ const ESTADOS = {
 }
 
 /** Qué estado es `que`: uno con nombre, «demo:<módulo>/<vista>», «v1:problema=<id>» (el diagnóstico
- *  con ese solo problema marcado) o una ruta que empiece con /. */
+ *  con ese solo problema marcado), «para:problema=<id>» (la página del dueño con ese problema) o una
+ *  ruta que empiece con /. */
 function estadoDe(que, o = {}) {
   if (que.startsWith('demo:')) return { ruta: `/demo/${que.slice(5)}?n=${o.giro || 'restaurante'}&b=${encodeURIComponent(o.negocio || 'La Casona')}` }
+  if (que.startsWith('para:problema=')) return { para: que.slice(14), pasos: [['clic', '.pa-sigue'], ['espera', 2600]] }
   if (que.startsWith('v1:problema=')) return { visita: { escena: 3, ids: [que.slice(12)], urgente: true } }
   return ESTADOS[que] || (/^[#/]/.test(que) ? { ruta: que.replace(/^#/, '') } : null)
 }
@@ -431,7 +433,7 @@ async function hazPaso(p, [k, v, x], { deja = 1200 } = {}) {
 }
 
 /** Abre la página del dueño con los tres problemas más frecuentes de su giro y cita en dos días. */
-async function entraPara(p, puerto, { nicho, negocio }) {
+async function entraPara(p, puerto, { nicho, negocio, problema }) {
   // su texto se desplaza con el movimiento suave del navegador, que no le hace caso al reloj de
   // mentira: aquí se mueve a mano para que en los videos dure lo que dura
   if (p.conReloj)
@@ -452,7 +454,9 @@ async function entraPara(p, puerto, { nicho, negocio }) {
     })
   const { arma } = await import('../../src/para/enlace.js')
   const n = (await import(`../../src/content/nichos/${nicho}.js`)).default
-  const van = n.problemas.filter((x) => x.frecuente).slice(0, 4)
+  const suyo = problema && n.problemas.find((x) => x.id === problema)
+  if (problema && !suyo) throw new Error(`${nicho} no tiene el problema «${problema}»`)
+  const van = [suyo, ...n.problemas.filter((x) => x.frecuente && x !== suyo)].filter(Boolean).slice(0, 4)
   const cita = new Date(FECHA_FIJA && p.conReloj ? FECHA_FIJA : Date.now())
   cita.setDate(cita.getDate() + 2)
   cita.setHours(10, 0, 0, 0)
@@ -473,7 +477,7 @@ async function ponEstado(p, puerto, que, o = {}) {
   const e = estadoDe(que, o)
   if (!e) throw new Error(`No conozco «${que}»`)
   const quien = { nicho: o.giro || 'restaurante', negocio: o.negocio || 'La Casona' }
-  if (e.para) await entraPara(p, puerto, quien)
+  if (e.para) await entraPara(p, puerto, { ...quien, problema: e.para === true ? null : e.para })
   else if (e.visita) {
     await entra(p, puerto, '/crm')
     const x = await siembra(p, { ...quien, ...e.visita })
