@@ -89,8 +89,17 @@ float x=clamp((a-h)/max(.0001,(a-h)+(ha-aa)),0.,1.);q-=n*x*step(h,a);
 vec3 c=texture2D(f,clamp(q,.001,.999)).rgb*k;vec2 m=v-.5;c*=1.-dot(m,m)*.42;
 c+=(azar(v*913.+t)-.5)*g;gl_FragColor=vec4(c,1);}`
 
+/** Las pruebas pueden pedir siempre la tarjeta de video ('1') o nunca ('0'). */
+const conGL = (() => {
+  try {
+    return localStorage.getItem('soma.gl')
+  } catch {}
+})()
+
 function pintorGL(lienzo, S, fotos) {
-  const gl = lienzo.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' })
+  if (conGL === '0') return null
+  // una computadora sin tarjeta de video finge tenerla y va a tirones: ahí conviene el pintor sencillo
+  const gl = lienzo.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: conGL !== '1' })
   if (!gl) return null
   const prog = (frag) => {
     const p = gl.createProgram()
@@ -223,42 +232,102 @@ function pintorGL(lienzo, S, fotos) {
 
 function pintor2D(lienzo, S, fotos) {
   const c = lienzo.getContext('2d')
-  const aparte = document.createElement('canvas').getContext('2d')
   const P = {}
+  const nuevo = () => document.createElement('canvas').getContext('2d')
+  const rgb = (v) => `rgb(${v.map((n) => Math.round(Math.max(0, Math.min(1, n)) * 255)).join(' ')})`
+  /** `x` empieza en limpio, del tamaño dado, con esa imagen (o ese pedazo) puesta. */
+  const copia = (x, w, h, img, ...de) => {
+    Object.assign(x.canvas, { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) })
+    x.globalCompositeOperation = 'source-over'
+    if (de.length) x.drawImage(img, ...de, 0, 0, x.canvas.width, x.canvas.height)
+    else x.drawImage(img, 0, 0, x.canvas.width, x.canvas.height)
+  }
+  const capa = (x, modo, color) => {
+    x.globalCompositeOperation = modo
+    x.fillStyle = color
+    x.fillRect(0, 0, x.canvas.width, x.canvas.height)
+  }
   let piezas = {}
   let luces = {}
+
+  /** El pedazo de una pieza en su cuadro `i`, ya pintado de su color. Se rehace solo si algo cambió. */
+  function pedazo(id, i, tinte) {
+    const q = P[id]
+    const { cols, filas, corte: [a, b] } = S.piezas[id]
+    const celda = (img) => [(((i % cols) + a) * img.naturalWidth) / cols, (Math.floor(i / cols) * img.naturalHeight) / filas, ((b - a) * img.naturalWidth) / cols, img.naturalHeight / filas]
+    const de = celda(q.img)
+    if (!q.t || !tinte) return [q.img, ...de]
+    const clave = `${i} ${tinte}`
+    if (q.clave !== clave) {
+      q.clave = clave
+      q.x ||= nuevo()
+      // lo mismo que hace la tarjeta de video, imagen × (1 − máscara × (1 − color)), a puras capas
+      copia(q.x, de[2], de[3], q.t, ...celda(q.t))
+      capa(q.x, 'multiply', rgb(tinte.map((n) => 1 - n)))
+      capa(q.x, 'difference', '#fff')
+      q.x.globalCompositeOperation = 'multiply'
+      q.x.drawImage(q.img, ...de, 0, 0, q.x.canvas.width, q.x.canvas.height)
+    }
+    return [q.x.canvas, 0, 0, q.x.canvas.width, q.x.canvas.height]
+  }
+
+  function lampara(id, l) {
+    const q = P[id]
+    const clave = rgb([l.r, l.g, l.b])
+    if (q.clave !== clave) {
+      q.clave = clave
+      q.x ||= nuevo()
+      copia(q.x, q.img.naturalWidth, q.img.naturalHeight, q.img)
+      capa(q.x, 'multiply', clave)
+    }
+    return q.x.canvas
+  }
+
   return {
-    pieza: (id, img) => (P[id] = img),
-    luz: (id, img) => (P[id] = img),
+    pieza: (id, img, _, t) => (P[id] = { img, t }),
+    luz: (id, img) => (P[id] = { img }),
     junta: (x, l) => ((piezas = x), (luces = l)),
-    pinta(z) {
+    pinta(z, o, foco, _, luz) {
       const { width: W, height: H } = lienzo
       const kx = W / (z.x1 - z.x0)
       const ky = H / (z.y1 - z.y0)
       c.setTransform(1, 0, 0, 1, 0, 0)
       c.clearRect(0, 0, W, H)
-      c.setTransform(kx, 0, 0, ky, -z.x0 * kx, -z.y0 * ky)
+      // sin profundidad, la cámara se mece con todo junto
+      c.setTransform(kx, 0, 0, ky, (o.x * (1 - foco) - z.x0) * kx, (o.y * (1 - foco) - z.y0) * ky)
+      if (S.libre) {
+        // más allá de la foto sigue su orilla, estirada, para que no se note dónde acaba
+        const { naturalWidth: w, naturalHeight: h } = fotos.foto
+        c.drawImage(fotos.foto, 0, 0, w, 2, -1, -1, 3, 1.5)
+        c.drawImage(fotos.foto, 0, h - 2, w, 2, -1, 0.5, 3, 1.5)
+        c.drawImage(fotos.foto, 0, 0, 2, h, -1, 0, 1.5, 1)
+        c.drawImage(fotos.foto, w - 2, 0, 2, h, 0.5, 0, 1.5, 1)
+      }
       c.drawImage(fotos.foto, 0, 0, 1, 1)
       for (const [id, x] of Object.entries(piezas)) {
-        const img = P[id]
-        if (!img || x.peso <= 0) continue
-        const { cols, filas, region: r, corte: [a, b] } = S.piezas[id]
-        const w = img.naturalWidth / cols
-        const h = img.naturalHeight / filas
+        if (!P[id] || x.peso <= 0) continue
+        const { region: r, corte: [a, b], n } = S.piezas[id]
         const ancho = r[2] - r[0]
-        c.drawImage(img, ((x.i % cols) + a) * w, Math.floor(x.i / cols) * h, w * (b - a), h, r[0] + ancho * a, r[1], ancho * (b - a), r[3] - r[1])
+        const donde = [r[0] + ancho * a, r[1], ancho * (b - a), r[3] - r[1]]
+        c.globalAlpha = x.peso
+        c.drawImage(...pedazo(id, x.i, x.tinte), ...donde)
+        // entre un cuadro y el que sigue, uno encima del otro
+        if (x.mezcla > 0 && x.i < n - 1 && !P[id].t) {
+          c.globalAlpha = x.peso * x.mezcla
+          c.drawImage(...pedazo(id, x.i + 1, x.tinte), ...donde)
+        }
+        c.globalAlpha = 1
       }
+      c.globalCompositeOperation = 'screen'
       for (const [id, l] of Object.entries(luces)) {
-        const img = P[id]
-        if (!img || l.r + l.g + l.b < 0.01) continue
+        if (!P[id] || l.r + l.g + l.b < 0.01) continue
         const r = S.piezas[id].region
-        const { width, height } = Object.assign(aparte.canvas, { width: img.naturalWidth, height: img.naturalHeight })
-        aparte.drawImage(img, 0, 0)
-        aparte.globalCompositeOperation = 'multiply'
-        aparte.fillStyle = `rgb(${[l.r, l.g, l.b].map((n) => Math.min(255, n * 255)).join(' ')})`
-        aparte.fillRect(0, 0, width, height)
-        c.globalCompositeOperation = 'screen'
-        c.drawImage(aparte.canvas, r[0], r[1], r[2] - r[0], r[3] - r[1])
+        c.drawImage(lampara(id, l), r[0], r[1], r[2] - r[0], r[3] - r[1])
+      }
+      c.globalCompositeOperation = 'source-over'
+      if (luz.r < 0.996 || luz.g < 0.996 || luz.b < 0.996) {
+        c.setTransform(1, 0, 0, 1, 0, 0)
+        capa(c, 'multiply', rgb([luz.r, luz.g, luz.b]))
         c.globalCompositeOperation = 'source-over'
       }
     },
@@ -334,6 +403,8 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
   let aVista = true
   let raf = 0
   let viaje = null
+  let aviva = null
+  let antes = 0
   const o = { x: 0, y: 0 }
   const mano = { x: 0, y: 0, vx: 0, vy: 0 }
 
@@ -358,7 +429,10 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
   }
 
   /** De la foto (0 a 1) a pixeles del hueco, ya con lo que se movió la cámara. */
-  const aPx = (x, y, d) => [((x + o.x * (d - foco) - z.x0) / (z.x1 - z.x0)) * W, ((y + o.y * (d - foco) - z.y0) / (z.y1 - z.y0)) * H]
+  const aPx = (x, y, d) => {
+    const cerca = (pintor?.gl ? d : 1) - foco
+    return [((x + o.x * cerca - z.x0) / (z.x1 - z.x0)) * W, ((y + o.y * cerca - z.y0) / (z.y1 - z.y0)) * H]
+  }
 
   function acomodaPlanos() {
     for (const p of planos) {
@@ -395,6 +469,8 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
       zona.parentElement.style.setProperty('--ox', mx.toFixed(3))
       zona.parentElement.style.setProperty('--oy', my.toFixed(3))
     }
+    if (aviva && ms - antes > 0) aviva(ms - antes)
+    antes = ms
     if (sucio) pintor.junta(piezas, luces)
     sucio = false
     pintor.pinta(z, o, foco, t, luz)
@@ -424,25 +500,49 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
     const nombres = Object.keys(piezas)
     const [foto, fotoP] = await Promise.all([trae(id, 'foto'), trae(id, 'foto-p')])
     if (!vivo) return
-    try {
-      pintor = pintorGL(lienzo, S, { foto, fotoP })
-    } catch {
-      // el lienzo ya quedó amarrado a WebGL: se cambia por uno nuevo
+    // un lienzo que ya se amarró a WebGL no sirve para otra cosa: el sencillo estrena uno
+    const sencillo = () => {
       const otro = lienzo.cloneNode()
       lienzo.replaceWith(otro)
       lienzo = otro
+      zona.classList.add('es-sencillo')
+      return pintor2D(lienzo, S, { foto })
     }
-    pintor ||= pintor2D(lienzo, S, { foto })
+    try {
+      pintor = pintorGL(lienzo, S, { foto, fotoP })
+    } catch {}
+    pintor ||= sencillo()
     mide()
     zona.classList.add('es-con-foto')
     const imgs = await Promise.all(nombres.map((p) => Promise.all([p, `${p}-p`, ...(S.piezas[p].tinte ? [`${p}-t`] : [])].map((n) => trae(id, n)))))
     if (!vivo) return
     nombres.forEach((p, i) => (pintor.pieza(p, ...imgs[i]), (piezas[p].peso = 1)))
+    sucio = true
     const focos = await Promise.all(Object.keys(luces).map((l) => trae(id, l)))
     if (!vivo) return
-    Object.keys(luces).forEach((l, i) => pintor.luz(l, focos[i]))
-    sucio = true
+    const carga = () => {
+      nombres.forEach((p, i) => pintor.pieza(p, ...imgs[i]))
+      Object.keys(luces).forEach((l, i) => pintor.luz(l, focos[i]))
+      sucio = true
+    }
+    carga()
     pide()
+    if (!pintor.gl || conGL === '1') return
+    // dice tener tarjeta de video pero va a tirones: tras un segundo así, sigue con el pintor sencillo.
+    // Un iPhone ahorrando batería va a 30 por segundo a propósito, y ese se queda como está
+    const L = []
+    let van = 0
+    aviva = (dt) => {
+      van += Math.min(dt, 250)
+      if (van > 250) L.push(dt)
+      if (van < 1200 || L.length < 8) return
+      aviva = null
+      if (L.sort((a, b) => a - b)[L.length >> 1] < 40) return
+      pintor.tira()
+      pintor = sencillo()
+      carga()
+      mide()
+    }
   })()
 
   const api = {

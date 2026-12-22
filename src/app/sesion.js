@@ -193,6 +193,8 @@ export async function crearCuenta({ nombre, correo, clave, codigo }, { avisa } =
 }
 
 export async function salir({ borrarLocal = true } = {}) {
+  // lo que está subiendo o bajando termina con la cuenta puesta; sin ella el servidor lo rechaza
+  if (store.vuelta) await conLimite(store.vuelta, 2500)
   try {
     await sb.auth.signOut()
   } catch {}

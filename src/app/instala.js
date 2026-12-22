@@ -58,6 +58,8 @@ export function preparaInstalacion() {
     avisa()
   })
   addEventListener('hashchange', () => setTimeout(avisa, 700))
+  // si el aviso llegó antes de que el CRM terminara de abrir, sale en cuanto abre
+  new MutationObserver(() => setTimeout(avisa, 700)).observe(document.body, { attributes: true, attributeFilter: ['data-modo'] })
   navigator.serviceWorker
     .register('./sw.js')
     .then(() => navigator.serviceWorker.ready)

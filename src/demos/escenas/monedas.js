@@ -465,9 +465,12 @@ export default {
         if (quieto) monto(todas, total)
         const reparte = () => {
           let en = 0
+          let quedan = total
           partes.forEach((x, k) => {
             const n = tocan[k]
             T.despues(en, () => {
+              quedan -= x.n
+              monto(todas, Math.max(0, quedan))
               pila(todas, hay[todas] - n, { cada: 0.12, vol: 0 })
               pila(x.i, n, { en: 0.15, cada: 0.12, vol: 0.6, alCaer: (j) => monto(x.i, (x.n * j) / n) })
               if (quieto) monto(x.i, x.n)

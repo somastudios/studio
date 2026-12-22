@@ -14,6 +14,7 @@ import { faltaEnPropuesta } from './propuesta.js'
 import { vigentes } from './servicios.js'
 import { agregaA, dlgDominio } from './gastos.js'
 import { mensaje } from './cobranza.js'
+import { acuerdoDe, dlgAcuerdo, estadoAcuerdo } from './acuerdo.js'
 
 // Lo que hace falta juntar de un negocio para construir lo suyo: su logotipo, sus colores, fotos, su
 // carta, sus datos, su dominio y su correo. Cada cosa se marca sola en cuanto está, y lo que solo
@@ -48,6 +49,7 @@ export function materialDe(p, propuesta) {
     ...(L.comida ? [{ id: 'mesas', t: 'Sus mesas y su gente', ico: 'persona', listo: !!(op.mesas?.length && op.equipo?.length), d: op.mesas?.length ? `${plural(op.mesas.length, 'mesa', 'mesas')} y ${plural(op.equipo?.length || 0, 'persona', 'personas')}` : 'Cuántas mesas son y quién atiende', b: 'Ponerlas', ya: 'Revisar', pide: 'Cuántas mesas tiene y los nombres de su equipo' }] : []),
     { id: 'datos', t: 'Dirección y horario', ico: 'pin', listo: !!(p.direccion && marca.horario), d: p.direccion && marca.horario ? marca.horario : 'Van en su página y en el pie de sus tickets', b: 'Anotarlos', ya: 'Editar', pide: 'Su dirección, su horario y sus redes' },
     { id: 'propuesta', t: 'Qué incluye y cuánto cuesta', ico: 'propuesta', listo: !faltaEnPropuesta(propuesta), d: faltaEnPropuesta(propuesta) || 'La propuesta está completa', b: 'Escribirlo', ya: 'Editar', luego: true },
+    { id: 'acuerdo', t: 'Su acuerdo', ico: 'recibo', listo: !!acuerdoDe(p).aceptado, d: estadoAcuerdo(p), b: acuerdoDe(p).mandado ? 'Verlo' : 'Mandarlo', ya: 'Verlo', luego: true },
     { id: 'dominio', t: 'Su dominio', ico: 'dominio', listo: !!dominio, d: dominio?.nombre || 'Se compra cuando diga que sí', b: 'Anotarlo', ya: 'Editar', luego: true },
     { id: 'correo', t: 'Su correo', ico: 'correo', listo: !!correo, d: correo ? correo.nombre : 'Algo como hola@sunegocio.com, si lo quiere', b: 'Anotarlo', ya: 'Agregar', luego: true },
   ]
@@ -60,6 +62,7 @@ export const HAZ = {
   carta: (p) => ir(`/crm/prospecto/${p.id}/operacion?t=carta`),
   mesas: (p) => ir(`/crm/prospecto/${p.id}/operacion?t=mesas`),
   datos: dlgDatos,
+  acuerdo: (p) => dlgAcuerdo(p),
   dominio: (p) => dlgDominio(p, vigentes(p.id).find((s) => s.tipo === 'dominio') || null),
   correo: (p) => agregaA(p),
 }

@@ -17,6 +17,7 @@ import { avisar, dlgPago, editarCita, editarMembresia, editarProspecto, editarSi
 import { cab, giro, vacio } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
 import { ENCARGOS, promptDe, decisorDe } from './prompt.js'
+import { acuerdoDe, dlgAcuerdo, estadoAcuerdo } from './acuerdo.js'
 import { archivosDe, bajaMaterial, enlacesDe, HAZ as CONSIGUE, marcaDe, materialDe, pedirMaterial, tarjetaMaterial } from './material.js'
 import { enlacePagina, mandada, mandarPagina } from './pagina.js'
 import { activa, dlgRespuesta, editarPropuesta, enlacePropuesta, estadoPropuesta, faltaEnPropuesta, mandarPropuesta, propuestaDe } from './propuesta.js'
@@ -248,6 +249,7 @@ export function vistaExpediente({ id, consulta }) {
                 ? `<div class="a-tarjeta"><p class="a-k">Dijo que sí</p><p class="a-p" style="margin-top:6px">Eligió ${esc(nombreModalidad(propuesta.modalidad).toLowerCase())}. Al activarlo empieza su cobro y sale su lista de entrega.</p><button type="button" class="a-btn a-btn--pri" style="margin-top:12px" data-activar>Activar</button></div>`
                 : ''
             }
+            ${!falta && (dijoSi || propuesta.estado === 'aceptada') ? `<div class="a-tarjeta"><p class="a-k">Su acuerdo</p><p class="a-p" style="margin-top:6px">${esc(estadoAcuerdo(p))}.</p><button type="button" class="a-btn" style="margin-top:12px" data-acuerdo>${acuerdoDe(p).mandado ? 'Verlo' : 'Mandárselo'}</button></div>` : ''}
             <div class="a-tarjeta"><p class="a-k">Mandársela por enlace</p>
               <p class="a-p" style="margin-top:6px">${falta ? `${esc(falta)} Complétala para poder mandarla.` : propuesta.enviada ? `Se la mandaste ${esc(relativo(propuesta.enviada))}, la abre en su teléfono sin instalar nada.` : 'La verá en su teléfono con sus precios, y podrá probar su sistema y enseñárselo a quien decide.'}</p>
               <div class="a-fila" style="margin-top:12px">${falta ? '<button type="button" class="a-btn" data-propuesta>Completarla</button>' : `<button type="button" class="a-btn ${dijoSi || propuesta.enviada ? '' : 'a-btn--pri'}" data-mandar>${propuesta.enviada ? 'Mandarla otra vez' : 'Mandársela'}</button>${propuesta.enviada ? `<a class="a-btn a-btn--ch" target="_blank" rel="noopener" href="${esc(enlacePropuesta(propuesta))}">Verla</a><button type="button" class="a-btn a-btn--ch" data-pagina-copia="${esc(enlacePropuesta(propuesta))}">Copiar enlace</button>` : ''}`}</div>
@@ -424,6 +426,7 @@ export function vistaExpediente({ id, consulta }) {
     alTocar(m.main, '[data-pagina-copia]', async (b) => aviso((await copiar(b.dataset.paginaCopia)) ? 'Enlace copiado.' : 'No se pudo copiar.')),
     alTocar(m.main, '[data-propuesta]', () => editarPropuesta(propuestaActual(), P())),
     alTocar(m.main, '[data-mandar]', () => mandarPropuesta(P(), propuestaActual())),
+    alTocar(m.main, '[data-acuerdo]', () => dlgAcuerdo(P(), propuestaActual())),
     alTocar(m.main, '[data-respuesta]', () => dlgRespuesta(P(), propuestaActual())),
     alTocar(m.main, '[data-activar]', () => {
       activa(P(), propuestaActual())

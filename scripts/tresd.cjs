@@ -3,7 +3,7 @@
 //
 //   node scripts/tresd.cjs [puerto]                        todas
 //   node scripts/tresd.cjs 5180 --solo monedas             solo las de ese set
-//   node scripts/tresd.cjs 5180 --solo caja/corte --hoja /tmp/x.png [--tam lap] [--giro bar]
+//   node scripts/tresd.cjs 5180 --solo caja/corte --hoja /tmp/x.png [--tam lap] [--giro bar] [--gl 0]
 //
 // Revisa que no truene nada, que la historia llegue a su final, que la frase no se encime con el
 // teléfono, que lo escrito quepa en su lugar y que «Por dentro» abra la pantalla y regrese.
@@ -23,6 +23,7 @@ const solo = opcion('solo')
 const hoja = opcion('hoja')
 const dir = hoja && fs.mkdtempSync(path.join(os.tmpdir(), 'tresd-'))
 const giro = opcion('giro')
+const gl = opcion('gl') // 1: con tarjeta de video, 0: con el pintor sencillo
 const TAM = { lap: { width: 1280, height: 760 }, cel: { width: 390, height: 844 }, tab: { width: 1024, height: 768 }, 'tab-v': { width: 820, height: 1180 }, baja: { width: 1366, height: 650 } } // baja: la laptop de todos, ya con la barra del navegador
 const PRISA = hoja ? 1 : 5 // cuántas veces más rápido corre la escena cuando nadie la está viendo
 
@@ -105,6 +106,8 @@ async function recorre(b, h, tam, { calma = false } = {}) {
   const nombre = `${h.ruta} · ${quien} · ${tam}${calma ? ' · sin movimiento' : ''}`
   const cel = tam === 'cel'
   const ctx = await b.newContext({ viewport: TAM[tam], isMobile: cel, hasTouch: cel, reducedMotion: calma ? 'reduce' : 'no-preference' })
+  // con tarjeta de video ('1') y con el pintor sencillo ('0'): se prueban los dos, repartidos por tamaño
+  await ctx.addInitScript((g) => localStorage.setItem('soma.gl', g), gl || (calma || tam === 'baja' ? '0' : '1'))
   const p = await ctx.newPage()
   const mal = []
   const fotos = []

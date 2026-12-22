@@ -74,7 +74,7 @@ const { avanza } = require('./lib/soma.cjs')
     if (await p.locator('.vd-lado').count()) {
       // en los giros con local, la película acaba con el sistema de verdad en su lugar
       await avanza(p, 6000)
-      const listo = await p.locator('.vd-lado .dv-marco').isVisible().catch(() => false)
+      const listo = await p.locator('.vd-lado :is(.dv-marco, .es-caja)').first().isVisible().catch(() => false)
       if (!listo || !(await p.locator('.vd-acc').isVisible())) errores.push(`${donde}: la propuesta no terminó de llegar`)
     } else {
       const pasos = await p.locator('.fl-paso').count()

@@ -145,7 +145,8 @@ const path = require('path')
   revisa((await p.locator('[data-estado]').textContent()) === 'Guardado', 'el estado debía decir Guardado')
 
   // ── la demo enseña esos datos ──
-  await p.goto(`http://localhost:${puerto}/#/demo/comandero/mesas?p=${id}`)
+  await p.goto(`http://localhost:${puerto}/#/demo/comandero/mesas?p=${id}&dentro=1`)
+  await p.waitForSelector('.dk > *', { state: 'attached' })
   await p.waitForTimeout(900)
   await p.screenshot({ path: `${dir}/demo.png` })
   const texto = await p.locator('.dk').innerText()

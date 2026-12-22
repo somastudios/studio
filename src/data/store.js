@@ -592,6 +592,11 @@ export const store = {
     return enCurso
   },
 
+  /** La sincronización que va corriendo, si hay una. */
+  get vuelta() {
+    return enCurso
+  },
+
   /** Borra la copia de este dispositivo (al cerrar sesión). Lo ya sincronizado sigue en la nube. */
   vaciar() {
     turno++

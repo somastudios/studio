@@ -10,6 +10,7 @@ import { cab } from './vistas.js'
 import { vineta } from './vinetas.js'
 import { firma, montarFirma } from './firma.js'
 import { reglasCompra } from './cobranza.js'
+import { papeles } from './acuerdo.js'
 import { cuestaMantener } from './servicios.js'
 import { MENSAJES, dlgMensajes } from './mensajes.js'
 import { dlgClaude, dlgCodigo, dlgTarjeta } from './conexiones.js'
@@ -149,6 +150,7 @@ const AJUSTES = {
       )
     },
   },
+  papeles,
   metas: {
     ico: 'numeros',
     color: 'amarillo',
@@ -242,7 +244,7 @@ const AJUSTES = {
 }
 
 const GRUPOS = [
-  ['Lo que ve el cliente', ['contacto', 'presentan', 'mensajes']],
+  ['Lo que ve el cliente', ['contacto', 'presentan', 'mensajes', 'papeles']],
   ['Cómo se cobra', ['banco', 'tarjeta', 'reglas']],
   ['Cómo trabajan', ['metas', 'entrega', 'equipo', 'claude']],
   ['Este CRM', ['respaldo', 'instalar', 'publicacion']],

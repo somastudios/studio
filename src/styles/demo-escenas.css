@@ -99,6 +99,15 @@
   border-radius: 0;
 }
 
+/* sin tarjeta de video la orilla se oscurece con una capa, no en cada punto */
+.es-sencillo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(farthest-corner, transparent 40%, rgb(0 0 0 / 0.2));
+  pointer-events: none;
+}
+
 .es-set {
   position: absolute;
   inset: 0;

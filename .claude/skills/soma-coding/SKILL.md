@@ -130,6 +130,8 @@ node scripts/perfil.cjs v1:cita --giro cafeteria --tam lap     qué se escribe e
 
 Van siempre solos: con otra cosa corriendo, el número no vale. `perfil.cjs` dice qué atributo se escribe sin necesidad; así salió lo de las estrellas (una línea, 15 cuadros más por segundo).
 
+Las escenas en 3D pintan de dos maneras: con la tarjeta de video (con profundidad) y con el pintor sencillo, que entra solo cuando no la hay o va a tirones. Para medir o mirar uno en particular, `localStorage 'soma.gl'` en `'1'` o `'0'`; en `tresd.cjs`, `--gl 0`.
+
 ### El mapa
 
 `docs/MAPA.md` lista las rutas, cada archivo con lo que es y lo que exporta, en qué hoja de estilos vive cada prefijo de clase, los guiones y las skills. Se lee al empezar una sesión o al buscar dónde va algo. Lo regenera `node scripts/mapa.mjs` (y cada entrega).
@@ -166,7 +168,7 @@ Un arreglo chico (un texto, un color, un margen) hace 3 y 6: menos de un minuto 
 - Lo que se afirma, se corrió. Si no se corrió, se dice.
 - Antes de editar un archivo que cambió, se vuelve a leer el pedazo.
 - `src/crm/marco.js` escucha en todo el CRM los botones con `data-mas`, `data-buscar`, `data-sync` y `data-salir`. Ningún otro botón usa esos nombres: abriría dos cosas a la vez.
-- Una falla que solo sale en el servidor de desarrollo de siempre puede ser suya: después de muchas recargas en caliente quedan dos copias del almacén. Se repite en uno recién levantado antes de buscarla en el código.
+- Una falla que solo sale en el servidor de desarrollo de siempre puede ser suya: después de muchas recargas en caliente quedan dos copias del almacén. Se repite en uno recién levantado antes de buscarla en el código. Una prueba que necesite el almacén importa la dirección que ya cargó la página (`performance.getEntriesByType('resource')`), no la de memoria.
 - Lo que dice un texto se prueba en un giro que no sea comida (una ferretería, un salón): ahí salen los «mesero» y las «mesas» que no van.
 - Los reemplazos por guion llevan `assert` de que el texto estaba una sola vez: si el archivo no es el esperado, truena en vez de romper algo en silencio.
 - Animaciones: se revisan en cuadros detenidos (`ojo.cjs --t`, `scripts/intro.cjs` o `scripts/local.cjs`), no a ojo en tiempo real. Si la escena es una función del tiempo, se congela con `Trazo.fija(segundo)`: siete escenas salen en 17 s.

@@ -86,7 +86,7 @@ const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   await revisa('avisa cuando hay versión nueva', async () => {
     fs.appendFileSync(path.join(casa, 'index.html'), '\n<!-- otra versión -->')
     await p.reload()
-    await p.waitForSelector('.aviso:has-text("versión nueva")', { timeout: 8000 })
+    await p.waitForSelector('.aviso:has-text("versión nueva")', { timeout: 20000 })
   })
   await revisa('al actualizar ya no vuelve a avisar', async () => {
     await p.click('.aviso-boton')

@@ -22,13 +22,18 @@ self.addEventListener('activate', (e) => {
 })
 
 /** Baja la app otra vez; si cambió, la guarda y le avisa a lo que esté abierto. */
-async function renueva(caja, vieja) {
+async function renueva(caja, vieja, pagina) {
   const r = await fetch('./', { cache: 'no-cache' })
   if (!r.ok) return r
   const [a, b] = await Promise.all([vieja ? vieja.clone().text() : '', r.clone().text()])
   if (a === b) return r
   await caja.put('./', r.clone())
-  if (vieja) (await self.clients.matchAll({ type: 'window' })).forEach((c) => c.postMessage({ soma: 'nueva' }))
+  if (vieja) {
+    // la página que se está abriendo tarda en salir en la lista: a ella se le espera y se le manda directo
+    const suya = pagina ? await self.clients.get(pagina) : null
+    const abiertas = await self.clients.matchAll({ type: 'window' })
+    for (const c of new Set([suya, ...abiertas.filter((x) => x.id !== suya?.id)])) c?.postMessage({ soma: 'nueva' })
+  }
   return r
 }
 
@@ -49,7 +54,7 @@ async function portada(e) {
   const caja = await caches.open(CAJA)
   const guardada = await caja.match('./')
   if (!guardada) return renueva(caja, null)
-  e.waitUntil(renueva(caja, guardada.clone()).catch(() => {}))
+  e.waitUntil(renueva(caja, guardada.clone(), e.resultingClientId).catch(() => {}))
   return guardada
 }
 

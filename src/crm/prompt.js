@@ -196,7 +196,7 @@ export function promptDe({ p, hallazgos, propuesta, visitas, tipo = 'demo', marc
           '',
           '- Funciona completa en un solo dispositivo y guarda ahí mismo. No lleva cuentas ni base de datos.',
           '- Trae un botón para empezar de nuevo y arranca con un día a medias, para que no se vea vacía.',
-          '- Publícala donde abra en cualquier teléfono sin cuenta ni contraseña (GitHub Pages o el hospedaje de Soma en Hostinger), y que no salga en buscadores. Yo pego ese enlace en el CRM.',
+          '- Publícala donde abra en cualquier teléfono sin cuenta ni contraseña, y que no salga en buscadores: en el hospedaje de Soma en Hostinger o, si todavía no hay, en GitHub Pages desde otro repositorio que solo lleve la demo ya compilada, porque gratis no publica uno privado. Yo pego ese enlace en el CRM.',
         )
       : junta(
           '## Con qué se monta',

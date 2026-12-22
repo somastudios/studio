@@ -17,6 +17,7 @@ export const MENSAJES = [
   { id: 'seguimiento', t: 'Seguimiento', d: 'Mientras preparas lo suyo' },
   { id: 'cita', t: 'Confirmar la cita', d: 'Un día antes de verlo', usa: ['fecha', 'hora'] },
   { id: 'propuesta', t: 'Su propuesta', d: 'Con el enlace para verla y contestar', usa: ['enlace'] },
+  { id: 'acuerdo', t: 'Su acuerdo', d: 'Va con la página de lo que quedaron, para que la acepte' },
   { id: 'sin_respuesta', t: 'No ha contestado', d: 'Cuando ya tiene la propuesta y no dice nada' },
   { id: 'prueba', t: 'Se acaba su prueba', d: 'Para saber si se queda con el sistema' },
   { id: 'cobro', t: 'Cobrarle', d: 'Su primer pago o su pago único', usa: ['monto'] },
