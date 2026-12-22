@@ -8,12 +8,11 @@ import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
 import { esc, fecha, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { fichaViva, alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
+import { alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
 import { citaDe } from './cita.js'
 import { DURA, letreroDe, montaCortina } from './cortina.js'
-import { hayLocal } from './local.js'
 import { montaRepaso } from './repaso.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
@@ -225,76 +224,36 @@ export const expediente = (E) =>
       const H = E.hallazgos()
       const urg = H.find((h) => h.problema_id === E.datos.urgente) || H.find((h) => h.elegida) || H[0] || null
       const otros = H.filter((h) => h !== urg)
-      const pr = E.prospecto
       const sol = (h) => SOL[h?.elegida] || SOL[(h?.rutas || []).find((r) => r.reaccion === 'sugerida')?.sol] || null
-      const guarda = () =>
-        alEscribir('[name="correccion"]', (c) => {
-          E.datos.correccion = c.value
-          E.guardaDatos()
-        })
-      if (hayLocal(E.nicho.id)) {
-        // su local a la vista: cada cosa que contó con su hilo, y el punto suelta por donde empezamos
-        const cosas = [urg, ...otros].filter(Boolean).map((h) => ({ id: h.problema_id, r: E.datos.cartas?.[h.problema_id] === 'aveces' ? 'aveces' : 'si' }))
-        const con = urg && (sol(urg) ? sol(urg).nombre : urg.a_medida ? T.medida : T.sinRuta)
-        el.innerHTML = `
-          <div class="vk-local"></div>
-          <div class="scene-inner vk vk--local ve--local">
-            <div class="vk-zona">
-              ${titular(T.titulo, 've-h')}
-              ${
-                urg
-                  ? `<section class="ve-urg" data-h="${esc(urg.problema_id)}">
-                      <p class="t-ceja vk-k"><i class="vk-a ve-a" data-dot></i><span>${esc(T.urge)}</span></p>
-                      <p class="ve-t">${esc(urg.titulo)}</p>
-                      <p class="ve-r"><span>${esc(con)}</span></p>
-                    </section>`
-                  : `<p class="ve-vacio">${esc(T.vacio)}<i class="ve-a" data-dot></i></p>`
-              }
-              ${otros.length ? `<section class="ve-otros ${otros.length > 3 ? 've-otros--muchas' : ''}"><p class="t-ceja">${esc(T.tambien)}</p><ul>${otros.map((h) => `<li data-h="${esc(h.problema_id)}">${esc(h.titulo)}</li>`).join('')}</ul></section>` : ''}
-              <textarea class="v-in ve-falta" name="correccion" rows="1" placeholder="${esc(T.falta)}" aria-label="${esc(T.falta)}">${esc(E.datos.correccion || '')}</textarea>
-            </div>
-          </div>`
-        guarda()
-        const r = montaRepaso(el, { nicho: E.nicho, negocio: E.negocio, cosas, suelta: urg ? [urg.problema_id] : [], ancla: () => $(el, '.ve-a'), dot, deck, dir, reduced })
-        rise(r.tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
-        fade(r.tl, [$(el, '.ve-otros > .t-ceja'), $(el, '.ve-falta')].filter(Boolean), 0.8, { stagger: 0.2 })
-        return r
-      }
+      // su local a la vista: cada cosa que contó con su hilo, y el punto suelta por donde empezamos
+      const cosas = [urg, ...otros].filter(Boolean).map((h) => ({ id: h.problema_id, r: E.datos.cartas?.[h.problema_id] === 'aveces' ? 'aveces' : 'si' }))
+      const con = urg && (sol(urg) ? sol(urg).nombre : urg.a_medida ? T.medida : T.sinRuta)
       el.innerHTML = `
-        <div class="scene-inner ve">
-          <header class="ve-cab">
+        <div class="vk-local"></div>
+        <div class="scene-inner vk vk--local ve--local">
+          <div class="vk-zona">
             ${titular(T.titulo, 've-h')}
-            <label class="ve-falta"><span class="t-ceja">${esc(T.falta)}</span><textarea class="v-in" name="correccion" rows="2" placeholder="${esc(T.faltaPh)}">${esc(E.datos.correccion || '')}</textarea></label>
-          </header>
-          <article class="ve-ficha" data-rueda>
-            <div class="ve-fcab"><span class="t-display ve-negocio">${esc(E.negocio)}</span><span class="ve-fecha">${esc(pr.nicho_otro || E.nicho.nombre)} · ${esc(fecha(new Date(), 'larga'))}</span></div>
             ${
               urg
-                ? `<section class="ve-urg">
-                    <p class="t-ceja ve-k"><i class="ve-a" data-dot></i><span>${esc(T.urge)}</span></p>
+                ? `<section class="ve-urg" data-h="${esc(urg.problema_id)}">
+                    <p class="t-ceja vk-k"><i class="vk-a ve-a" data-dot></i><span>${esc(T.urge)}</span></p>
                     <p class="ve-t">${esc(urg.titulo)}</p>
-                    <p class="ve-r">${sol(urg) ? esc(sol(urg).nombre) : urg.a_medida ? esc(T.medida) : esc(T.sinRuta)}</p>
-                    ${urg.etiquetas?.length ? `<p class="ve-e">${urg.etiquetas.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
-                    ${urg.nota ? `<p class="ve-nota">«${esc(urg.nota)}»</p>` : ''}
+                    <p class="ve-r"><span>${esc(con)}</span></p>
                   </section>`
                 : `<p class="ve-vacio">${esc(T.vacio)}<i class="ve-a" data-dot></i></p>`
             }
-            ${
-              otros.length
-                ? `<section class="ve-otros"><p class="t-ceja ve-k">${esc(T.tambien)}</p><ul>${otros
-                    .map((h) => `<li>${esc(h.titulo)}${sol(h) ? `<span class="ve-con">${esc(sol(h).nombre)}</span>` : ''}</li>`)
-                    .join('')}</ul></section>`
-                : ''
-            }
-          </article>
+            ${otros.length ? `<section class="ve-otros ${otros.length > 3 ? 've-otros--muchas' : ''}"><p class="t-ceja">${esc(T.tambien)}</p><ul>${otros.map((h) => `<li data-h="${esc(h.problema_id)}">${esc(h.titulo)}</li>`).join('')}</ul></section>` : ''}
+            <textarea class="v-in ve-falta" name="correccion" rows="1" placeholder="${esc(T.falta)}" aria-label="${esc(T.falta)}">${esc(E.datos.correccion || '')}</textarea>
+          </div>
         </div>`
-      guarda()
-      const tl = linea()
-      rise(tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
-      tl.fromTo($(el, '.ve-ficha'), { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 0.15)
-      tl.fromTo([...$$(el, '.ve-urg > *'), ...$$(el, '.ve-otros > .ve-k, .ve-otros li')], { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.07 }, 0.4)
-      fade(tl, [$(el, '.ve-falta')], 0.9)
-      return { tl, anchor: () => $(el, '.ve-a') }
+      alEscribir('[name="correccion"]', (c) => {
+        E.datos.correccion = c.value
+        E.guardaDatos()
+      })
+      const r = montaRepaso(el, { nicho: E.nicho, negocio: E.negocio, cosas, suelta: urg ? [urg.problema_id] : [], ancla: () => $(el, '.ve-a'), dot, deck, dir, reduced })
+      rise(r.tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
+      fade(r.tl, [$(el, '.ve-otros > .t-ceja'), $(el, '.ve-falta')].filter(Boolean), 0.8, { stagger: 0.2 })
+      return r
     },
   })
 

@@ -164,7 +164,7 @@ async function empieza() {
   const roto = () => ({ ...T.roto })
   const ruta = datos && Object.keys(GIROS).find((r) => clave(idDe(r), 2) === datos.giro)
   const giro = ruta ? idDe(ruta) : null
-  const carga = giro && CARGA[giro]?.().catch(() => null)
+  const carga = giro && (CARGA[giro] || CARGA.general)().catch(() => null)
   const nicho = ruta ? (await GIROS[ruta]().catch(() => null))?.default : null
   const bien = !!nicho
   const t = bien ? textos(datos, nicho) : null

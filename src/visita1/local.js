@@ -19,12 +19,10 @@ import { TABLETA, destello, gato, mueveGato, recuerdaPoses, sala } from './local
 //   en el mismo cuarto, ya sin el problema. Al final alguien enseña el celular y la cámara se mete.
 //
 // Aquí viven la cámara, las luces, los hilos y la fachada, iguales para todos. Lo que hay adentro
-// (los cuartos, la gente y lo que le pasa) es de cada giro y está en `local-giros.js`. Los giros
-// que todavía no tienen local usan el carrete.
+// (los cuartos, la gente y lo que le pasa) es de cada giro y está en `local-giros.js`. Un giro nuevo,
+// mientras no tenga el suyo, usa el general.
 
 const { P, D, T, G, lento, madeja, tramo, mezcla, salto, suave, frena, rebota, golpe, sacude, monta, pon, traza, ve, forma, duerme } = Trazo
-
-export const hayLocal = (giro) => !!LOCALES[giro]
 
 const CRUCE = [323, 190] // donde se cruzan los muros: ahí se junta todo
 const EDIFICIO = { x: 300, y: 152, w: 656, h: 500 }
@@ -79,13 +77,15 @@ const armazon = () =>
 /**
  * Monta en `cont` el local de ese giro. `respuestas` es { id: 'si' | 'aveces' | 'no' }; `cerrado` lo deja con
  * la fachada puesta, listo para `abre`. Con `solo` (una lista de problemas) monta nada más esas
- * escenas, y con `resueltas` también cómo quedan sin el problema. `principal` es la que siempre
- * se ve en su cuarto cuando todo el local está a la vista, aunque ahí pasen varias cosas.
+ * escenas; con `conDia` se le suma lo que se ve en cada cuarto un día cualquiera, para que ninguno
+ * salga vacío. Con `resueltas` monta también cómo quedan sin el problema. `principal` es la que
+ * siempre se ve en su cuarto cuando todo el local está a la vista, aunque ahí pasen varias cosas.
  */
-export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, resueltas = false, principal = null } = {}) {
-  const { CUARTOS, DIA, ESCENAS, RESUELTAS, CABEZAS, DOBLE, CORTINA, fachada } = LOCALES[giro]
+export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, conDia = false, resueltas = false, principal = null } = {}) {
+  const { CUARTOS, DIA, ESCENAS, RESUELTAS, CABEZAS, DOBLE, CORTINA, fachada } = LOCALES[giro] || LOCALES.general
   // si nada de lo que marcó tiene escena, el local sigue vivo con un día cualquiera
-  const pedidas = Object.keys(ESCENAS).filter((id) => !solo || solo.includes(id))
+  const dia = Object.values(DIA)
+  const pedidas = Object.keys(ESCENAS).filter((id) => !solo || solo.includes(id) || (conDia && dia.includes(id)))
   const IDS = pedidas.length ? pedidas : Object.keys(ESCENAS)
   const recorte = `lo${++montados}-`
   const final = (id) => (resueltas && RESUELTAS[id]) || null
@@ -179,7 +179,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     if (elegida) mete(elegida)
     if (principal && resp[principal]) mete(principal)
     marcadas().sort((a, b) => resp[b].t - resp[a].t).forEach(mete)
-    if (!s.size) Object.values(DIA).filter((id) => IDS.includes(id)).forEach(mete)
+    if (!s.size) dia.filter((id) => IDS.includes(id)).forEach(mete)
     return s
   }
 

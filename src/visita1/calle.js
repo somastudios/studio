@@ -1,15 +1,14 @@
 import Trazo from '../core/trazo-vivo.js'
 import { icoNicho } from '../icons/render.js'
-import { barbero, doctora, recepcionista, tendera } from './cortos-giro.js'
 import { barista, cantinero, coletas, taquero } from './local-gente.js'
-import { L, cocinero, mesero, raya } from './local-piezas.js'
+import { QUIEN } from './local-negocio-gente.js'
+import { L, mesero, raya } from './local-piezas.js'
 import { P_CERRO, cerro, cuadra, empedrado } from './pueblo.js'
 import { anchoRotulo, letrero } from './local.js'
 
 // La calle de su negocio: la fachada con su rótulo, los vecinos, el cerro, el cielo y la cámara.
 // Es el mismo lugar de día y de noche: lo decide el tema de la lámina (visita.css). Ahí pasan:
 //   · la llegada (llegada.js): «Hoy no vendemos nada», Soma llega a su puerta
-//   · la puerta (puerta.js): lo que le pesa, en los giros que todavía no tienen local por dentro
 //   · la cortina (cortina.js): la despedida, cuando cierra
 //
 // Va por capas, como la intro: cada una es un dibujo quieto que se desliza entero. La gente y lo
@@ -24,9 +23,9 @@ export const TECHO = -298
 const [vw, vh] = VANO
 const m = vw / 2
 
-/** Quién ayuda en cada giro (o en cada familia de giros). */
-const AYUDA = { restaurante: mesero, bar: cantinero, cafeteria: barista, taqueria: taquero, comida: cocinero, tiendas: tendera, cuidado: barbero, salud: doctora, estancia: recepcionista, otro: coletas }
-export const quienAyuda = (giro, familia) => AYUDA[giro] || AYUDA[familia] || AYUDA.otro
+/** Quién ayuda en cada giro: la misma persona que atiende adentro. En los demás atiende el dueño, y le ayuda ella. */
+const AYUDA = { ...QUIEN, restaurante: mesero, bar: cantinero, cafeteria: barista, taqueria: taquero, general: coletas }
+export const quienAyuda = (giro) => AYUDA[giro] || coletas
 /** En comida y en tiendas el dueño y quien le ayuda traen mandil. */
 export const deMandil = (familia) => familia === 'comida' || familia === 'tiendas'
 

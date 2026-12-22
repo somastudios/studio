@@ -1,13 +1,13 @@
 import gsap from 'gsap'
-import { $, pad, fade } from '../core/fx.js'
+import { $, fade } from '../core/fx.js'
 import { flujo, animaFlujo } from '../core/flujo.js'
 import { V1 } from '../content/visita.js'
-import { AREA, txt } from '../content/base.js'
+import { txt } from '../content/base.js'
 import { abrirDemo, montarDemo } from '../demos/host.js'
 import { hayDemo } from '../demos/index.js'
 import { esc, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { hayLocal, montaLocal } from './local.js'
+import { montaLocal } from './local.js'
 import { sonido } from '../core/sonido.js'
 
 // El diagnóstico, una cosa a la vez. A la izquierda queda fijo el problema; a la derecha solo
@@ -42,7 +42,6 @@ export const diagnostico = (E) =>
       let foco = 0 // opción a la vista
       let animacion = null
       let vista = null // el sistema de verdad, en chico, junto a la propuesta
-      const conLocal = hayLocal(E.nicho.id)
       let local = null
       let pelicula = null // «El problema, ya resuelto», mientras corre
       const vistas = new Set() // de cuáles ya se vio
@@ -89,31 +88,12 @@ export const diagnostico = (E) =>
         foco = a >= 0 ? a : Math.max(0, R.findIndex((x) => !reaccion(x.sol)))
       }
 
-      // ── Izquierda: el problema, siempre a la vista ──
-      const nota = () => `<input class="v-in vd-nota" name="nota" autocomplete="off" placeholder="${esc(T.notaPh)}" value="${esc(h().nota || '')}" aria-label="${esc(T.notaPh)}" />`
+      // ── Abajo: su nota y, si marcó más cosas, la liga para ver otra ──
       const verOtro = (texto = T.otro) => (todos.length > cola.length ? `<button type="button" class="vd-otro" data-otro>${esc(texto)}</button>` : '')
       function izquierda() {
-        if (conLocal) {
-          $(el, '.vd-izq').innerHTML = nota() + verOtro()
-          $(el, '.vd-izq').hidden = momento === 'p'
-          return
-        }
-        const x = p()
-        const r = respuestas()
-        const dichas = preguntas().filter((m) => m.id in r)
-        $(el, '.vd-izq').innerHTML = `
-          <p class="t-ceja vd-k">${cola.length > 1 ? `${pad(i + 1)} / ${pad(cola.length)}${x.area ? ` · ${esc(AREA[x.area]?.nombre || '')}` : ''}` : esc(T.urgeK)}</p>
-          <h2 class="t-display vd-h">${esc(x.titulo)}</h2>
-          ${x.senal ? `<p class="t-body vd-senal">${esc(x.senal)}</p>` : ''}
-          ${
-            dichas.length
-              ? `<div class="vd-dichas"><p class="t-label vd-k">${esc(T.registrado)}</p>${dichas
-                  .map((m) => `<button type="button" class="v-chip vd-dicha" data-repregunta="${esc(m.id)}" aria-pressed="false">${esc(r[m.id] ? m.si : m.no)}</button>`)
-                  .join('')}</div>`
-              : ''
-          }
-          ${nota()}
-          ${verOtro()}`
+        const izq = $(el, '.vd-izq')
+        izq.innerHTML = `<input class="v-in vd-nota" name="nota" autocomplete="off" placeholder="${esc(T.notaPh)}" value="${esc(h().nota || '')}" aria-label="${esc(T.notaPh)}" />` + verOtro()
+        izq.hidden = momento === 'p'
       }
 
       // ── Derecha: lo único que hay que contestar ahora ──
@@ -122,34 +102,23 @@ export const diagnostico = (E) =>
         animacion?.kill()
         vista?.destruir()
         vista = null
-        const lado = $(el, '.vd-lado') // con local, el sistema va en su propia mitad
-        if (lado) lado.innerHTML = ''
+        const lado = $(el, '.vd-lado') // el sistema va en su propia mitad
+        lado.innerHTML = ''
         const Q = preguntas()
         if (momento === 'q' && Q[qi]) {
           const m = Q[qi]
           const r = respuestas()
           const op = (v, t, tecla) => `<button type="button" class="vd-v vd-v--g" role="radio" data-m="${esc(m.id)}" data-v="${v ? 1 : 0}" aria-pressed="${r[m.id] === v}" aria-checked="${r[m.id] === v}">${t}<kbd>${tecla}</kbd></button>`
-          if (conLocal) {
-            zona.innerHTML = `
-              <div class="vd-panel vd-pq">
-                ${Q.length > 1 ? `<ol class="vk-puntos" aria-hidden="true">${Q.map((x) => `<li data-r="${x.id in r ? 'si' : ''}"></li>`).join('')}</ol>` : ''}
-                <p class="t-ceja vk-k"><i class="vk-a vd-pa"></i><span>${esc(p().titulo)}</span></p>
-                <h3 class="vk-t vd-pregunta">${esc(m.pregunta)}</h3>
-                <div class="vk-sn vd-sn" role="radiogroup" aria-label="${esc(m.pregunta)}">${op(true, 'Sí', 'S')}${op(false, 'No', 'N')}</div>
-                <button type="button" class="vk-liga vd-salta" data-salta>${esc(T.saltar)}</button>
-              </div>`
-            if (animar) entran([...$(el, '.vd-panel').children].filter((x) => !x.matches('.vk-puntos')))
-            return amarrada()
-          }
           zona.innerHTML = `
             <div class="vd-panel vd-pq">
-              <p class="t-label vd-k"><i class="vd-pa"></i>${esc(T.preguntaK)}${Q.length > 1 ? ` · ${qi + 1} de ${Q.length}` : ''}</p>
-              <h3 class="vd-pregunta">${esc(m.pregunta)}</h3>
-              <div class="vd-sn" role="radiogroup" aria-label="${esc(m.pregunta)}">${op(true, 'Sí', 'S')}${op(false, 'No', 'N')}</div>
-              <button type="button" class="t-label vd-salta" data-salta>${esc(T.saltar)}</button>
+              ${Q.length > 1 ? `<ol class="vk-puntos" aria-hidden="true">${Q.map((x) => `<li data-r="${x.id in r ? 'si' : ''}"></li>`).join('')}</ol>` : ''}
+              <p class="t-ceja vk-k"><i class="vk-a vd-pa"></i><span>${esc(p().titulo)}</span></p>
+              <h3 class="vk-t vd-pregunta">${esc(m.pregunta)}</h3>
+              <div class="vk-sn vd-sn" role="radiogroup" aria-label="${esc(m.pregunta)}">${op(true, 'Sí', 'S')}${op(false, 'No', 'N')}</div>
+              <button type="button" class="vk-liga vd-salta" data-salta>${esc(T.saltar)}</button>
             </div>`
-          if (animar) gsap.fromTo($(el, '.vd-panel').children, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'expo.out', stagger: 0.07 })
-          return
+          if (animar) entran([...$(el, '.vd-panel').children].filter((x) => !x.matches('.vk-puntos')))
+          return amarrada()
         }
         momento = 'p'
         if (!pelicula) guarda()
@@ -176,31 +145,29 @@ export const diagnostico = (E) =>
         // ya la eligió para otro problema: no se vuelve a ofrecer, se le dice que es la misma pieza
         const ya = !lista && r.ya
         const conDemo = hayDemo(s.demo.modulo, s.demo.vista)
-        const aparato = `<button type="button" class="vd-vista" data-demo aria-label="${esc(T.demo)}"><span class="vd-vista-d"></span></button>`
         zona.innerHTML = `
-          <div class="vd-panel ${conDemo && !lado ? 'con-vista' : ''} ${lista ? 'es-lista' : ''} ${ya ? 'es-ya' : ''}">
+          <div class="vd-panel ${lista ? 'es-lista' : ''} ${ya ? 'es-ya' : ''}">
             <div class="vd-pt">
             <p class="t-label vd-k"><i class="vd-pa"></i>${esc(lista ? T.anotado : ya ? T.yaK : T.propuestaK)}${R.length > 1 && !lista ? ` · ${esc(plantilla(T.opcion, { k: foco + 1, n: R.length }))}` : ''}</p>
             <h3 class="t-display vd-sol">${esc(s.nombre)}</h3>
             ${ya ? `<p class="vd-ya">${tx(T.ya, { problema: r.ya })}</p>` : ''}
             <p class="vd-para">${esc(r.para)}</p>
-            ${lado && conDemo ? '' : `<div class="vd-flujo">${flujo(s.pasos.map((x) => ({ ico: x.ico, t: txt(x.t, E.v) })))}</div>`}
+            ${conDemo ? '' : `<div class="vd-flujo">${flujo(s.pasos.map((x) => ({ ico: x.ico, t: txt(x.t, E.v) })))}</div>`}
             <div class="vd-acc">
               ${conDemo ? `<button type="button" class="vd-v vd-demo ${lista ? '' : 'vd-v--pri'}" data-demo>${esc(T.demo)}<kbd>D</kbd></button>` : ''}
               <div class="vd-voto">
                 ${
                   lista
-                    ? `<button type="button" class="t-label vd-cambia" data-voto="interesa">${esc(T.cambiar)}</button>${sigue}${lado ? verOtro(T.otroCorto) : ''}`
+                    ? `<button type="button" class="t-label vd-cambia" data-voto="interesa">${esc(T.cambiar)}</button>${sigue}${verOtro(T.otroCorto)}`
                     : `<button type="button" class="vd-v" data-voto="interesa" aria-pressed="false">${esc(ya ? T.yaSi : T.interesa)}<kbd>I</kbd></button>
                        <button type="button" class="vd-v" data-voto="no" aria-pressed="false">${esc(T.no)}<kbd>O</kbd></button>`
                 }
               </div>
             </div>
             </div>
-            ${conDemo && !lado ? aparato : ''}
           </div>`
-        if (conDemo && lado) lado.innerHTML = aparato
-        if (local) mide() // en vertical, el aparato ocupa lo que deje el texto
+        if (conDemo) lado.innerHTML = `<button type="button" class="vd-vista" data-demo aria-label="${esc(T.demo)}"><span class="vd-vista-d"></span></button>`
+        mide() // en vertical, el aparato ocupa lo que deje el texto
         // la pantalla de verdad, con el nombre del negocio: se toca y se abre para probarla
         if (conDemo) vista = montarDemo($(el, '.vd-vista-d'), { modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
         if (animar) {
@@ -229,7 +196,6 @@ export const diagnostico = (E) =>
       }
       /** La escena del problema, con su hilo puesto. */
       function amarrada() {
-        if (!local) return
         mide()
         local.descansa(false)
         local.amarra(p().id)
@@ -238,7 +204,6 @@ export const diagnostico = (E) =>
       }
       /** Sin escena que ver: queda el sistema solo. */
       function guarda() {
-        if (!local) return
         mide()
         gsap.to($(el, '.vk-local'), { autoAlpha: 0, duration: 0.25, overwrite: true, onComplete: () => local.descansa(true) })
       }
@@ -326,7 +291,7 @@ export const diagnostico = (E) =>
       function propone() {
         momento = 'p'
         const R = rutas()
-        if (local && !reduced && local.tiene(p().id) && !vistas.has(p().id) && R.length && !todasNo() && aceptada() < 0) return estrena()
+        if (!reduced && local.tiene(p().id) && !vistas.has(p().id) && R.length && !todasNo() && aceptada() < 0) return estrena()
         pinta()
       }
 
@@ -420,19 +385,15 @@ export const diagnostico = (E) =>
         posar()
       }
 
-      el.innerHTML = conLocal
-        ? `<div class="vk-local"></div><div class="vd-lado"></div><div class="scene-inner vk vk--local vd--local"><section class="vd-der"></section><section class="vd-izq"></section><i class="vd-a0"></i></div>`
-        : `<div class="scene-inner vd"><section class="vd-izq"></section><section class="vd-der"></section><i class="vd-a0"></i></div>`
+      el.innerHTML = `<div class="vk-local"></div><div class="vd-lado"></div><div class="scene-inner vk vk--local vd--local"><section class="vd-der"></section><section class="vd-izq"></section><i class="vd-a0"></i></div>`
       situar()
       if (dir < 0) momento = 'p'
-      if (conLocal) {
-        const R = E.datos.cartas || {}
-        local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, solo: todos.map((x) => x.id), respuestas: Object.fromEntries(todos.map((x) => [x.id, R[x.id] === 'aveces' ? 'aveces' : 'si'])), resueltas: true, reduced })
-        local.ve(p().id, { seco: true })
-        if (import.meta.env.DEV) window.__local = local
-      }
+      const dichas = E.datos.cartas || {}
+      local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, solo: todos.map((x) => x.id), respuestas: Object.fromEntries(todos.map((x) => [x.id, dichas[x.id] === 'aveces' ? 'aveces' : 'si'])), resueltas: true, reduced })
+      local.ve(p().id, { seco: true })
+      if (import.meta.env.DEV) window.__local = local
       // si llega directo a la propuesta (ese problema no tiene preguntas), la película corre al entrar
-      const alLlegar = momento === 'p' && dir >= 0 && local && !reduced && local.tiene(p().id) && aceptada() < 0 && !todasNo()
+      const alLlegar = momento === 'p' && dir >= 0 && !reduced && local.tiene(p().id) && aceptada() < 0 && !todasNo()
       izquierda()
       if (alLlegar) $(el, '.vd-der').innerHTML = '<div class="vd-panel"></div>'
       else derecha({ animar: false })
@@ -449,11 +410,6 @@ export const diagnostico = (E) =>
           return propone()
         }
         qi = falta
-        pinta()
-      })
-      on('[data-repregunta]', (b) => {
-        momento = 'q'
-        qi = Math.max(0, preguntas().findIndex((m) => m.id === b.dataset.repregunta))
         pinta()
       })
       on('[data-salta]', () => avanza())
@@ -473,7 +429,7 @@ export const diagnostico = (E) =>
       alEscribir('.vd-nota', (c) => E.ponHallazgo(p().id, { nota: c.value }))
 
       const tl = linea()
-      if (local && (momento === 'q' || alLlegar)) tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.1)
+      if (momento === 'q' || alLlegar) tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.1)
       if (alLlegar) tl.call(estrena, null, 0.85)
       fade(tl, [...$(el, '.vd-izq').children], 0, { stagger: 0.06 })
       tl.fromTo($(el, '.vd-panel'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'expo.out' }, 0.3)
@@ -488,7 +444,6 @@ export const diagnostico = (E) =>
         next: avanza,
         prev: regresa,
         resize() {
-          if (!local) return
           salta()
           mide()
           local.encuadra()

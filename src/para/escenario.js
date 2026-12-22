@@ -10,13 +10,13 @@ import { montaLocal } from '../visita1/local.js'
 //   todo      la cámara se abre: el local completo, con los hilos que faltan.
 //   cita      otra vez la calle: baja la cortina y queda el letrero con la fecha.
 //
-// Los giros que todavía no tienen local se quedan en la calle: la cámara se acerca a la puerta y ahí
-// es donde el hilo amarra al dueño.
+// Si su local no alcanza a cargar (sin señal), todo pasa en la calle: la cámara se acerca a la
+// puerta y ahí es donde el hilo amarra al dueño.
 // Se puede llegar a cualquier paso desde cualquier otro, y a medio movimiento.
 
 const ABIERTA = 0.95 // el segundo de la despedida en que la cortina sigue arriba
 const CERRADA = 3.9 // y en el que ya bajó, con el letrero puesto
-const CERCA = 1.72 // cuánto se acerca a la puerta donde no hay local
+const CERCA = 1.72 // cuánto se acerca a la puerta mientras no llega el local
 
 export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, negocio, letreroHola, letreroCita, problema, otros, tableta, reduced }) {
   const calle = raiz.querySelector('.pa-calle')

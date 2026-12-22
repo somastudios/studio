@@ -4,9 +4,8 @@ import { V1 } from '../content/visita.js'
 import { MINUTOS_VISITA } from '../config.js'
 import { esc } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { sueleVivo } from './trazos-escenas.js'
 import { ordenCartas } from './sugerencias.js'
-import { hayLocal, montaLocal } from './local.js'
+import { montaLocal } from './local.js'
 import { DURA as LLEGADA, montaLlegada } from './llegada.js'
 import { sonido } from '../core/sonido.js'
 
@@ -98,11 +97,9 @@ export const cartas = (E) =>
       let paso = dir < 0 ? pasos().length - 1 : primeraSinContestar()
       let cambio = null
       // «Por dentro»: el local en corte detrás de las cartas (local.js). La primera vez, la
-      // fachada está cerrada y el punto toca la puerta; los giros sin local llevan el carrete.
-      const conLocal = hayLocal(E.nicho.id)
-      let abriendo = conLocal && !reduced && dir > 0 && paso === 0 && !E.localVisto
+      // fachada está cerrada y el punto toca la puerta.
+      let abriendo = !reduced && dir > 0 && paso === 0 && !E.localVisto
       let local = null
-      let vivo = null
 
       /** Con un solo problema no hay nada que elegir: ese es el que pesa. */
       function fijaUrgente() {
@@ -161,7 +158,7 @@ export const cartas = (E) =>
         const u = urgente() || marcados()[0]
         const f = E.datos.frecuencia?.[u.id]
         return `
-          ${local?.sitio(u.id) ? `<p class="t-ceja vk-k"><span>${esc(T.frecK)}</span></p>` : ceja(T.frecK)}
+          ${local.sitio(u.id) ? `<p class="t-ceja vk-k"><span>${esc(T.frecK)}</span></p>` : ceja(T.frecK)}
           <h2 class="vk-t">${esc(T.frecT)}</h2>
           <p class="vk-s">«${esc(u.titulo)}»</p>
           <div class="vk-sn vk-sn--col" role="radiogroup" aria-label="${esc(T.frecT)}">
@@ -173,20 +170,17 @@ export const cartas = (E) =>
       const lugar = () => {
         if (abriendo) return local.puerta()
         const x = pasos()[paso]
-        return (local && x.t === 'frec' && local.sitio((urgente() || marcados()[0]).id)) || $(el, '.vk-a') || $(el, '.vk-a0')
+        return (x.t === 'frec' && local.sitio((urgente() || marcados()[0]).id)) || $(el, '.vk-a') || $(el, '.vk-a0')
       }
       const posar = () => !deck.busy && dot.to(lugar(), { duration: 0.55, ease: 'expo.out' })
       /** La cámara va a lo que se está preguntando. */
       const mira = (seco = false) => {
-        if (!local) return
         local.piso($(el, '.vk-zona').getBoundingClientRect().top - el.getBoundingClientRect().top)
         const x = pasos()[paso]
         if (x.t === 'carta') local.ve(x.p.id, { seco })
         else if (x.t === 'frec') local.elige((urgente() || marcados()[0]).id) || local.general({ seco })
         else local.general({ seco })
       }
-      /** Le avisa al dibujo cuántos problemas van. */
-      const cuenta = () => vivo?.pon(E.datos.marcados.length)
 
       /** Lo que hay que conectar cada vez que se pinta la zona (también la primera). */
       function enlaza() {
@@ -197,12 +191,11 @@ export const cartas = (E) =>
           E.agregaPropio(v)
           fijaUrgente()
           E.guardaDatos()
-          cuenta()
           dot.pulse(1.2)
           pinta()
         })
         // al pasar por una opción se enciende su hilo en el local
-        const ops = local && $(el, '.vk-ops')
+        const ops = $(el, '.vk-ops')
         if (ops) for (const e of ['pointerover', 'focusin']) ops.addEventListener(e, (ev) => local.senala(ev.target.closest('[data-urge]')?.dataset.urge))
       }
 
@@ -247,12 +240,11 @@ export const cartas = (E) =>
         fijaUrgente()
         E.guardaDatos()
         $$(el, '.vk-sn [data-r]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
-        cuenta()
-        local?.contesta(x.p.id, v)
-        if (local) sonido.toca({ si: 'hilo', aveces: 'flojo', no: 'apaga' }[v])
+        local.contesta(x.p.id, v)
+        sonido.toca({ si: 'hilo', aveces: 'flojo', no: 'apaga' }[v])
         if (v !== 'no') dot.pulse(1.25)
-        // con el local se alcanza a ver el tirón del hilo antes de pasar a la que sigue
-        luego(local ? { si: 620, aveces: 480, no: 300 }[v] : 240)
+        // se alcanza a ver el tirón del hilo antes de pasar a la que sigue
+        luego({ si: 620, aveces: 480, no: 300 }[v])
       })
       on('[data-basta]', () => ir(lista.length))
       on('[data-sigue]', () => ir(paso + 1) || deck.next())
@@ -262,7 +254,7 @@ export const cartas = (E) =>
         E.guardaDatos()
         $$(el, '[data-urge]').forEach((y) => y.setAttribute('aria-pressed', String(y === b)) || y.setAttribute('aria-checked', String(y === b)))
         dot.pulse(1.2)
-        local?.senala(b.dataset.urge)
+        local.senala(b.dataset.urge)
         sonido.toca('anota')
         luego(local ? 420 : 320)
       })
@@ -274,45 +266,37 @@ export const cartas = (E) =>
       })
 
       el.innerHTML = `
-        ${conLocal ? '<div class="vk-local"></div>' : ''}
-        <div class="scene-inner vk ${conLocal ? 'vk--local' : ''}">
+        <div class="vk-local"></div>
+        <div class="scene-inner vk vk--local">
           <div class="vk-zona"></div>
-          ${conLocal ? '' : '<div class="vk-tv"><svg class="tv cine" viewBox="0 0 300 240" aria-hidden="true"></svg></div>'}
           <i class="vk-a0"></i>
         </div>`
       const zona = $(el, '.vk-zona')
-      if (conLocal) local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, respuestas: R, reduced, cerrado: abriendo })
+      local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, respuestas: R, solo: [...lista, ...marcados()].map((p) => p.id), conDia: true, reduced, cerrado: abriendo })
       zona.innerHTML = cuerpo()
       zona.dataset.t = pasos()[paso].t
       enlaza()
       const tl = linea()
-      if (conLocal) {
-        if (import.meta.env.DEV) window.__local = local // scripts/local.cjs
-        if (abriendo) {
-          const entra = local.abre(tl, { dot })
-          tl.call(
-            () => {
-              abriendo = false
-              E.localVisto = true
-              mira()
-              gsap.set(zona, { y: 0 }) // el punto se mide con el texto ya en su lugar
-              posar()
-            },
-            null,
-            entra - 0.12,
-          )
-          tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' }, entra + 0.22)
-        } else {
-          E.localVisto = true
-          mira(true)
-          tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
-          tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.15)
-        }
+      if (import.meta.env.DEV) window.__local = local // scripts/local.cjs
+      if (abriendo) {
+        const entra = local.abre(tl, { dot })
+        tl.call(
+          () => {
+            abriendo = false
+            E.localVisto = true
+            mira()
+            gsap.set(zona, { y: 0 }) // el punto se mide con el texto ya en su lugar
+            posar()
+          },
+          null,
+          entra - 0.12,
+        )
+        tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'expo.out' }, entra + 0.22)
       } else {
-        vivo = sueleVivo($(el, '.vk-tv svg'), E.datos.marcados.length)
-        $(el, '.vk-tv svg')._vivo = vivo
+        E.localVisto = true
+        mira(true)
         tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
-        tl.fromTo($(el, '.vk-tv'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.4)
+        tl.fromTo($(el, '.vk-local'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 0.15)
       }
       return {
         tl,
@@ -321,8 +305,8 @@ export const cartas = (E) =>
         next: () => (abriendo ? (tl.progress(1), true) : ir(paso + 1)),
         prev: () => !abriendo && ir(paso - 1),
         resize() {
-          if (local) local.piso($(el, '.vk-zona').getBoundingClientRect().top - el.getBoundingClientRect().top)
-          local?.encuadra()
+          local.piso($(el, '.vk-zona').getBoundingClientRect().top - el.getBoundingClientRect().top)
+          local.encuadra()
           dot.snap(lugar())
         },
         key(e) {

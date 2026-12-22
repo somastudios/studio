@@ -46,7 +46,7 @@ export function montaLlegada(cont, { giro = 'otro', familia = 'otro', icono = ''
   let t = 0
   let sono = false
   const conMandil = deMandil(familia)
-  const ayuda = quienAyuda(giro, familia)
+  const ayuda = quienAyuda(giro)
   const van = quienes.slice(0, 2).map((x) => DE_SOMA[x.id] || otro)
   const dos = van.length > 1
   const X = dos ? [23, 70] : [34]

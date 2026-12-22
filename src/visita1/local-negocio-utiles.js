@@ -1,7 +1,8 @@
 import Trazo from '../core/trazo-vivo.js'
 import { alguien, brazo, busto, caja, calvo, chispas, clienta, deCalle, deSalida, deVestido, entalla, fino, joven, JUSTO, L, mano, mesero, parado, pelo, PUNO, raya } from './local-piezas.js'
 import { audifonos, chinos, coletas, dona, galan, godin, jefa } from './local-gente.js'
-import { ASIENTO, cosa, QUIEN } from './local-negocio-cosas.js'
+import { ASIENTO, cosa } from './local-negocio-cosas.js'
+import { QUIEN } from './local-negocio-gente.js'
 import { gente } from './reparto-trazo.js'
 
 // Las piezas chicas que usan las escenas de `local-negocio.js` y `local-negocio-mas.js`, y cómo se

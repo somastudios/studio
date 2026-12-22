@@ -136,21 +136,6 @@ const ESCENAS = {
       for (const i of [0, 2, 3]) await p.locator('.vs-item').nth(i).click()
     },
   },
-  expediente: {
-    flechas: 6,
-    antes: async (p) => {
-      // marca tres problemas y recorre hasta la ficha
-      for (const i of [0, 2, 3]) await p.locator('.vs-item').nth(i).click()
-      for (let i = 0; i < 30 && !(await p.locator('.ve-der svg').count()); i++) {
-        await p.keyboard.press('ArrowRight')
-        await p.waitForTimeout(1500)
-      }
-    },
-    sel: '.ve-der',
-    quieto: ['.ve-vivo', '.ve-ficha', 0.25],
-    todo: true,
-    cuadros: (api) => [0.2, 0.44, 0.7, 1.1, 1.5, 1.75, 2.0, 2.3, 2.6, 2.95, 3.3, 3.75, 4.0, 4.3, 4.7].map((u) => [`${u}`, async () => (await api.vivo('desde', 500), api.fija(500 + u))]),
-  },
 }
 
 ;(async () => {
@@ -186,15 +171,6 @@ const ESCENAS = {
   const api = {
     vivo: (fn, ...args) => p.evaluate(([s, f, a]) => document.querySelector(s + ' svg')._vivo[f](...a), [E.sel, fn, args]),
     fija: (s) => p.evaluate((x) => window.Trazo.fija(x), s),
-  }
-  if (E.quieto) {
-    // la escena ya terminó de entrar: se deja a la vista solo el dibujo
-    await p.waitForTimeout(4500)
-    await p.evaluate(([ver, tapar]) => {
-      window.__gsap.set(document.querySelector(ver), { autoAlpha: 1, y: 0 })
-      window.__gsap.set(document.querySelector(tapar), { autoAlpha: 1 })
-      window.__gsap.set(document.querySelectorAll('.ve-item'), { autoAlpha: 0.15 })
-    }, E.quieto)
   }
   const celdas = []
   for (const [rotulo, prepara] of E.cuadros(api)) {

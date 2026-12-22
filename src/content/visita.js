@@ -77,15 +77,12 @@ export const V1 = {
   },
   diag: {
     nav: 'Diagnóstico',
-    preguntaK: 'Para entenderlo',
     saltar: 'Pasar a la propuesta',
-    registrado: 'Anotado',
     propuestaK: 'Esto haríamos',
     opcion: 'opción {k} de {n}',
     demo: 'Pruébelo usted',
     interesa: 'Así me sirve',
     no: 'Ver otra opción',
-    urgeK: 'Lo que más le pesa',
     otro: 'Ver otro de los que marcó',
     otroCorto: 'Ver otro problema',
     // La misma pieza que ya eligió para otro problema: no se le vuelve a ofrecer.
@@ -151,7 +148,6 @@ export const V1 = {
     medida: 'Solución a la medida',
     sinRuta: 'Se definirá en la demostración',
     falta: 'Si algo no es así, corríjanos.',
-    faltaPh: 'Escriba aquí lo que falte',
     vacio: 'Todavía no hay nada anotado, puede volver al diagnóstico.',
   },
   agenda: {
@@ -206,7 +202,6 @@ export const V2 = {
     titulo: ['Lo que', 'nos contó'],
     intro: 'Fue el {fecha}, si algo cambió lo ajustaremos.',
     sinFecha: 'Esto fue lo que nos contó, si algo cambió lo ajustaremos.',
-    resuelve: 'Lo resuelve',
     medida: 'Solución a la medida',
     vacio: 'No hay hallazgos anotados de la primera visita.',
   },

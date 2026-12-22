@@ -101,7 +101,7 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
   let armado = false
   let ahora_ = 0 // el reloj del motor: ese siempre va para adelante
   const nudo = { en: -99, libre: null, pena: 0 } // cuándo lo amarró el hilo y cuándo lo soltó el punto
-  const ayuda = quienAyuda(giro, familia)
+  const ayuda = quienAyuda(giro)
   const conMandil = deMandil(familia)
   const suena = new Set()
   /** Un sonido en su segundo, una sola vez, y solo si la escena va corriendo. */

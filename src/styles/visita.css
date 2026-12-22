@@ -578,28 +578,6 @@ textarea.v-in {
   color: var(--fg-2);
 }
 
-.vd-preguntas {
-  margin-top: calc(var(--u) * 2.2);
-  display: grid;
-  gap: calc(var(--u) * 0.9);
-}
-
-.vd-q {
-  padding-top: calc(var(--u) * 0.9);
-  border-top: var(--stroke) solid var(--fg-4);
-}
-
-.vd-qt {
-  font-size: max(16px, calc(var(--u) * 1.5));
-  font-weight: 500;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-}
-
-.vd-reg {
-  color: var(--color-blue);
-}
-
 .vd-nota {
   margin-top: auto;
 }
@@ -609,80 +587,6 @@ textarea.v-in {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-}
-
-.vd-tabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: calc(var(--u) * 1.4);
-  border-bottom: var(--stroke) solid var(--fg-4);
-}
-
-.vd-tab {
-  position: relative;
-  display: grid;
-  align-content: start;
-  gap: 0.4em;
-  min-height: 44px;
-  padding: 0 0 calc(var(--u) * 1.2) calc(var(--u) * 2.4);
-  text-align: left;
-  color: var(--fg-3);
-  transition:
-    color 0.3s,
-    opacity 0.3s;
-}
-
-.vd-ta {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: calc(var(--u) * 1.5);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--stroke) currentColor;
-}
-
-.vd-tt {
-  font-size: max(13px, calc(var(--u) * 1.45));
-  line-height: 1.05;
-}
-
-.vd-tab[aria-selected='true'] {
-  color: var(--fg);
-}
-
-.vd-tab[aria-selected='true'] .vd-ta {
-  box-shadow: none;
-}
-
-.vd-tab.es-interesa {
-  color: var(--fg);
-}
-
-.vd-tab.es-interesa .vd-ta {
-  background: var(--color-blue);
-  box-shadow: none;
-}
-
-.vd-tab.es-choca .vd-tt,
-.vd-tab.es-no .vd-tt {
-  text-decoration: line-through;
-  text-decoration-thickness: var(--stroke);
-}
-
-.vd-tab.es-no:not([aria-selected='true']) {
-  opacity: 0.5;
-}
-
-@media (hover: hover) {
-  .vd-tab:hover {
-    color: var(--fg);
-  }
-}
-
-.vd-tab:focus-visible {
-  outline: none;
-  color: var(--fg);
 }
 
 .vd-panel {
@@ -895,19 +799,8 @@ textarea.v-in {
   }
 }
 
-.vl-bloque {
-  margin-top: calc(var(--u) * 3);
-}
-
 .vl-k {
   color: var(--fg-2);
-}
-
-.vl-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--u) * 0.8);
-  margin-top: calc(var(--u) * 1);
 }
 
 .vl-formas {
@@ -966,20 +859,6 @@ textarea.v-in {
   font-size: calc(var(--u) * 7.2);
 }
 
-.ve-sello {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 1.4);
-  margin-top: calc(var(--u) * 3);
-}
-
-.ve-sello svg {
-  flex: none;
-  width: calc(var(--u) * 5);
-  aspect-ratio: 1;
-}
-
 .ve-a {
   position: absolute;
   left: calc(var(--u) * 2.5);
@@ -993,44 +872,6 @@ textarea.v-in {
   margin-top: calc(var(--u) * 3);
   display: grid;
   gap: 0.4em;
-  color: var(--fg-2);
-}
-
-.ve-ficha {
-  min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--u) * 2.4) calc(var(--u) * 3);
-  border: var(--stroke) solid var(--fg);
-  scrollbar-width: none;
-  touch-action: pan-y;
-}
-
-.ve-fcab {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(var(--u) * 2);
-  padding-bottom: calc(var(--u) * 1.3);
-  border-bottom: var(--stroke) solid var(--fg);
-  color: var(--fg-2);
-}
-
-.ve-negocio {
-  font-size: calc(var(--u) * 3.6);
-  color: var(--fg);
-}
-
-.ve-item {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 3.4) 1fr;
-  padding: calc(var(--u) * 1.15) 0;
-  border-bottom: var(--stroke) solid var(--fg-4);
-}
-
-.ve-n {
-  padding-top: 0.5em;
   color: var(--fg-2);
 }
 
@@ -1049,34 +890,6 @@ textarea.v-in {
   letter-spacing: 0.02em;
   font-size: max(13px, calc(var(--u) * 1.35));
   color: var(--color-blue);
-}
-
-.ve-e {
-  margin-top: 0.4em;
-  color: var(--fg-2);
-}
-
-.ve-nota {
-  margin-top: 0.3em;
-  font-size: var(--fs-small);
-  color: var(--fg-2);
-}
-
-.ve-tambien {
-  margin-top: calc(var(--u) * 1.4);
-  font-size: var(--fs-small);
-  color: var(--fg-2);
-}
-
-.ve-tambien .t-label {
-  display: block;
-  margin-bottom: 0.3em;
-}
-
-.ve-pie {
-  margin-top: auto;
-  padding-top: calc(var(--u) * 1.6);
-  color: var(--fg-2);
 }
 
 /* ───────────────────────── Agenda ───────────────────────── */
@@ -1111,8 +924,7 @@ textarea.v-in {
     padding-left: 0;
   }
 
-  .vd-tabs,
-.vl-niveles,
+  .vl-niveles,
 .vl-formas {
     grid-template-columns: 1fr 1fr;
   }
@@ -1143,16 +955,6 @@ textarea.v-in {
 }
 
 /* ───────────────────────── Segunda visita ───────────────────────── */
-
-.wr-h {
-  font-size: calc(var(--u) * 6.6);
-}
-
-.wr-intro {
-  margin-top: calc(var(--u) * 2);
-  max-width: calc(var(--u) * 27);
-  color: var(--fg-2);
-}
 
 /* Su sistema */
 .wd {
@@ -1620,6 +1422,7 @@ textarea.v-in {
 
 .ve--obra .ve-n {
   grid-row: span 2;
+  padding-top: 0.5em;
   color: var(--fg-3);
 }
 
@@ -1791,24 +1594,6 @@ textarea.v-in {
 }
 
 /* «Lo que entendimos»: el dibujo va encima de la ficha y se quita cuando termina. */
-.ve-der {
-  position: relative;
-  min-height: 0;
-  display: grid;
-}
-
-.ve-vivo {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.ve-vivo svg {
-  width: min(100%, calc(var(--u) * 50));
-  overflow: visible;
-}
 
 @media (max-aspect-ratio: 1/1) {
   .vs-cab {
@@ -1825,10 +1610,6 @@ textarea.v-in {
   }
 }
 
-.ve-vivo svg {
-  transform: translateX(calc(var(--u) * 3));
-}
-
 /* En vertical la ficha y su título caben en el ancho. */
 @media (max-aspect-ratio: 1/1) {
   .ve {
@@ -1839,14 +1620,9 @@ textarea.v-in {
   .ve .ve-h {
     font-size: calc(var(--u) * 4.2);
   }
+  
 
-  .ve-der {
-    min-width: 0;
-  }
-
-  .ve-vivo svg {
-    transform: none;
-  }
+  
 }
 
 /* «¿Hasta dónde quiere llegar?»: el local que crece, arriba del título. */
@@ -1905,29 +1681,6 @@ textarea.v-in {
 }
 
 /* Diagnóstico: la ruta que interesó queda palomeada. */
-.vd-ta svg {
-  position: absolute;
-  inset: 0;
-  fill: none;
-  stroke: var(--bg);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0;
-}
-
-.vd-tab.es-interesa .vd-ta svg {
-  opacity: 1;
-}
-
-.vd-tab.es-recien .vd-ta {
-  animation: vd-pop 0.55s cubic-bezier(0.2, 1.7, 0.4, 1) both;
-}
-
-.vd-tab.es-recien .vd-ta path {
-  stroke-dasharray: 13;
-  animation: vd-traza 0.4s 0.18s ease-out both;
-}
 
 @keyframes vd-pop {
   from {
@@ -1938,13 +1691,6 @@ textarea.v-in {
 @keyframes vd-traza {
   from {
     stroke-dashoffset: 13;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vd-tab.es-recien .vd-ta,
-  .vd-tab.es-recien .vd-ta path {
-    animation: none;
   }
 }
 
@@ -2026,18 +1772,6 @@ textarea.v-in {
 /* La madeja. En «Lo que entendimos» el dibujo mide exactamente lo que la ficha. */
 .tv .ln-claro {
   stroke: var(--lamina);
-}
-
-.ve-vivo {
-  display: block;
-}
-
-.ve-der .ve-vivo svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform: none;
-  overflow: visible;
 }
 
 .vs-tv svg {
@@ -2629,22 +2363,6 @@ textarea.v-in {
   text-underline-offset: 0.3em;
 }
 
-.vd-dichas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: calc(var(--u) * 0.7);
-  margin-top: calc(var(--u) * 2.2);
-}
-
-.vd-dichas .vd-k {
-  width: 100%;
-}
-
-.vd-dicha {
-  font-size: var(--fs-small);
-}
-
 .vd-ya {
   margin-top: calc(var(--u) * 1.2);
   max-width: calc(var(--u) * 46);
@@ -2729,23 +2447,6 @@ textarea.v-in {
   margin-top: 0;
 }
 
-.ve-urge {
-  display: inline-block;
-  margin-left: 0.9em;
-  padding: 0.3em 0.7em;
-  border-radius: 999px;
-  background: var(--color-blue);
-  color: #fff;
-  font-size: calc(var(--u) * 0.78);
-  letter-spacing: 0.08em;
-  vertical-align: middle;
-  white-space: nowrap;
-}
-
-.ve-con {
-  color: var(--fg-2);
-}
-
 .vr-con {
   margin-top: 0.7em;
   color: var(--color-blue);
@@ -2783,28 +2484,8 @@ textarea.v-in {
 }
 
 /* Los lazos de la ficha se quedan: no se van con la madeja. */
-.ve-lazos {
-  pointer-events: none;
-}
 
 /* Segunda visita: la cita del primer día regresa, ya sellada. */
-.wr-cita {
-  width: calc(var(--u) * 17);
-  margin-top: calc(var(--u) * 1.4);
-  pointer-events: none;
-}
-
-.wr-cita svg {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .wr-cita {
-    display: none;
-  }
-}
 
 /* ═════════════════════════ La visita corta (16 dic) ═════════════════════════
    Menos láminas y letra más grande: lo que se lee desde el otro lado de la mesa. */
@@ -3063,22 +2744,6 @@ textarea.v-in {
   margin-right: 0.7em;
   font-weight: 500;
   color: var(--color-blue);
-}
-
-.vk-tv {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: calc(var(--u) * 24);
-  pointer-events: none;
-  opacity: 0.9;
-}
-
-.vk-tv svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
 }
 
 /* La lista de «¿Cuál le pesa más?» deja libre el lugar de la madeja. */
@@ -3367,16 +3032,6 @@ textarea.v-in {
 
 /* ───────── Lo que entendimos ───────── */
 
-.ve-fecha {
-  font-size: max(13px, calc(var(--u) * 1.1));
-}
-
-.ve-k {
-  display: flex;
-  align-items: center;
-  gap: 0.7em;
-}
-
 .ve-urg {
   padding: calc(var(--u) * 2) 0;
 }
@@ -3404,27 +3059,6 @@ textarea.v-in {
   font-size: max(15px, calc(var(--u) * 1.8));
 }
 
-.ve-urg .ve-e {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5em;
-  margin-top: calc(var(--u) * 1.2);
-  color: var(--fg);
-}
-
-.ve-urg .ve-e span {
-  padding: 0.32em 0.8em;
-  border: var(--stroke) solid var(--fg-4);
-  border-radius: 99px;
-  font-size: max(13px, calc(var(--u) * 1.15));
-  font-weight: 500;
-}
-
-.ve-urg .ve-nota {
-  margin-top: calc(var(--u) * 1);
-  font-size: var(--fs-body);
-}
-
 .ve-otros {
   margin-top: auto;
   padding-top: calc(var(--u) * 1.6);
@@ -3438,10 +3072,6 @@ textarea.v-in {
   font-size: max(15px, calc(var(--u) * 1.5));
   font-weight: 500;
   line-height: 1.2;
-}
-
-.ve-otros .ve-con {
-  margin-left: 0.7em;
 }
 
 .ve-vacio {
@@ -3566,9 +3196,7 @@ textarea.v-in {
     font-size: max(15px, calc(var(--u) * 1.75));
   }
 
-  .vk-tv {
-    display: none;
-  }
+  
 
   .vk-otra {
     flex-wrap: wrap;
@@ -3603,11 +3231,6 @@ textarea.v-in {
   flex-direction: column;
 }
 
-.vd-panel.con-vista {
-  flex-direction: row;
-  gap: calc(var(--u) * 3);
-}
-
 .vd-vista {
   flex: none;
   width: calc(var(--u) * 21);
@@ -3633,16 +3256,6 @@ textarea.v-in {
 .vd-panel.es-lista .vd-pt > .vd-k,
 .vd-panel.es-ya .vd-pt > .vd-k {
   color: var(--color-blue);
-}
-
-.vd-panel.con-vista .vd-sol {
-  font-size: calc(var(--u) * 4.6);
-  text-wrap: balance;
-}
-
-.vd-panel.con-vista .vd-acc {
-  flex-wrap: wrap;
-  gap: calc(var(--u) * 1.2);
 }
 
 @media (max-aspect-ratio: 1/1) {

@@ -106,9 +106,11 @@ const puerto = await puertoLibre()
 const P = String(puerto)
 if (grupos.includes('visita')) for (const t of TAM) conNavegador.push(() => corre(`visita 1 · ${t}`, 'node', ['scripts/hoja.cjs', P, join(dir, 'h1-' + t), '1', t]))
 if (grupos.includes('visita')) conNavegador.push(() => corre('visita 1 · recorrido', 'node', ['scripts/recorrido.cjs', P, join(dir, 'rec')]))
-// «Por dentro», un local por giro: que se abra, que se amarre, que se vea completo y que cada problema se resuelva
-const LOCALES = [...readFileSync(new URL('../src/visita1/local-giros.js', import.meta.url), 'utf8').matchAll(/^ {2}(\w+)(?::|,$)/gm)].map((m) => m[1])
-if (grupos.includes('visita')) for (const g of LOCALES) conNavegador.push(() => corre(`por dentro · ${g}`, 'node', ['scripts/local.cjs', P, join(dir, 'local-' + g), 'entrada,si,aveces,elige,ya', '--rapido', '--giro', g]))
+// «Por dentro»: que ninguna escena de ningún giro truene, y en unos cuantos, que se abra, que se
+// amarre, que se vea completo y que cada problema se resuelva. Los 18 que comparten escenas van
+// en dos: uno de cuidado y uno de tienda.
+if (grupos.includes('visita')) conNavegador.push(() => corre('por dentro · los 22', 'node', ['scripts/locales.cjs', P]))
+if (grupos.includes('visita')) for (const g of ['restaurante', 'bar', 'cafeteria', 'taqueria', 'barberia', 'abarrotes']) conNavegador.push(() => corre(`por dentro · ${g}`, 'node', ['scripts/local.cjs', P, join(dir, 'local-' + g), 'entrada,si,aveces,elige,ya', '--rapido', '--giro', g]))
 if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · recorrido', 'node', ['scripts/visita2.cjs', P, join(dir, 'v2')]))
 if (grupos.includes('intro')) conNavegador.push(() => corre('intro', 'node', ['scripts/intro.cjs', P, join(dir, 'intro')]))
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño', 'node', ['scripts/para.cjs', P]))
