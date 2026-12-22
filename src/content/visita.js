@@ -17,6 +17,7 @@ export const V1 = {
     puntos: ['Venimos a entender cómo trabaja {negocio}.', 'Si tiene que atender algo, lo esperamos.', 'Si algo no le sirve, nos lo dice.'],
     minutos: 'minutos',
     somos: 'Somos {quienes}, de Soma.',
+    soy: 'Soy {quienes}, de Soma.',
     // cuando se cumple el tiempo prometido, solo lo ve quien presenta
     cumplido: 'Ya son los {minutos} minutos',
   },

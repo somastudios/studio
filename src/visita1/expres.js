@@ -39,7 +39,7 @@ export const trato = (E) =>
               <svg viewBox="-100 -100 200 200" aria-hidden="true">${boil(P.circle(0, 0, 90, 44), { amp: 0.42, cls: 'draw vt-aro' })}</svg>
               <p class="vt-min"><b class="t-display">${MINUTOS_VISITA}</b><span>${esc(T.minutos)}</span></p>
             </div>
-            ${quienes.length ? `<p class="vt-somos">${tx(T.somos, { quienes: juntos(quienes) })}</p>` : ''}
+            ${quienes.length ? `<p class="vt-somos">${tx(quienes.length > 1 ? T.somos : T.soy, { quienes: juntos(quienes) })}</p>` : ''}
           </div>
         </div>`
       const tl = linea()

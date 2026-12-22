@@ -46,7 +46,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `config.js` | 25 | Conexión con el proyecto de Supabase "SOMA CRM", en la organización SOMA | SUPABASE_URL, SUPABASE_KEY, FUNCIONES, MONEDA, REGION, ESPACIOS_EN_OBRA, MINUTOS_VISITA |
 | `main.js` | 41 | Arranque |  |
 
-### src/content · 5 archivos, 944 líneas
+### src/content · 5 archivos, 945 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -54,7 +54,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `es.js` | 202 | Todo el texto de la presentación vive aquí | CONTACT, C |
 | `soluciones.js` | 379 | Catálogo de soluciones | EJES, SOLUCIONES, SOL, MODULOS |
 | `sonidos.js` | 12 | Cómo suena Soma | ELECCION |
-| `visita.js` | 298 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
+| `visita.js` | 299 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
 
 ### src/content/nichos · 23 archivos, 6120 líneas
 
@@ -197,7 +197,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 30 archivos, 12556 líneas
+### src/visita1 · 30 archivos, 12563 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -225,7 +225,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `local-resuelto.js` | 378 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
 | `local-taqueria-resuelto.js` | 408 | La taquería, ya resuelta | RESUELTAS |
 | `local-taqueria.js` | 940 | La taquería por dentro | olor, ponOlor, VEN, silueta, TROMPO, rebanada, pina, cuchillo, espatula, telefono, captura, platito, … (34) |
-| `local.js` | 584 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `local.js` | 591 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
 | `portada.js` | 524 | La portada de una visita | portada |
 | `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |

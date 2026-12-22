@@ -133,9 +133,16 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   }
   const ventana = () => (vertical() ? arriba() : { x: W * 0.755, y: H * 0.5, w: W * 0.48, h: H * 0.86 })
   const enEscena = (id) => {
-    const [x, y, ancho] = (sueltas[id] && final(id)?.foco) || ESCENAS[id].foco
+    let [x, y, ancho] = (sueltas[id] && final(id)?.foco) || ESCENAS[id].foco
     const v = ventana()
-    return [x, y, Math.min(v.w / ancho, v.h / (ancho * 0.78)), v.x, v.y]
+    const z = Math.min(v.w / ancho, v.h / (ancho * 0.78))
+    if (sueltas[id]) {
+      // el aparato que van a enseñar cabe completo: si no, la cámara se corre lo que falte
+      const [cx, , cw] = celu(id)
+      const [izq, der] = [x + ((vertical() ? 0 : W * 0.5) - v.x) / z, x + (W - v.x) / z]
+      x += Math.max(0, cx + cw / 2 + 8 - der) - Math.max(0, izq - (cx - cw / 2 - 8))
+    }
+    return [x, y, z, v.x, v.y]
   }
   const enGeneral = () => {
     const v = ventana()
@@ -464,7 +471,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     suelta(id, { seco = false, tableta = false } = {}) {
       if (!api.tiene(id)) return 0
       sueltas[id] = { t: seco ? ya - 99 : ya, ya: seco, tableta }
-      if (final(id).foco && !seco) {
+      if (!seco && (final(id).foco || Math.abs(enEscena(id)[0] - ESCENAS[id].foco[0]) > 1)) {
         cam.meta = () => enEscena(id)
         mira(enEscena(id), 1.1, 'carta')
       }
