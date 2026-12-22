@@ -279,7 +279,7 @@ export const entregas = (g) => ({
       const cel = [cx + 12, c.y - 20]
       const saluda = llego
       mano(q, k + 'ci', c, -1, [cx - 20 - 7 * Math.sin(t * 17) * anda, c.y - 4], PUNO, -1)
-      const md = [mezcla(cel[0], cx + 25 + 3 * Math.sin(t * 13), saluda), mezcla(cel[1] + 5, c.y - 40, saluda)]
+      const md = [mezcla(cel[0], cx + 34 + 3 * Math.sin(t * 13), saluda), mezcla(cel[1] + 5, c.y - 37, saluda)]
       mano(q, k + 'cd', c, 1, md, aMedias(PALMA, saluda), 1)
       if (!o) (verBrazo(q, k + 'ci', 0), verBrazo(q, k + 'cd', 0))
       ponCelular(q, k + 'cp', { x: cel[0], y: cel[1] - 3, s: 0.46, r: 8, cara: 0, lado: 1, o: o && t < 1 ? 1 : 0 })
@@ -743,7 +743,7 @@ export const falta = (g) => {
       pon(s('du'), { x: a.x + 3, y: a.y - 86 - 2 * Math.sin(t * 5), sx: rebota(tramo(t, 3.72, 3.95)), o: si(t, 3.72, 4.3) })
     },
     ya: {
-      foco: [489, 290, 218],
+      foco: [484, 290, 218],
       celu: [402, 250, 26.6, 47.6],
       quita: ['tb', 'lp', 'du', 'x1a', 'x1m', 'x2a', 'x2m', 'x3a', 'x3m'],
       svg: (k) => ondas(k + 'on') + etiqueta(k + 'et', 'Anotado') + celular(k + 'cp') + globo(k + 'ge', letra('Cuadra', -7, 2.6, 7.6) + G(k + 'gk', palomita(k + 'gq', 0.45)), 52, 18, 1) + aparato(k + 'ze'),
@@ -1221,15 +1221,15 @@ export const selleva = (g) => {
       mano(q, k + 'ad', a, 1, [a.x + 21, 312], PUNO, 1, JUSTO)
     },
     ya: {
-      foco: [152, 291, 262],
-      celu: [206, 252, 26.6, 47.6],
+      foco: [150, 291, 262],
+      celu: [208, 252, 26.6, 47.6],
       quita: ['ro', 'uW', 'bW', 'bia', 'bim', 'bda', 'bdm', 'ml', 'gl'],
       svg: (k) => ondas(k + 'on') + celular(k + 'cp') + [0, 1, 2].map((i) => globo(k + 'q' + i, palomita(k + 'qp' + i, 0.62), 25, 19, -1)).join('') + aparato(k + 'ze'),
       paso(q, t, k) {
         const s = (n) => q(k + n)
         ponReloj(q, 0)
         const toca = 0.2
-        const LUGAR = [172, 126, 80]
+        const LUGAR = [160, 116, 72]
         VAN.forEach((_, i) => {
           const [de, llega] = [0.45 + i * 0.16, 1.05 + i * 0.16]
           const x = ruta(t, [[de, -30], [llega, LUGAR[i], frena]])
@@ -1241,7 +1241,7 @@ export const selleva = (g) => {
           mano(q, k + 'n' + i + 'i', n, -1, [x - 19 - z, n.y - 4], PUNO, -1)
           mano(q, k + 'n' + i + 'd', n, 1, [x + 19 + z, n.y - 4], PUNO, 1)
           if (!v) (verBrazo(q, k + 'n' + i + 'i', 0), verBrazo(q, k + 'n' + i + 'd', 0))
-          pon(s('q' + i), { x: x + 9, y: 251 - 3 * salto(tramo(t, llega + 0.2, llega + 0.5)), sx: rebota(tramo(t, llega + 0.14, llega + 0.36)), o: t > llega + 0.14 ? 1 : 0 })
+          pon(s('q' + i), { x: x + 7, y: 251 - 3 * salto(tramo(t, llega + 0.2, llega + 0.5)), sx: rebota(tramo(t, llega + 0.14, llega + 0.36)), o: t > llega + 0.14 ? 1 : 0 })
           traza(s('qp' + i + 't'), suave(tramo(t, llega + 0.28, llega + 0.48)))
         })
         // les escribe la barbería: el contacto es suyo
@@ -1255,7 +1255,7 @@ export const selleva = (g) => {
           const w = tramo(t, toca + i * 0.08, toca + 0.5 + i * 0.08)
           pon(s('on' + i), { x: cel[0] - 7 - 40 * w, y: cel[1] - 3, r: 180, sx: 0.8 + 1.4 * w, o: w > 0 && w < 1 ? 1 - w * w : 0 })
         }
-        ensena(q, k + 'ze', a, -1, t, 2.3, [cel[0], cel[1], 0.5], [206, 252, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'ai' })
+        ensena(q, k + 'ze', a, -1, t, 2.3, [cel[0], cel[1], 0.5], [208, 252, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'ai' })
       },
     },
   }
