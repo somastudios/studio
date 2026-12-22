@@ -47,13 +47,24 @@ export const PARA = {
 // La propuesta por enlace (propuesta/index.html): la misma página, con lo que incluye y cómo se
 // paga. La lee con calma quien decide, muchas veces con alguien más a un lado.
 export const PROPUESTA = {
+  para: 'Para',
   hola: {
     t: '{nombre}, esta es su propuesta',
     sinNombre: 'Esta es su propuesta',
-    d: 'Es lo que platicamos para {negocio}, por escrito. Puede compartirla con quien guste.',
+    d: 'Es lo que platicamos para {negocio}, por escrito. Puede leerla con calma y compartirla.',
   },
-  sigue: { hola: 'Ver qué incluye', incluye: 'Siguiente', incluye2: 'Siguiente', pago: 'Siguiente' },
-  incluye: { k: 'Esto incluye', mas: 'También incluye', probar: 'Probarlo' },
+  // el botón de abajo: qué sigue desde cada paso
+  sigue: { hola: 'Empezar', sigue: 'Siguiente' },
+  que: 'Su sistema',
+  incluye: { t: 'Esto incluye', mas: 'También incluye' },
+  prueba: {
+    t: 'Puede probarlo aquí mismo',
+    una: 'Es una muestra con el nombre de su negocio, los datos son de ejemplo.',
+    varias: 'Son muestras con el nombre de su negocio, los datos son de ejemplo.',
+    suyo: 'Su sistema ya se puede probar',
+    suyoD: 'Puede tocar lo que quiera, se abre en otra pestaña.',
+    abrir: 'Abrirlo',
+  },
   pago: {
     t: 'Cómo se paga',
     prueba: 'Puede probarlo {dias} sin costo.',
@@ -61,17 +72,18 @@ export const PROPUESTA = {
     semestral: { t: '6 meses', n: '{monto}', d: 'Un solo pago por los 6 meses, ahorra {ahorro}.', solo: 'Un solo pago por los 6 meses.' },
     anual: { t: '12 meses', n: '{monto}', d: 'Un solo pago por los 12 meses, ahorra {ahorro}.', solo: 'Un solo pago por los 12 meses.' },
     contado: { t: 'Comprarlo', n: '{monto}', d: 'Un solo pago y queda a su nombre.' },
-    elija: 'Toque una opción para ver cómo queda.',
+    elija: 'Toque la que le acomode, no lo compromete a nada.',
     sinPrecio: 'El precio se lo daremos en persona, según lo que decida incluir.',
   },
   cita: {
-    t: 'Usted decide cuándo',
-    d: 'Contéstenos con un toque y empezaremos a preparar su entrega.',
-    chat: 'Contéstenos en el mismo chat y empezaremos a preparar su entrega.',
+    t: 'Cuando usted diga, empezamos',
+    d: 'Contéstenos con un toque y prepararemos su entrega.',
+    chat: 'Contéstenos en el mismo chat y prepararemos su entrega.',
     si: 'Quiero empezar',
     duda: 'Tengo una duda',
+    compartir: 'Mandársela a alguien más',
     vigente: 'Estos precios se respetan hasta el {fecha}.',
-    vencio: 'Estos precios se respetaban hasta el {fecha}, escríbanos y los actualizamos.',
+    vencio: 'Estos precios se respetaron hasta el {fecha}, escríbanos y los actualizamos.',
     aceptadaT: 'Ya está en marcha',
     aceptada: 'Estamos preparando su entrega, le avisaremos en cuanto esté lista.',
     msjSi: 'Hola, quiero empezar con el sistema de {negocio}{forma}.',
@@ -81,5 +93,7 @@ export const PROPUESTA = {
   abriendo: { t: 'Abriendo su propuesta', d: 'Tardará unos segundos.' },
   no: { t: 'No encontramos esta propuesta', d: 'El enlace pudo llegar incompleto, pídanos otro por el mismo chat.' },
   falla: { t: 'No pudimos abrir su propuesta', d: 'Revise su conexión e inténtelo de nuevo, seguirá en este mismo enlace.' },
-  borrador: 'Vista previa, todavía no se la mandas',
+  otra: 'Intentar de nuevo',
+  // solo la ve el equipo, en el dispositivo donde se preparó
+  previa: 'Vista previa, todavía no se la mandas',
 }

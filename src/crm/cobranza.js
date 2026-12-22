@@ -3,11 +3,11 @@ import { sesion } from '../app/sesion.js'
 import { dia, deDia, sumaDias, sumaMeses, diasPara, fecha, dinero, plantilla, telBonito } from '../app/util.js'
 import { MODALIDADES } from '../data/esquema.js'
 import { PUBLICO } from '../config.js'
+import { MESES, precioPlazo } from '../app/precios.js'
 
 // Las reglas de membresías y cobros, en un solo lugar. El servidor aplica las mismas
 // cuando un pago entra por Stripe (supabase/functions/stripe-webhook).
 
-const MESES = { mensual: 1, semestral: 6, anual: 12 }
 export const nombreModalidad = (id) => MODALIDADES.find((m) => m.id === id)?.nombre || '—'
 
 /** Estado real de una membresía hoy: { id, texto, chip, dias }. */
@@ -35,14 +35,6 @@ export function siguienteVencimiento(m, desde = dia()) {
   if (!n) return null
   const base = m.vence && m.vence > desde ? m.vence : desde
   return dia(sumaMeses(base, n))
-}
-
-/** Precio de una propuesta a cierto plazo: { mensual, total, ahorro, meses }. */
-export function precioPlazo(p, meses) {
-  const base = Number(p?.precio_mensual) || 0
-  const desc = meses === 6 ? Number(p?.desc_6) || 0 : meses === 12 ? Number(p?.desc_12) || 0 : 0
-  const total = Math.round(base * meses * (1 - desc / 100))
-  return { meses, mensual: meses ? Math.round(total / meses) : 0, total, ahorro: base * meses - total, desc }
 }
 
 export function montoModalidad(p, modalidad) {
@@ -204,4 +196,4 @@ export function resumenCobranza() {
   }
 }
 
-export { telBonito, deDia }
+export { telBonito, deDia, precioPlazo }

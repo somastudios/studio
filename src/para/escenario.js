@@ -10,6 +10,9 @@ import { montaLocal } from '../visita1/local.js'
 //   todo      la cámara se abre: el local completo, con los hilos que faltan.
 //   cita      otra vez la calle: baja la cortina y queda el letrero con la fecha.
 //
+// La propuesta (src/propuesta) se queda en la calle: `cerca` y `lejos` de la puerta, con el dueño
+// enseñando su celular, y `decide` al final. `sitio()` dice junto a qué se queda ahí el punto.
+//
 // Si su local no alcanza a cargar (sin señal), todo pasa en la calle: la cámara se acerca a la
 // puerta y ahí es donde el hilo amarra al dueño.
 // Se puede llegar a cualquier paso desde cualquier otro, y a medio movimiento.
@@ -18,7 +21,7 @@ const ABIERTA = 0.95 // el segundo de la despedida en que la cortina sigue arrib
 const CERRADA = 3.9 // y en el que ya bajó, con el letrero puesto
 const CERCA = 1.72 // cuánto se acerca a la puerta mientras no llega el local
 
-export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, negocio, letreroHola, letreroCita, problema, otros, tableta, reduced }) {
+export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, negocio, letreroHola, letreroCita, problema, otros, tableta, reduced, sitio }) {
   const calle = raiz.querySelector('.pa-calle')
   const dentro = raiz.querySelector('.pa-dentro')
   const ancla = raiz.querySelector('.cl-ancla')
@@ -239,6 +242,7 @@ export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, 
       yaAbrio = true
       abre({ prisa: true })
       acerca(1.42)
+      cortina.ensena() // el dueño saca su celular: ahí trae su sistema
       dot.to(marca, { duration: 0.7, ease: 'expo.inOut' })
     },
     lejos() {
@@ -246,15 +250,14 @@ export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, 
       yaAbrio = true
       abre({ prisa: true })
       acerca(1)
-      dot.to(marca, { duration: 0.7, ease: 'expo.inOut' })
+      cortina.ensena()
+      // el punto pasa por su aro y luego se queda junto a lo que haya elegido
+      dot.to(marca, { duration: 0.6, ease: 'expo.inOut' })
+      const a = sitio?.()
+      if (a) reduced ? dot.snap(a) : tl.call(() => dot.to(a, { duration: 0.7, ease: 'expo.inOut' }), null, 0.85)
     },
-    // y al final el punto se mete en el botón de contestar
     decide() {
       PASOS.lejos()
-      const a = raiz.querySelector('[data-aqui]')
-      if (!a) return
-      if (reduced) return dot.snap(a)
-      tl.call(() => dot.to(a, { duration: 0.75, ease: 'expo.inOut' }), null, 0.75)
     },
     cita(de) {
       maneja = false
@@ -316,6 +319,8 @@ export function montaEscenario(raiz, { dot, marca, punto, giro, familia, icono, 
     toca() {
       if (paso === 'cita' || paso === 'hola') cortina.empuja()
     },
+    /** Les dio gusto: brincan los dos. */
+    festeja: () => !reduced && cortina.festeja(),
   }
   function mide() {
     if (!local) return

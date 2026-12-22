@@ -454,6 +454,15 @@ export function montaCortina(cont, { giro = 'otro', familia = 'otro', icono = ''
       if (reduced) encuadra()
       return 2.5
     },
+    /** Saca su celular y lo enseña, sin hilo de por medio. */
+    ensena({ seco = false } = {}) {
+      if (nudo.libre === null) Object.assign(nudo, { en: -999, libre: ahora_ - (seco || reduced ? 9 : 1.35) })
+      if (reduced) encuadra()
+    },
+    /** Brincan de gusto, y al terminar vuelve a sacar su celular. */
+    festeja() {
+      Object.assign(nudo, { en: -999, libre: ahora_ })
+    },
     /** Como si nada: ni hilo ni celular. */
     libre() {
       Object.assign(nudo, { en: -99, libre: null })
