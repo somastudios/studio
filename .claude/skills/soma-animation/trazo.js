@@ -307,11 +307,14 @@
   /** Encuadra: (x, y) queda al centro del cuadro, con acercamiento z. (cx, cy) es el centro del lienzo: 160, 100 en uno de 320 × 200. */
   const camara = (el, x, y, z = 1, cx = 160, cy = 100) => mueve(el, `translate(${cx} ${cy}) scale(${F(z)}) translate(${F(-x)} ${F(-y)})`)
   const traza = (el, p) => (p = F(1.06 * (1 - p))) !== el._tz && (el.style.strokeDashoffset = el._tz = p)
+  // Un brazo que solo respira cambia centésimas en cada cuadro: eso no se ve y volver a dibujarlo
+  // cuesta lo mismo que un manotazo. Se dibuja otra vez cuando ya se movió algo que se note.
+  const APENAS = 0.045
   /** Cambia los puntos de un trazo (siempre el mismo número): se mueve, se deforma o se vuelve otra cosa. */
   const forma = (el, pts) => {
     const v = el._v
     const antes = v.pts
-    if (antes && antes.length === pts.length && pts.every((p, i) => p[0] === antes[i][0] && p[1] === antes[i][1])) return
+    if (antes && antes.length === pts.length && pts.every((p, i) => Math.abs(p[0] - antes[i][0]) < APENAS && Math.abs(p[1] - antes[i][1]) < APENAS)) return
     v.pts = pts
     v.lista[0].nudos = nudosDe(pts, v.lista[0].closed)
     v.fresco = true
@@ -534,6 +537,30 @@
     telon.setAttribute('r', F(400 * Math.max(abre, cierra)))
   }
 
+  // Si el aparato no alcanza a pintar a tiempo, el temblor de las líneas se reparte en más cuadros.
+  // Lo que se mueve no se toca. Sube en cuanto hace falta y baja con calma, cada vez con más.
+  let apuro = 1
+  let previo = 0
+  let medio = 16
+  let calma = 0
+  let paciencia = 300
+  function toma(ms) {
+    const d = ms - previo
+    previo = ms
+    if (d > 200) return // la pestaña estaba escondida
+    medio += (d - medio) * 0.07
+    if (medio > 20.5 && apuro < 3) {
+      apuro += 0.5
+      medio = 17
+      calma = 0
+      paciencia = Math.min(9000, paciencia * 2)
+    } else if (medio > 18) calma = 0
+    else if (apuro > 1 && ++calma > paciencia) {
+      apuro -= 0.5
+      calma = 0
+    }
+  }
+
   /** Pinta todo en el instante s (segundos). */
   function pinta(s, todo) {
     const hervor = modo === 'quieto' ? 0 : modo === 'treses' ? Math.floor(s * TRESES) * 7.31 : s
@@ -556,7 +583,7 @@
           // con `l.cada` en 2 o 3, el hervor se reparte: cada trazo se vuelve a dibujar cada tantos
           // cuadros (lo que cambió de forma, siempre). Con muchas piezas chicas no se nota y cuesta
           // menos. Lo que va en un grupo `lento` (muros, muebles, el fondo) hierve todavía más despacio.
-          const cada = (l.cada || 1) * v.cada
+          const cada = Math.round((l.cada || 1) * v.cada * apuro)
           if (cada > 1 && !v.fresco && (turno + i) % cada) return
         }
         v.fresco = false
@@ -566,6 +593,7 @@
   }
   function cuadro(ms) {
     if (fijo !== null) return
+    toma(ms)
     pinta(ms / 1000)
     if (LIENZOS.length) requestAnimationFrame(cuadro)
     else andando = false

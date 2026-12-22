@@ -1015,36 +1015,37 @@ export const todoyo = (g) => {
 export const doble = (g) => {
   const DUENO = 510
   const Y = g.asiento?.y ?? 0
-  const [UNO, OTRO] = { hotel: ['Cuarto 5', 'Cuarto 6'], eventos: ['Sábado', 'Domingo'], veterinaria: ['Lugar 5', 'Lugar 6'], ropa: ['¡Es mía!', '¡Es mía!'] }[g.giro] || ['5:00', '6:00']
+  // las tiendas no tienen en dónde sentarse: ahí jalan los dos la misma playera o el mismo paquete
+  const deTienda = !g.asiento
+  const ropa = g.giro === 'ropa'
+  const [UNO, OTRO] = { hotel: ['Cuarto 5', 'Cuarto 6'], eventos: ['Sábado', 'Domingo'], veterinaria: ['Lugar 5', 'Lugar 6'], ropa: ['¡Es mía!', '¡Es mía!'] }[g.giro] || (deTienda ? ['¡Es mío!', '¡Es mío!'] : ['5:00', '6:00'])
   const w = Math.max(30, UNO.length * 5.4 + 8)
   const D0 = { hotel: 25, eventos: 17 }[g.giro] || 15 // qué tan pegados quedan
   const agenda = (n) => G(n, T(P.rect(-15, -19, 30, 38, 2), { cls: 'ln cabello', amp: 0.2 }) + T(P.rect(-12, -16, 24, 32, 1), { cls: 'ln fino papel', amp: 0.12 }) + raya([L(-8, -9, 8, -9, 2), L(-8, -2, 5, -2, 2), L(-8, 5, 8, 5, 2), L(-8, 11, 3, 11, 2)], 'ln tintero', 0.06))
-  // la ropa no tiene en dónde sentarse: ahí se pelean una playera
-  const deRopa = !g.asiento
   const quienes = [0, 1]
   return {
     cuartos: ['trabajo'],
     foco: [434, 290, 216],
     dur: 9,
     cartel: 5.75,
-    nudo: deRopa ? [400, 356] : [400, 352],
-    amarre: deRopa ? [364, 354] : [370, 350],
+    nudo: deTienda ? [400, 356] : [400, 352],
+    amarre: deTienda ? [364, 354] : [370, 350],
     lazo: [36, 8],
     ata: [400, 344],
     cabezas: [[DUENO, 256], [350, 262], [450, 262]],
     svg: (k) =>
       alguien(k + 'a', g.dePie) + brazo(k + 'ai') + brazo(k + 'ad') + agenda(k + 'ag') +
       // de pie, mientras llegan; y luego los mismos, ya sentados
-      (deRopa ? '' : quienes.map((i) => sentado(g, k + 's' + i, i)).join('')),
+      (deTienda ? '' : quienes.map((i) => sentado(g, k + 's' + i, i)).join('')),
     encima: (k) =>
       quienes.map((i) => (g.patas ? '' : alguien(k + 'p' + i, deCalle(g.sienta[i]), 0.4) + brazo(k + 'p' + i + 'i', 0.38) + brazo(k + 'p' + i + 'd', 0.38))).join('') +
-      (deRopa ? G(k + 'pl', T(D(Array.from({ length: 12 }, (_, i) => [i, 0])), { cls: 'ln papel', amp: 0.3, n: k + 'plf' })) : quienes.map((i) => regazo(g, k + 's' + i)).join('')) +
+      (deTienda ? G(k + 'pl', T(D(Array.from({ length: 12 }, (_, i) => [i, 0])), { cls: 'ln papel', amp: 0.3, n: k + 'plf' }) + (ropa ? '' : G(k + 'ci', raya([L(-3, -14, -3, 14), L(3, -14, 3, 14), L(8, 6, 14, 6, 2), L(8, 9, 12, 9, 2)], 'ln tintero', 0.08)))) : quienes.map((i) => regazo(g, k + 's' + i)).join('')) +
       quienes.map((i) => globo(k + 'g' + i, letra(UNO, 0, 2.6, 7.4), w, 18, i ? -1 : 1)).join('') + destello(k + 'tq', 10, 19, 8) + sudor(k + 'su'),
     paso(q, t, k) {
       const s = (n) => q(k + n)
       // llegan al mismo tiempo, uno por cada lado
       const llega = suave(tramo(t, 0, 0.55)) * (1 - suave(tramo(t, 8.35, 8.95)))
-      const sube = deRopa ? 0 : tramo(t, 0.6, 0.95) * (1 - tramo(t, 8.0, 8.3))
+      const sube = deTienda ? 0 : tramo(t, 0.6, 0.95) * (1 - tramo(t, 8.0, 8.3))
       const arriba = sube >= 0.55
       const pleito = entre(t, 1.05, 1.3, 7.7, 7.95) * (1 - entre(t, 5.1, 5.2, 6.9, 7.1)) // se detienen a verlo
       const juzga = entre(t, 5.1, 5.25, 6.9, 7.1)
@@ -1059,14 +1060,14 @@ export const doble = (g) => {
       })
       for (const i of quienes) {
         const l = i ? 1 : -1
-        const fuera = 400 + l * (deRopa ? 46 : mezcla(64, 40, llega))
+        const fuera = 400 + l * (deTienda ? 46 : mezcla(64, 40, llega))
         if (!g.patas) {
           const anda = Math.max(si(t, 0, 0.5), si(t, 8.35, 8.95))
-          const jala = deRopa ? empuja * 0.9 : 0
+          const jala = deTienda ? empuja * 0.9 : 0
           const [bx, by] = arco(sube, [fuera, 0], [400 + l * D0, 0], 34)
-          const p = dePie(q, k + 'p' + i, { x: bx + jala, s: 0.4, sube: -by + (deRopa ? 0 : 14 * sube), r: l * (deRopa ? 7 * pleito + 0.6 * jala * l : 0), f: t * 14 * -l, a: 0.6 * anda, o: arriba ? 0 : 1 }, caraDe(i))
+          const p = dePie(q, k + 'p' + i, { x: bx + jala, s: 0.4, sube: -by + (deTienda ? 0 : 14 * sube), r: l * (deTienda ? 7 * pleito + 0.6 * jala * l : 0), f: t * 14 * -l, a: 0.6 * anda, o: arriba ? 0 : 1 }, caraDe(i))
           if (arriba) (verBrazo(q, k + 'p' + i + 'i', 0), verBrazo(q, k + 'p' + i + 'd', 0))
-          else if (deRopa) {
+          else if (deTienda) {
             const orilla = 400 + jala + l * 19
             const dentro = i ? 'i' : 'd'
             const afuera = i ? 'd' : 'i'
@@ -1078,7 +1079,7 @@ export const doble = (g) => {
             mano(q, k + 'p' + i + 'd', p, 1, [p.x + 19 + 7 * Math.sin(t * 14) * anda, p.y - 4], PUNO, 1)
           }
         }
-        if (!deRopa) {
+        if (!deTienda) {
           const x = 400 + l * D0 + empuja
           const codo = 400 + l * D0 * 0.3 + empuja
           // con el codo de adentro se hacen campo; el otro se agarra de donde puede
@@ -1089,16 +1090,22 @@ export const doble = (g) => {
           ponSentado(q, g, k + 's' + i, t, { x: g.patas ? mezcla(400 + l * 64, x, seSube) : x, y: Y - 3 * Math.abs(Math.sin(t * 7 + i * 1.5)) * pleito - (g.patas ? 26 * salto(seSube) : 0), r: l * (3 + 3 * pleito) - empuja * 0.6, o: g.patas ? tramo(t, 0.45, 0.55) * (1 - tramo(t, 8.2, 8.3)) : arriba ? 1 : 0, mueve: 0.5 * pleito, suelta: i ? [adentro, afuera] : [afuera, adentro] }, caraDe(i))
         }
         const salta = rebota(tramo(t, 1.05 + i * 0.12, 1.3 + i * 0.12))
-        pon(s('g' + i), { x: 400 + l * Math.max(w * 0.56, D0 + 9) + empuja * 0.5, y: (deRopa ? 252 : Y - 84) - 3 * Math.abs(Math.sin(t * 7 + i * 1.5)) * pleito, sx: Math.max(0.05, salta), r: l * 3, o: t > 1.05 + i * 0.12 ? 1 - tramo(t, 7.8, 8.0) : 0 })
+        pon(s('g' + i), { x: 400 + l * Math.max(w * 0.56, D0 + 9) + empuja * 0.5, y: (deTienda ? 252 : Y - 84) - 3 * Math.abs(Math.sin(t * 7 + i * 1.5)) * pleito, sx: Math.max(0.05, salta), r: l * 3, o: t > 1.05 + i * 0.12 ? 1 - tramo(t, 7.8, 8.0) : 0 })
       }
-      if (deRopa) {
+      if (deTienda) {
         const est = 0.5 + 0.5 * pleito + 0.12 * Math.sin(t * 34) * pleito
         const c = 400 + empuja * 0.9
         const m = mezcla(12, 22, est)
-        forma(s('plf'), [[c - 5, 318], [c - m, 319], [c - m - 1, 334], [c - m + 5, 336 - 3 * est], [c - 7 + est, 334], [c - 7 + 2 * est, 350 - 6 * est], [c + 7 - 2 * est, 350 - 6 * est], [c + 7 - est, 334], [c + m - 5, 336 - 3 * est], [c + m + 1, 334], [c + m, 319], [c + 5, 318]].flatMap((p) => [p]))
+        if (ropa) forma(s('plf'), [[c - 5, 318], [c - m, 319], [c - m - 1, 334], [c - m + 5, 336 - 3 * est], [c - 7 + est, 334], [c - 7 + 2 * est, 350 - 6 * est], [c + 7 - 2 * est, 350 - 6 * est], [c + 7 - est, 334], [c + m - 5, 336 - 3 * est], [c + m + 1, 334], [c + m, 319], [c + 5, 318]])
+        else {
+          // el paquete se ladea para el lado del que va ganando
+          const [y, ladeo] = [327, 0.16 * empuja * pleito]
+          forma(s('plf'), [[-19, -13], [-19, -13], [0, -13], [19, -13], [19, -13], [19, 0], [19, 13], [19, 13], [0, 13], [-19, 13], [-19, 13], [-19, 0]].map(([dx, dy]) => [c + dx, y + dy + (ladeo * dx) / 12]))
+          pon(s('ci'), { x: c, y, r: ladeo * 4 })
+        }
         ve(s('pl'), tramo(t, 0.5, 0.6) * (1 - tramo(t, 8.2, 8.3)))
       }
-      pon(s('tq'), { x: 400, y: (deRopa ? 326 : Y - 40), o: golpe(t, 0.96, 0.3) })
+      pon(s('tq'), { x: 400, y: (deTienda ? 326 : Y - 40), o: golpe(t, 0.96, 0.3) })
       // a quien se le juntaron: revisa su libreta, los ve, y mejor se esconde
       const nota = golpe(t, 1.15, 0.6)
       const vaYviene = pleito * Math.sin((t - 1.1) * 3.6)
@@ -1119,19 +1126,19 @@ export const doble = (g) => {
     ya: {
       foco: [424, 290, 226],
       celu: [476, 250, 26.6, 47.6],
-      quita: ['ag', 'g0', 'g1', 'tq', 'su0', 'su1', 'su2', ...(deRopa ? ['pl'] : ['s1W', ...(g.asiento.pies ? ['s1p0', 's1p1'] : []), ...(g.capa || g.patas ? [] : [...delBrazo('s1i'), ...delBrazo('s1d')])]), ...(g.patas ? [] : ['p0', 'p1'].flatMap((n) => [n + 'W', ...delBrazo(n + 'i'), ...delBrazo(n + 'd')]))],
+      quita: ['ag', 'g0', 'g1', 'tq', 'su0', 'su1', 'su2', ...(deTienda ? ['pl'] : ['s1W', ...(g.asiento.pies ? ['s1p0', 's1p1'] : []), ...(g.capa || g.patas ? [] : [...delBrazo('s1i'), ...delBrazo('s1d')])]), ...(g.patas ? [] : ['p0', 'p1'].flatMap((n) => [n + 'W', ...delBrazo(n + 'i'), ...delBrazo(n + 'd')]))],
       svg: (k) =>
         alguien(k + 'e', deCalle(g.patas ? clienta : g.sienta[1]), 0.4) + brazo(k + 'ei', 0.38) + brazo(k + 'ed', 0.38) +
-        (deRopa ? alguien(k + 'f', deCalle(g.sienta[0]), 0.4) + brazo(k + 'fi', 0.38) + brazo(k + 'fd', 0.38) + g.cosa(k + 'c0') + g.cosa(k + 'c1') : '') +
-        [UNO, OTRO].map((x, i) => globo(k + 'h' + i, letra(deRopa ? 'La mía' : x, -4, 2.6, 7.4) + G(k + 'kk' + i, palomita(k + 'q' + i, 0.45)), (deRopa ? 40 : Math.max(30, x.length * 5.4 + 8)) + 14, 18, i ? 1 : -1)).join('') +
+        (deTienda ? alguien(k + 'f', deCalle(g.sienta[0]), 0.4) + brazo(k + 'fi', 0.38) + brazo(k + 'fd', 0.38) + g.cosa(k + 'c0') + g.cosa(k + 'c1') : '') +
+        [UNO, OTRO].map((x, i) => globo(k + 'h' + i, letra(ropa ? 'La mía' : deTienda ? 'El mío' : x, -4, 2.6, 7.4) + G(k + 'kk' + i, palomita(k + 'q' + i, 0.45)), (deTienda ? 40 : Math.max(30, x.length * 5.4 + 8)) + 14, 18, i ? 1 : -1)).join('') +
         aparato(k + 'ze'),
       paso(q, t, k) {
         const s = (n) => q(k + n)
         const orden = suave(tramo(t, 0.15, 0.6)) // cada quien a su hora
         const gusto = tramo(t, 0.5, 0.8)
         const contento = (i) => ({ ...vive(t, i + 1), ...cara({ g: gusto, e: 0.7 * (1 - tramo(t, 0.1, 0.4)), abre: 0.35 * entre(t, 0.9 + i * 0.2, 1 + i * 0.2, 1.3 + i * 0.2, 1.5 + i * 0.2) }), feliz: t > 1.2 && t < 2.1 ? 1 : 0, gira: 4 * gusto * Math.sin(t * 2.6 + i * 2) })
-        const [xa, xb] = deRopa ? [362, 424] : [400, 350]
-        if (deRopa) {
+        const [xa, xb] = deTienda ? [362, 424] : [400, 350]
+        if (deTienda) {
           for (const [n, x, i] of [['f', xa, 0], ['e', xb, 1]]) {
             const p = dePie(q, k + n, { x: mezcla(400 + (i ? 30 : -30), x, orden), s: 0.4 }, { ...contento(i), mira: [1.4, t < 1.4 ? 2 : 0] })
             const [mx, my] = [p.x + 1, p.y - 14]
@@ -1148,8 +1155,8 @@ export const doble = (g) => {
         }
         for (const i of quienes) {
           const x = i ? xb : xa
-          pon(s('h' + i), { x: x + (i ? -2 : deRopa ? 0 : 6), y: (deRopa ? 250 : i ? 250 : Y - 82) - 4 * salto(tramo(t, 0.7 + i * 0.25, 1.1 + i * 0.25)), sx: Math.max(0.05, rebota(tramo(t, 0.7 + i * 0.25, 0.94 + i * 0.25))), o: t > 0.7 + i * 0.25 ? 1 : 0 })
-          pon(s('kk' + i), { x: (deRopa ? 40 : Math.max(30, (i ? OTRO : UNO).length * 5.4 + 8)) / 2 - 2, y: -0.5 })
+          pon(s('h' + i), { x: x + (i ? -2 : deTienda ? 0 : 6), y: (deTienda ? 250 : i ? 250 : Y - 82) - 4 * salto(tramo(t, 0.7 + i * 0.25, 1.1 + i * 0.25)), sx: Math.max(0.05, rebota(tramo(t, 0.7 + i * 0.25, 0.94 + i * 0.25))), o: t > 0.7 + i * 0.25 ? 1 : 0 })
+          pon(s('kk' + i), { x: (deTienda ? 40 : Math.max(30, (i ? OTRO : UNO).length * 5.4 + 8)) / 2 - 2, y: -0.5 })
           traza(s('q' + i + 't'), suave(tramo(t, 1.0 + i * 0.25, 1.18 + i * 0.25)))
         }
         const a = dePie(q, k + 'a', { x: DUENO, s: 0.42 }, { ...vive(t, 5), ...cara({ g: gusto, p: 0.6 * (1 - tramo(t, 0.2, 0.5)) }), mira: t < 2.3 ? [-3.8, 0.2] : [0, 0], gira: -4 * gusto + 5 * tramo(t, 2.3, 2.5), feliz: t > 1.4 && t < 2.1 ? 1 : 0 })

@@ -46,7 +46,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `config.js` | 28 | Conexión con el proyecto de Supabase "SOMA CRM", en la organización SOMA | SUPABASE_URL, SUPABASE_KEY, FUNCIONES, PUBLICO, MONEDA, REGION, ESPACIOS_EN_OBRA, MINUTOS_VISITA |
 | `main.js` | 41 | Arranque |  |
 
-### src/content · 6 archivos, 996 líneas
+### src/content · 6 archivos, 991 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -55,13 +55,13 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `para.js` | 46 | Los textos de la página del dueño (para/index.html): la que se manda por WhatsApp después de la primera visita | PARA |
 | `soluciones.js` | 379 | Catálogo de soluciones | EJES, SOLUCIONES, SOL, MODULOS |
 | `sonidos.js` | 12 | Cómo suena Soma | ELECCION |
-| `visita.js` | 304 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
+| `visita.js` | 299 | Textos de la primera y la segunda visita | V1, V2, ESPACIOS |
 
 ### src/content/nichos · 23 archivos, 6120 líneas
 
 `abarrotes.js` · `bar.js` · `barberia.js` · `cafeteria.js` · `carniceria.js` · `consultorio.js` · `dentista.js` · `escuela.js` · `eventos.js` · `farmacia.js` · `ferreteria.js` · `general.js` · `gimnasio.js` · `hotel.js` · `index.js` · `optica.js` · `papeleria.js` · `restaurante.js` · `ropa.js` · `salon.js` · `spa.js` · `taqueria.js` · `veterinaria.js`
 
-### src/core · 11 archivos, 2052 líneas
+### src/core · 11 archivos, 2080 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -75,7 +75,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `sonido-recetas.js` | 412 | Los sonidos de Soma, hechos con cuentas: aquí no hay ni un archivo de audio | JUEGOS, hz, MELODIAS, SONIDOS, fuerza, hace |
 | `sonido.js` | 122 | El sonido de la presentación | sonido |
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
-| `trazo.js` | 609 | Trazo vivo · el motor |  |
+| `trazo.js` | 637 | Trazo vivo · el motor |  |
 
 ### src/crm · 20 archivos, 5909 líneas
 
@@ -184,13 +184,13 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `mapa.js` | 155 | El mapa de mesas | colorDe, mapa |
 | `plantilla.js` | 234 | La plantilla de operación de un negocio: sus mesas, su equipo, su carta y sus reglas | ROLES, FORMAS, norm, estacionDe, minutosDe, llenarMesas, leerCarta, plantilla, operacionDe, paraGuardar, conRol, muestraDe |
 
-### src/para · 4 archivos, 699 líneas
+### src/para · 4 archivos, 719 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `enlace.js` | 105 | El enlace de la página del dueño (para/index.html) | escribe, lee, clave, arma, desarma |
 | `escenario.js` | 306 | El escenario de la página del dueño: lo que pasa arriba (o a un lado) mientras el texto avanza | montaEscenario |
-| `locales.js` | 12 | El local de cada giro, cargado solo cuando su dueño abre la página | CARGA |
+| `locales.js` | 32 | El local de cada giro, cargado solo cuando su dueño abre la página | CARGA |
 | `main.js` | 276 | La página del dueño: la que se le manda por WhatsApp después de la visita |  |
 
 ### src/scenes · 10 archivos, 942 líneas
@@ -208,21 +208,21 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 36 archivos, 14314 líneas
+### src/visita1 · 42 archivos, 15856 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `apertura.js` | 206 | Las tres primeras escenas de la visita: la portada con el nombre del negocio, el acuerdo (por qué no hay que ponerse en guardia)… | acuerdo, suele |
 | `base.js` | 69 | Base de las escenas dinámicas | escena, tx, linea |
-| `calle.js` | 252 | La calle de su negocio: la fachada con su rótulo, los vecinos, el cerro, el cielo y la cámara | VANO, MURO, TECHO, quienAyuda, deMandil, capa, recorte, porLaPuerta, capas, creaCalle |
-| `cierre.js` | 381 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
+| `calle.js` | 251 | La calle de su negocio: la fachada con su rótulo, los vecinos, el cerro, el cielo y la cámara | VANO, MURO, TECHO, quienAyuda, deMandil, capa, recorte, porLaPuerta, capas, creaCalle |
+| `cierre.js` | 340 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
 | `cita.js` | 266 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
 | `cortina.js` | 475 | «La cortina»: la despedida | DURA, aLas, letreroDe, montaCortina |
 | `cortos-giro.js` | 326 | Los cortos del aro de la portada: uno por familia de giro | cocinero, tendera, barbero, doctora, recepcionista, dueno, FAMILIAS_CON_CORTO, hayCorto, cortoGiro |
-| `diagnostico.js` | 522 | El diagnóstico, una cosa a la vez | diagnostico |
+| `diagnostico.js` | 477 | El diagnóstico, una cosa a la vez | diagnostico |
 | `espacios.js` | 54 | Espacios: escenas que ya tienen su lugar en la presentación pero todavía no su contenido | conEspacios |
 | `estado.js` | 160 | El estado de una visita en curso | crearEstado |
-| `expres.js` | 343 | La visita corta | juntos, trato, cartas |
+| `expres.js` | 327 | La visita corta | juntos, trato, cartas |
 | `grabadora.js` | 112 | Graba el audio de la visita | grabadora, rescatarGrabacion |
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 102 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
@@ -230,30 +230,36 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `llegada.js` | 328 | «La llegada»: el dibujo de «Hoy no vendemos nada» | DURA, montaLlegada |
 | `local-bar-resuelto.js` | 444 | Las escenas del bar, ya resueltas | RESUELTAS |
 | `local-bar.js` | 839 | El bar por dentro | botella, ponBotella, coctelera, tapon, sombrillita, copon, disco, bandeja, gorrito, globo, espanta, sopla, … (23) |
-| `local-cafeteria-resuelto.js` | 404 | La cafetería, ya resuelta | RESUELTAS |
-| `local-cafeteria.js` | 851 | La cafetería por dentro | taza, paraLlevar, copo, carton, ponCarton, pato, estrella, maceta, CUARTOS, FORMADOS, ATIENDE, jarra, … (27) |
-| `local-comida.js` | 855 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, CABEZAS, DOBLE, fachada |
-| `local-gente.js` | 125 | La gente de los locales que no es del restaurante (esa está en local-piezas.js) | dali, alex, cantinero, chinos, galan, jefa, barista, coletas, godin, audifonos, taquero, dona, … (13) |
-| `local-giros.js` | 29 | Los locales de «Por dentro», uno por giro |  |
-| `local-piezas.js` | 412 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (77) |
+| `local-cafeteria-resuelto.js` | 357 | La cafetería, ya resuelta | RESUELTAS |
+| `local-cafeteria.js` | 770 | La cafetería por dentro | taza, paraLlevar, copo, carton, ponCarton, pato, estrella, maceta, CUARTOS, jarra, TAZAS, PIVOTE, … (25) |
+| `local-comida.js` | 758 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, CABEZAS, DOBLE, fachada |
+| `local-comunes.js` | 287 | Las escenas que le pasan igual a varios giros: la fila que no avanza y la caja que no cuadra | FORMADOS, ATIENDE, haceFila, sinFila, noCuadra, cuadra |
+| `local-gente.js` | 125 | La gente de los locales que no es del restaurante (esa está en local-piezas.js) | lentes, mandil, dali, alex, cantinero, chinos, galan, jefa, barista, coletas, godin, audifonos, … (15) |
+| `local-giros.js` | 49 | Los locales de «Por dentro», uno por giro |  |
+| `local-negocio-cosas.js` | 312 | Lo que hace distinto a cada giro que comparte escenas (local-negocio.js): quién atiende, qué vende, en qué se sienta su cliente,… | en, cosa, SILLA, ASIENTO, ponReloj, ponLuna, ponAnaquel, ANAQUEL, cuartos, fachadaDe |
+| `local-negocio-gente.js` | 131 | Quién atiende en cada uno de los 18 giros que comparten escenas | huella, cruz, QUIEN |
+| `local-negocio-giros.js` | 98 | Los 18 giros que comparten escenas | arma |
+| `local-negocio-utiles.js` | 151 | Las piezas chicas que usan las escenas de `local-negocio.js`, y cómo se viste cada giro: quién atiende, quién se sienta y quién l… | viste, arco, si, globo, letra, hoja, arana, ponArana, telarana, mosca, ponMosca, rodadora, … (24) |
+| `local-negocio.js` | 1170 | Lo que le pasa a un negocio, sea del giro que sea: no contesta a tiempo, el que cotizó no vuelve, el de la cita no llega, se acab… | mensajes, novuelven, planton, fiado, seacabo, vacio, aviso, papeles, todoyo, doble |
+| `local-piezas.js` | 415 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (78) |
 | `local-registro.js` | 4 | Aquí quedan apuntados los locales de «Por dentro», uno por giro | LOCALES |
-| `local-resuelto.js` | 378 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
+| `local-resuelto.js` | 339 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
 | `local-taqueria-resuelto.js` | 408 | La taquería, ya resuelta | RESUELTAS |
 | `local-taqueria.js` | 940 | La taquería por dentro | olor, ponOlor, VEN, silueta, TROMPO, rebanada, pina, cuchillo, espatula, telefono, captura, platito, … (34) |
-| `local.js` | 597 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, anchoRotulo, letrero, montaLocal |
+| `local.js` | 597 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | anchoRotulo, letrero, montaLocal |
 | `portada.js` | 526 | La portada de una visita | portada |
 | `pueblo.js` | 107 | El pueblo de noche: donde empieza la presentación (intro.js) y donde termina (cortina.js) | dado, P_CALLE, P_CERRO, P_PIEDRA, P_FRENTE, cuadra, picado, cerro, empedrado, maguey |
 | `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `repaso.js` | 97 | El repaso: de un lado lo que contó, un renglón por cosa, y del otro su local completo, vivo | montaRepaso |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
-| `trazos-escenas.js` | 2043 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
+| `trazos-escenas.js` | 1780 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, citaViva, precioVivo, pagoVivo, decisionVivo |
 | `trazos.js` | 491 | El dibujo grande de «Antes de empezar» | parpadea, DUENO, acuerdoVivo |
 
-### src/visita2 · 1 archivos, 351 líneas
+### src/visita2 · 1 archivos, 309 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
-| `index.js` | 351 | La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio | vistaVisita2 |
+| `index.js` | 309 | La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio | vistaVisita2 |
 
 ## Estilos (`src/styles/`)
 
@@ -272,7 +278,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4504 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vr-` |
+| `visita.css` | 4118 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `vg-` `va-` `hud-` `wp-` `wx-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 
@@ -305,6 +311,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `lib/soma.cjs` | Lo que comparten los guiones de navegador de Soma: una página lista para probar, un reloj que se adelanta a mano, estados sembrad… | biblioteca |
 | `listo.mjs` | ¿Está listo para subirse? Corre las comprobaciones que tocan, varias a la vez, y dice en una pantalla qué pasó y cuánto tardó cad… | de planta |
 | `local.cjs` | «Por dentro» (src/visita1/local.js) cuadro por cuadro: una tira por escena, y la entrada | de planta |
+| `locales.cjs` | Los locales de «Por dentro», todos de corrido y sin tomar fotos: monta cada giro, pasa por cada escena (con el problema y ya resu… | de planta |
 | `mapa.mjs` | El mapa del código: un solo archivo que dice qué hay y dónde, para no andar buscando | de planta |
 | `ojo.cjs` | El ojo: ver cualquier pantalla de Soma en segundos, en varios tamaños, sin recorrer la app | de planta |
 | `operacion.mjs` | Prueba las reglas de la operación (src/operacion/): la plantilla por giro, los agotados en cascada, el turno en la cola, juntar m… | de planta |
@@ -312,6 +319,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `para.cjs` | La página del dueño, de punta a punta: la abre como la abriría él y la recorre con su botón | de planta |
 | `parpadeo.cjs` | node scripts/parpadeo.cjs <puerto> [ancho] [alto] [ruta] [segundos] Mide posibles parpadeos en el CRM: cuadros en que un trazo bo… | suelto |
 | `parpadeo2.cjs` | node scripts/parpadeo2.cjs <puerto> [ancho] [alto] [minutos que se adelanta el reloj] Simula una cuenta con sesión iniciada (la n… | suelto |
+| `perfil.cjs` | PERFIL: a dónde se va el tiempo de una pantalla | suelto |
 | `portada.cjs` | La portada de una visita, cuadro por cuadro | suelto |
 | `recorrido.cjs` | Recorre una primera visita completa (presala → cierre) y guarda una captura de cada paso | de planta |
 | `sin-almacen.cjs` | Abre la versión compilada dentro de un marco aislado (sin almacenamiento del navegador), como la muestran algunas vistas previas,… | suelto |
