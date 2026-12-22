@@ -99,7 +99,12 @@ export async function anotarNegocio(inicio = {}) {
       if (enCelular) yaDioPermiso().then((si) => si && ubica())
       dlg.addEventListener('click', async (e) => {
         const g = e.target.closest('[data-giro]')
-        if (g) return (aMano = true), marca(giro === g.dataset.giro ? '' : g.dataset.giro)
+        if (g) {
+          // tocar el que se propuso lo confirma; solo el que ya eligió alguien se quita al tocarlo otra vez
+          const quita = aMano && giro === g.dataset.giro
+          aMano = true
+          return marca(quita ? '' : g.dataset.giro)
+        }
         if (e.target.closest('[data-lugar]')) {
           if (lugar) return ponLugar(null)
           const l = await ubica()

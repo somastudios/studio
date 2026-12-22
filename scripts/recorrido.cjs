@@ -1,7 +1,7 @@
 // Recorre una primera visita completa (presala → cierre) y guarda una captura de cada paso.
 //   node scripts/recorrido.cjs <puerto> <carpeta-de-salida> [nicho] [ancho] [alto]
 const { chromium } = require('playwright')
-const { avanza } = require('./lib/soma.cjs')
+const { avanza, eligeGiro } = require('./lib/soma.cjs')
 const fs = require('fs')
 
 ;(async () => {
@@ -38,7 +38,7 @@ const fs = require('fs')
   await p.goto(`http://localhost:${puerto}/#/presala`)
   await avanza(p, 900)
   await p.fill('#ps-negocio', 'La Casona')
-  await toca(`[data-nicho="${nicho}"]`)
+  await eligeGiro(p, nicho)
   await foto('presala', 600)
   await toca('[data-empezar]')
   await foto('espera', 2600)

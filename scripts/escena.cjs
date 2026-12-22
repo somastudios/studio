@@ -6,7 +6,7 @@
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
-const { pagina, ponEstado } = require('./lib/soma.cjs')
+const { pagina, ponEstado, eligeGiro } = require('./lib/soma.cjs')
 const [, , puerto, salida, cual, giro = 'restaurante', medida = '1440x810'] = process.argv
 
 // flechas: cuántas veces → hasta llegar (o `estado`, uno de los de lib/soma.cjs, que llega directo); sel: el svg; cuadros(p, api): devuelve [rótulo, prepara()]
@@ -161,7 +161,7 @@ const ESCENAS = {
     await p.goto(`http://localhost:${puerto}/#/presala`)
     await p.waitForTimeout(900)
     await p.fill('#ps-negocio', 'La Casona')
-    await p.locator(`[data-nicho="${giro}"]`).click()
+    await eligeGiro(p, giro)
     await p.locator('[data-empezar]').click()
     await p.waitForTimeout(2800)
     for (let i = 0; i < E.flechas; i++) {

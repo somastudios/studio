@@ -229,7 +229,7 @@ export function vistaOperacion({ id, consulta }) {
       <label class="op-precio"><span>$</span><input class="a-in" data-c="precio" type="number" inputmode="numeric" min="0" value="${c.precio || 0}" aria-label="Precio" /></label>
       ${estaciones().length > 1 ? `<div class="a-seg op-donde">${estaciones().map((e) => `<button type="button" data-estacion="${esc(e.id)}" aria-pressed="${c.estacion === e.id}">${esc(e.nombre)}</button>`).join('')}</div>` : ''}
       <span class="op-min" title="Minutos que tarda en salir"><span class="op-cuenta op-cuenta--ch"><button type="button" data-min="-${pasoMin}" aria-label="Menos minutos">−</button><input type="number" inputmode="numeric" min="${pasoMin}" max="${maxMin}" step="${pasoMin}" value="${c.minutos || 10}" data-c="minutos" aria-label="Minutos que tarda" /><button type="button" data-min="${pasoMin}" aria-label="Más minutos">+</button></span><small>min</small></span>
-      <button type="button" class="a-btn a-btn--ch a-btn--fantasma op-lleva" data-mas aria-expanded="${mas}">${mas ? 'Cerrar' : 'Qué lleva'}</button>
+      <button type="button" class="a-btn a-btn--ch a-btn--fantasma op-lleva" data-detalle aria-expanded="${mas}">${mas ? 'Cerrar' : 'Qué lleva'}</button>
       <button type="button" class="op-x" data-quitar-plato aria-label="Quitar ${esc(c.nombre)}">${ico('cerrar')}</button>
       ${
         mas
@@ -556,7 +556,7 @@ export function vistaOperacion({ id, consulta }) {
       fila.querySelector('[data-c="minutos"]').value = v
       guarda()
     }),
-    alTocar(app, '[data-mas]', (b) => {
+    alTocar(app, '[data-detalle]', (b) => {
       const i = +b.closest('[data-plato]').dataset.plato
       abierto = abierto === i ? null : i
       cuerpo()

@@ -120,10 +120,13 @@ export function vistaCierre({ id }) {
     }
     // con fecha, para que ese día salga solo en «Para hoy»
     if (r?.dias) Object.assign(cambios, { proxima_accion: r.sigue, proxima_fecha: f.cuando || dia(sumaDias(dia(), r.dias)) })
+    // agendó: lo que sigue es la cita. Si nadie apartó el día, eso es lo que falta
+    if (r?.id === 'agendo') Object.assign(cambios, suCita() ? { proxima_accion: null, proxima_fecha: null } : { proxima_accion: 'Apartar el día de su segunda visita', proxima_fecha: dia(sumaDias(dia(), 1)) })
+    if (r && r.id !== 'no_interesa' && prospecto.etapa === 'perdido') Object.assign(cambios, { etapa: 'visitado', motivo: null })
     if (r?.id === 'no_interesa') {
       Object.assign(cambios, { etapa: 'perdido', motivo: st.motivo || null, proxima_accion: null, proxima_fecha: null })
       const porque = MOTIVOS.find((m) => m.id === st.motivo)?.nombre
-      store.anotar(prospecto.id, 'etapa', `Pasó a «${ETAPAS.find((e) => e.id === 'perdido').nombre}»${porque ? `: ${porque.toLowerCase()}` : ''}.`, { motivo: st.motivo || null }, sesion.nombre)
+      if (prospecto.etapa !== 'perdido' || prospecto.motivo !== (st.motivo || null)) store.anotar(prospecto.id, 'etapa', `Pasó a «${ETAPAS.find((e) => e.id === 'perdido').nombre}»${porque ? `: ${porque.toLowerCase()}` : ''}.`, { motivo: st.motivo || null }, sesion.nombre)
     }
     if (Object.keys(cambios).length) store.guardar('prospectos', { id: prospecto.id, ...cambios })
     if (f.notas && f.notas !== visita.notas) store.anotar(prospecto.id, 'nota', f.notas, { visita_id: id }, sesion.nombre)

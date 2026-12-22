@@ -30,6 +30,7 @@ import { haz } from './hacer.js'
 import { accionesSistema, filaSistema } from './sistemas.js'
 import { accionesCuenta, filaCuenta, filaPago } from './cuentas.js'
 import { menu } from './menu.js'
+import { antesDeEntrar } from '../interno/antes.js'
 
 // El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe.
 
@@ -71,35 +72,41 @@ export function vistaExpediente({ id, consulta }) {
     const decisor = decisorDe(p, visitas)
     sigue = siguientePaso(p)
 
-    const resumen = () => {
+    // Antes de la primera visita, cómo empezarla; después, lo que contestó.
+    const loQueDijo = () => {
+      if (!visitas.length && p.nicho) return `<section class="ps-antes">${antesDeEntrar(p.nicho)}</section>`
       const vistos = hallazgos.filter((h) => h.estado !== 'mencionado')
       const mencionados = hallazgos.filter((h) => h.estado === 'mencionado')
+      return `<section>
+          <div class="hoy-lista-cab"><h2 class="a-h2">Lo que dijo</h2>${vistos.length ? `<span class="hoy-n a-num">${vistos.length}</span>` : ''}</div>
+          ${
+            vistos.length
+              ? `<ol class="a-lista crm-hallazgos">${vistos
+                  .map((h) => {
+                    const s = SOL[h.elegida]
+                    const interes = (h.rutas || []).filter((r) => r.reaccion === 'interesa' && r.sol !== h.elegida).map((r) => SOL[r.sol]?.nombre).filter(Boolean)
+                    const no = (h.rutas || []).filter((r) => r.reaccion === 'no').map((r) => SOL[r.sol]?.nombre).filter(Boolean)
+                    const gusto = s ? [s.nombre, ...interes] : interes
+                    return `<li><p class="a-item-s">${esc(AREA[h.area]?.nombre || 'Lo dijo el cliente')}</p><p class="a-h3">${esc(h.titulo)}</p>
+                      ${gusto.length ? `<p class="crm-gusto">${ico('listo')}<span>Le interesó: ${gusto.map(esc).join(', ')}</span></p>` : h.a_medida ? `<p class="crm-gusto">${ico('listo')}<span>Pide una solución a la medida</span></p>` : ''}
+                      ${no.length ? `<p class="a-item-s">No le convenció: ${no.map(esc).join(', ')}</p>` : ''}
+                      ${h.etiquetas?.length ? `<p class="a-item-s">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}
+                      ${h.nota ? `<p class="crm-cita-texto">«${esc(h.nota)}»</p>` : ''}</li>`
+                  })
+                  .join('')}</ol>`
+              : `<p class="a-p">Todavía no hay diagnóstico, aparecerá aquí al terminar la primera visita con lo que respondió y lo que le interesó.</p>`
+          }
+          ${mencionados.length ? `<p class="a-k" style="margin-top:18px">También mencionó</p><p class="a-p">${mencionados.map((h) => esc(h.titulo)).join(' · ')}</p>` : ''}
+        </section>`
+    }
+
+    const resumen = () => {
       return `
         <div class="crm-dos">
           <div class="exp-col">
             <section><div class="hoy-lista-cab"><h2 class="a-h2">Qué sigue</h2></div><ol class="pends" data-sigue>${sigue.map((x, i) => filaSigue(x, i === 0)).join('')}</ol></section>
             ${tarjetaTareas()}
-            <section>
-              <div class="hoy-lista-cab"><h2 class="a-h2">Lo que dijo</h2>${vistos.length ? `<span class="hoy-n a-num">${vistos.length}</span>` : ''}</div>
-              ${
-                vistos.length
-                  ? `<ol class="a-lista crm-hallazgos">${vistos
-                      .map((h) => {
-                        const s = SOL[h.elegida]
-                        const interes = (h.rutas || []).filter((r) => r.reaccion === 'interesa' && r.sol !== h.elegida).map((r) => SOL[r.sol]?.nombre).filter(Boolean)
-                        const no = (h.rutas || []).filter((r) => r.reaccion === 'no').map((r) => SOL[r.sol]?.nombre).filter(Boolean)
-                        const gusto = s ? [s.nombre, ...interes] : interes
-                        return `<li><p class="a-item-s">${esc(AREA[h.area]?.nombre || 'Lo dijo el cliente')}</p><p class="a-h3">${esc(h.titulo)}</p>
-                          ${gusto.length ? `<p class="crm-gusto">${ico('listo')}<span>Le interesó: ${gusto.map(esc).join(', ')}</span></p>` : h.a_medida ? `<p class="crm-gusto">${ico('listo')}<span>Pide una solución a la medida</span></p>` : ''}
-                          ${no.length ? `<p class="a-item-s">No le convenció: ${no.map(esc).join(', ')}</p>` : ''}
-                          ${h.etiquetas?.length ? `<p class="a-item-s">${h.etiquetas.map(esc).join(' · ')}</p>` : ''}
-                          ${h.nota ? `<p class="crm-cita-texto">«${esc(h.nota)}»</p>` : ''}</li>`
-                      })
-                      .join('')}</ol>`
-                  : `<p class="a-p">Todavía no hay diagnóstico, aparecerá aquí al terminar la primera visita con lo que respondió y lo que le interesó.</p>`
-              }
-              ${mencionados.length ? `<p class="a-k" style="margin-top:18px">También mencionó</p><p class="a-p">${mencionados.map((h) => esc(h.titulo)).join(' · ')}</p>` : ''}
-            </section>
+            ${loQueDijo()}
           </div>
           <aside class="a-pila">
             ${tarjetaPagina()}

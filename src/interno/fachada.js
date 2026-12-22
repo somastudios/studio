@@ -145,7 +145,10 @@ export function montaFachada(cont, { gente = [], reducido = false } = {}) {
     pon(x) {
       if (calle && Object.keys(x).every((k) => x[k] === d[k])) return
       d = { ...d, ...x }
-      cambio = ahora || -9
+      // cada calle nueva empieza su reloj en cero: lo que pasó antes se cuenta desde ahí
+      cambio = calle ? 0 : -9
+      aviso -= ahora
+      antes = ahora = 0
       monta()
     },
     van(ids) {

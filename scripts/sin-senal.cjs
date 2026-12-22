@@ -35,7 +35,8 @@ const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
   await p.goto(url + '#/crm')
   await revisa('se guarda la copia al abrirlo', async () => {
     await p.waitForSelector('.crm')
-    await p.evaluate(() => navigator.serviceWorker.ready)
+    // si la compilada no es la de ahora, no hay copia que esperar: que lo diga y no se quede colgado
+    await p.evaluate(() => Promise.race([navigator.serviceWorker.ready, new Promise((_, mal) => setTimeout(() => mal(new Error('no se registró la copia sin señal, ¿compilaste?')), 8000))]))
     await p.waitForFunction(() => caches.match('./').then(Boolean), null, { timeout: 8000 })
   })
   await revisa('los datos para instalarlo están completos', async () => {

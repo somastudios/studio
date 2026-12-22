@@ -314,7 +314,7 @@ function siembraMes(p) {
     // lo que se movió «hace días» no se quede como recién movido
     for (const x of Object.values(N)) void x
     localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos')))
-    return { prospecto: N.casona.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
+    return { prospecto: N.casona.id, optica: N.optica.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
   })
 }
 
@@ -354,6 +354,7 @@ const ESTADOS = {
   'mes:pagos': { ruta: '/crm/cobranza', con: 'mes', pasos: [['clic', '[data-tab="pagos"]']] },
   'mes:recibo': { ruta: '/crm/cobranza', con: 'mes', pasos: [['clic', '[data-tab="pagos"]'], ['clic', '[data-recibo]']] },
   'mes:expediente': { ruta: (x) => `/crm/prospecto/${x.prospecto}`, con: 'mes' },
+  'mes:nuevo': { ruta: (x) => `/crm/prospecto/${x.optica}`, con: 'mes' },
   'mes:cuenta': { ruta: (x) => `/crm/prospecto/${x.prospecto}?t=cuenta`, con: 'mes' },
   'mes:propuesta': { ruta: (x) => `/crm/prospecto/${x.girasol}?t=propuesta`, con: 'mes' },
   'mes:sistemas': { ruta: '/crm/sistemas', con: 'mes' },
@@ -633,4 +634,11 @@ async function servidor(puerto = 5180) {
   throw new Error(`no se pudo levantar el servidor en el puerto ${puerto}`)
 }
 
-module.exports = { TAM, FECHA_FIJA, ESTADOS, navegador, pagina, avanza, entra, siembra, siembraVisita2, estadoDe, listaDemos, hazPaso, siembraMes, ponEstado, fotoFija, quieta, asentada, medir, hojaDeContacto, hojaPorFilas, enTandas, servidor }
+/** Elige un giro en «Nueva visita»: a la vista solo salen los más usados, los demás están en «Ver todos». */
+async function eligeGiro(p, giro) {
+  const b = p.locator(`[data-nicho="${giro}"]`)
+  if (!(await b.count())) await p.locator('[data-todos]').click()
+  await b.click()
+}
+
+module.exports = { eligeGiro, TAM, FECHA_FIJA, ESTADOS, navegador, pagina, avanza, entra, siembra, siembraVisita2, estadoDe, listaDemos, hazPaso, siembraMes, ponEstado, fotoFija, quieta, asentada, medir, hojaDeContacto, hojaPorFilas, enTandas, servidor }

@@ -9,7 +9,10 @@ const args = process.argv.slice(2)
 const sacar = (n) => (args.includes(n) ? args.splice(args.indexOf(n), 2)[1] : null)
 const soloTam = sacar('--tam')
 const juntos = Number(sacar('--juntos')) || 4
-const [puerto = '5180', carpeta = null, ...pedidos] = args
+const [puerto = '5180', ...resto] = args
+// la carpeta es la que trae diagonal; lo demás son casos
+const carpeta = resto.find((x) => x.includes('/')) || null
+const pedidos = resto.filter((x) => x !== carpeta)
 if (carpeta) fs.mkdirSync(carpeta, { recursive: true })
 const TAMS = { cel: { ancho: 390, alto: 844, isMobile: true, hasTouch: true }, lap: { ancho: 1280, alto: 800 } }
 
@@ -436,6 +439,157 @@ caso('catalogo', '/demos', async (t) => {
   await t.foto('sin resultados')
 })
 
+// ── Antes, durante y después de una visita ──
+
+const elegido = (t) => t.p.locator('[data-nicho][aria-pressed="true"]').getAttribute('data-nicho', { timeout: 800 }).catch(() => '')
+
+caso('presala', '/presala', async (t) => {
+  cierto(await t.p.isDisabled('[data-empezar]'), 'deja empezar sin negocio')
+  await t.p.fill('#ps-negocio', 'Barbería Don Beto')
+  await t.espera(500)
+  cierto((await elegido(t)) === 'barberia', 'el nombre no propuso el giro')
+  await t.foto('el nombre propone el giro')
+  await t.clic('[data-nicho="bar"]')
+  await t.p.fill('#ps-negocio', 'Barbería El Tornillo')
+  await t.espera(500)
+  cierto((await elegido(t)) === 'bar', 'pisó el giro elegido a mano')
+  await t.clic('[data-todos]')
+  await t.p.fill('.ps-buscar', 'ferre')
+  await t.espera(300)
+  await t.foto('buscar un giro')
+  await t.p.press('.ps-buscar', 'Enter')
+  await t.espera(300)
+  cierto((await elegido(t)) === 'ferreteria', 'Enter no eligió lo que se buscó')
+  await t.clic('[data-todos]')
+  cierto((await elegido(t)) === 'ferreteria', 'al cerrar la lista se perdió el giro')
+  await t.clic('[data-va] >> nth=1')
+  await t.foto('listo para empezar')
+  await t.clic('[data-empezar]')
+  await t.espera(2600)
+  cierto(/#\/visita\/[^/]+$/.test(t.p.url()), 'no abrió la visita')
+  await t.foto('la visita')
+  const n = await t.negocio('Barbería El Tornillo')
+  cierto(n?.nicho === 'ferreteria', 'no guardó el giro')
+  const v = await t.uno('visitas', (x, k) => x.prospecto_id === k, n.id)
+  cierto(v?.tipo === 1 && v.presentadores.length === 1, 'no guardó quién va')
+  await t.p.goto(t.p.url().replace(/#.*/, '#/presala'))
+  await t.espera(700)
+  cierto((await t.p.locator('[data-va][aria-pressed="true"]').count()) === 1, 'no recordó quién fue la última vez')
+})
+
+caso('presala-anotado', '/presala', async (t) => {
+  const b = t.p.locator('[data-p]').first()
+  const id = await b.getAttribute('data-p')
+  const antes = (await t.lista('prospectos')).length
+  await b.click()
+  await t.espera(500)
+  await t.foto('uno que ya estaba anotado')
+  cierto(await t.p.isEnabled('[data-empezar]'), 'con un negocio anotado todavía falta algo')
+  await t.clic('[data-empezar]')
+  await t.espera(2600)
+  cierto((await t.lista('prospectos')).length === antes, 'duplicó el negocio')
+  cierto(await t.uno('visitas', (x, k) => x.prospecto_id === k && x.estado === 'en_curso', id), 'no abrió su visita')
+})
+
+caso('cierre', (x) => `/visita/${x.otraVisita}/cierre`, async (t) => {
+  const ruta = t.p.url()
+  const visita = await t.uno('visitas', (x, k) => x.id === k, t.ids.otraVisita)
+  const suyo = async () => t.uno('prospectos', (x, k) => x.id === k, visita.prospecto_id)
+  const otraVez = async () => {
+    await t.p.goto(ruta)
+    await t.p.waitForSelector('.ps-hoja')
+    await t.espera(700)
+  }
+  const en = (n) => t.p.evaluate((k) => ((d) => (d.setDate(d.getDate() + k), `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`))(new Date()), n)
+
+  await t.clic('[data-resultado="avisa"]')
+  cierto((await t.p.inputValue('[name="cuando"]')) === (await en(3)), 'no propuso tres días')
+  await t.p.fill('[name="cuando"]', await en(5))
+  await t.clic('[data-animo="abierto"]')
+  await t.p.fill('#ps-notas', 'Le gustó lo de los agotados')
+  await t.foto('quedó de avisar')
+  await t.clic('[data-guardar]')
+  await t.espera(700)
+  let p = await suyo()
+  cierto(p.proxima_fecha === (await en(5)) && /avisar/.test(p.proxima_accion), 'no guardó cuándo recordarlo')
+  cierto((await t.uno('visitas', (x, k) => x.id === k, visita.id)).animo === 'abierto', 'no guardó cómo estaba')
+  cierto((await t.lista('bitacora')).some((a) => a.prospecto_id === p.id && a.texto === 'Le gustó lo de los agotados'), 'la nota no llegó al expediente')
+
+  await otraVez()
+  cierto((await t.p.inputValue('#ps-notas')) === 'Le gustó lo de los agotados', 'al volver a abrir no salen sus notas')
+  await t.clic('[data-resultado="agendo"]')
+  await t.clic('[data-guardar]')
+  await t.espera(700)
+  p = await suyo()
+  cierto(/Apartar el día/.test(p.proxima_accion) && p.proxima_fecha === (await en(1)), 'agendó sin fecha y nadie se lo va a recordar')
+
+  await otraVez()
+  await t.clic('[data-citar]')
+  await t.espera(400)
+  await t.pon('dia', await en(4))
+  await t.pon('hora', '12:00')
+  await t.foto('apartar el día')
+  await t.clic('[data-accion="ok"]')
+  await t.espera(500)
+  cierto(/La cita quedó para/.test(await t.texto('.ps-sigue')), 'no dice para cuándo quedó')
+  await t.foto('con su cita')
+  await t.clic('[data-guardar]')
+  await t.espera(700)
+  p = await suyo()
+  cierto(!p.proxima_fecha && !p.proxima_accion, 'con la cita hecha quedó un pendiente viejo')
+  cierto(await t.uno('citas', (x, k) => x.prospecto_id === k && x.tipo === 'visita2' && x.inicio, p.id), 'no guardó la segunda visita')
+
+  await otraVez()
+  await t.clic('[data-resultado="no_interesa"]')
+  await t.clic('[data-motivo] >> nth=1')
+  await t.foto('no le interesó')
+  await t.clic('[data-guardar]')
+  await t.espera(700)
+  p = await suyo()
+  cierto(p.etapa === 'perdido' && p.motivo, 'no quedó como perdido con su motivo')
+
+  await otraVez()
+  await t.clic('[data-resultado="mal_momento"]')
+  await t.clic('[data-nueva]')
+  await t.espera(700)
+  p = await suyo()
+  cierto(p.etapa === 'visitado' && !p.motivo && p.proxima_fecha === (await en(7)), 'corregir la respuesta no corrigió la etapa')
+  cierto(/#\/presala/.test(t.p.url()), '«Guardar e ir a otra» no abrió otra visita')
+})
+
+caso('entrar', '/entrar', async (t) => {
+  // el servidor de verdad no se toca: aquí contesta una copia
+  let responde = { status: 400, json: { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Invalid login credentials' } }
+  await t.p.route('**/auth/v1/**', (r) => r.fulfill({ ...responde, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }))
+  const correo = '[name="correo"]'
+  await t.clic('.en-ok')
+  cierto(/Falta tu correo/.test(await t.texto('.a-error')), 'no dice que falta el correo')
+  await t.p.fill(correo, 'prueba@ejemplo.mx')
+  await t.clic('.en-ok')
+  cierto(/Falta tu contraseña/.test(await t.texto('.a-error')), 'no dice que falta la contraseña')
+  await t.p.fill('[name="clave"]', 'no-es-esta')
+  await t.clic('[data-ver]')
+  cierto((await t.p.getAttribute('#en-clave', 'type')) === 'text', 'el ojo no enseña la contraseña')
+  await t.clic('[data-modo="crear"]')
+  cierto((await t.p.inputValue(correo)) === 'prueba@ejemplo.mx', 'al cambiar de pestaña se borró el correo')
+  await t.clic('[data-modo="entrar"]')
+  await t.clic('.en-ok')
+  await t.p.waitForSelector('.a-error:not([hidden])')
+  await t.foto('contraseña equivocada')
+  cierto((await t.p.inputValue(correo)) === 'prueba@ejemplo.mx' && (await t.p.inputValue('#en-clave')) === 'no-es-esta', 'el error borró lo escrito')
+  cierto(await t.p.isEnabled('.en-ok'), 'después del error no deja intentar otra vez')
+})
+
+caso('invitacion', '/entrar?codigo=soma-prueba-0000', async (t) => {
+  cierto((await t.p.inputValue('[name="codigo"]')) === 'soma-prueba-0000', 'la invitación no trae el código puesto')
+  cierto((await t.p.getAttribute('[data-modo="crear"]', 'aria-pressed')) === 'true', 'la invitación no abre «Crear cuenta»')
+  cierto(!/codigo/.test(t.p.url()), 'el código se quedó en la dirección')
+  await t.foto('la invitación')
+  await t.clic('[data-local]')
+  await t.espera(700)
+  cierto(/#\/crm/.test(t.p.url()), 'sin cuenta no entra al CRM')
+})
+
 // ───────────────────────── Correrlos ─────────────────────────
 
 ;(async () => {
@@ -447,9 +601,13 @@ caso('catalogo', '/demos', async (t) => {
   const ids = await siembraMes(sem)
   await sem.waitForTimeout(500)
   const copia = await sem.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('soma.')))
-  Object.assign(ids, await sem.evaluate(() => ({ optica: JSON.parse(localStorage.getItem('soma.db.prospectos')).find((x) => x.negocio === 'Óptica Central').id })))
   await sem.context().close()
 
+  const ajenos = pedidos.filter((x) => !casos[x])
+  if (ajenos.length) {
+    console.error(`No conozco ${ajenos.join(', ')}. Casos: ${Object.keys(casos).join(' · ')}`)
+    process.exit(2)
+  }
   const lista = Object.keys(casos).filter((k) => !pedidos.length || pedidos.includes(k))
   const tareas = lista.flatMap((id) => Object.keys(TAMS).filter((t) => !soloTam || t === soloTam).map((tam) => ({ id, tam })))
   const hechos = {}
@@ -469,6 +627,7 @@ caso('catalogo', '/demos', async (t) => {
     const tabla = (n) => p.evaluate((k) => JSON.parse(localStorage.getItem('soma.db.' + k) || '[]').filter((x) => !x.eliminado), n)
     const t = {
       p,
+      ids,
       tam,
       espera: (ms) => avanza(p, ms),
       clic: async (sel) => {
@@ -493,7 +652,7 @@ caso('catalogo', '/demos', async (t) => {
     let mal = null
     try {
       await p.goto(`http://localhost:${puerto}/#${typeof ruta === 'function' ? ruta(ids) : ruta}`)
-      await p.waitForSelector('.crm .a-pagina > *')
+      await p.waitForSelector('.crm .a-pagina > *, .ps-hoja')
       await avanza(p, 1800)
       await fn(t)
     } catch (e) {

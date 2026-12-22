@@ -15,6 +15,7 @@ import { miLugar, yo } from '../crm/pendientes.js'
 import { ubicame } from '../crm/ruta.js'
 import { ico } from '../crm/iconos.js'
 import { cajaFachada, montaFachada } from './fachada.js'
+import { antesDeEntrar } from './antes.js'
 
 // «Nueva visita»: lo que se prepara en la banqueta, antes de tocar la puerta. A un lado, qué
 // negocio es y quién va; al otro, su fachada, que se pinta con lo que se va eligiendo. Si el
@@ -103,6 +104,12 @@ export function vistaPresala({ consulta }) {
     z.innerHTML = L.map(({ p, d }) => `<button type="button" class="ps-uno" data-p="${esc(p.id)}" aria-pressed="${conocido()?.id === p.id}"><span class="ps-uno-ico">${icoNicho(NICHO[p.nicho]?.icono || 'general')}</span><span><b>${esc(p.negocio)}</b><small>${esc(d)}</small></span></button>`).join('')
   }
 
+  function pintaAntes() {
+    const z = $('.ps-antes')
+    z.classList.toggle('es-vacia', !st.nicho)
+    z.innerHTML = antesDeEntrar(st.nicho) || '<p>Elige el tipo de negocio y aquí saldrá cómo empezar la plática y en qué fijarte.</p>'
+  }
+
   let listo = false
   function pintaPie() {
     const c = conocido()
@@ -129,7 +136,10 @@ export function vistaPresala({ consulta }) {
   app.innerHTML = `
     <div class="ps piel">
       <header class="ps-cab"><a class="ps-volver" href="#/crm">${ico('ir')}<span>Volver al CRM</span></a></header>
-      ${cajaFachada()}
+      <div class="ps-lado">
+        ${cajaFachada()}
+        <aside class="ps-antes" aria-label="Antes de entrar"></aside>
+      </div>
       <div class="ps-hoja">
         <h1 class="a-h1 ps-h">Nueva visita</h1>
 
@@ -164,6 +174,7 @@ export function vistaPresala({ consulta }) {
   local.van([...st.van])
   pintaGiros()
   pintaOtro()
+  pintaAntes()
   pintaLista()
   pintaFachada()
   pintaPie()
@@ -178,6 +189,7 @@ export function vistaPresala({ consulta }) {
     st.nicho = id
     pintaGiros()
     pintaOtro()
+    pintaAntes()
     pintaPie()
     pintaFachada()
   }

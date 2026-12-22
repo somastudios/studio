@@ -206,6 +206,75 @@
   height: 100%;
 }
 
+/* En la presala, debajo de la fachada va lo que conviene saber antes de entrar. La fachada mide lo
+   mismo con giro o sin él: cambiarla de tamaño obligaría a dibujar la calle otra vez. */
+.ps-lado {
+  grid-area: 2 / 2;
+  position: sticky;
+  top: 28px;
+  display: grid;
+  gap: 18px;
+  align-self: start;
+  min-width: 0;
+}
+
+.ps-lado .ps-vista {
+  grid-area: auto;
+  position: relative;
+  top: 0;
+  height: clamp(280px, calc(100dvh - 450px), 480px);
+  min-height: 0;
+}
+
+.ps-antes {
+  padding: 20px 24px 22px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  box-shadow: inset 0 1px 0 #fff, var(--sombra-suave);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.ps-antes .ps-t {
+  margin-bottom: 8px;
+}
+
+.ps-antes p {
+  color: var(--fg-2);
+}
+
+.ps-antes blockquote {
+  margin: 4px 0 14px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.ps-antes ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.ps-antes li {
+  position: relative;
+  padding-left: 18px;
+  text-wrap: pretty;
+}
+
+.ps-antes li::before {
+  content: '';
+  position: absolute;
+  top: 0.52em;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--fg);
+}
+
 /* mientras no hay nombre, el rótulo espera */
 .ps-vista [data-n='rotulo'] {
   transition: opacity 0.25s;
@@ -511,6 +580,29 @@
     height: clamp(188px, 27dvh, 320px);
     min-height: 0;
     border-radius: 28px;
+  }
+
+  /* la fachada arriba, lo que hay que saber hasta abajo */
+  .ps-lado {
+    display: contents;
+  }
+
+  .ps-lado .ps-vista {
+    height: clamp(188px, 27dvh, 320px);
+  }
+
+  .ps-antes {
+    padding: 18px 20px 20px;
+    border-radius: 24px;
+  }
+
+  .ps .ps-antes {
+    order: 3;
+    margin-top: 26px;
+  }
+
+  .ps-antes.es-vacia {
+    display: none;
   }
 
   .ps-h {

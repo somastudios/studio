@@ -6,6 +6,8 @@
 //   node scripts/listo.mjs rapido     solo lo que no abre navegador (segundos)
 //   node scripts/listo.mjs visita demos   los grupos que se pidan: datos, visita, visita2, para, demos, crm, intro
 //   node scripts/listo.mjs todo --otra-vez   repite aunque ya haya pasado con este mismo código
+//   node scripts/listo.mjs crm --aparte      comprueba una foto del código desde otra carpeta: mientras
+//                                            corre, aquí se puede seguir editando sin ensuciar el resultado
 //
 // Lo que ya pasó no se repite: de cada grupo que pasa se guarda la huella del código (src,
 // scripts, las dos páginas y dependencias). Si la huella no cambió, ese grupo sale con «ya pasó».
@@ -13,13 +15,29 @@
 // Levanta su propio servidor de desarrollo en un puerto libre y lo apaga al terminar: así nunca
 // corre contra un servidor viejo. Lo que abre navegador se reparte en tantos procesos como
 // núcleos tenga la máquina.
-import { spawn, execSync } from 'node:child_process'
+import { spawn, spawnSync, execSync, execFileSync } from 'node:child_process'
 import { cpus, tmpdir } from 'node:os'
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, symlinkSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import net from 'node:net'
 import grupos_ from './lib/grupos.cjs'
+
+if (process.argv.includes('--aparte')) {
+  // la foto es un commit suelto hecho con un índice prestado: no toca ni la carpeta ni la rama
+  const g = (a, env) => execFileSync('git', a, { encoding: 'utf8', env: { ...process.env, ...env } }).trim()
+  const env = { GIT_INDEX_FILE: join(tmpdir(), `soma-indice-${process.pid}`) }
+  g(['read-tree', 'HEAD'], env)
+  g(['add', '-A'], env)
+  const foto = g(['commit-tree', g(['write-tree'], env), '-p', 'HEAD', '-m', 'Foto para comprobar'])
+  rmSync(env.GIT_INDEX_FILE, { force: true })
+  const lugar = join(tmpdir(), `soma-listo-${foto.slice(0, 10)}`)
+  g(['worktree', 'add', '--detach', '-q', lugar, foto])
+  symlinkSync(resolve('node_modules'), join(lugar, 'node_modules'), 'dir')
+  const r = spawnSync('node', ['scripts/listo.mjs', ...process.argv.slice(2).filter((a) => a !== '--aparte')], { cwd: lugar, stdio: 'inherit' })
+  g(['worktree', 'remove', '--force', lugar])
+  process.exit(r.status ?? 1)
+}
 
 const otraVez = process.argv.includes('--otra-vez')
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'))
@@ -27,18 +45,20 @@ const NUCLEOS = Math.max(2, Math.min(cpus().length, 6))
 const TAM = ['1280', '1440', '1920', 'tab-h', 'tab-v', 'cel', 'cel-chico']
 const dir = mkdtempSync(join(tmpdir(), 'listo-'))
 
-/** La huella del código que se prueba: cambia si cambia cualquier cosa que las comprobaciones miran. */
+/**
+ * La huella del código que se prueba: cambia si cambia cualquier cosa que las comprobaciones miran.
+ * Sale del contenido y no del commit: lo que pasó en una foto o antes de guardar sigue valiendo.
+ */
 function huella() {
   const que = 'src scripts index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js public'
-  const h = createHash('sha1')
+  const como = { env: { ...process.env, GIT_INDEX_FILE: join(dir, 'indice') }, maxBuffer: 1 << 28 }
   try {
-    h.update(execSync('git rev-parse HEAD', { encoding: 'utf8' }))
-    h.update(execSync(`git diff HEAD -- ${que}`, { maxBuffer: 1 << 28 }))
-    for (const f of execSync(`git ls-files -o --exclude-standard -- ${que}`, { encoding: 'utf8' }).split('\n').filter(Boolean)) h.update(f).update(readFileSync(f))
+    execSync('git read-tree HEAD', como)
+    execSync(`git add -A -- ${que}`, como)
+    return createHash('sha1').update(execSync(`git ls-files -s -- ${que}`, como)).digest('hex')
   } catch {
     return ''
   }
-  return h.digest('hex')
 }
 const ARCHIVO_HUELLAS = 'node_modules/.cache/soma-listo.json'
 const HUELLA = huella()
@@ -157,5 +177,11 @@ for (const g of yaPasaron) console.log(`✓ ${g.padEnd(ancho)}  ya pasó con est
 // Si todo pasó, las capturas ya no hacen falta; si algo falló, se quedan para mirarlas.
 if (!malas.length) rmSync(dir, { recursive: true, force: true })
 console.log(`\n${malas.length ? `${malas.length} con fallas` : 'Todo pasó'} · grupos: ${pedidos.join(', ')} · ${((Date.now() - t0) / 1000).toFixed(0)} s en total${malas.length ? ` · capturas en ${dir}` : ''}`)
-for (const r of malas) console.log(`\n── ${r.nombre} ──\n${r.salida.trim().split('\n').slice(-12).join('\n')}`)
+// de lo que falló, primero lo que dice qué falló; si no lo dice, el final de lo que imprimió
+const detalle = (salida) => {
+  const l = salida.trim().split('\n')
+  const mal = l.flatMap((x, i) => (/^\s*✗/.test(x) ? [x, ...(/^\s{4}/.test(l[i + 1] || '') ? [l[i + 1]] : [])] : []))
+  return (mal.length ? [...mal.slice(0, 20), l.at(-1)] : l.slice(-24)).join('\n')
+}
+for (const r of malas) console.log(`\n── ${r.nombre} ──\n${detalle(r.salida)}`)
 process.exit(malas.length ? 1 : 0)
