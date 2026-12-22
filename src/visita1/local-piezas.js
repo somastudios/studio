@@ -409,11 +409,16 @@ export function busto(q, n, { x, y, s = 0.42, lado = 1, r = 0, o = 1 }, pose, su
 }
 /** Con este largo el brazo mide lo que haga falta: se estira hasta donde vaya la mano y el codo nunca cuelga. */
 export const JUSTO = -1
-/** Su mano va a `a`. `lado` es el hombro (−1 el de la izquierda, 1 el de la derecha) y `codo`, para dónde se dobla. */
-export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo = 47 * de.s, w = 18 * de.s) {
+/** Su mano va a `a`. `lado` es el hombro (−1 el de la izquierda, 1 el de la derecha) y `codo`, para dónde se dobla.
+ *  `largo` también puede ser una función del largo justo. */
+export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo, w = 18 * de.s) {
   verBrazo(q, n, de.o)
   const h = hombro(de.x, de.y, de.s, de.r, lado)
-  const mide = largo === JUSTO ? Math.max(14 * de.s, Math.hypot(a[0] - h[0], a[1] - h[1]) * 0.53 + 2) : largo
+  const d = Math.hypot(a[0] - h[0], a[1] - h[1])
+  const justo = Math.max(14 * de.s, d * 0.53 + 2)
+  let mide = largo === JUSTO ? justo : typeof largo === 'function' ? largo(justo) : largo
+  // cuando el brazo nomás cuelga, casi no dobla el codo
+  if (largo === undefined) mide = mezcla(47 * de.s, justo * 1.04, tramo((a[1] - h[1]) / (d || 1), 0.62, 0.9))
   return dobla(q, n, h, a, codo, mide, w, pose)
 }
 /** El final de todas las resueltas: el celular pasa de la mano a la cámara, dándose la vuelta.

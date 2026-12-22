@@ -2405,6 +2405,7 @@ textarea.v-in {
 .lo .lo-rotulo {
   fill: var(--bg);
   text-anchor: middle;
+  word-spacing: 0.12em;
   font-family: var(--font-sans);
   font-size: 8px;
   font-stretch: 75%;

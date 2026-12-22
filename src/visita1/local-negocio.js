@@ -588,7 +588,7 @@ export const vacio = (g) => {
       }, true)
       // la barbilla en la mano; con la otra, le tira a la mosca
       const apoya = duerme
-      mano(q, k + 'ai', a, -1, [mezcla(a.x - 21, a.x - 11, apoya), mezcla(312, a.y - 33, apoya)], PUNO, -1)
+      mano(q, k + 'ai', a, -1, [mezcla(a.x - 21, a.x - 11, apoya), mezcla(312, a.y - 33, apoya)], PUNO, -1, (justo) => mezcla(justo, 19.7, apoya))
       const abre = Math.max(gozo * (1 - tramo(t, 6.6, 6.9)), 0)
       const pega = entre(t, 2.5, 2.64, 2.8, 3.1)
       let d = [a.x + 22, 312, PUNO]
@@ -628,8 +628,8 @@ export const vacio = (g) => {
         const ve1 = tramo(t, 0.4, 0.55)
         const a = busto(q, k + 'a', { x: ATIENDE + 6, y: 331 + 6 * (1 - ve1) - 6 * Math.abs(Math.sin(t * 12)) * entre(t, 0.5, 0.6, 1.3, 1.5) }, { ...vive(t, 5, 0.4 + 0.75 * ve1), ...cara({ g: ve1, s: 0.6 * entre(t, 0.4, 0.5, 0.7, 0.9), abre: 0.5 * entre(t, 0.5, 0.6, 1.4, 1.7) }), mira: t < 2.3 ? [-3.9, 0] : [0, 0], gira: -4 * ve1 + 6 * tramo(t, 2.3, 2.6), feliz: t > 0.9 && t < 1.9 ? 1 : 0 }, true)
         const abre = entre(t, 0.5, 0.7, 1.6, 1.9)
-        mano(q, k + 'ai', a, -1, [mezcla(a.x - 21, a.x - 25, abre) - 2 * Math.sin(t * 15) * abre, mezcla(312, 288, abre)], aMedias(PALMA, abre), -1)
-        mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, a.x + 25, abre) + 2 * Math.sin(t * 15) * abre, mezcla(312, 288, abre)], aMedias(PALMA, abre), 1)
+        mano(q, k + 'ai', a, -1, [mezcla(a.x - 21, a.x - 25, abre) - 2 * Math.sin(t * 15) * abre, mezcla(312, 288, abre)], aMedias(PALMA, abre), -1, JUSTO)
+        mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, a.x + 25, abre) + 2 * Math.sin(t * 15) * abre, mezcla(312, 288, abre)], aMedias(PALMA, abre), 1, JUSTO)
         pon(s('ok'), { x: 118, y: 250 - 4 * salto(tramo(t, 1.5, 1.85)), sx: 1.1, o: 1 - tramo(t, 2.6, 2.8) })
         traza(s('okt'), suave(tramo(t, 1.5, 1.72)))
         ensena(q, k + 'ze', a, -1, t, 2.3, [a.x - 20, 306, 0.5], [204, 252, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'ai' })
