@@ -114,12 +114,13 @@ const terapeuta = (k) =>
     pecho: fino([P.poli([[135, 146], [166, 196]]), P.poli([[165, 146], [152, 172]])], 'ln') + T(P.rect(112, 192, 76, 15, 2), { cls: 'ln fino cabello', amp: 0.3 }),
     ropa: 'tapa',
   })
-/** De barba, bata y una huella en la bolsa. */
+/** De barba y bigote, bata y una huella en la bolsa. */
 const veterinario = (k) =>
   gente(k, {
     pelo:
       pelo([[116, 98], [113, 82], [119, 66], [133, 54], [152, 50], [170, 54], [183, 66], [188, 84], [184, 99], [180, 84], [168, 73], [150, 70], [131, 74], [121, 86]]) +
-      T(P.suave([[116, 104], [118, 124], [131, 139], [150, 143], [169, 139], [182, 124], [184, 104], [178, 118], [166, 128], [150, 131], [134, 128], [122, 118]], true), { cls: 'ln cabello', amp: 0.5 }),
+      T(P.suave([[116, 104], [118, 124], [131, 139], [150, 143], [169, 139], [182, 124], [184, 104], [178, 118], [166, 128], [150, 131], [134, 128], [122, 118]], true), { cls: 'ln cabello', amp: 0.5 }) +
+      T(BIGOTE, { cls: 'ln fino cabello', amp: 0.2 }),
     pecho: bata + T(huella(166, 184, 1.7), { cls: 'lleno', amp: 0.1 }),
     ropa: 'tapa',
   })

@@ -38,11 +38,13 @@ const saturada = {
     const agita = tramo(t, 0.62, 0.7) * (1 - tramo(t, 1.02, 1.12))
     const f = t * 24
     PIDEN.forEach(([x, ax], i) => {
-      const alza = suave(tramo(t, 0.02 + i * 0.07, 0.3 + i * 0.07))
+      // el de en medio baja el suyo antes de que el primero acerque el celular, para que no se encimen
+      const guarda = i === 1 ? suave(tramo(t, 2.1, 2.5)) : 0
+      const alza = suave(tramo(t, 0.02 + i * 0.07, 0.3 + i * 0.07)) * (1 - guarda)
       const gusto = 4 * Math.abs(Math.sin((t - SALEN[i]) * 9)) * tramo(t, SALEN[i] + 0.3, SALEN[i] + 0.4) * (1 - tramo(t, 2.2, 2.5))
       pon(s('n' + i), { x: x + 1.2 * Math.sin(t * 3 + i * 2), y: 371 - gusto, r: 3 * Math.sin(t * 2.6 + i) })
       const lado = ax > x ? 1 : -1
-      const h = [ax, mezcla(390, 322, alza) - gusto]
+      const h = [ax, mezcla(390, 322, alza) - gusto + 60 * guarda]
       if (i) {
         const m = dobla(q, k + 'b' + i, [x + 17 * lado, 398], h, lado, 46, 10.5, PUNO)
         ponCelular(q, k + 'c' + i, { x: m[0] - 1, y: m[1] - 14, s: 0.72, r: 4 * lado, cara: 1, lado })

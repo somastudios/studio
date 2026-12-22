@@ -1,3 +1,4 @@
+import { huella } from './local-negocio-gente.js'
 import Trazo from '../core/trazo-vivo.js'
 import { alguien, aMedias, aparato, brazo, busto, caja, calvo, cara, celular, deCalle, dePie, deSalida, destello, duda, duermeZ, enFila, ensena, entre, esquinas, JUSTO, L, mano, ondas, PALMA, palomita, ponCelular, PUNO, raya, ruta, SENALA, tiembla, tubo, verBrazo, vive, zeta } from './local-piezas.js'
 import { ANAQUEL, en, ponAnaquel, ponLuna, ponReloj, SILLA } from './local-negocio-cosas.js'
@@ -869,7 +870,7 @@ export const papeles = (g) => {
       quita: ['pu', 'ho', 'po0', 'po1', 'po2', 'po3'],
       svg: (k) =>
         celular(k + 'ph') + destello(k + 'tq', 15, 24, 10, 'ln fino ln-azul') +
-        G(k + 'fi', T(P.poli([[-25, -30], [25, -30], [25, 30], [-25, 30]], true), { cls: 'ln papel', amp: 0.25 }) + T([P.circ(-13, -17, 5, 9), P.arco(-13, -4, 8, 200, 340, 7)], { cls: 'ln tintero', amp: 0.08 }) + letra('Beto', 9, -13, 9) + raya([L(-18, 3, 18, 3, 2), L(-18, 11, 12, 11, 2), L(-18, 19, 16, 19, 2)], 'ln tintero', 0.08)) +
+        G(k + 'fi', T(P.poli([[-25, -30], [25, -30], [25, 30], [-25, 30]], true), { cls: 'ln papel', amp: 0.25 }) + (g.giro === 'veterinaria' ? T(huella(-14, -11, 1.5), { cls: 'ln tintero', amp: 0.08 }) + letra('Canela', 9, -12, 8) : T([P.circ(-13, -17, 5, 9), P.arco(-13, -4, 8, 200, 340, 7)], { cls: 'ln tintero', amp: 0.08 }) + letra('Beto', 9, -13, 9)) + raya([L(-18, 3, 18, 3, 2), L(-18, 11, 12, 11, 2), L(-18, 19, 16, 19, 2)], 'ln tintero', 0.08)) +
         palomita(k + 'ok', 0.95) + aparato(k + 'ze'),
       paso(q, t, k) {
         const s = (n) => q(k + n)
