@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, alguien, aparato, bola, brazo, busto, caja, calvo, cara, deCalle, dePie, destello, dobla, dueno, duermeZ, enFila, ensena, entre, joven, JUSTO, L, lim, mano, palomita, celular, presenta, PUNO, raya, ruta, SENALA, tiembla, tubo, verBrazo, vive, zeta as zz } from './local-piezas.js'
+import { act, alguien, aparato, bola, brazo, busto, caja, calvo, cara, celular, deCalle, dePie, destello, dobla, dueno, duermeZ, enFila, ensena, entre, joven, JUSTO, L, lim, mano, palomita, presenta, PUNO, raya, ruta, SENALA, sostiene, tiembla, tubo, verBrazo, vive, zeta as zz } from './local-piezas.js'
 import { chinos, coletas, godin, jefa } from './local-gente.js'
 
 // Las escenas que le pasan igual a varios giros: la fila que no avanza y la caja que no cuadra.
@@ -278,9 +278,9 @@ export const cuadra = {
     const descansa = suave(tramo(t, 1.35, 1.7))
     pon(s('aW'), { x: 463 + 4 * descansa, y: 158 - 2 * descansa, r: 3 * descansa })
     act(q, k + 'a', { gira: 6 * descansa + 2 * Math.sin(t * 3) * descansa, mira: t < 1 ? [Math.max(-4, Math.min(4, (rx - 463) / 12)), 0.6 + 1.2 * (1 - rueda)] : t < 2.2 ? [2, -2] : [0, 0], abre: 1 + 0.4 * golpe(t, 0.95, 0.5), cejas: [-4 * tramo(t, 0.1, 0.3), 0, -4 * tramo(t, 0.1, 0.3), 0], boca: [0, 0.2 + 0.7 * tramo(t, 0.9, 1.1), 0.3 * golpe(t, 0.95, 0.4)], feliz: t > 1.4 ? 1 : 0, brazo: 0.3 * descansa, va: descansa })
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [438, 130, 0.5], [424, 92, 1.4], -6)
+    const donde = presenta(q, k + 'ph', t, 2.3, [438, 130, 0.5], [424, 92, 1.4], -6, -1)
     ve(s('ph'), tramo(t, 2.2, 2.3))
-    dobla(q, k + 'd', [446, 140], [px + 2, py + mezcla(8, 21, p)], -1, 18)
+    sostiene(q, k + 'd', [446, 140], donde, -1, 18)
     verBrazo(q, k + 'd', tramo(t, 2.2, 2.35))
   },
 }

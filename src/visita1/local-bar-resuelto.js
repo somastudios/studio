@@ -45,7 +45,7 @@ const saturada = {
       const h = [ax, mezcla(390, 322, alza) - gusto]
       if (i) {
         const m = dobla(q, k + 'b' + i, [x + 17 * lado, 398], h, lado, 46, 10.5, PUNO)
-        ponCelular(q, k + 'c' + i, { x: m[0] - 1, y: m[1] - 14, s: 0.72, r: 4 * lado, cara: 1 })
+        ponCelular(q, k + 'c' + i, { x: m[0] - 1, y: m[1] - 14, s: 0.72, r: 4 * lado, cara: 1, lado })
       }
       const [c0, c1] = [LLEGAN[i] - 0.22, LLEGAN[i] + 0.1]
       for (const j of [0, 1, 2]) {
@@ -366,7 +366,7 @@ const sinInsumo = {
     const empuja = suave(tramo(t, 1.02, 1.16)) * (1 - suave(tramo(t, LLEGA, LLEGA + 0.25)))
     const enCel = [x - 17, w.y - 24]
     mano(q, k + 'wi', w, -1, [mezcla(enCel[0], x - 34, empuja), mezcla(enCel[1], w.y - 12, empuja)], PUNO, -1, 21)
-    ponCelular(q, k + 'ce', { x: enCel[0] - 1, y: enCel[1] - 9, s: 0.55, r: -10, cara: 0, o: 1 - tramo(t, 0.98, 1.04) })
+    ponCelular(q, k + 'ce', { x: enCel[0] - 1, y: enCel[1] - 9, s: 0.55, r: -10, cara: 0, lado: -1, o: 1 - tramo(t, 0.98, 1.04) })
     mano(q, k + 'wd', w, 1, [x + 15, w.y - 3], PUNO, 1)
     ensena(q, k + 'z', w, -1, t, 2.3, [198, 306, 0.5], [174, 270, 1.4], { largo: [14, 21], suple: k + 'wi' })
   },

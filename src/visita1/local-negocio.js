@@ -52,7 +52,7 @@ export const mensajes = (g) => {
       const m = ruta(t, [[0, [234, 142]], [2.3, [234, 142]], [4.2, [218, 116]], [5.6, [214, 82]], [SE_CAE, [214, 82]], [SE_CAE + 0.45, [234, 142]]])
       const [hx, hy] = [m[0] + 1.6 * suena * Math.sin(t * 70), m[1]]
       mano(q, k + 'ai', c, -1, [hx, hy + 5], PUNO, -1, JUSTO)
-      ponCelular(q, k + 'ph', { x: hx, y: hy - 5, s: 0.62, r: -8 + 9 * suena * Math.sin(t * 60), cara: 0 })
+      ponCelular(q, k + 'ph', { x: hx, y: hy - 5, s: 0.62, r: -8 + 9 * suena * Math.sin(t * 60), cara: 0, lado: -1 })
       pon(s('ti'), { x: hx, y: hy - 6, sx: 0.8 + 0.4 * suena, o: suena })
       // y en la otra, un café que ya no se va a tomar
       const sorbo = entre(t, 0.1, 0.35, 0.5, 0.75)
@@ -87,7 +87,7 @@ export const mensajes = (g) => {
           pon(s('b' + i), { x: mezcla(fx, hx, p), y: mezcla(fy, hy - 6, p) - 10 * salto(p), r: 30 * p * (i % 2 ? 1 : -1), sx: 1 - 0.85 * p, o: p < 1 ? 1 : 0 })
         })
         mano(q, k + 'ai', c, -1, [hx, hy + 5], PUNO, -1, JUSTO)
-        ponCelular(q, k + 'ph', { x: hx, y: hy - 5, s: 0.62 + 0.1 * salto(traga), r: -8 + 6 * Math.sin(t * 50) * (1 - tramo(t, 0.9, 1)), cara: 0 })
+        ponCelular(q, k + 'ph', { x: hx, y: hy - 5, s: 0.62 + 0.1 * salto(traga), r: -8 + 6 * Math.sin(t * 50) * (1 - tramo(t, 0.9, 1)), cara: 0, lado: -1 })
         pon(s('ok'), { x: hx - 4, y: hy - 34 - 4 * salto(tramo(t, 1.0, 1.35)), o: 1 - tramo(t, 2.1, 2.3) })
         traza(s('okt'), suave(tramo(t, 1.0, 1.22)))
         pon(s('tq'), { x: hx, y: hy - 6, sx: 0.8 + 0.4 * tramo(t, 0.98, 1.2), o: golpe(t, 0.98, 0.35) })
@@ -674,7 +674,7 @@ export const aviso = (g) => {
       const b = dePie(q, k + 'b', { x: bx, s: 0.4, r: (t < 3 ? 4 : -4) * andaB, f: t * 13 * (t < 3 ? 1 : -1), a: 0.7 * andaB, sube: 1.4 * Math.abs(Math.sin(t * 6)) * (1 - andaB), o: bx > 307 ? 1 : 0 }, { ...vive(t, 2, 0.8), ...cara({ g: 0.5 }), mira: [-2, 3.4], gira: 5 * Math.sin(t * 6) })
       const cel = [bx - 13, b.y - 19]
       mano(q, k + 'bi', b, -1, [cel[0], cel[1] + 5], PUNO, -1)
-      ponCelular(q, k + 'bp', { x: cel[0], y: cel[1] - 3, s: 0.46, r: -10, cara: 0, o: bx > 307 ? 1 : 0 })
+      ponCelular(q, k + 'bp', { x: cel[0], y: cel[1] - 3, s: 0.46, r: -10, cara: 0, lado: -1, o: bx > 307 ? 1 : 0 })
       mano(q, k + 'bd', b, 1, [bx + 19 + 8 * Math.sin(t * 13) * andaB, b.y - 4], PUNO, 1)
       if (bx <= 307) (verBrazo(q, k + 'bi', 0), verBrazo(q, k + 'bd', 0))
       // el que sí pregunta
@@ -745,7 +745,7 @@ export const aviso = (g) => {
           const n = dePie(q, k + 'n' + i, { x, s: 0.4, sube: 4 * golpe(t, llega, 0.3) }, { ...vive(t, i + 1), ...cara({ s: 0.4 * golpe(t, llega, 0.4), g: tramo(t, llega + 0.3, llega + 0.6) }), mira: lee > 0.5 ? [-2, 3.4] : t < llega ? [-2, 3.4] : [3.8, 0], gira: 5 * Math.sin(t * 9) * entre(t, llega + 0.9, llega + 1, llega + 1.5, llega + 1.7), feliz: t > llega + 1 ? 1 : 0 })
           const p = [x - 12, n.y - 20]
           mano(q, k + 'n' + i + 'i', n, -1, [p[0], p[1] + 5], PUNO, -1)
-          ponCelular(q, k + 'p' + i, { x: p[0] + 1.5 * Math.sin(t * 60) * golpe(t, llega, 0.3), y: p[1] - 3, s: 0.46, r: -8, cara: 0 })
+          ponCelular(q, k + 'p' + i, { x: p[0] + 1.5 * Math.sin(t * 60) * golpe(t, llega, 0.3), y: p[1] - 3, s: 0.46, r: -8, cara: 0, lado: -1 })
           mano(q, k + 'n' + i + 'd', n, 1, [x + 19, n.y - 4], PUNO, 1)
           pon(s('g' + i), { x: x + (i === 0 ? -4 : 5), y: 251 - 4 * salto(tramo(t, llega, llega + 0.4)), sx: rebota(tramo(t, llega, llega + 0.22)), o: ve1 })
           pon(s('k' + i), { x: x + (i === 0 ? 11 : 20), y: 243 })
@@ -888,7 +888,7 @@ export const papeles = (g) => {
         const gusto = tramo(t, 1.0, 1.25)
         const a = busto(q, k + 'a', { x: X + 4, y: 158 }, { ...vive(t, 4, 1 + 0.3 * (1 - gusto)), ...cara({ s: 0.7 * (1 - tramo(t, 0.8, 1.1)), g: gusto, abre: 0.35 * entre(t, 1.55, 1.65, 1.9, 2.1) }), mira: t < 1.4 ? [-3.8, 1] : t < 2.25 ? [3.6, -2] : [0, 0], gira: 3 * gusto, feliz: t > 1.7 && t < 2.2 ? 1 : 0 }, true)
         mano(q, k + 'ai', a, -1, [cel[0], cel[1] + 6], PUNO, -1, JUSTO)
-        ponCelular(q, k + 'ph', { x: cel[0] + 1.2 * come * Math.sin(t * 50), y: cel[1] - 3, s: 0.62 * (1 + 0.1 * come * Math.abs(Math.sin(t * 22))), r: -8, cara: 0 })
+        ponCelular(q, k + 'ph', { x: cel[0] + 1.2 * come * Math.sin(t * 50), y: cel[1] - 3, s: 0.62 * (1 + 0.1 * come * Math.abs(Math.sin(t * 22))), r: -8, cara: 0, lado: -1 })
         mano(q, k + 'ad', a, 1, [mezcla(mezcla(498, 438, busca), 488, tramo(t, 1.6, 1.8)), mezcla(134, 112, busca)], busca > 0.4 ? { i: 1, r: -60 } : PUNO, 1, JUSTO)
         pon(s('tq'), { x: cel[0], y: cel[1] - 4, sx: 0.8 + 0.4 * tramo(t, 1.4, 1.6), o: golpe(t, 1.4, 0.35) })
         // …y sale el que era
@@ -965,7 +965,7 @@ export const todoyo = (g) => {
       const oreja = [a.x + 20, a.y - 44]
       const enBuro = [BURO[0] + (fuerte ? 7 * tramo(t, LLAMA[2], LLAMA[2] + 1) : t > 6.3 && t < 8.4 ? 7 : 0), BURO[1] - 11 - 5 * timbre * Math.abs(Math.sin(t * 26)) * (1 + 0.6 * fuerte)]
       const [cx, cy] = [mezcla(enBuro[0], oreja[0], toma), mezcla(enBuro[1], oreja[1], toma)]
-      ponCelular(q, k + 'ph', { x: cx, y: cy, s: 0.6, r: mezcla(8 * timbre * Math.sin(t * 60), 14, toma), cara: 0 })
+      ponCelular(q, k + 'ph', { x: cx, y: cy, s: 0.6, r: mezcla(8 * timbre * Math.sin(t * 60), 14, toma), cara: 0, lado: toma > 0.02 ? 1 : 0 })
       pon(s('ti'), { x: cx, y: cy, sx: 0.85 + 0.3 * fuerte + 0.12 * Math.sin(t * 40), o: timbre * (1 - toma) })
       for (const i of [0, 1, 2]) {
         const dice = i === 0 ? entre(t, LLAMA[0] + 0.15, LLAMA[0] + 0.3, 2.95, 3.1) : entre(t, LLAMA[i] + 0.1, LLAMA[i] + 0.25, LLAMA[i] + 0.85, LLAMA[i] + 1)
@@ -993,7 +993,7 @@ export const todoyo = (g) => {
         // le marcan dos veces y se contesta solo
         const TIMBRA = [0.35, 1.15]
         const suena = TIMBRA.some((a0) => t > a0 && t < a0 + 0.25) ? 1 : 0
-        ponCelular(q, k + 'ph', { x: BURO[0], y: BURO[1] - 11 - 3 * suena * Math.abs(Math.sin(t * 26)), s: 0.6, r: 5 * suena * Math.sin(t * 60), cara: 1 })
+        ponCelular(q, k + 'ph', { x: BURO[0], y: BURO[1] - 11 - 3 * suena * Math.abs(Math.sin(t * 26)), s: 0.6, r: 5 * suena * Math.sin(t * 60), cara: 1, lado: 0 })
         TIMBRA.forEach((a0, i) => {
           pon(s('r' + i), { x: 190 - 4 * i, y: 108 - i * 21, sx: rebota(tramo(t, a0 + 0.1, a0 + 0.34)), o: t > a0 + 0.1 ? 1 - tramo(t, 2.35, 2.5) : 0 })
           pon(s('k' + i), { x: 21, y: -0.5 })

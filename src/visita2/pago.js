@@ -216,7 +216,7 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
     // la izquierda: su teléfono
     const cuelga = suelto(de, -1)
     const tel = [mezcla(cuelga[0] + 2, TEL[0], conTel) + 1.4 * vibra * Math.sin(s * 90), mezcla(-34, TEL[1], conTel) - 1.6 * manda]
-    ponCelular(q, 'tel', { x: tel[0], y: tel[1], r: mezcla(24, -4, conTel) - 7 * jala + 8 * manda, s: 0.74, cara: 1, o: tramo(conTel, 0.02, 0.2) })
+    ponCelular(q, 'tel', { x: tel[0], y: tel[1], r: mezcla(24, -4, conTel) - 7 * jala + 8 * manda, s: 0.74, cara: 1, lado: -1, o: tramo(conTel, 0.02, 0.2) })
     brazoA(q, 'qi', de, -1, [mezcla(cuelga[0], tel[0] - 3, conTel), mezcla(cuelga[1], tel[1] + 9, conTel)])
     // la derecha: toca, manda, paga, toma el recibo, lo clava y dice que quedó
     let [x, y] = recargado(de, 1)

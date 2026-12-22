@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, VA, verBrazo } from './local-piezas.js'
+import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, sostiene, VA, verBrazo } from './local-piezas.js'
 import { cuadra } from './local-comunes.js'
 
 // Las mismas escenas de `local-comida.js`, ya resueltas. Es la misma gente, en el mismo cuarto:
@@ -40,8 +40,8 @@ const servicio = {
     camina(q, k + 'w', t * 20, corre)
     act(q, k + 'w', { mira: t < 1.55 ? [-1.4, 2.6 * teclea] : [0, 0], gira: 3 * Math.sin(t * 5) * teclea, cejas: [-2, 0, -2, 0], boca: [0, 0.8, 0.25 * campana(t, 0.72, 0.12)], feliz: t > 2.6 ? 1 : 0 })
     // el pedido: teclea, sale la señal y el plato ya viene
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [186, 309, 0.66], [203, 250, 1.45], -8)
-    dobla(q, k + 'wd', hombro(wx, wy, 0.37, 0, 1), [px + mezcla(2, 1, p), py + mezcla(9, 21, p)], 1, mezcla(16, 25.6, p), 7)
+    const donde = presenta(q, k + 'ph', t, 2.3, [186, 309, 0.66], [203, 250, 1.45], -8, 1)
+    sostiene(q, k + 'wd', hombro(wx, wy, 0.37, 0, 1), donde, 1, mezcla(16, 25.6, donde[2]), 7)
     dobla(q, k + 'wi', hombro(wx, wy, 0.37, 0, -1), t < 1.7 ? [176, 312 - 3.4 * tap] : [mezcla(176, 152, suave(tramo(t, 1.7, 2))), 322], -1, 16, 7, t < 1.7 ? { ...SENALA, r: 24 } : PUNO)
     for (const n of ['wi', 'wd']) verBrazo(q, k + n, 1)
     pon(s('tq'), { x: 184, y: 300, sx: 0.8 + 0.4 * tap, o: tap * 0.9 })
@@ -111,9 +111,9 @@ const cuenta = {
     act(q, k + 'a', { gira: 4 * toca - 7 * saluda, dy: 5 * saluda, mira: [3.4 * (1 - tramo(t, 1.7, 1.8)), 0], cejas: [-2, 0, -2, 0], boca: [0, 0.8, 0], feliz: t > 1.75 ? 1 : 0, brazo: alza, dedo: t < 1.6 ? 1 : 0, mano: [9 * Math.sin(t * 15) * firma + 8 * toca, 5 * Math.sin(t * 30) * firma, 7 * Math.sin(t * 15) * firma] })
     pon(s('apelo'), { ox: 176, oy: 78, x: 12 * saluda, y: -30 * saluda, r: 24 * saluda })
     // ella enseña el celular con la otra mano
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [262, 134, 0.5], [262, 92, 1.4], 0)
+    const donde = presenta(q, k + 'ph', t, 2.3, [262, 134, 0.5], [262, 92, 1.4], 0, 1)
     ve(s('ph'), tramo(t, 2.2, 2.3))
-    dobla(q, k + 'x2', hombro(vx, vy, 0.37, 0, 1), [px + 1, py + mezcla(8, 21, p)], 1, 16, 7)
+    sostiene(q, k + 'x2', hombro(vx, vy, 0.37, 0, 1), donde, 1, 16, 7)
     dobla(q, k + 'vi', hombro(vx, vy, 0.37, 0, 1), [vx + 21, vy + 4], 1, 16, 7)
     verBrazo(q, k + 'x2', t > 2.2 ? 1 : 0)
     verBrazo(q, k + 'vi', t > 2.2 ? 0 : 1)
@@ -146,8 +146,8 @@ const mesas = {
     pon(s('wW'), { x: 76, y, sx: 1, sy: 1 })
     camina(q, k + 'w', 0, 0)
     act(q, k + 'w', { mira: t < 0.6 ? [2, 2.4] : t < 2.2 ? [3.6, 0.6] : [0, 0], gira: 5 * asiente, dy: 3 * asiente, cejas: [-2, 0, -2, 0], boca: [0, 0.85, 0], feliz: t > 2.6 ? 1 : 0 })
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [91, 313, 0.6], [106, 266, 1.4], 8)
-    dobla(q, k + 'wd', hombro(76, y, 0.4, 0, 1), [px - 1, py + mezcla(9, 21, p)], 1, 18)
+    const donde = presenta(q, k + 'ph', t, 2.3, [91, 313, 0.6], [106, 266, 1.4], 8, 1)
+    sostiene(q, k + 'wd', hombro(76, y, 0.4, 0, 1), donde, 1, 18)
     const sirve = suave(tramo(t, 1.45, 1.7)) * (1 - suave(tramo(t, 1.95, 2.15)))
     dobla(q, k + 'wi', hombro(76, y, 0.4, 0, -1), [mezcla(54, 96, sirve), mezcla(y - 2, 330, sirve)], -1, 21, 7.6, sirve > 0.3 ? PALMA : PUNO)
     ponServido(q, k + 'pl', { x: mezcla(70, 168, frena(tramo(t, 1.5, 1.95))), y: 339, s: 1, sy: 1 - 0.1 * golpe(t, 1.93, 0.2), abre: rebota(tramo(t, 2.05, 2.3)), t, o: tramo(t, 1.48, 1.55) })
@@ -215,9 +215,9 @@ const comandas = {
     const estira = suave(tramo(t, 1.45, toca)) * (1 - suave(tramo(t, 1.98, 2.2)))
     dobla(q, k + 'b2', [cx + 23, 328], [mezcla(cx + 32, MX - 22, estira), mezcla(342, my + 5, estira)], 1, 20, 7.6, SENALA)
     verBrazo(q, k + 'b2', tramo(estira, 0.05, 0.25))
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.4, [464, 326, 0.6], [452, 264, 1.45], -6)
+    const donde = presenta(q, k + 'ph', t, 2.4, [464, 326, 0.6], [452, 264, 1.45], -6, -1)
     ve(s('ph'), tramo(t, 2.26, 2.36))
-    dobla(q, k + 'b', [cx - 24, 328], [px + 2, py + mezcla(8, 21, p)], -1, 23.4, 7.6)
+    sostiene(q, k + 'b', [cx - 24, 328], donde, -1, 23.4)
     verBrazo(q, k + 'b', tramo(t, 2.26, 2.36))
   },
 }
@@ -251,9 +251,9 @@ const cierre = {
     pon(s('e'), { x: ex, y: 326, r: er })
     const g = (er * Math.PI) / 180
     const enEscoba = (d) => [ex - Math.sin(g) * d, 326 + Math.cos(g) * d]
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [186, 312, 0.66], [206, 276, 1.45], 8)
+    const donde = presenta(q, k + 'ph', t, 2.3, [186, 312, 0.66], [206, 276, 1.45], 8, 1)
     ve(s('ph'), tramo(t, 0.55, 0.7))
-    dobla(q, k + 'd', hombro(x, cy, 0.42, 0, 1), t < 0.6 ? enEscoba(-17) : [px - 1, py + mezcla(10, 21, p)], 1, 17)
+    t < 0.6 ? dobla(q, k + 'd', hombro(x, cy, 0.42, 0, 1), enEscoba(-17), 1, 17) : sostiene(q, k + 'd', hombro(x, cy, 0.42, 0, 1), donde, 1, 17)
     dobla(q, k + 'i', hombro(x, cy, 0.42, 0, -1), t < 0.5 ? enEscoba(1) : [mezcla(x - 26, x - 30, baila), cy - 4 - 30 * suave(tramo(t, 2.0, 2.25))], -1, 21, 7.6, baila ? PALMA : PUNO)
     for (const n of ['i', 'd']) verBrazo(q, k + n, 1)
     for (const i of [0, 1, 2]) pon(s('h' + i), { x: ex + 14, y: 374, sx: 0.6, o: 0.5 * barre * Math.abs(Math.sin(t * 9 + i)) })
@@ -292,7 +292,7 @@ const agotado = {
     act(q, k + 'c', { gira: 3 * Math.sin(t * 3), mira: t < 1.5 ? [1.6, 2.6] : [3.6, 0], cejas: [-1, 0, -1, 0], boca: [0, 0.6, 0], feliz: t > 2 ? 1 : 0 })
     pon(s('ol'), { x: 430, y: 336, oy: -12 })
     const toque = golpe(t, marca, 0.25)
-    ponCelular(q, k + 'pc', { x: 368, y: 316 - 1.4 * toque, s: 0.72, r: -7, cara: 0, o: 1 - tramo(t, 1.75, 1.9) })
+    ponCelular(q, k + 'pc', { x: 368, y: 316 - 1.4 * toque, s: 0.72, r: -7, cara: 0, lado: -1, o: 1 - tramo(t, 1.75, 1.9) })
     dobla(q, k + 'ci', [368, 334], cocineroVa > 0.02 ? [mezcla(364, 356, cocineroVa), mezcla(330, 300, cocineroVa)] : [366, 327], -1, 18, 7.6, cocineroVa > 0.3 ? VA : PUNO)
     dobla(q, k + 'cd', [408, 334], [mezcla(384, 378, toque), 318 - 2 * toque], 1, 18, 7.6, { ...SENALA, r: -30 })
     verBrazo(q, k + 'ci', 1)
@@ -315,9 +315,9 @@ const agotado = {
     pon(s('mn'), { x: cx - 3, y: cy + 14 * guarda, r: -7 + 2 * vibra, sx: 1.15, o: 1 - guarda })
     pon(s('ta'), { x: cx - 4, y: cy - 2.6, r: -7, sx: 1.05, o: 1 - guarda })
     traza(s('ta'), suave(tramo(t, llega + 0.12, llega + 0.36)))
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.36, [254, 306, 0.6], [251, 274, 1.4], 0)
+    const donde = presenta(q, k + 'ph', t, 2.36, [254, 306, 0.6], [251, 274, 1.4], 0, -1)
     ve(s('ph'), tramo(t, 2.26, 2.36))
-    dobla(q, k + 'wd', hombro(283, wy, 0.42, 0, -1), t < 2.3 ? [cx + 1, cy + 13] : [px + 3, py + mezcla(9, 21, p)], -1, 20)
+    t < 2.3 ? dobla(q, k + 'wd', hombro(283, wy, 0.42, 0, -1), [cx + 1, cy + 13], -1, 20) : sostiene(q, k + 'wd', hombro(283, wy, 0.42, 0, -1), donde, -1, 20)
     verBrazo(q, k + 'wd', 1)
     // ella: ya sabe qué hay, y se le antoja otra cosa
     const antoja = t > 1.62 ? 1 : 0
