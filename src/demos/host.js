@@ -7,6 +7,7 @@ import { vocab } from '../content/base.js'
 import { abrirCapa } from '../app/capas.js'
 import { esc } from '../app/util.js'
 import Trazo from '../core/trazo-vivo.js'
+import { escenaDe } from './escenas/index.js'
 
 // Anfitrión de demos: dibuja el dispositivo (teléfono, tableta o escritorio), escala la pantalla
 // para que quepa y monta el módulo. Se usa en la capa de demo de las visitas, en la galería
@@ -21,6 +22,7 @@ export const DISPOSITIVOS = {
 
 /** Lo que mide un aparato, con todo y marco, en un hueco de `cw` × `ch`; `k` es su escala. */
 export function medidaDe(disp, cw, ch, mini = false) {
+  if (disp === 'escena') return { k: 1, w: Math.min(cw, ch * 1.9), h: Math.min(ch, cw / 0.5) }
   const { w, h } = DISPOSITIVOS[disp]
   const borde = disp === 'escritorio' ? 0 : mini ? 5 : disp === 'telefono' ? 11 : 14
   const barra = disp !== 'escritorio' ? 0 : mini ? 14 : 34
@@ -30,15 +32,72 @@ export function medidaDe(disp, cw, ch, mini = false) {
 
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** En qué se enseña esta demo: una escena en 3D o el aparato en el que se usa. */
+export const aparatoDe = (modulo, vista, nicho) => (escenaDe(modulo, vista, nicho) ? 'escena' : MODS[modulo]?.vistas?.[vista]?.dispositivo || 'telefono')
+
 /**
- * Monta una demo dentro de `contenedor` (que debe tener tamaño propio).
+ * Monta una demo dentro de `contenedor` (que debe tener tamaño propio). Si esa pantalla tiene una
+ * escena en 3D, abre con la escena y la pantalla completa queda en el botón «Por dentro».
+ * `muestra`: la escena sola, sin nada que tocar (para donde la demo es la portada de otra cosa).
  * `plena`: sin marco, a todo el contenedor (para teléfonos reales).
  * `mini`: en una tarjeta, con el marco delgado para que no se coma la pantalla.
  * `operacion`: la plantilla guardada de ese negocio (prospecto.operacion). Con ella la demo
  * enseña su carta, su gente y sus mesas; sin ella, la muestra del giro.
  * `url`: en lugar de una demo, el sitio de esa dirección en una tableta.
  */
-export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, mini = false, operacion = null, url = '' }) {
+export function montarDemo(contenedor, opciones) {
+  const { modulo, vista, nicho, mini, url, operacion } = opciones
+  const en = !mini && !url && escenaDe(modulo, vista, nicho, datosDe(nicho, operacion).op)
+  return en ? montarEscena(contenedor, en, opciones) : montarPantalla(contenedor, opciones)
+}
+
+function montarEscena(contenedor, en, opciones) {
+  const { modulo, vista, negocio, nicho, plena = false, muestra = false, operacion = null } = opciones
+  contenedor.innerHTML = `
+    <div class="dv dv--escena ${plena ? 'dv--plena' : ''}">
+      <div class="dv-esc ${muestra ? 'es--muestra' : ''}"></div>
+      ${muestra ? '' : '<div class="dv-dentro" hidden></div><button type="button" class="dv-por">Por dentro</button>'}
+    </div>`
+  const dv = contenedor.firstElementChild
+  const lugar = dv.querySelector('.dv-esc')
+  const caja = dv.querySelector('.dv-dentro')
+  const por = dv.querySelector('.dv-por')
+  let dentro = null
+  let fin = false
+  const alterna = (va) => {
+    lugar.hidden = va
+    caja.hidden = !va
+    por.textContent = va ? 'Por fuera' : 'Por dentro'
+    dv.classList.toggle('es-dentro', va)
+    if (va) dentro ||= montarPantalla(caja, opciones)
+  }
+  por?.addEventListener('click', () => alterna(!lugar.hidden))
+
+  const { op, m } = datosDe(nicho, operacion)
+  const api = en.escena.montar(lugar, { ...en, op, m, negocio: negocio || 'Su negocio', nicho, v: vocab(nicho), acento: nicho?.acento || '#216fff', muestra })
+  // sin las fotos del set (se abrió sin señal y nunca se habían bajado) queda la pantalla de siempre
+  api.set.listo.catch(() => {
+    if (fin) return
+    if (muestra) {
+      api.destruir()
+      dentro = montarPantalla(lugar, opciones)
+    } else {
+      alterna(true)
+      por.remove()
+    }
+  })
+  return {
+    meta: MODS[modulo]?.vistas?.[vista],
+    destruir() {
+      fin = true
+      dentro?.destruir()
+      api.destruir()
+      contenedor.innerHTML = ''
+    },
+  }
+}
+
+function montarPantalla(contenedor, { modulo, vista, negocio, nicho, plena = false, mini = false, operacion = null, url = '' }) {
   const mod = MODS[modulo]
   const meta = mod?.vistas?.[vista]
   const disp = url ? 'tableta' : meta?.dispositivo || 'telefono'
