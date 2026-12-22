@@ -84,6 +84,7 @@ const manana = (d, h = 10) => {
         await p.click('[data-prueba]')
         const f = await (await p.waitForSelector('.pa-demo iframe')).contentFrame()
         await f.waitForSelector('.demo-suelta-zona > *', { timeout: 15000 }).catch(() => mal('la muestra no abrió'))
+        if (await f.locator('a[href="#/demos"]').count()) mal('la muestra le ofrece al dueño el catálogo de demos')
         if (dir) await p.waitForTimeout(900), await p.screenshot({ path: path.join(dir, 'para-muestra.png') })
         await p.goBack()
         await p.waitForSelector('.pa-demo', { state: 'detached', timeout: 3000 }).catch(() => mal('atrás no cerró la muestra'))

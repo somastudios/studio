@@ -1,6 +1,7 @@
 import { abrirApp, alTocar } from './vista.js'
 import { esc } from './util.js'
 import { ir } from './router.js'
+import { sesion } from './sesion.js'
 import { store } from '../data/store.js'
 import { MODS } from '../demos/index.js'
 import { CREDITOS } from '../demos/fotos.js'
@@ -14,6 +15,9 @@ import { AREAS } from '../content/base.js'
 
 // Galerías internas: todas las demos y todos los iconos en un solo lugar.
 // Sirven para revisar el trabajo y para enseñar una demo suelta sin pasar por una visita.
+
+/** ¿Lo ve el equipo? A un cliente (en su link, o con la demo metida en otra página) no se le ofrece el catálogo. */
+const loVeElEquipo = () => sesion.dentro && window.self === window.top
 
 /** #/demos — todas las demos, con selector de nicho para verlas vestidas. */
 export function vistaDemos({ consulta }) {
@@ -86,7 +90,7 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
   // que es obligación de su licencia, baja a una franja delgada al pie.
   app.innerHTML = `
     <div class="demo-suelta ${esTelefono ? 'demo-suelta--plena' : ''}">
-      <div class="demo-suelta-cab"><span class="a-k" style="color:inherit;opacity:.7">Demostración · datos de ejemplo${conFotos ? ' · <a href="#/creditos" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">créditos de las fotos</a>' : ''}</span><a class="a-btn a-btn--ch" href="#/demos" style="--fg:#efece4;--fg-3:rgb(239 236 228/.36)">Todas las demos</a></div>
+      <div class="demo-suelta-cab"><span class="a-k" style="color:inherit;opacity:.7">Demostración · datos de ejemplo${conFotos ? ' · <a href="#/creditos" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">créditos de las fotos</a>' : ''}</span>${loVeElEquipo() ? '<a class="a-btn a-btn--ch" href="#/demos" style="--fg:#efece4;--fg-3:rgb(239 236 228/.36)">Todas las demos</a>' : ''}</div>
       <div class="demo-suelta-zona"></div>
       ${esTelefono && conFotos ? '<a class="demo-suelta-cred" href="#/creditos" target="_blank" rel="noopener">Fotos de muestra · ver créditos</a>' : ''}
     </div>`
@@ -102,7 +106,7 @@ export function vistaCreditos() {
       <header class="a-cab">
         <div><p class="a-k">Demostraciones</p><h1 class="a-h1">Créditos de las fotos</h1>
           <p class="a-p" style="margin-top:10px;max-width:60ch">Las fotos de las demostraciones son de Wikimedia Commons y se usan con la licencia libre que les dio su autor. Aquí van recortadas y reducidas; cada una conserva su licencia.</p></div>
-        <div class="a-cab-acc"><a class="a-btn" href="#/demos">Ver las demos</a></div>
+        ${loVeElEquipo() ? '<div class="a-cab-acc"><a class="a-btn" href="#/demos">Ver las demos</a></div>' : ''}
       </header>
       ${
         CREDITOS.length

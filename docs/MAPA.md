@@ -27,12 +27,12 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 ## Código (`src/`)
 
-### src/app · 7 archivos, 802 líneas
+### src/app · 7 archivos, 806 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `capas.js` | 137 | Capas que se abren encima de todo: diálogos, avisos breves y la capa de las demos | capas, abrirCapa, dialogo, confirmar, aviso, leerCampos |
-| `galerias.js` | 150 | Galerías internas: todas las demos y todos los iconos en un solo lugar | vistaDemos, vistaDemoSuelta, vistaCreditos, vistaIconos |
+| `galerias.js` | 154 | Galerías internas: todas las demos y todos los iconos en un solo lugar | vistaDemos, vistaDemoSuelta, vistaCreditos, vistaIconos |
 | `router.js` | 73 | Enrutador por hash | ruta, conGuardia, ir, rutaActual, consulta, iniciarRutas, recargar |
 | `sesion.js` | 219 | Quién está usando el sistema | sb, sesion, iniciarSesion, entrar, crearCuenta, salir, usarSinCuenta, funcion |
 | `transicion.js` | 46 | El iris de Soma, el mismo de la presentación: un círculo que crece desde el punto, con un anillo de contraste en el borde (la pro… | DURACION, BANDA, COLOR, reducido, lejos, irisA |
