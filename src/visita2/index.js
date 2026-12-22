@@ -16,6 +16,8 @@ import { escena, tx, linea } from '../visita1/base.js'
 import { portada } from '../visita1/apertura.js'
 import { despedida } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
+import { hayLocal } from '../visita1/local.js'
+import { montaRepaso } from '../visita1/repaso.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
 import { fichaViva, precioVivo, pagoVivo, decisionVivo, citaViva } from '../visita1/trazos-escenas.js'
 
@@ -59,13 +61,45 @@ export function vistaVisita2({ id }) {
     id: 'recap',
     theme: 'paper',
     title: V2.recap.nav,
-    pinta(el, { reduced }) {
+    pinta(el, { dot, deck, dir, reduced }) {
       const T = V2.recap
+      const intro = primera?.inicio ? tx(T.intro, { fecha: fecha(primera.inicio, 'larga') }) : esc(T.sinFecha)
+      if (hayLocal(nicho.id) && hallazgos.length) {
+        // el mismo repaso del primer día, pero hoy el punto suelta todo lo que su sistema resuelve
+        const cartas = primera?.datos?.cartas || {}
+        const renglon = (h) => {
+          const s = SOL[h.elegida]
+          return `<li data-h="${esc(h.problema_id)}">${esc(h.titulo)}<p class="ve-r ${s ? '' : 've-r--espera'}"><span>${esc(s ? s.nombre : T.medida)}</span></p></li>`
+        }
+        el.innerHTML = `
+          <div class="vk-local"></div>
+          <div class="scene-inner vk vk--local ve--local ve--sabe">
+            <div class="vk-zona">
+              ${titular(T.titulo, 've-h')}
+              <p class="ve-dijo">${intro}</p>
+              <section class="ve-otros ${hallazgos.length > 4 ? 've-otros--muchas' : ''}"><ul>${hallazgos.map(renglon).join('')}</ul></section>
+            </div>
+          </div>`
+        const r = montaRepaso(el, {
+          nicho,
+          negocio: E.negocio,
+          cosas: hallazgos.map((h) => ({ id: h.problema_id, r: cartas[h.problema_id] === 'aveces' ? 'aveces' : 'si' })),
+          suelta: hallazgos.filter((h) => SOL[h.elegida]).map((h) => h.problema_id),
+          ancla: () => $(el, '.period'),
+          dot,
+          deck,
+          dir,
+          reduced,
+        })
+        rise(r.tl, $$(el, '.ve-h .wi'), 0, { stagger: 0.07 })
+        fade(r.tl, $(el, '.ve-dijo'), 0.35)
+        return r
+      }
       // la cita que se apartó el primer día: hoy se cumple
       const hoyCita = store.lista('citas', (c) => c.prospecto_id === prospecto.id && c.tipo === 'visita2' && c.inicio && c.estado !== 'cancelada').sort((a, b) => (b.creado > a.creado ? 1 : -1))[0] || null
       el.innerHTML = `
         <div class="scene-inner ve">
-          <header class="ve-cab">${titular(T.titulo, 've-h wr-h')}<p class="t-body wr-intro">${primera?.inicio ? tx(T.intro, { fecha: fecha(primera.inicio, 'larga') }) : esc(T.sinFecha)}</p>${hoyCita ? '<div class="wr-cita"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>' : ''}</header>
+          <header class="ve-cab">${titular(T.titulo, 've-h wr-h')}<p class="t-body wr-intro">${intro}</p>${hoyCita ? '<div class="wr-cita"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>' : ''}</header>
           <div class="ve-der">
           <article class="ve-ficha" data-rueda>
             <div class="ve-fcab"><span class="t-display ve-negocio">${esc(E.negocio)}</span><span class="t-label">${esc(prospecto.nicho_otro || nicho.nombre)}</span></div>

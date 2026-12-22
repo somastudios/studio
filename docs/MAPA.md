@@ -208,14 +208,14 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 35 archivos, 14168 líneas
+### src/visita1 · 36 archivos, 14314 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `apertura.js` | 206 | Las tres primeras escenas de la visita: la portada con el nombre del negocio, el acuerdo (por qué no hay que ponerse en guardia)… | acuerdo, suele |
 | `base.js` | 69 | Base de las escenas dinámicas | escena, tx, linea |
 | `calle.js` | 252 | La calle de su negocio: la fachada con su rótulo, los vecinos, el cerro, el cielo y la cámara | VANO, MURO, TECHO, quienAyuda, deMandil, capa, recorte, porLaPuerta, capas, creaCalle |
-| `cierre.js` | 349 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
+| `cierre.js` | 381 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
 | `cita.js` | 266 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
 | `cortina.js` | 475 | «La cortina»: la despedida | DURA, aLas, letreroDe, montaCortina |
 | `cortos-giro.js` | 326 | Los cortos del aro de la portada: uno por familia de giro | cocinero, tendera, barbero, doctora, recepcionista, dueno, FAMILIAS_CON_CORTO, hayCorto, cortoGiro |
@@ -240,19 +240,20 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `local-resuelto.js` | 378 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
 | `local-taqueria-resuelto.js` | 408 | La taquería, ya resuelta | RESUELTAS |
 | `local-taqueria.js` | 940 | La taquería por dentro | olor, ponOlor, VEN, silueta, TROMPO, rebanada, pina, cuchillo, espatula, telefono, captura, platito, … (34) |
-| `local.js` | 580 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, anchoRotulo, letrero, montaLocal |
+| `local.js` | 597 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, anchoRotulo, letrero, montaLocal |
 | `portada.js` | 526 | La portada de una visita | portada |
 | `pueblo.js` | 107 | El pueblo de noche: donde empieza la presentación (intro.js) y donde termina (cortina.js) | dado, P_CALLE, P_CERRO, P_PIEDRA, P_FRENTE, cuadra, picado, cerro, empedrado, maguey |
 | `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
+| `repaso.js` | 97 | El repaso: de un lado lo que contó, un renglón por cosa, y del otro su local completo, vivo | montaRepaso |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
 | `trazos-escenas.js` | 2043 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
 | `trazos.js` | 491 | El dibujo grande de «Antes de empezar» | parpadea, DUENO, acuerdoVivo |
 
-### src/visita2 · 1 archivos, 317 líneas
+### src/visita2 · 1 archivos, 351 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
-| `index.js` | 317 | La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio | vistaVisita2 |
+| `index.js` | 351 | La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio | vistaVisita2 |
 
 ## Estilos (`src/styles/`)
 
@@ -271,7 +272,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4274 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `s0-` `cl-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vr-` |
+| `visita.css` | 4504 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vr-` |
 
 ## Guiones (`scripts/`)
 

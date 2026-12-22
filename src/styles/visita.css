@@ -3337,6 +3337,11 @@ textarea.v-in {
     background: linear-gradient(180deg, var(--bg) 3%, transparent 9%, transparent calc(var(--suelo, 46%) - 44px), var(--bg) calc(var(--suelo, 46%) + 4px));
   }
 
+  /* con todo el local a la vista, su piso queda pegado al texto: se difumina solo la orilla */
+  [data-modo='general'] > .lo-velo {
+    background: linear-gradient(180deg, var(--bg) 3%, transparent 9%, transparent calc(var(--suelo, 46%) - 14px), var(--bg) calc(var(--suelo, 46%) + 2px));
+  }
+
   .vk--local .vk-zona {
     max-width: 100%;
   }
@@ -4269,5 +4274,230 @@ textarea.v-in {
 @media (max-aspect-ratio: 1/1) {
   [data-theme='paper'] .cl-velo {
     background: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 26px), var(--velo) calc(var(--suelo, 50%) - 2px));
+  }
+}
+
+/* ───────── El repaso (repaso.js): lo que contó y, al lado, su local con un hilo por cosa ───────── */
+
+.ve--local {
+  justify-content: center;
+  padding-bottom: 0;
+}
+
+/* el aire de arriba es para los acentos: la zona recorta lo que se sale */
+.ve--local .vk-zona {
+  width: 100%;
+  padding-top: calc(var(--u) * 0.8);
+}
+
+/* En un renglón: así cabe todo lo que contó, y en vertical queda más lugar para el local. */
+.ve--local .ve-h {
+  display: flex;
+  column-gap: 0.24em;
+  font-size: calc(var(--u) * 6.1);
+}
+
+.ve--local .ve-urg {
+  margin-top: calc(var(--u) * 2.6);
+  padding: 0;
+}
+
+.ve--local .ve-urg .ve-a {
+  width: calc(var(--u) * 1.1);
+}
+
+.ve--local .ve-urg .ve-t {
+  margin-top: calc(var(--u) * 0.8);
+  font-size: max(21px, calc(var(--u) * 2.9));
+}
+
+/* La solución llega cuando el punto suelta el hilo: antes solo está su lugar. */
+.ve--local .ve-r {
+  overflow: hidden;
+  margin-top: calc(var(--u) * 0.7);
+  font-stretch: 100%;
+  font-size: max(17px, calc(var(--u) * 1.95));
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-transform: none;
+}
+
+.ve--local .ve-r > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+}
+
+.ve--local [data-suelto] .ve-r > span {
+  transform: none;
+}
+
+.ve--local .ve-otros {
+  width: 100%;
+  margin-top: calc(var(--u) * 2.6);
+  padding-top: 0;
+  border-top: 0;
+}
+
+.ve--local .ve-otros ul {
+  gap: 0.5em;
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(16px, calc(var(--u) * 1.72));
+  line-height: 1.18;
+}
+
+.ve--local .ve-otros--muchas ul {
+  gap: 0.36em;
+  font-size: max(15px, calc(var(--u) * 1.52));
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .ve--local:has(.ve-otros--muchas) {
+    .ve-h {
+      font-size: calc(var(--u) * 5.4);
+    }
+
+    .ve-urg {
+      margin-top: calc(var(--u) * 1.8);
+    }
+
+    .ve-otros {
+      margin-top: calc(var(--u) * 1.9);
+    }
+
+    .ve-falta {
+      margin-top: calc(var(--u) * 1.2);
+    }
+  }
+}
+
+/* Rojo es lo que sigue amarrado, como los hilos de al lado. */
+.ve--local .ve-otros li {
+  position: relative;
+  padding-left: 1.15em;
+}
+
+.ve--local .ve-otros li::before {
+  content: '';
+  position: absolute;
+  left: 0.05em;
+  top: 0.36em;
+  width: 0.5em;
+  aspect-ratio: 1;
+  border: 0.13em solid var(--rojo-hilo, #e5392a);
+  border-radius: 50%;
+}
+
+.ve--local .ve-falta {
+  field-sizing: content;
+  width: 100%;
+  min-height: 2.4em;
+  max-height: 5.4em;
+  margin-top: calc(var(--u) * 2.4);
+  font-size: max(16px, calc(var(--u) * 1.5));
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .ve--local {
+    justify-content: flex-end;
+    padding-bottom: calc(var(--u) * 1.2);
+  }
+
+  .ve--local .vk-zona {
+    padding-top: calc(var(--u) * 1.2);
+  }
+
+  .ve--local .ve-h {
+    font-size: calc(var(--u) * 5);
+  }
+
+  .ve--local .ve-urg {
+    margin-top: calc(var(--u) * 1.6);
+  }
+
+  .ve--local .ve-otros {
+    margin-top: calc(var(--u) * 1.8);
+  }
+
+  .ve--local .ve-falta {
+    margin-top: calc(var(--u) * 1.4);
+  }
+}
+
+/* «Lo que nos contó»: cada cosa trae debajo con qué se resuelve, y llega cuando el punto la suelta. */
+.ve--sabe .ve-dijo {
+  margin-top: calc(var(--u) * 1.2);
+  font-size: max(16px, calc(var(--u) * 1.6));
+  color: var(--fg-2);
+}
+
+.ve--sabe .ve-h {
+  font-size: calc(var(--u) * 5.8);
+  white-space: nowrap;
+}
+
+.ve--sabe .ve-otros {
+  margin-top: calc(var(--u) * 2.4);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .ve--sabe .ve-h {
+    font-size: calc(var(--u) * 4.5);
+  }
+}
+
+.ve--sabe .ve-otros ul {
+  gap: calc(var(--u) * 1.15);
+  font-size: max(17px, calc(var(--u) * 2.05));
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.ve--sabe .ve-otros li::before {
+  transition:
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.ve--sabe .ve-otros li[data-suelto]::before {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+}
+
+.ve--sabe .ve-r {
+  margin-top: 0.12em;
+  font-size: max(15px, calc(var(--u) * 1.65));
+}
+
+/* lo que todavía no tiene solución elegida no espera al punto */
+.ve--sabe .ve-r--espera > span {
+  transform: none;
+  color: var(--fg-2);
+}
+
+.ve--sabe .ve-otros--muchas ul {
+  gap: calc(var(--u) * 0.62);
+  font-size: max(15px, calc(var(--u) * 1.6));
+}
+
+.ve--sabe .ve-otros--muchas .ve-r {
+  font-size: max(14px, calc(var(--u) * 1.4));
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .ve--sabe:has(.ve-otros--muchas) {
+    .ve-h {
+      font-size: calc(var(--u) * 5.2);
+    }
+
+    .ve-dijo {
+      max-width: none;
+      margin-top: calc(var(--u) * 0.8);
+      font-size: calc(var(--u) * 1.4);
+    }
+
+    .ve-otros {
+      margin-top: calc(var(--u) * 1.2);
+    }
   }
 }

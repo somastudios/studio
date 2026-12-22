@@ -528,9 +528,9 @@ const cierreEterno = {
   lazo: [30, 9],
   svg: (k) =>
     // la ventana: la luna baja y al final sale el sol
-    `<clipPath id="lo-vent"><rect x="80" y="214" width="54" height="48"/></clipPath>` +
+    `<clipPath id="${k}vent"><rect x="80" y="214" width="54" height="48"/></clipPath>` +
     caja(78, 212, 58, 52, 2, 'ln tapa') +
-    `<g clip-path="url(#lo-vent)">` +
+    `<g clip-path="url(#${k}vent)">` +
     G(k + 'l', T(P.circ(0, 0, 9, 10), { cls: 'lleno', amp: 0.2 })) +
     G(k + 's', T(P.circ(0, 0, 11, 10), { cls: 'ln tapa', amp: 0.3 }) + destello(k + 'sr', 14.5, 21, 9, 'ln')) +
     '</g>' +

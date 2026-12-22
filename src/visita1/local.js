@@ -33,6 +33,10 @@ const L = (x1, y1, x2, y2, n) => P.linea(x1, y1, x2, y2, n)
 /** Arranca con ganas y llega suave. */
 const viaje = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2)
 
+// Cada local montado recorta con sus propios nombres: la lámina de las cartas ya escondida no
+// recorta nada, y si dos comparten nombre el navegador usa el de la primera.
+let montados = 0
+
 const medidas = (negocio) => {
   const n = (negocio || 'Su negocio').toUpperCase().slice(0, 28)
   const cuerpo = Math.min(42, 380 / (n.length * 0.46))
@@ -75,17 +79,21 @@ const armazon = () =>
 /**
  * Monta en `cont` el local de ese giro. `respuestas` es { id: 'si' | 'aveces' | 'no' }; `cerrado` lo deja con
  * la fachada puesta, listo para `abre`. Con `solo` (una lista de problemas) monta nada más esas
- * escenas, y con `resueltas` también cómo quedan sin el problema.
+ * escenas, y con `resueltas` también cómo quedan sin el problema. `principal` es la que siempre
+ * se ve en su cuarto cuando todo el local está a la vista, aunque ahí pasen varias cosas.
  */
-export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, resueltas = false } = {}) {
+export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, resueltas = false, principal = null } = {}) {
   const { CUARTOS, DIA, ESCENAS, RESUELTAS, CABEZAS, DOBLE, CORTINA, fachada } = LOCALES[giro]
-  const IDS = Object.keys(ESCENAS).filter((id) => !solo || solo.includes(id))
+  // si nada de lo que marcó tiene escena, el local sigue vivo con un día cualquiera
+  const pedidas = Object.keys(ESCENAS).filter((id) => !solo || solo.includes(id))
+  const IDS = pedidas.length ? pedidas : Object.keys(ESCENAS)
+  const recorte = `lo${++montados}-`
   const final = (id) => (resueltas && RESUELTAS[id]) || null
   cont.innerHTML = `<svg class="tv cine lo" aria-hidden="true"></svg><div class="lo-velo"></div>${cerrado ? '<div class="lo-fachada'+(CORTINA ? ' lo-fachada--cortina' : '')+'"><div class="lo-hoja"><svg class="tv cine lo" viewBox="-8 -8 308 396"></svg></div><div class="lo-hoja"><svg class="tv cine lo" viewBox="300 -8 308 396"></svg></div></div>' : ''}<i class="lo-ancla"></i>`
   const svg = cont.querySelector('.lo')
   const hojas = [...cont.querySelectorAll('.lo-hoja')]
   const ancla = cont.querySelector('.lo-ancla')
-  const pre = Object.fromEntries(IDS.map((id, i) => [id, `s${i}_`]))
+  const pre = Object.fromEntries(IDS.map((id, i) => [id, `${recorte}s${i}_`]))
   const resp = {}
   for (const id of IDS) if (respuestas[id]) resp[id] = { r: respuestas[id], t: -99 }
 
@@ -109,6 +117,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   const sueltas = {} // a cuáles ya les soltó el hilo el punto, y cuándo
   let quieto = false // nadie lo ve: no se calcula
   let dentro = false // la cámara se está metiendo al celular
+  let ultima = null // con todo a la vista: la última que soltó el punto
   let Q = null
   let abierto = 1 // 0 en una escena, 1 con todo el local a la vista
   const cam = { de: [300, 152, 1, 720, 405], a: [300, 152, 1, 720, 405], t: -99, dur: 0.01, vivo: null, meta: null }
@@ -168,6 +177,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       s.add(id)
     }
     if (elegida) mete(elegida)
+    if (principal && resp[principal]) mete(principal)
     marcadas().sort((a, b) => resp[b].t - resp[a].t).forEach(mete)
     if (!s.size) Object.values(DIA).filter((id) => IDS.includes(id)).forEach(mete)
     return s
@@ -206,7 +216,8 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     const quien = activa && resp[activa]
     const tiron = quien && quien.r === 'si' ? t - quien.t : 99
     const libre = activa && sueltas[activa] ? t - sueltas[activa].t : -1 // desde que se soltó el hilo
-    sala.susto = reduced ? 0 : Math.max(suave(tramo(t, volteo, volteo + 0.09)) * (1 - suave(tramo(t, volteo + 0.62, volteo + 0.8))), 0.85 * golpe(tiron, 0.17, 0.5), 0.85 * golpe(libre, 0, 0.5))
+    const suelto = activa ? libre : ultima && sueltas[ultima] ? t - sueltas[ultima].t : -1 // lo mismo, también de lejos
+    sala.susto = reduced ? 0 : Math.max(suave(tramo(t, volteo, volteo + 0.09)) * (1 - suave(tramo(t, volteo + 0.62, volteo + 0.8))), 0.85 * golpe(tiron, 0.17, 0.5), 0.85 * golpe(suelto, 0, 0.5))
 
     // de lejos no se les ven los ojos: por eso, además, un «!» encima de cada uno
     const alto = reduced ? 0 : rebota(tramo(t, volteo, volteo + 0.16)) * (1 - tramo(t, volteo + 0.66, volteo + 0.76))
@@ -342,9 +353,12 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       ve(q('hi' + i), hilo[id])
     })
     // las rayitas del golpe con que el punto suelta el nudo
-    const pega = libre >= 0 && !reduced ? golpe(libre, 0, 0.32) : 0
+    const pega = suelto >= 0 && !reduced ? golpe(suelto, 0, 0.32) : 0
     duerme(q('chispa'), pega < 0.02)
-    if (pega >= 0.02) pon(q('chispa'), { x: ESCENAS[activa].nudo[0], y: ESCENAS[activa].nudo[1], sx: 0.7 + 0.9 * frena(tramo(libre, 0, 0.24)), o: pega })
+    if (pega >= 0.02) {
+      const [x, y] = activa ? ESCENAS[activa].nudo : ESCENAS[ultima].ata
+      pon(q('chispa'), { x, y, sx: (0.7 + 0.9 * frena(tramo(suelto, 0, 0.24))) * (activa ? 1 : 1.5), o: pega })
+    }
     // el nudo de en medio crece con cada sí
     const nudos = M.reduce((x, id) => x + (sueltas[id] ? 0 : resp[id].r === 'si' ? 1 : 0.55), 0)
     paso.n = sigue(paso.n ?? 0, nudos, 8)
@@ -358,14 +372,14 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     dur: Infinity,
     cartel: 2,
     svg: () =>
-      `<defs>${Object.entries(CUARTOS).map(([c, { caja: [x, y, w, h] }]) => `<clipPath id="lo-${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`).join('')}</defs>` +
+      `<defs>${Object.entries(CUARTOS).map(([c, { caja: [x, y, w, h] }]) => `<clipPath id="${recorte}${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>`).join('')}</defs>` +
       G(
         'mundo',
         Object.entries(CUARTOS)
           .map(([c, { caja: [x, y, w, h], fondo, frente }]) => {
             const suyas = deCuarto(c)
             return (
-              `<g clip-path="url(#lo-${c})"><rect class="lo-luz" data-n="luz_${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>` +
+              `<g clip-path="url(#${recorte}${c})"><rect class="lo-luz" data-n="luz_${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>` +
               G('cu_' + c, lento(fondo())) +
               suyas.map((id) => G('es_' + id, ESCENAS[id].svg(pre[id]))).join('') +
               G('fr_' + c, lento(frente())) +
@@ -460,7 +474,8 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     suelta(id, { seco = false, tableta = false } = {}) {
       if (!api.tiene(id)) return 0
       sueltas[id] = { t: seco ? ya - 99 : ya, ya: seco, tableta }
-      if (!seco && (final(id).foco || Math.abs(enEscena(id)[0] - ESCENAS[id].foco[0]) > 1)) {
+      ultima = id
+      if (!seco && modo === 'carta' && (final(id).foco || Math.abs(enEscena(id)[0] - ESCENAS[id].foco[0]) > 1)) {
         cam.meta = () => enEscena(id)
         mira(enEscena(id), 1.1, 'carta')
       }
@@ -509,13 +524,15 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       const c = celu(activa)
       return { x: px + (c[0] - x) * z, y: py + (c[1] - y) * z, w: c[2] * z, h: c[3] * z }
     },
-    /** El lugar del punto dentro de la escena, cuando la cámara haya llegado. */
-    sitio(id) {
+    /** El lugar del punto dentro de la escena, cuando la cámara haya llegado. Con `lejos`, donde
+     *  queda amarrado su hilo con todo el local a la vista. */
+    sitio(id, { lejos = false } = {}) {
       const e = IDS.includes(id) && ESCENAS[id]
       if (!e) return null
-      const [x, y, z, px, py] = enEscena(id)
-      const d = Math.max(20, Math.min(W, H) * 0.036)
-      Object.assign(ancla.style, { left: `${px + (e.nudo[0] - x) * z}px`, top: `${py + (e.nudo[1] - y) * z}px`, width: `${d}px` })
+      const [x, y, z, px, py] = lejos ? enGeneral() : enEscena(id)
+      const [nx, ny] = lejos ? e.ata : e.nudo
+      const d = Math.max(20, Math.min(W, H) * (lejos ? 0.03 : 0.036))
+      Object.assign(ancla.style, { left: `${px + (nx - x) * z}px`, top: `${py + (ny - y) * z}px`, width: `${d}px` })
       return ancla
     },
     /** La puerta: ahí llega el punto antes de tocar. */

@@ -148,7 +148,7 @@ export const V1 = {
     sello: 'Expediente abierto',
     tambien: 'También nos contó',
     urge: 'Empezamos por aquí',
-    medida: 'Ruta a la medida',
+    medida: 'Solución a la medida',
     sinRuta: 'Se definirá en la demostración',
     falta: 'Si algo no es así, corríjanos.',
     faltaPh: 'Escriba aquí lo que falte',
@@ -204,7 +204,7 @@ export const V2 = {
   recap: {
     nav: 'Lo que nos contó',
     titulo: ['Lo que', 'nos contó'],
-    intro: 'Esto nos contó el {fecha}, si algo cambió lo ajustaremos.',
+    intro: 'Fue el {fecha}, si algo cambió lo ajustaremos.',
     sinFecha: 'Esto fue lo que nos contó, si algo cambió lo ajustaremos.',
     resuelve: 'Lo resuelve',
     medida: 'Solución a la medida',

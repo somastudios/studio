@@ -85,7 +85,7 @@ const fs = require('fs')
   await avanza(p, 6000) // la película del segundo
   for (let k = 0; k < 5 && (await p.locator('[data-voto="no"]').count()); k++) await toca('[data-voto="no"]')
   await foto('diagnostico-medida', 1200)
-  for (let k = 0; k < 8 && !(await p.locator('.ve-ficha').count()); k++) {
+  for (let k = 0; k < 8 && !(await p.locator('.ve-h').count()); k++) {
     await sigue()
     await avanza(p, 900)
   }

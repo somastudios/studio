@@ -211,14 +211,23 @@ function siembra(p, o = {}) {
   }, o)
 }
 
-/** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve el id del negocio. */
+/** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve
+ *  el id del negocio. Con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes. */
 function siembraVisita2(p, o = {}) {
   return p.evaluate(async (o) => {
     const { store } = await import('/src/data/store.js')
     const a = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: o.nicho || 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
     const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: ['dali'], estado: 'terminada' })
-    store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'atencion', problema_id: 'servicio-lento', titulo: 'El servicio en mesa es lento', elegida: 'comandero', estado: 'explorado', rutas: [{ sol: 'comandero', reaccion: 'interesa' }], orden: 0 })
-    store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area: 'inventarios', problema_id: 'se-acaba-insumo', titulo: 'Se acaban ingredientes sin aviso', elegida: 'inventario', estado: 'explorado', rutas: [{ sol: 'inventario', reaccion: 'interesa' }], orden: 1 })
+    const { nicho: nichoPorId } = await import('/src/content/nichos/index.js')
+    const n = nichoPorId(a.nicho)
+    const frecuentes = n.problemas.filter((x) => x.frecuente)
+    const lo = o.marcados
+      ? (frecuentes.length >= 3 ? frecuentes : n.problemas).slice(0, o.marcados).map((x) => [x.area, x.id, x.titulo, x.rutas?.[0]?.sol])
+      : [
+          ['atencion', 'servicio-lento', 'El servicio en mesa es lento', 'comandero'],
+          ['inventarios', 'se-acaba-insumo', 'Se acaban ingredientes sin aviso', 'inventario'],
+        ]
+    lo.forEach(([area, problema_id, titulo, sol], orden) => store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area, problema_id, titulo, elegida: sol || null, estado: 'explorado', rutas: sol ? [{ sol, reaccion: 'interesa' }] : [], orden }))
     store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, estado: 'borrador' })
     return a.id
   }, o)
@@ -226,6 +235,7 @@ function siembraVisita2(p, o = {}) {
 
 // ── Estados con nombre: llegar a una pantalla sin recorrer la app ──
 const SIGUE = ['tecla', 'ArrowRight']
+const AL_NEGOCIO = [SIGUE, ['espera', 600], SIGUE, ['espera', 400], SIGUE, ['espera', 2400]] // de la espera al nombre del negocio
 const TRES = { marcados: 3, urgente: true }
 const ESTADOS = {
   presala: { ruta: '/presala' },
@@ -241,7 +251,7 @@ const ESTADOS = {
   'crm:ajustes': { ruta: '/crm/ajustes' },
   'v1:espera': { visita: { escena: 0 } },
   'v1:cartel': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 6600]] },
-  'v1:negocio': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 600], SIGUE, ['espera', 400], SIGUE, ['espera', 2400]] },
+  'v1:negocio': { visita: { escena: 0 }, pasos: AL_NEGOCIO },
   'v1:trato': { visita: { escena: 1 } },
   'v1:cartas': { visita: { escena: 2 } },
   'v1:otra': { visita: { escena: 2, marcados: 2, cartas: 'todas' } },
@@ -251,6 +261,7 @@ const ESTADOS = {
   'v1:propuesta': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]'], ['espera', 7000]] },
   'v1:anotado': { visita: { escena: 3, ...TRES }, pasos: [['clic', '[data-salta]'], ['espera', 7000], ['clic', '[data-voto="interesa"]'], ['espera', 900]] },
   'v1:entendimos': { visita: { escena: 4, ...TRES, conSolucion: true } },
+  'v1:entendimos-todas': { visita: { escena: 4, marcados: 7, urgente: true, conSolucion: true } },
   'v1:fecha': { visita: { escena: 5, ...TRES, conSolucion: true } },
   'v1:fecha-dia': { visita: { escena: 5, ...TRES, conSolucion: true }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900]] },
   'v1:fecha-hora': { visita: { escena: 5, ...TRES, conSolucion: true }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900], ['clic', '[data-dia]:nth-child(4)'], ['espera', 1200]] },
@@ -263,6 +274,10 @@ const ESTADOS = {
   // la lámina de antes, para ver bajar la cortina: --tecla ArrowRight --t …
   'v1:adios': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo', cita: { en: 2, hora: 10 } } },
   'v2:portada': { visita2: true },
+  // la lámina de antes de «Lo que nos contó»: --tecla ArrowRight --t … para verla entrar
+  'v2:negocio': { visita2: { marcados: 3 }, pasos: AL_NEGOCIO },
+  'v2:recap': { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000]] },
+  'v2:recap-todas': { visita2: { marcados: 7 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 8000]] },
   // la página que se le manda al dueño, en cada uno de sus pasos
   ...Object.fromEntries(['para', 'para:pesa', 'para:resuelto', 'para:todo', 'para:cita'].map((k, i) => [k, { para: true, pasos: Array.from({ length: i }, () => [['clic', '.pa-sigue'], ['espera', 2600]]).flat() }])),
 }
@@ -344,7 +359,7 @@ async function ponEstado(p, puerto, que, o = {}) {
     await entra(p, puerto, `/visita/${x.visita}`)
   } else if (e.visita2) {
     await entra(p, puerto, '/crm')
-    const id = await siembraVisita2(p, quien)
+    const id = await siembraVisita2(p, { ...quien, ...(e.visita2 === true ? {} : e.visita2) })
     await entra(p, puerto, `/visita2/${id}`)
   } else if (e.con) {
     await entra(p, puerto, '/crm/ajustes')
