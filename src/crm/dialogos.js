@@ -1,14 +1,16 @@
 import qrcode from 'qrcode-generator'
 import { store } from '../data/store.js'
-import { sesion, funcion, sb } from '../app/sesion.js'
+import { funcion, salir, sb, sesion } from '../app/sesion.js'
 import { dialogo, confirmar, aviso, leerCampos } from '../app/capas.js'
-import { esc, dia, fecha, dinero, uid, copiar, enlaceWhatsApp, enlaceCorreo, ahora } from '../app/util.js'
+import { ir } from '../app/router.js'
+import { ahora, copiar, dia, dinero, enlaceCorreo, enlaceWhatsApp, esc, fecha, plural, uid } from '../app/util.js'
 import { MODALIDADES, ORIGENES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
 import { dlgRecibo } from './recibo.js'
 import { cuentaParaDepositar, DE_COBRO, estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
 import { nombreMensaje } from './mensajes.js'
+import { archivos } from '../data/archivos.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
 // porque escucha los cambios del almacén.
@@ -26,6 +28,18 @@ export function qrSvg(texto) {
   q.addData(texto)
   q.make()
   return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })
+}
+
+/** Cierra la sesión. Mientras se confirma va subiendo lo que falte, y si algo no pudo subir lo dice
+ *  antes de borrarlo de aquí. */
+export async function cerrarSesion() {
+  const ida = Promise.all([store.sincronizar(), archivos.subirPendientes()])
+  if (!(await confirmar({ titulo: '¿Cerrar sesión?', texto: 'La copia de este dispositivo se borrará, todo seguirá en la nube.', si: 'Cerrar sesión' }))) return
+  await Promise.race([ida, new Promise((r) => setTimeout(r, 8000))])
+  const quedan = store.estado.pendientes + (await archivos.porSubir())
+  if (quedan && !(await confirmar({ titulo: plural(quedan, 'cosa no ha subido', 'cosas no han subido'), texto: `Si cierras sesión ahora ${quedan === 1 ? 'se perderá' : 'se perderán'}, deberías esperar a tener señal.`, si: 'Cerrar sesión', peligro: true }))) return
+  await salir()
+  ir('/entrar')
 }
 
 // ───────────────────────── Prospecto ─────────────────────────

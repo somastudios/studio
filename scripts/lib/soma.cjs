@@ -262,11 +262,11 @@ function siembraMes(p) {
       const x = en(d)
       return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
     }
+    const movidos = {}
     const g = (t, x, movido) => {
       const f = store.guardar(t, x)
-      // la fecha de la última vez que alguien lo movió se pone a mano
-      if (movido != null) Object.assign(f, { creado: iso(movido - 6), actualizado: iso(movido) })
-      return f
+      if (movido != null) movidos[f.id] = { creado: iso(movido - 6), actualizado: iso(movido) }
+      return { ...f }
     }
     const N = {}
     const negocio = (k, nombre, giro, etapa, contacto, movido, mas = {}) => (N[k] = g('prospectos', { negocio: nombre, nicho: giro, etapa, contacto, telefono: '34112345' + String(10 + Object.keys(N).length), ...mas }, movido))
@@ -311,9 +311,8 @@ function siembraMes(p) {
     tarea('casona', 'Cargar sus productos, precios y fotos', -1, { tipo: 'entrega', sistema_id: s1.id, quien: 'alex', orden: 0, hecha: iso(-1, 20), hecha_por: 'Alex' })
     tarea('casona', 'Visitarlo a la semana', 7, { tipo: 'entrega', sistema_id: s1.id, quien: 'dali', orden: 6 })
     tarea(null, 'Imprimir tarjetas para salir el viernes', 2)
-    // lo que se movió «hace días» no se quede como recién movido
-    for (const x of Object.values(N)) void x
-    localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos')))
+    // la fecha de la última vez que alguien movió cada negocio se pone a mano, en lo guardado
+    localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos').map((f) => ({ ...f, ...movidos[f.id] }))))
     return { prospecto: N.casona.id, optica: N.optica.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, gym: N.gym.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
   })
 }

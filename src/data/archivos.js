@@ -3,6 +3,9 @@
 
 let nube = null
 let dbP = null
+let faltan = true // ¿hay algo por subir? Hasta la primera vuelta no se sabe
+let subiendo = null
+const fallas = new Map() // cuántas veces no se pudo con cada uno; a la tercera se deja para la próxima vez que se abra
 
 function db() {
   if (dbP) return dbP
@@ -38,6 +41,7 @@ export const archivos = {
   /** Guarda un archivo aquí y lo deja en espera de subir. */
   async guardar(bucket, ruta, blob) {
     await tx('blobs', 'readwrite', (s) => s.put({ blob, bucket, ruta, subido: false, tipo: blob.type }, clave(bucket, ruta)))
+    faltan = true
     archivos.subirPendientes()
     return ruta
   },
@@ -54,20 +58,48 @@ export const archivos = {
     return data?.signedUrl || null
   },
 
+  /** Sube lo que falte. Se llama al guardar un archivo y después de cada sincronización: lo que se
+   *  tomó sin señal sube en cuanto hay. */
   async subirPendientes() {
-    if (!nube?.activo?.() || !navigator.onLine) return
-    let llaves = []
+    if (!faltan || !nube?.activo?.() || !navigator.onLine) return
+    if (subiendo) return subiendo.then(() => archivos.subirPendientes())
+    subiendo = (async () => {
+      faltan = false
+      try {
+        for (const k of await tx('blobs', 'readonly', (s) => s.getAllKeys())) {
+          const a = await tx('blobs', 'readonly', (s) => s.get(k))
+          if (!a || a.subido || fallas.get(k) >= 3) continue
+          const { error } = await nube.sb.storage.from(a.bucket).upload(a.ruta, a.blob, { upsert: true, contentType: a.tipo || undefined })
+          if (error) faltan = !!fallas.set(k, (fallas.get(k) || 0) + 1)
+          else await tx('blobs', 'readwrite', (s) => s.put({ ...a, subido: true }, k))
+        }
+      } catch {
+        faltan = true
+      } finally {
+        subiendo = null
+      }
+    })()
+    return subiendo
+  },
+
+  /** Cuántos archivos no han subido. */
+  async porSubir() {
     try {
-      llaves = await tx('blobs', 'readonly', (s) => s.getAllKeys())
+      let n = 0
+      for (const k of await tx('blobs', 'readonly', (s) => s.getAllKeys())) if (!(await tx('blobs', 'readonly', (s) => s.get(k)))?.subido) n++
+      return n
     } catch {
-      return
+      return 0
     }
-    for (const k of llaves) {
-      const a = await tx('blobs', 'readonly', (s) => s.get(k))
-      if (!a || a.subido) continue
-      const { error } = await nube.sb.storage.from(a.bucket).upload(a.ruta, a.blob, { upsert: true, contentType: a.tipo || undefined })
-      if (!error) await tx('blobs', 'readwrite', (s) => s.put({ ...a, subido: true }, k))
-    }
+  },
+
+  /** Borra las fotos y grabaciones de este dispositivo (al cerrar sesión). Lo que ya subió sigue en la nube. */
+  async vaciar() {
+    faltan = false
+    fallas.clear()
+    try {
+      await Promise.all(['blobs', 'trozos'].map((a) => tx(a, 'readwrite', (s) => s.clear())))
+    } catch {}
   },
 
   // Trozos de una grabación en curso: si la pestaña se cierra, lo grabado hasta ahí se recupera.

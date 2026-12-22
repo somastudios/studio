@@ -144,6 +144,9 @@ if (grupos.includes('crm')) conNavegador.push(() => corre('configurador', 'node'
 // el CRM a clics, en teléfono y en laptop, y la copia que abre sin señal (usa lo recién compilado)
 if (grupos.includes('crm')) for (const t of ['cel', 'lap']) conNavegador.push(() => corre(`crm · a clics, ${t}`, 'node', ['scripts/crm-flujo.cjs', P, '--tam', t, '--juntos', '2']))
 if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin señal', 'node', ['scripts/sin-senal.cjs']))
+// dos personas con cuenta contra un Postgres de verdad (el del repo, no el de producción)
+if (grupos.includes('crm')) conNavegador.push(() => corre('crm · dos dispositivos', 'node', ['scripts/sincroniza.mjs', P]))
+if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin almacén', 'node', ['scripts/sin-almacen.cjs']))
 
 let servidor = null
 if (conNavegador.length) {

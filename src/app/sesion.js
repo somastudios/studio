@@ -103,6 +103,8 @@ const pareceDormido = (e) => !!e && (e.status >= 500 || ['AuthRetryableFetchErro
 const nube = { sb, activo: () => !!sesion.usuario, quien: () => sesion.usuario?.id || null, vivo }
 store.conectar(nube)
 archivos.conectar(nube)
+// después de cada sincronización, las fotos y grabaciones que se hayan quedado sin señal
+store.alCambiar((que) => que === '_sync' && !store.estado.sincronizando && !store.estado.error && archivos.subirPendientes())
 
 function fijar(s) {
   sesion.usuario = s?.user || null
@@ -196,7 +198,10 @@ export async function salir({ borrarLocal = true } = {}) {
   } catch {}
   ls.quita('soma.local')
   ls.quita('soma.soy')
-  if (borrarLocal) store.vaciar()
+  if (borrarLocal) {
+    store.vaciar()
+    await archivos.vaciar()
+  }
   fijar(null)
 }
 

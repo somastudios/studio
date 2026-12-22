@@ -85,8 +85,11 @@ node scripts/crm-flujo.cjs 5180 [carpeta/] [caso…] [--tam cel|lap]   el CRM us
 node scripts/recibo.cjs 5180        el recibo que abre el cliente, con un servidor de mentira
 node scripts/propuesta.cjs 5180     la propuesta por enlace, igual
 npx vite build && node scripts/sin-senal.cjs   abre sin señal y avisa de versión nueva
+node scripts/sincroniza.mjs         dos dispositivos con cuenta contra un Postgres de verdad (12 s)
 node scripts/ancho.cjs 5180         desplazamiento de lado en el CRM, en seis anchos
 ```
+
+`sincroniza.mjs` corre las migraciones del repo en un Postgres dentro de Node (`scripts/lib/nube.mjs`) y le contesta a la app como Supabase. Todo cambio en `src/data/store.js`, en `esquema.js` o en una migración pasa por ahí: la primera vez que se corrió salieron seis formas de perder un cambio que nadie habría notado hasta que faltara algo. Una fila del almacén no se edita en su lugar: se manda el cambio con `store.guardar` (en desarrollo van congeladas y truena).
 
 Una foto no dice si el botón hace algo. Cada diálogo o botón nuevo del CRM se agrega como caso en `crm-flujo.cjs`: así salieron el «Qué lleva» que abría otro menú y el giro que se quitaba al tocarlo. La carpeta se escribe con `/` al final; sin eso se lee como nombre de caso.
 

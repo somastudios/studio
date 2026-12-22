@@ -1,9 +1,9 @@
 import { store } from '../data/store.js'
-import { salir, sesion } from '../app/sesion.js'
+import { sesion } from '../app/sesion.js'
 import { consulta, ir } from '../app/router.js'
 import { alTocar } from '../app/vista.js'
-import { aviso, confirmar, dialogo, leerCampos } from '../app/capas.js'
-import { dinero, esc, relativo, telBonito, telLimpio } from '../app/util.js'
+import { aviso, dialogo, leerCampos } from '../app/capas.js'
+import { dinero, esc, plural, relativo, telBonito, telLimpio } from '../app/util.js'
 import { AJUSTES_BASE } from '../data/esquema.js'
 import { marco } from './marco.js'
 import { cab } from './vistas.js'
@@ -15,7 +15,7 @@ import { dlgClaude, dlgCodigo, dlgTarjeta } from './conexiones.js'
 import { dlgRespaldo, ultimoRespaldo } from './respaldo.js'
 import { instalada, instalar } from './alistar.js'
 import { ico } from './iconos.js'
-import { campo, GUARDAR, lista } from './dialogos.js'
+import { campo, cerrarSesion, GUARDAR, lista } from './dialogos.js'
 import { yo } from './pendientes.js'
 
 // Ajustes: una lista corta donde cada renglón dice cómo está esa parte de Soma. Al tocarlo se
@@ -38,7 +38,6 @@ const formulario = (titulo, ayuda, campos, lee, ancho = 520) =>
   })
 
 const num = (v, base) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : base)
-const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
 
 const AJUSTES = {
   contacto: {
@@ -195,12 +194,7 @@ const AJUSTES = {
         acciones: [{ id: 'salir', texto: 'Cerrar sesión' }, { id: 'codigo', texto: 'Cambiar el código', pri: true }],
       })
       if (id === 'codigo') return dlgCodigo()
-      if (id === 'salir') {
-        const quedan = store.estado.pendientes
-        if (!(await confirmar({ titulo: '¿Cerrar sesión?', texto: quedan ? `Hay ${quedan} cambios sin subir, si cierras sesión ahora se perderán.` : 'La copia de este dispositivo se borrará, todo seguirá en la nube.', si: 'Cerrar sesión', peligro: !!quedan }))) return
-        await salir()
-        ir('/entrar')
-      }
+      if (id === 'salir') cerrarSesion()
     },
   },
   claude: {

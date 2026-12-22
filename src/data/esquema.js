@@ -58,6 +58,15 @@ export const ESQUEMA = {
 
 export const TABLAS = Object.keys(ESQUEMA)
 
+/** Las columnas que en el servidor son fecha, número, sí o no, o el id de otra fila. Ahí un campo vacío
+ *  se guarda como nada: un texto vacío lo rechazaría. (scripts/sincroniza.mjs revisa que estén todas.) */
+export const SIN_TEXTO = new Set(
+  `creado actualizado eliminado creado_por proxima_fecha prospecto_id visita_id sistema_id propuesta_id membresia_id secreto_id
+   inicio fin fecha vence vigencia cubre_hasta para enviada enviado respondida recibo_enviado ultima_senal hecha
+   graba a_medida por_mensaje auto audio_seg orden minutos ancho alto prueba_dias
+   precio_contado precio_mensual desc_6 desc_12 monto`.split(/\s+/),
+)
+
 /** Etapas del prospecto, en el orden en que avanza. */
 export const ETAPAS = [
   { id: 'nuevo', nombre: 'Por visitar' },

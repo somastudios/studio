@@ -33,7 +33,7 @@ npm run build      # genera dist/: la app en un solo index.html, las tres págin
                    # app/ y sw.js para instalarla, y soma-connect.js
 ```
 
-Funciona sin cuenta («Usar solo en este dispositivo») y sin internet: todo se guarda primero en el navegador. Con cuenta, se sincroniza con Supabase y lo ven todos los dispositivos del equipo.
+Funciona sin cuenta («Usar solo en este dispositivo») y sin internet: todo se guarda primero en el navegador. Con cuenta, se sincroniza con Supabase y lo ven todos los dispositivos del equipo. Suben solo las columnas que cambiaron: si uno mueve la etapa y otro las notas del mismo negocio, se quedan las dos cosas, aunque uno haya estado sin señal; si los dos cambian lo mismo, queda la edición más nueva. Un dato que el servidor no acepte no detiene a los demás. Las reglas están en `src/data/store.js` y `scripts/sincroniza.mjs` las prueba con las migraciones del repo corriendo en la máquina (PGlite), sin tocar la base real.
 
 Desde el sitio publicado se instala en el teléfono como app (Ajustes → «Instalarlo en el teléfono») y abre aunque no haya señal.
 
@@ -110,7 +110,8 @@ node scripts/crm.cjs <puerto> <carpeta>         # captura cada pantalla del CRM 
 node scripts/crm-flujo.cjs <puerto> [carpeta/] [caso…]   # usa el CRM a clics, como en un día de trabajo: 33 casos en teléfono y laptop
 node scripts/ancho.cjs <puerto> [anchos]       # busca desplazamiento de lado en el CRM, en seis anchos
 npx vite build && node scripts/sin-senal.cjs   # abre sin señal y avisa cuando hay versión nueva
-node scripts/sin-almacen.cjs                   # la app cuando el navegador no deja guardar
+node scripts/sincroniza.mjs                    # dos dispositivos con cuenta contra un Postgres de verdad: que a nadie se le pierda nada
+npx vite build && node scripts/sin-almacen.cjs # la app donde el navegador no deja guardar nada
 node scripts/acuerdo.cjs <puerto> <carpeta>     # «Antes de empezar»: cada compromiso y el dibujo cuadro por cuadro
 node scripts/intro.cjs <puerto> <carpeta> [ancho] [alto]  # la intro de la portada, cuadro por cuadro
 node scripts/local.cjs <puerto> <carpeta> [qué] [--giro bar]   # «Por dentro» en la lámina, cuadro por cuadro; con `fps` mide la fluidez

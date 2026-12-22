@@ -1,12 +1,11 @@
 import gsap from 'gsap'
 import { abrirApp } from '../app/vista.js'
 import { store } from '../data/store.js'
-import { sesion, salir } from '../app/sesion.js'
+import { sesion } from '../app/sesion.js'
 import { ir, rutaActual } from '../app/router.js'
-import { confirmar } from '../app/capas.js'
 import { boil, P, semilla } from '../core/boil.js'
 import { icoNicho } from '../icons/render.js'
-import { esc, fecha, dinero } from '../app/util.js'
+import { dinero, esc, fecha, plural } from '../app/util.js'
 import { resumenCobranza } from './cobranza.js'
 import { animaEmblema, ponHora } from './emblemas.js'
 import { animaVinetas } from './vinetas.js'
@@ -14,6 +13,7 @@ import { ico } from './iconos.js'
 import { abreMas } from './mas.js'
 import { BANDA, DURACION, lejos } from '../app/transicion.js'
 import { abreBusca } from './busca.js'
+import { cerrarSesion } from './dialogos.js'
 
 // El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el
 // contenido, que entra con su propia coreografía. El punto azul es el cursor: viaja a la
@@ -35,12 +35,14 @@ const tabsPrevias = {}
 function estadoSync() {
   const e = store.estado
   if (!e.persistente && !sesion.usuario) return { t: 'Modo de prueba: no se guarda', c: 'alerta' }
+  if (e.lleno) return { t: 'Sin espacio para guardar', c: 'mal', nota: 'Este navegador ya no tiene espacio, lo nuevo se perderá al cerrarlo' }
   if (!sesion.usuario) return { t: 'Sin cuenta', c: 'mudo', nota: 'Lo que anotes se queda solo en este dispositivo' }
   if (!navigator.onLine) return { t: `Sin conexión${e.pendientes ? ` · ${e.pendientes} por subir` : ''}`, c: 'alerta' }
   // De paso: duran un instante. Solo se muestran si se alargan o si alguien tocó el indicador.
   if (e.sincronizando) return { t: 'Sincronizando…', c: 'azul', fugaz: true }
   if (e.despertando) return { t: 'El servidor está despertando…', c: 'azul' }
   if (e.error) return { t: 'No se pudo sincronizar', c: 'mal' }
+  if (e.atorados) return { t: plural(e.atorados, 'cambio no subió', 'cambios no subieron'), c: 'mal', nota: 'El servidor no lo aceptó, lo demás sí está al día' }
   if (e.pendientes) return { t: `${e.pendientes} por subir`, c: 'alerta', fugaz: true }
   return { t: 'Al día', c: 'ok', nota: e.ultima ? `Última sincronización: ${fecha(e.ultima, 'hora')}` : '' }
 }
@@ -111,10 +113,7 @@ function construir(app) {
       crm.marcas?.()
     } else if (e.target.closest('[data-salir]')) {
       if (!sesion.usuario) return ir('/entrar')
-      const ok = await confirmar({ titulo: '¿Cerrar sesión?', texto: store.estado.pendientes ? `Hay ${store.estado.pendientes} cambios sin subir, si cierras sesión ahora se perderán.` : 'Si cierras sesión, la copia de este dispositivo se borrará y todo seguirá en la nube.', si: 'Cerrar sesión', peligro: !!store.estado.pendientes })
-      if (!ok) return
-      await salir()
-      ir('/entrar')
+      cerrarSesion()
     }
   })
   // Los iconos cobran vida al pasar por encima; el de la sección abierta siempre está vivo.
