@@ -1,5 +1,5 @@
 // Recorre el CRM a clics, como lo usarían Dalí y Alex, y revisa que cada cosa quede guardada.
-//   node scripts/crm-flujo.cjs <puerto> [carpeta] [caso caso…] [--tam cel|lap]
+//   node scripts/crm-flujo.cjs <puerto> [carpeta] [caso caso…] [--tam cel|lap] [--juntos 4]
 // Corre cada caso en un navegador limpio con un mes de datos inventados, en teléfono y en laptop
 // a la vez. Con carpeta, deja una hoja por caso con la foto de cada paso.
 const fs = require('fs')
@@ -8,6 +8,7 @@ const { navegador, pagina, avanza, siembraMes, hojaPorFilas, enTandas } = requir
 const args = process.argv.slice(2)
 const sacar = (n) => (args.includes(n) ? args.splice(args.indexOf(n), 2)[1] : null)
 const soloTam = sacar('--tam')
+const juntos = Number(sacar('--juntos')) || 4
 const [puerto = '5180', carpeta = null, ...pedidos] = args
 if (carpeta) fs.mkdirSync(carpeta, { recursive: true })
 const TAMS = { cel: { ancho: 390, alto: 844, isMobile: true, hasTouch: true }, lap: { ancho: 1280, alto: 800 } }
@@ -412,7 +413,7 @@ caso('numeros', '/crm/numeros', async (t) => {
   const lista = Object.keys(casos).filter((k) => !pedidos.length || pedidos.includes(k))
   const tareas = lista.flatMap((id) => Object.keys(TAMS).filter((t) => !soloTam || t === soloTam).map((tam) => ({ id, tam })))
   const hechos = {}
-  await enTandas(tareas, 4, async ({ id, tam }) => {
+  await enTandas(tareas, juntos, async ({ id, tam }) => {
     const { ruta, fn } = casos[id]
     const p = await pagina(b, { ...TAMS[tam], geolocation: { latitude: 19.7055, longitude: -103.463, accuracy: 12 }, permissions: ['geolocation', 'clipboard-read', 'clipboard-write'], acceptDownloads: true })
     p.setDefaultTimeout(5000)

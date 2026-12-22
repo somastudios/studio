@@ -121,6 +121,9 @@ if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño �
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño · propuesta', 'node', ['scripts/propuesta.cjs', P]))
 if (grupos.includes('demos')) for (let k = 0; k < NUCLEOS; k++) conNavegador.push(() => corre(`demos y giros · ${k + 1}/${NUCLEOS}`, 'node', ['scripts/humo.cjs', P, String(k), String(NUCLEOS)]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('configurador', 'node', ['scripts/configurador.cjs', P, join(dir, 'conf')]))
+// el CRM a clics, en teléfono y en laptop, y la copia que abre sin señal (usa lo recién compilado)
+if (grupos.includes('crm')) for (const t of ['cel', 'lap']) conNavegador.push(() => corre(`crm · a clics, ${t}`, 'node', ['scripts/crm-flujo.cjs', P, '--tam', t, '--juntos', '2']))
+if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin señal', 'node', ['scripts/sin-senal.cjs']))
 
 let servidor = null
 if (conNavegador.length) {
@@ -139,7 +142,7 @@ if (conNavegador.length) {
 
 // 3. El resumen. De cada grupo que pasó completo se guarda la huella.
 const malas = resultados.filter(falla)
-const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^página del dueño/, 'para'], [/^demos/, 'demos'], [/^configurador/, 'crm']]
+const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^página del dueño/, 'para'], [/^demos/, 'demos'], [/^(configurador|crm)/, 'crm']]
 if (HUELLA) {
   const conFalla = new Set(malas.map((r) => GRUPO_DE.find(([re]) => re.test(r.nombre))?.[1] || 'datos'))
   for (const g of grupos) if (g !== 'datos' && !conFalla.has(g) && !conFalla.has('datos')) pasaron[g] = HUELLA
