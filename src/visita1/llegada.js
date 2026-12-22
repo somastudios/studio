@@ -2,8 +2,8 @@ import Trazo from '../core/trazo-vivo.js'
 import { sonido } from '../core/sonido.js'
 import { esc } from '../app/util.js'
 import { dueno } from './cortos-giro.js'
-import { JUSTO, L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, deCalle, dePie, entre, gato, hombro, joven, mano, manco, mueveGato, parado, raya, ruta, verBrazo, vive } from './local-piezas.js'
-import { alex, dali } from './local-gente.js'
+import { JUSTO, L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, deCalle, dePie, entre, gato, manco, mueveGato, parado, raya, vive } from './local-piezas.js'
+import { brazoA, brazosDe, deSoma, habla, losDeSoma, suelto } from './calle-gente.js'
 import { VANO, capa, capas, creaCalle, deMandil, porLaPuerta, quienAyuda } from './calle.js'
 
 // «La llegada»: el dibujo de «Hoy no vendemos nada». Es de día en la calle de su negocio y pasa
@@ -28,13 +28,6 @@ const VUELTA = 10 // lo que dura la plática antes de repetirse
 const TABLA = [-48, 2.5, 96, 29] // el letrero, medido desde el gancho
 const GANCHO = [0, -VANO[1]]
 
-/** Cómo es cada quien de Soma: su cuerpo, la tela de su camisa y la de sus mangas. */
-const DE_SOMA = {
-  dali: { cuerpo: dali, tela: 'ln cabello', brazos: { manga: 'ln cabello' } },
-  alex: { cuerpo: alex, tela: 'ln tela', brazos: { tela: 'ln tela' } },
-}
-const otro = { cuerpo: joven, tela: 'ln tapa', brazos: {} }
-
 /**
  * Monta la llegada en un <div> vacío.
  *  · `quienes` son los que presentan, uno o dos: [{ id, nombre }].
@@ -47,12 +40,11 @@ export function montaLlegada(cont, { giro = 'otro', familia = 'otro', icono = ''
   let sono = false
   const conMandil = deMandil(familia)
   const ayuda = quienAyuda(giro)
-  const van = quienes.slice(0, 2).map((x) => DE_SOMA[x.id] || otro)
+  const van = losDeSoma(quienes)
   const dos = van.length > 1
   const X = dos ? [23, 70] : [34]
   const M = [(-39 + X[0]) / 2, -53] // donde se dan la mano
 
-  const pinta = (k, x) => alguien(k, deCalle(x.cuerpo, x.tela), 0.43)
   const cuerpo = (f) => (conMandil ? parado(f) : deCalle(f))
 
   function dibuja() {
@@ -90,36 +82,24 @@ export function montaLlegada(cont, { giro = 'otro', familia = 'otro', icono = ''
       // los de Soma, en la banqueta: el segundo va detrás
       `<svg class="s0i-capa s0i-viva" data-n="visitas" data-fija><g data-z>${
         (dos
-          ? pinta('B', van[1]) +
+          ? deSoma('B', van[1]) +
             G('tableta', T(P.rect(-10, -13.5, 20, 27, 2.6), { cls: 'ln papel', amp: 0.2 }) + T(P.circ(0, 0, 3.1, 10), { cls: 'azul', amp: 0.12 })) +
-            brazo('Bd', 0.4, van[1].brazos) + brazo('Bi', 0.4, van[1].brazos)
+            brazosDe('Bd', van[1]) + brazosDe('Bi', van[1])
           : '') +
         (van.length
-          ? pinta('A', van[0]) +
+          ? deSoma('A', van[0]) +
             G('libreta', T(P.rect(-8.5, -11, 17, 21, 1.8), { cls: 'ln papel', amp: 0.2 }) + raya([L(-5.4, -6.6, 5, -6.6, 2), L(-5.4, -3, 5, -3, 2), L(-5.4, 0.6, 2, 0.6, 2)], 'ln fino tintero')) +
-            brazo('Ai', 0.4, van[0].brazos) +
+            brazosDe('Ai', van[0]) +
             G('pluma', raya([L(0, 0, 4.6, -10.5, 2)], 'ln', 0.1)) +
-            brazo('Ad', 0.4, van[0].brazos)
+            brazosDe('Ad', van[0])
           : '')
       }</g></svg>` +
       `<svg class="s0i-capa s0i-viva cl-frente" data-n="gatos" data-fija><g data-z>${gato('gt')}</g></svg>`
     )
   }
 
-  /** Un brazo que se dobla como se dobla: con la mano abajo el codo sale hacia afuera, y al levantarla
-   *  da la vuelta. Con la mano cerca del pecho se acorta, porque viene hacia la cámara. */
-  function brazoA(q, n, de, lado, a, pose = PUNO, largo) {
-    const h = hombro(de.x, de.y, de.s, de.r, lado)
-    const cabe = Math.min(47 * de.s, Math.hypot(a[0] - h[0], a[1] - h[1]) * 0.6 + 4.4)
-    return mano(q, n, de, lado, a, pose, lado * mezcla(-1, 1, tramo(h[1] - a[1], -3, 13)), largo || cabe)
-  }
-  /** Los brazos sueltos: a los lados, con el codo apenas doblado. */
-  const suelto = (de, lado) => [de.x + 20 * lado, -30]
-
   /** En la plática, algo que pasa entre `a` y `b` de cada vuelta. */
   const enPlatica = (c, a, b, sube = 0.3) => (c < 0 ? 0 : entre(c, a, a + sube, b - sube, b))
-  /** Una boca hablando: 0 cuando se calla. */
-  const habla = (t, si) => si * (0.12 + 0.34 * Math.abs(Math.sin(t * 8.3)) * (0.6 + 0.4 * Math.sin(t * 3.1)))
 
   // ── El dueño ──
   function pintaDueno(q, t, c) {

@@ -212,12 +212,16 @@ function siembra(p, o = {}) {
 }
 
 /** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve
- *  el id del negocio. Con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes. */
+ *  el id del negocio. Con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes; `banco`
+ *  pone una cuenta de mentira y `stripe`, el pago con tarjeta. */
 function siembraVisita2(p, o = {}) {
+  o = { van: (process.env.SOMA_VAN || 'dali').split(','), ...o }
   return p.evaluate(async (o) => {
     const { store } = await import('/src/data/store.js')
+    if (o.banco) store.ponAjuste('banco', { titular: 'Titular De Prueba', banco: 'Banco Ejemplo', clabe: '000000000000000000', cuenta: '' })
+    if (o.stripe) store.ponAjuste('stripe', { conectado: true, cuenta: 'Prueba', termina: '0000' })
     const a = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: o.nicho || 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
-    const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: ['dali'], estado: 'terminada' })
+    const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: o.van, estado: 'terminada' })
     const { nicho: nichoPorId } = await import('/src/content/nichos/index.js')
     const n = nichoPorId(a.nicho)
     const frecuentes = n.problemas.filter((x) => x.frecuente)
@@ -228,7 +232,7 @@ function siembraVisita2(p, o = {}) {
           ['inventarios', 'se-acaba-insumo', 'Se acaban ingredientes sin aviso', 'inventario'],
         ]
     lo.forEach(([area, problema_id, titulo, sol], orden) => store.guardar('hallazgos', { prospecto_id: a.id, visita_id: v.id, area, problema_id, titulo, elegida: sol || null, estado: 'explorado', rutas: sol ? [{ sol, reaccion: 'interesa' }] : [], orden }))
-    store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, estado: 'borrador' })
+    store.guardar('propuestas', { prospecto_id: a.id, titulo: `Sistema para ${a.negocio}`, incluye: ['Comandas en el celular', 'Inventario con alertas'], precio_contado: 18000, precio_mensual: 1500, prueba_dias: o.prueba || 0, estado: 'borrador' })
     return a.id
   }, o)
 }
@@ -278,8 +282,14 @@ const ESTADOS = {
   'v2:negocio': { visita2: { marcados: 3 }, pasos: AL_NEGOCIO },
   'v2:recap': { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000]] },
   'v2:recap-todas': { visita2: { marcados: 7 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 8000]] },
-  // las que siguen, cada una ya asentada
-  ...Object.fromEntries(['sistema', 'precio', 'pago', 'decision', 'gracias'].map((k, i) => ['v2:' + k, { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000], ...Array.from({ length: i + 1 }, () => [SIGUE, ['espera', 2200]]).flat()] }])),
+  // las que siguen, cada una ya asentada. «-antes» es la misma sin su último paso: para verla entrar
+  ...Object.fromEntries(
+    ['sistema', 'precio', 'pago', 'decision', 'gracias'].flatMap((k, i) => {
+      const pasos = [...AL_NEGOCIO, SIGUE, ['espera', 5000], ...Array.from({ length: i + 1 }, () => [SIGUE, ['espera', 2200]]).flat()]
+      const visita2 = { marcados: 3, banco: true, prueba: 7 }
+      return [['v2:' + k, { visita2, pasos }], [`v2:${k}-antes`, { visita2, pasos: pasos.slice(0, -2) }], [`v2:${k}-tarjeta`, { visita2: { ...visita2, stripe: true }, pasos }]]
+    }),
+  ),
   // la página que se le manda al dueño, en cada uno de sus pasos
   ...Object.fromEntries(['para', 'para:pesa', 'para:resuelto', 'para:todo', 'para:cita'].map((k, i) => [k, { para: true, pasos: Array.from({ length: i }, () => [['clic', '.pa-sigue'], ['espera', 2600]]).flat() }])),
 }

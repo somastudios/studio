@@ -1195,52 +1195,6 @@ textarea.v-in {
   opacity: 0.5;
 }
 
-/* Formas de pago */
-.wg {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 28) 1fr;
-  column-gap: calc(var(--u) * 6);
-  align-items: center;
-}
-
-.wg-h {
-  font-size: calc(var(--u) * 7.4);
-}
-
-.wg-intro {
-  margin-top: calc(var(--u) * 1.8);
-  color: var(--fg-2);
-}
-
-.wg-item {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 4) 1fr;
-  padding: calc(var(--u) * 2) 0;
-  border-top: var(--stroke) solid var(--fg-4);
-}
-
-.wg-n {
-  padding-top: calc(var(--u) * 1);
-  color: var(--fg-2);
-}
-
-.wg-t {
-  font-size: calc(var(--u) * 4.4);
-}
-
-.wg-d {
-  margin-top: calc(var(--u) * 0.6);
-  color: var(--fg-2);
-}
-
-.wg-banco {
-  margin-top: calc(var(--u) * 0.8);
-  font-family: var(--font-mono);
-  font-stretch: 64%;
-  font-size: max(13px, calc(var(--u) * 1.1));
-  letter-spacing: 0.02em;
-}
-
 /* Su decisión */
 .wx {
   display: grid;
@@ -1339,8 +1293,7 @@ textarea.v-in {
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .wp,
-  .wg {
+  .wp {
     grid-template-columns: 1fr;
     align-content: start;
     row-gap: calc(var(--u) * 3);
@@ -1694,28 +1647,11 @@ textarea.v-in {
   }
 }
 
-/* Segunda visita: la etiqueta de «Cómo se paga» y los iconos de «Formas de pago». */
+/* Segunda visita: la etiqueta de «Cómo se paga». */
 .wp-tv {
   width: calc(var(--u) * 10);
   margin-bottom: calc(var(--u) * 1.6);
   pointer-events: none;
-}
-
-.wg-item {
-  grid-template-columns: calc(var(--u) * 9) 1fr;
-  align-items: center;
-}
-
-.wg-n {
-  display: grid;
-  gap: 0.3em;
-  padding-top: 0;
-}
-
-.wg-ico {
-  display: block;
-  width: calc(var(--u) * 6.4);
-  overflow: visible;
 }
 
 @media (hover: hover) {
@@ -1763,8 +1699,7 @@ textarea.v-in {
 .vr,
 .vs,
 .wx,
-.wp,
-.wg {
+.wp {
     align-content: start;
   }
 }
@@ -4147,5 +4082,167 @@ textarea.v-in {
     .ve-otros {
       margin-top: calc(var(--u) * 1.2);
     }
+  }
+}
+
+/* ───────── «Formas de pago» (visita2/pago.js): afuera de su negocio, en una mesa ───────── */
+
+.wg {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.wg-izq {
+  max-width: 46%;
+}
+
+.wg-h {
+  font-size: calc(var(--u) * 7.8);
+}
+
+/* con tarjeta son tres renglones: el título en uno solo les deja el lugar */
+.wg--tres .wg-h {
+  display: flex;
+  column-gap: 0.24em;
+  font-size: calc(var(--u) * 6.4);
+  white-space: nowrap;
+}
+
+.wg-intro {
+  margin-top: calc(var(--u) * 1.5);
+  font-size: max(17px, calc(var(--u) * 1.9));
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+}
+
+.wg-lista {
+  display: grid;
+  gap: calc(var(--u) * 2.1);
+  margin-top: calc(var(--u) * 3);
+}
+
+.wg--tres .wg-lista {
+  gap: calc(var(--u) * 1.6);
+  margin-top: calc(var(--u) * 2.3);
+}
+
+/* la que se está viendo, prendida; las demás esperan, sin moverse de su lugar */
+.wg-item {
+  --aro: calc(var(--u) * 2.2);
+  padding-left: calc(var(--aro) + var(--u) * 1.5);
+  cursor: pointer;
+}
+
+.wg-item > * {
+  transition: opacity 0.35s;
+}
+
+.wg-item:not([data-viva]) > * {
+  opacity: 0.38;
+}
+
+.wg-b {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.5);
+  margin-left: calc((var(--aro) + var(--u) * 1.5) * -1);
+  text-align: left;
+}
+
+.wg-b:focus-visible {
+  outline: 3px solid var(--color-blue);
+  outline-offset: 5px;
+  border-radius: 10px;
+}
+
+.wg-aro {
+  position: relative;
+  flex: none;
+  width: var(--aro);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--stroke) currentColor;
+}
+
+.wg-a {
+  position: absolute;
+  inset: 0;
+}
+
+.wg-t {
+  font-size: calc(var(--u) * 4.2);
+  line-height: 1;
+}
+
+.wg--tres .wg-t {
+  font-size: calc(var(--u) * 3.7);
+}
+
+.wg-d {
+  margin-top: calc(var(--u) * 0.7);
+  font-size: max(16px, calc(var(--u) * 1.6));
+  line-height: 1.28;
+  color: var(--fg-2);
+}
+
+.wg-banco {
+  display: grid;
+  gap: 0.15em;
+  width: fit-content;
+  margin-top: calc(var(--u) * 0.9);
+  font-size: max(16px, calc(var(--u) * 1.6));
+  line-height: 1.28;
+  cursor: text;
+}
+
+.wg-banco b {
+  font-size: 1.12em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+@media (hover: hover) {
+  .wg-item:not([data-viva]):hover > * {
+    opacity: 0.75;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .wg {
+    justify-content: flex-end;
+  }
+
+  .wg-izq {
+    max-width: none;
+  }
+
+  .wg-h,
+  .wg--tres .wg-h {
+    display: flex;
+    column-gap: 0.24em;
+    font-size: calc(var(--u) * 5.5);
+    white-space: nowrap;
+  }
+
+  .wg-intro {
+    margin-top: calc(var(--u) * 1.1);
+  }
+
+  .wg-lista,
+  .wg--tres .wg-lista {
+    gap: calc(var(--u) * 1.7);
+    margin-top: calc(var(--u) * 2.2);
+  }
+
+  .wg-item {
+    --aro: calc(var(--u) * 2);
+  }
+
+  .wg-t,
+  .wg--tres .wg-t {
+    font-size: calc(var(--u) * 3.6);
   }
 }

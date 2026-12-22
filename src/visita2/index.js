@@ -14,15 +14,25 @@ import { hayDemo } from '../demos/index.js'
 import { esc, ahora, fecha, dinero, plantilla } from '../app/util.js'
 import { escena, tx, linea } from '../visita1/base.js'
 import { portada } from '../visita1/apertura.js'
-import { despedida } from '../visita1/cierre.js'
+import { despedida, quienesVan } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
 import { montaRepaso } from '../visita1/repaso.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
-import { precioVivo, pagoVivo, decisionVivo } from '../visita1/trazos-escenas.js'
+import { precioVivo, decisionVivo } from '../visita1/trazos-escenas.js'
+import { ENTRA as PAGO_ENTRA, montaPago } from './pago.js'
 
 // La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio.
 
 const titular = (T, cls) => `<h2 class="t-display ${cls}"><span class="ln">${words(T[0])}</span><span class="ln">${wordsDot(T[1])}</span></h2>`
+
+/** Le dice al dibujo dónde empieza el texto (en vertical va arriba de él) y dónde acaba el encabezado. */
+function acomoda(el, texto, dibujo) {
+  const suelo = texto.getBoundingClientRect().top - el.getBoundingClientRect().top
+  const techo = (document.querySelector('.hud-top')?.getBoundingClientRect().bottom || 0) + 6
+  el.style.setProperty('--suelo', suelo + 'px')
+  el.style.setProperty('--techo', techo + 'px')
+  dibujo.encuadra(suelo, techo)
+}
 
 export function vistaVisita2({ id }) {
   const prospecto = store.uno('prospectos', id)
@@ -40,6 +50,10 @@ export function vistaVisita2({ id }) {
     v: vocab(nicho),
     get negocio() {
       return prospecto.negocio || 'su negocio'
+    },
+    // de aquí sale quiénes de Soma van hoy
+    get visita() {
+      return visita
     },
   }
 
@@ -205,31 +219,76 @@ export function vistaVisita2({ id }) {
   // ── Formas de pago ──
   const pago = escena({
     id: 'pago',
-    theme: 'ink',
+    theme: 'paper',
     title: V2.pago.nav,
-    pinta(el) {
+    pinta(el, { on, dot, deck, reduced }) {
       const T = V2.pago
       const b = store.ajuste('banco') || {}
-      const datos = [b.banco, b.titular, b.clabe && `CLABE ${b.clabe}`, b.cuenta].filter(Boolean)
+      const quien = [b.banco, b.titular].filter(Boolean).join(' · ')
+      const numero = b.clabe ? `CLABE ${b.clabe}` : b.cuenta ? `Cuenta ${b.cuenta}` : ''
+      const banco = quien || numero ? `${quien ? `<span>${esc(quien)}</span>` : ''}${numero ? `<b>${esc(numero)}</b>` : ''}` : esc(T.sinBanco)
       // sin Stripe conectado no se promete un enlace de pago que no se puede crear
-      const conTarjeta = !!store.ajuste('stripe')?.conectado
-      const fila = (n, x, extra = '') => `<li class="wg-item"><span class="wg-n"><svg class="tv cine wg-ico" viewBox="0 0 64 48" aria-hidden="true"></svg><span class="t-label">${n}</span></span><div><p class="t-display wg-t">${esc(x.t)}</p><p class="t-body wg-d">${esc(x.d)}</p>${extra}</div></li>`
+      const formas = ['transferencia', 'efectivo', ...(store.ajuste('stripe')?.conectado ? ['tarjeta'] : [])]
+      const fila = (id) => `
+        <li class="wg-item" data-forma="${id}">
+          <button type="button" class="wg-b" aria-pressed="false"><span class="wg-aro"><i class="wg-a"></i></span><span class="t-display wg-t">${esc(T[id].t)}</span></button>
+          <p class="wg-d">${esc(T[id].d)}</p>
+          ${id === 'transferencia' ? `<p class="wg-banco selectable">${banco}</p>` : ''}
+        </li>`
       el.innerHTML = `
-        <div class="scene-inner wg">
-          <header>${titular(T.titulo, 'wg-h')}<p class="t-body wg-intro">${esc(T.intro)}</p></header>
-          <ol class="wg-lista">
-            ${[conTarjeta && ((n) => fila(n, T.tarjeta)), (n) => fila(n, T.transferencia, `<p class="wg-banco selectable">${datos.length ? datos.map(esc).join(' · ') : esc(T.sinBanco)}</p>`), (n) => fila(n, T.efectivo)]
-              .filter(Boolean)
-              .map((f, i) => f(pad(i + 1)))
-              .join('')}
-          </ol>
+        <div class="tv cine s0-intro cl-escena" aria-hidden="true"></div>
+        <div class="cl-velo"></div>
+        <div class="scene-inner wg ${formas.length > 2 ? 'wg--tres' : ''}">
+          <div class="wg-izq">
+            ${titular(T.titulo, 'wg-h')}
+            <p class="wg-intro">${esc(T.intro)}</p>
+            <ol class="wg-lista">${formas.map(fila).join('')}</ol>
+          </div>
         </div>`
-      pagoVivo($$(el, '.wg-ico'))
+      // el punto se para en la que se está viendo
+      const ancla = () => $(el, '.wg-item[data-viva] .wg-a')
+      const prende = (id) => {
+        for (const x of $$(el, '.wg-item')) {
+          x.toggleAttribute('data-viva', x.dataset.forma === id)
+          $(x, '.wg-b').setAttribute('aria-pressed', String(x.dataset.forma === id))
+        }
+      }
+      prende(formas[0])
+      const reloj = { t: 0 }
+      const mesa = montaPago($(el, '.cl-escena'), {
+        giro: nicho.id,
+        familia: nicho.familia,
+        icono: nicho.icono,
+        negocio: E.negocio,
+        quienes: quienesVan(E),
+        formas,
+        reloj,
+        reduced,
+        alCambiar: (id) => {
+          prende(id)
+          if (!deck.busy) dot.to(ancla(), { duration: 0.6 })
+        },
+      })
+      const encuadra = () => acomoda(el, $(el, '.wg-izq'), mesa)
+      encuadra()
+      on('[data-forma]', (x, e) => {
+        // los datos de la cuenta se pueden seleccionar sin que la escena empiece otra vez
+        if (e.target.closest('.wg-banco')) return
+        mesa.elige(x.dataset.forma)
+        dot.pulse(1.25)
+      })
+      // con las flechas ↑ ↓ se pasa de una a otra
+      const tecla = (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false
+        const k = formas.indexOf(mesa.forma) + (e.key === 'ArrowDown' ? 1 : -1)
+        if (formas[k]) mesa.elige(formas[k])
+        return true
+      }
       const tl = linea()
+      tl.to(reloj, { t: PAGO_ENTRA, duration: PAGO_ENTRA, ease: 'none' }, 0)
       rise(tl, $$(el, '.wg-h .wi'), 0, { stagger: 0.07 })
-      fade(tl, $(el, '.wg-intro'), 0.4)
-      tl.fromTo($$(el, '.wg-item'), { autoAlpha: 0, x: 22 }, { autoAlpha: 1, x: 0, duration: 0.8, ease: 'expo.out', stagger: 0.13 }, 0.45)
-      return { tl, anchor: () => $(el, '.period') }
+      fade(tl, [$(el, '.wg-intro'), ...$$(el, '.wg-item')], 0.35, { stagger: 0.09 })
+      return { tl, anchor: ancla, resize: encuadra, key: tecla }
     },
   })
 
@@ -290,7 +349,7 @@ export function vistaVisita2({ id }) {
     },
   })
 
-  const scenes = conEspacios([portada(E, V2.portada), recap, demo, precio, pago, decision, despedida(E, { alLlegar: finalizar, T: V2.cierre })], [[pago.id, 'entrega', 'ink']])
+  const scenes = conEspacios([portada(E, V2.portada), recap, demo, precio, pago, decision, despedida(E, { alLlegar: finalizar, T: V2.cierre })], [[pago.id, 'entrega', 'paper']])
   const d = montarDeck({
     scenes,
     titulo: `${E.negocio} · Soma`,

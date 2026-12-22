@@ -258,7 +258,7 @@ export const expediente = (E) =>
   })
 
 /** Quiénes de Soma van en esta visita. Sirve igual para la primera y para la segunda. */
-function quienesVan(E) {
+export function quienesVan(E) {
   if (E.presentadores) return E.presentadores()
   const todos = store.ajuste('presentadores') || []
   const ids = E.visita?.presentadores || []

@@ -239,10 +239,10 @@ export const V2 = {
   pago: {
     nav: 'Formas de pago',
     titulo: ['Formas', 'de pago'],
-    intro: 'Cualquiera queda registrada y recibirá su comprobante.',
-    tarjeta: { t: 'Tarjeta', d: 'Recibirá un enlace seguro para pagar desde su teléfono.' },
-    transferencia: { t: 'Transferencia', d: 'Se paga a esta cuenta y nos comparte el comprobante.' },
-    efectivo: { t: 'Efectivo', d: 'Se paga en persona y recibirá su recibo.' },
+    intro: 'Puede pagar como le acomode, siempre le daremos su recibo.',
+    transferencia: { t: 'Transferencia', d: 'Se hace a esta cuenta y nos comparte el comprobante.' },
+    efectivo: { t: 'Efectivo', d: 'Se entrega en persona y se cuenta delante de usted.' },
+    tarjeta: { t: 'Tarjeta', d: 'Le mandaremos un enlace para pagar desde su teléfono.' },
     sinBanco: 'Los datos de la cuenta le llegarán por mensaje.',
   },
   decision: {
