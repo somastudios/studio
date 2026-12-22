@@ -184,6 +184,8 @@ export const V1 = {
     gracias: 'Gracias',
     cita: 'Nos veremos el {fecha} a las {hora}.',
     mensaje: 'Le escribiremos pronto para acordar el día.',
+    // el letrero que queda colgado en la cortina: «Volvemos / el jueves 24 / a las 10 am»
+    letrero: { vuelve: 'Volvemos', hasta: 'Hasta', pronto: 'pronto' },
     cuerpo: 'Lo que nos contó se queda con nosotros, con eso armaremos su demostración.',
     // quién lo atendió, para que sepa a quién buscar
     atendio: 'Lo atendió',
@@ -257,7 +259,7 @@ export const V2 = {
     ],
     listo: { contado: 'Prepararemos la entrega y le diremos cómo pagar.', mensual: 'Activaremos su membresía y le diremos cómo pagar.', prueba: 'Le daremos acceso y lo acompañaremos esos días.', pensar: 'Le escribiremos en unos días.' },
   },
-  cierre: { nav: 'Gracias', gracias: 'Gracias', cuerpo: 'Seguiremos en contacto, puede escribirnos cuando quiera.', atendio: 'Lo atendió', atendieron: 'Lo atendieron', lema: 'We solve what holds you back.', terminar: 'Terminar' },
+  cierre: { nav: 'Gracias', gracias: 'Gracias', letrero: { hasta: 'Hasta', pronto: 'pronto' }, cuerpo: 'Seguiremos en contacto, puede escribirnos cuando quiera.', atendio: 'Lo atendió', atendieron: 'Lo atendieron', lema: 'We solve what holds you back.', terminar: 'Terminar' },
 }
 
 // Espacios: escenas que ya tienen su lugar en la presentación pero todavía no su contenido.

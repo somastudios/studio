@@ -1,5 +1,4 @@
 import gsap from 'gsap'
-import { boil, P } from '../core/boil.js'
 import { $, $$, words, wordsDot, rise, fade, pad } from '../core/fx.js'
 import { ringBtn, scopeGlyph } from '../icons/icons.js'
 import { C } from '../content/es.js'
@@ -7,13 +6,13 @@ import { V1 } from '../content/visita.js'
 import { AREA } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
-import { esc, fecha, plantilla } from '../app/util.js'
+import { diasPara, esc, fecha, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
 import { fichaViva, alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
 import { citaDe } from './cita.js'
-import { sonido } from '../core/sonido.js'
+import { DURA, aLas, montaCortina } from './cortina.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista y la despedida. La fecha de la siguiente visita está en cita.js.
@@ -276,30 +275,44 @@ function quienesVan(E) {
   return van.length ? van : todos.slice(0, 1)
 }
 
-/** Despedida: el punto vuelve a su anillo. Aquí la visita queda cerrada y guardada. */
+/** Lo que dice el letrero de la despedida, en dos o tres renglones. */
+function delLetrero(cita, L) {
+  if (cita?.inicio && !cita.por_mensaje) {
+    const faltan = diasPara(cita.inicio)
+    const [semana, num] = fecha(cita.inicio, 'larga').replace(',', '').split(' ')
+    const cuando = faltan === 0 ? 'hoy' : faltan === 1 ? 'mañana' : faltan > 0 && faltan < 7 ? `el ${semana} ${num}` : `el ${fecha(cita.inicio, 'corta')}`
+    return [L.vuelve, cuando, aLas(new Date(cita.inicio))]
+  }
+  return cita?.por_mensaje ? [L.vuelve, L.pronto] : [L.hasta, L.pronto]
+}
+
+/**
+ * Despedida: su negocio cierra por hoy. El punto baja la cortina y se queda de clavo, con un
+ * letrero que dice cuándo volvemos (cortina.js). Aquí la visita queda cerrada y guardada.
+ */
 export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
   escena({
     id: 'cierre',
-    theme: 'paper',
+    theme: 'ink',
     title: T.nav,
-    pinta(el) {
+    pinta(el, { dot, deck, reduced, on }) {
       alLlegar?.()
-      const cita = citaDe(E)
+      const cita = T.cita ? citaDe(E) : null // en la segunda visita esa cita ya fue
       const nombre = (E.prospecto.contacto || '').split(' ')[0]
       const k = store.ajuste('contacto') || {}
       const contacto = Object.entries({ WhatsApp: k.whatsapp, Correo: k.correo, Web: k.web, Instagram: k.instagram }).filter(([, v]) => v && String(v).trim())
-      const linea2 = cita ? (cita.por_mensaje ? T.mensaje : plantilla(T.cita || '', { fecha: fecha(cita.inicio, 'larga'), hora: fecha(cita.inicio, 'hora') })) : ''
+      // la fecha ya la dice el letrero; esta es para quien usa lector de pantalla
+      const dicho = cita?.inicio && !cita.por_mensaje ? plantilla(T.cita, { fecha: fecha(cita.inicio, 'larga'), hora: fecha(cita.inicio, 'hora') }) : ''
       const quienes = quienesVan(E).map((x) => x.nombre).filter(Boolean)
       el.innerHTML = `
-        <div class="scene-inner s9">
-          <div class="s9-logo" aria-hidden="true">
-            <svg viewBox="-100 -100 200 200">${boil(P.circle(0, 0, 89.75, 44), { amp: 0.42, cls: 'draw s9-ring' })}</svg>
-            <i class="s9-onda"></i><i class="s9-onda"></i>
-            <i class="s9-dot" data-dot></i>
-          </div>
+        <div class="tv cine s0-intro cl-escena" aria-hidden="true"></div>
+        <div class="cl-velo"></div>
+        <i class="cl-ancla" data-dot></i>
+        <div class="scene-inner s9 s9--local">
           <div class="s9-text">
             <h2 class="t-display s9-h"><span class="ln">${words(nombre ? `${T.gracias},` : T.gracias)}</span>${nombre ? `<span class="ln">${words(esc(nombre))}</span>` : ''}</h2>
-            ${linea2 ? `<p class="vc-cita">${esc(linea2)}</p>` : ''}
+            ${dicho ? `<p class="s9-dicho">${esc(dicho)}</p>` : ''}
+            ${cita?.por_mensaje ? `<p class="vc-cita">${esc(T.mensaje)}</p>` : ''}
             <p class="t-body s9-body">${esc(T.cuerpo)}</p>
             ${quienes.length && T.atendio ? `<p class="s9-quien"><span class="t-ceja">${esc(quienes.length > 1 ? T.atendieron : T.atendio)}</span><b>${esc(juntos(quienes))}</b></p>` : ''}
             <div class="s9-cols">
@@ -307,16 +320,40 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
             </div>
             <div class="s9-foot">${ringBtn(T.terminar, { act: 'salir' })}</div>
           </div>
-          <p class="t-label s9-lema">${esc(T.lema)}</p>
         </div>`
+      const reloj = { t: 0 }
+      const ancla = $(el, '.cl-ancla')
+      const suelo = () => $(el, '.s9-text').getBoundingClientRect().top - el.getBoundingClientRect().top
+      const techo = () => (document.querySelector('.hud-top')?.getBoundingClientRect().bottom || 0) + 6
+      const cortina = montaCortina($(el, '.cl-escena'), {
+        giro: E.nicho.id,
+        familia: E.nicho.familia,
+        icono: E.nicho.icono,
+        negocio: E.negocio,
+        lineas: delLetrero(cita, T.letrero),
+        reloj,
+        reduced,
+        ancla,
+        mueve: (v) => !deck.busy && dot.set(v),
+      })
+      const encuadra = () => {
+        el.style.setProperty('--suelo', suelo() + 'px')
+        cortina.encuadra(suelo(), techo())
+      }
+      encuadra()
+      // si tocan el dibujo, el letrero se mece
+      on('.s9--local', (_, e) => e.target.closest('.s9-text > *') || cortina.empuja())
       const tl = linea()
-      rise(tl, $$(el, '.s9-h .wi'), 0, { stagger: 0.09, duration: 1.15 })
-      // el punto vuelve a su aro: el aro se hunde, rebota y suelta dos ondas. Ahí descansa la melodía
-      tl.call(() => tl.time() < 0.3 && sonido.toca('gracias', { cae: 1.2 }), null, 0.05)
-      tl.fromTo($(el, '.s9-logo svg'), { scale: 0.9 }, { scale: 1, duration: 1.3, ease: 'elastic.out(1.1, 0.38)', transformOrigin: '50% 50%' }, 1.25)
-      tl.fromTo($$(el, '.s9-onda'), { scale: 0.92, autoAlpha: 0.55 }, { scale: 1.45, autoAlpha: 0, duration: 1.2, ease: 'power2.out', stagger: 0.22, immediateRender: false }, 1.3)
-      tl.fromTo($(el, '.s9-ring'), { '--draw': 1.06 }, { '--draw': 0, duration: 1.6, ease: 'expo.inOut' }, 0.1)
-      fade(tl, [$(el, '.vc-cita'), $(el, '.s9-body'), $(el, '.s9-quien'), ...$$(el, '.s9-contact li'), $(el, '.s9-foot'), $(el, '.s9-lema')].filter(Boolean), 0.55, { stagger: 0.08 })
-      return { tl, anchor: () => $(el, '.s9-dot') }
+      tl.to(reloj, { t: DURA, duration: DURA, ease: 'none' }, 0)
+      rise(tl, $$(el, '.s9-h .wi'), 0.05, { stagger: 0.09, duration: 1.15 })
+      fade(tl, [$(el, '.vc-cita'), $(el, '.s9-body'), $(el, '.s9-quien'), ...$$(el, '.s9-contact li'), $(el, '.s9-foot')].filter(Boolean), 0.6, { stagger: 0.08 })
+      return {
+        tl,
+        anchor: () => ancla,
+        resize() {
+          encuadra()
+          dot.snap(ancla)
+        },
+      }
     },
   })

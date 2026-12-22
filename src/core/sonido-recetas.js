@@ -312,6 +312,8 @@ export const SONIDOS = {
   luz: { nivel: -25, partitura: [['golpe', 90, 0, 0.6], ['golpe', 88, 0.11, 0.45], ['golpe', 86, 0.3, 1], ['nota', 74, 0.31, 0.5, { t60: 0.5 }]] },
   entra: { nivel: -21, partitura: [['aire', 69, 0, 0.8, { seg: 0.95, donde: 0.82 }], ['nota', 74, 0.8, 0.7, { t60: 0.7 }], ['nota', 81, 0.85, 0.55, { t60: 0.8 }]] },
   anota: { nivel: -19, partitura: [['nota', 78, 0, 0.8, { t60: 0.35 }], ['nota', 81, 0.09, 1, { t60: 0.7 }]] },
+  // un tirón de cortina metálica: la carraca de las tablillas y el tope
+  cortina: { nivel: -21, partitura: [...[0, 0.03, 0.058, 0.084, 0.108, 0.13, 0.15].map((s, i) => ['golpe', 88 - i * 2, s, 0.42 + i * 0.07]), ['aire', 62, 0, 0.5, { seg: 0.2, donde: 0.7 }], ['puerta', 52, 0.185, 0.8]] },
   sello: { nivel: -16, partitura: [['puerta', 45, 0, 1], ['golpe', 74, 0.002, 0.5], ['nota', 81, 0.17, 0.42, { t60: 0.5 }], ['nota', 86, 0.26, 0.5, { t60: 1 }]] },
   gracias: {
     nivel: -17,

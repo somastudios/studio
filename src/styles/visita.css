@@ -4091,3 +4091,143 @@ textarea.v-in {
     font-size: max(16px, calc(var(--u) * 1.9));
   }
 }
+
+/* ───────── «La cortina»: la despedida (cortina.js). El pueblo y sus capas son los de la intro. ───────── */
+
+.cl-escena {
+  position: absolute;
+  inset: 0;
+}
+
+/* Del lado del texto, la noche; en vertical, abajo. */
+.cl-velo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, #0b0b0f 38%, rgb(11 11 15 / 0.7) 46%, transparent 54%);
+}
+
+.cl-ancla {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+  /* el punto la mide en cuanto se coloca: sin esperar ni los 0.01 s de «movimiento reducido» */
+  transition-property: none;
+}
+
+/* Aquí cada capa va encima de la anterior, sin saltarse la fila. */
+.s0-intro.cl-escena .s0i-viva {
+  z-index: auto;
+}
+
+.s0-intro .cl-fachada,
+.s0-intro .cl-cortina,
+.s0-intro .cl-calle,
+.s0-intro .cl-frente {
+  --lamina: #17171d;
+}
+
+.s0-intro .cl-muro {
+  fill: #121217;
+}
+
+.s0-intro .cl-cortina {
+  --lamina: #1f1f27;
+}
+
+.s0-intro .cl-cuarto {
+  fill: #35363f;
+}
+
+.s0-intro [data-n='dentro'] {
+  --lamina: #2a2b33;
+  --tinta: #7b7d8a;
+}
+
+.s0-intro .cl-cono {
+  fill: rgb(239 236 228 / 0.1);
+}
+
+.s0-intro .cl-haz {
+  fill: rgb(239 236 228 / 0.2);
+}
+
+.s0-intro .cl-azul {
+  fill: var(--color-blue);
+}
+
+.s0-intro .cl-sombra {
+  fill: rgb(0 0 0 / 0.42);
+}
+
+.s0-intro .cl-orilla {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.s0-intro .cl-fondo {
+  fill: #0b0b0f;
+}
+
+.s0-intro .cl-aro {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 3;
+}
+
+.cl-letra,
+.cl-chico {
+  fill: #fff;
+  text-anchor: middle;
+  font-family: var(--font-sans);
+}
+
+.cl-letra {
+  font-stretch: 62%;
+  font-weight: 800;
+}
+
+.cl-chico {
+  font-weight: 500;
+}
+
+/* Lo mismo que dice el letrero, para lectores de pantalla. */
+.s9-dicho {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* El dibujo recibe los toques que no son para el texto. */
+.s9--local .s9-text {
+  pointer-events: none;
+}
+
+.s9--local .s9-text > * {
+  pointer-events: auto;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .cl-velo {
+    background: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 40px), #0b0b0f calc(var(--suelo, 50%) - 4px));
+  }
+
+  .s9--local {
+    justify-content: flex-end;
+  }
+
+  .s9--local .s9-text {
+    flex: none;
+  }
+
+  .s9--local .s9-foot {
+    margin-top: calc(var(--u) * 2.4);
+  }
+}

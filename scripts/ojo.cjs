@@ -7,7 +7,7 @@
 //   presala · general · demos · crm · crm:prospectos · crm:expediente · crm:operacion ·
 //   crm:agenda · crm:cobranza · crm:sistemas · crm:ajustes · v1:espera · v1:cartel ·
 //   v1:negocio · v1:trato · v1:cartas · v1:otra · v1:pesa · v1:frecuencia · v1:diagnostico ·
-//   v1:propuesta · v1:entendimos · v1:fecha · v1:gracias · v2:portada · demo:<módulo>/<vista>
+//   v1:propuesta · v1:entendimos · v1:fecha · v1:gracias · v1:gracias-cita · v2:portada · demo:<módulo>/<vista>
 //
 // Opciones (las acciones se hacen en el orden en que se escriben, en cada pantalla pedida):
 //   --tam lap,tab,cel      tamaños (lap, tab, cel, 1280, 1440, 1920, tab-h, tab-v, cel-chico). Si no, lap y cel.

@@ -247,7 +247,7 @@ export const tendera = (k) =>
     pecho: T(P.poli([[134, 152], [166, 152], [172, 212], [128, 212]], true), { cls: 'ln fino tapa', amp: 0.3 }) + fino([P.linea(136, 152, 140, 146, 3), P.linea(164, 152, 160, 146, 3), P.linea(140, 182, 160, 182, 3)]),
   })
 // cuidado: el barbero, de copete y bigote, con el peine en la bolsa
-const barbero = (k) =>
+export const barbero = (k) =>
   gente(k, {
     pelo:
       pelo([[116, 98], [114, 78], [122, 62], [138, 52], [158, 48], [176, 56], [186, 72], [186, 96], [180, 84], [170, 76], [150, 78], [132, 74], [124, 84]]) +
@@ -256,7 +256,7 @@ const barbero = (k) =>
     ropa: 'tapa',
   })
 // salud: la doctora, de melena, bata y estetoscopio
-const doctora = (k) =>
+export const doctora = (k) =>
   gente(k, {
     pelo:
       pelo([[113, 90], [108, 112], [112, 134], [122, 136], [118, 118], [119, 100]]) +

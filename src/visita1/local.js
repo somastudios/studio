@@ -33,10 +33,16 @@ const L = (x1, y1, x2, y2, n) => P.linea(x1, y1, x2, y2, n)
 /** Arranca con ganas y llega suave. */
 const viaje = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2)
 
-function letrero(negocio) {
+const medidas = (negocio) => {
   const n = (negocio || 'Su negocio').toUpperCase().slice(0, 28)
   const cuerpo = Math.min(42, 380 / (n.length * 0.46))
-  const w = Math.max(150, n.length * cuerpo * 0.46 + 52)
+  return { n, cuerpo, w: Math.max(150, n.length * cuerpo * 0.46 + 52) }
+}
+/** Lo que mide de ancho el rótulo de ese negocio. */
+export const anchoRotulo = (negocio) => medidas(negocio).w
+/** El rótulo de focos del negocio, centrado en x = 300 y de y = −80 a −26. También sale en la despedida. */
+export function letrero(negocio, postes = true) {
+  const { n, cuerpo, w } = medidas(negocio)
   const x = 300 - w / 2
   const focos = (par) => {
     const k = Math.round(w / 15)
@@ -44,7 +50,7 @@ function letrero(negocio) {
     return T([...fila.map((i) => P.circ(x + (w * i) / k, -80, 2.1, 6)), ...fila.map((i) => P.circ(x + (w * (k - i)) / k, -26, 2.1, 6))], { cls: 'lleno', amp: 0.1 })
   }
   return (
-    T([L(300 - w * 0.32, -26, 300 - w * 0.32, -8), L(300 + w * 0.32, -26, 300 + w * 0.32, -8)], { cls: 'ln', amp: 0.2 }) +
+    (postes ? T([L(300 - w * 0.32, -26, 300 - w * 0.32, -8), L(300 + w * 0.32, -26, 300 + w * 0.32, -8)], { cls: 'ln', amp: 0.2 }) : '') +
     T(P.rect(x, -80, w, 54, 5), { cls: 'ln tapa gordo', amp: 0.3 }) +
     G('focosA', focos(true)) +
     G('focosB', focos(false)) +

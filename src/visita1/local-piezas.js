@@ -179,6 +179,22 @@ export function hombro(x, y, s, r, lado) {
   return [x + px * Math.cos(g) - py * Math.sin(g), y + px * Math.sin(g) + py * Math.cos(g)]
 }
 
+/** Alguien de cuerpo entero, con rodillas: las piernas van aparte (`pierna`) y el cuerpo se coloca con `k + 'W'`. */
+export const deCuerpo = (k, cuerpo, mandil = true) =>
+  [0, 1].map((i) => T(D(Array.from({ length: 14 }, (_, j) => [j, j % 3])), { cls: 'ln tapa', amp: 0.25, n: k + 'l' + i }) + G(k + 'z' + i, T(P.suave([[-6, 2.6], [-6.2, -1.4], [-2, -3.4], [3, -2.6], [8, -0.6], [9.4, 2.6]], true), { cls: 'ln cabello', amp: 0.15 }))).join('') +
+  G(k + 'W', `<g class="ps" transform="scale(0.42) translate(-150 -214)">${cuerpo(k)}${mandil ? G(k + 'md', T(P.poli([[109, 200], [191, 200], [194, 262], [106, 262]], true), { cls: 'ln tapa', amp: 0.4 }) + raya([L(136, 220, 164, 220, 3), L(136, 220, 138, 238, 3), L(164, 220, 162, 238, 3), L(138, 238, 162, 238, 3)], 'ln fino tenue')) : ''}</g>`)
+/** Una pierna de la cadera al pie: la rodilla se dobla sola, hacia adelante. */
+export function pierna(q, n, cad, pie, giro) {
+  const [dx, dy] = [pie[0] - cad[0], pie[1] - cad[1]]
+  const d = Math.hypot(dx, dy) || 0.01
+  const l = Math.max(23.6, d * 0.505)
+  const h = Math.sqrt(l * l - (d * d) / 4)
+  const c = [cad[0] + dx / 2 + (dy / d) * h * 1.7, cad[1] + dy / 2 - (dx / d) * h * 1.7]
+  const eje = Array.from({ length: 7 }, (_, i) => ((p) => [0, 1].map((j) => (1 - p) ** 2 * cad[j] + 2 * p * (1 - p) * c[j] + p * p * pie[j]))(i / 6))
+  forma(q(n), tubo(eje, (p) => 9.6 - 1.6 * p))
+  pon(q(n.replace('l', 'z')), { x: pie[0] + 1, y: pie[1] + 1.4, r: giro })
+}
+
 // ═══════════════ Las cosas ═══════════════
 
 export const L = (x1, y1, x2, y2, n) => P.linea(x1, y1, x2, y2, n)

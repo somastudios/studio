@@ -177,6 +177,7 @@ async function entra(p, puerto, ruta = '/') {
  *   cartas: 'todas'            las demás cartas ya contestadas con «no»
  *   urgente                    el primero marcado es el que más le pesa, y le pasa a diario
  *   conSolucion                ese ya tiene su solución elegida
+ *   cita: { en, hora, mensaje } la segunda visita ya acordada: en cuántos días y a qué hora, o por mensaje
  *   datos                      lo que se quiera encimar en `visita.datos`
  */
 function siembra(p, o = {}) {
@@ -198,6 +199,12 @@ function siembra(p, o = {}) {
       const sol = i === 0 && o.conSolucion ? x.rutas?.[0]?.sol || null : null
       store.guardar('hallazgos', { prospecto_id: pr.id, visita_id: v.id, problema_id: id, area: x.area || null, titulo: x.titulo, matices: {}, etiquetas: id === urgente ? ['Le pasa todos los días'] : [], rutas: sol ? [{ sol, reaccion: 'interesa' }] : [], elegida: sol, estado: sol ? 'explorado' : 'detectado', a_medida: false, orden: i })
     })
+    if (o.cita) {
+      const d = new Date()
+      d.setDate(d.getDate() + (o.cita.en ?? 2))
+      d.setHours(o.cita.hora ?? 10, 0, 0, 0)
+      store.guardar('citas', { prospecto_id: pr.id, tipo: 'visita2', inicio: d.toISOString(), minutos: 45, lugar: pr.negocio, estado: 'pendiente', por_mensaje: !!o.cita.mensaje, quien: ['dali'] })
+    }
     return { visita: v.id, prospecto: pr.id }
   }, o)
 }
@@ -249,6 +256,10 @@ const ESTADOS = {
   'v1:fecha-lista': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' }, pasos: [['clic', '[data-decide="si"]'], ['espera', 900], ['clic', '[data-dia]:nth-child(4)'], ['espera', 1200], ['clic', '[data-hora="16"]'], ['espera', 1300], ['clic', '[data-agendar]'], ['espera', 1800]] },
   'v1:cita': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' } },
   'v1:gracias': { visita: { escena: 6, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo' } },
+  'v1:gracias-cita': { visita: { escena: 6, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo', cita: { en: 2, hora: 10 } } },
+  'v1:gracias-mensaje': { visita: { escena: 6, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo', cita: { mensaje: true } } },
+  // la lámina de antes, para ver bajar la cortina: --tecla ArrowRight --t …
+  'v1:adios': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo', cita: { en: 2, hora: 10 } } },
   'v2:portada': { visita2: true },
 }
 
