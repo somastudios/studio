@@ -2,6 +2,7 @@
 //
 //   node scripts/perfil.cjs v1:cartas --giro hotel
 //   node scripts/perfil.cjs v1:cartas --giro hotel --tam cel --dentro ".vk-local svg.lo"
+//   node scripts/perfil.cjs v2:decision --clic '[data-op="contado"] button' --espera 5000
 //
 // Dice cuántas piezas hay y cuántas se ven, cuántos atributos cambian por segundo (eso es lo que
 // obliga a repintar) y qué funciones se llevan más tiempo. Se corre solo, igual que `fps.cjs`.
@@ -9,7 +10,7 @@ const { TAM, navegador, pagina, ponEstado } = require('./lib/soma.cjs')
 
 const args = process.argv.slice(2)
 const estado = args[0]
-const o = { tam: 'lap', giro: 'restaurante', negocio: 'La Casona', puerto: '5180', dentro: 'svg' }
+const o = { tam: 'lap', giro: 'restaurante', negocio: 'La Casona', puerto: '5180', dentro: 'svg', clic: '', espera: '1500' }
 for (let i = 1; i < args.length; i++) if (args[i].startsWith('--')) o[args[i].slice(2)] = args[++i]
 
 ;(async () => {
@@ -17,7 +18,8 @@ for (let i = 1; i < args.length; i++) if (args[i].startsWith('--')) o[args[i].sl
   const [w, h] = TAM[o.tam] || o.tam.split('x').map(Number)
   const p = await pagina(b, { ancho: w, alto: h, reloj: false })
   await ponEstado(p, +o.puerto, estado, { giro: o.giro, negocio: o.negocio, pasos: [] })
-  await p.waitForTimeout(1500)
+  if (o.clic) await p.evaluate((c) => document.querySelector(c).click(), o.clic)
+  await p.waitForTimeout(+o.espera)
   const piezas = await p.evaluate((sel) => {
     const svg = [...document.querySelectorAll(sel)].filter((x) => x.closest('svg') && x.getClientRects().length)
     const todas = svg.flatMap((s) => [...s.querySelectorAll('path')])

@@ -407,6 +407,7 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
       if (!formas.includes(m)) return
       ;[i, fija, suena, antes, inicio] = [formas.indexOf(m), true, true, 0, null]
       alCambiar?.(m)
+      if (reduced) calle.encuadra()
     },
   }
 }

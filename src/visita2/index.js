@@ -45,6 +45,7 @@ export function vistaVisita2({ id }) {
   const primera = store.lista('visitas', (v) => v.prospecto_id === id && v.tipo !== 2).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''))[0]
   let visita = store.lista('visitas', (v) => v.prospecto_id === id && v.tipo === 2 && v.estado === 'en_curso')[0] || store.guardar('visitas', { prospecto_id: id, tipo: 2, inicio: ahora(), presentadores: primera?.presentadores || [], estado: 'en_curso', datos: {} })
   let cerrada = false
+  const apunta = (x) => (visita = store.guardar('visitas', { id: visita.id, datos: { ...(visita.datos || {}), ...x } }))
 
   const E = {
     prospecto,
@@ -341,7 +342,7 @@ export function vistaVisita2({ id }) {
         gsap.killTweensOf(p)
         gsap.to(p, { autoAlpha: 0, duration: reduced ? 0 : 0.14, onComplete: () => ((p.textContent = dice()), gsap.to(p, { autoAlpha: 1, duration: reduced ? 0 : 0.35 })) })
         if (pr) store.guardar('propuestas', { id: pr.id, modalidad: sel, estado: 'presentada' })
-        visita = store.guardar('visitas', { id: visita.id, datos: { ...(visita.datos || {}), decision: T.opciones.find((o) => o.id === sel)?.t } })
+        apunta({ decision: T.opciones.find((o) => o.id === sel)?.t })
         if (sel === 'pensar') store.guardar('prospectos', { id: prospecto.id, proxima_accion: 'Dar seguimiento a la propuesta' })
         if (!deck.busy) dot.to(ancla(), { duration: 0.7, ease: 'expo.inOut' })
         dot.pulse(1.25)
@@ -365,7 +366,12 @@ export function vistaVisita2({ id }) {
   const scenes = conEspacios([portada(E, V2.portada), recap, demo, precio, pago, decision, despedida(E, { alLlegar: finalizar, T: V2.cierre })], [[pago.id, 'entrega', 'paper']])
   const d = montarDeck({
     scenes,
+    // si la tableta se recarga a media junta, sigue en la lámina en la que iban
+    inicial: visita.datos?.escena || 0,
     titulo: `${E.negocio} · Soma`,
+    alCambiar(i) {
+      if (!cerrada) apunta({ escena: i })
+    },
     alSalir() {
       if (!cerrada) {
         // Si se sale antes del final, la visita queda registrada como incompleta.

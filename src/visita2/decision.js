@@ -386,7 +386,7 @@ export function montaDecision(cont, { giro = 'otro', familia = 'otro', icono = '
   }
 
   function paso(q, s) {
-    if (reduced) t = ENTRA + 1
+    if (reduced) t = 1.9
     else if (reloj.t < ENTRA) {
       t = reloj.t
       desde = null
@@ -442,6 +442,7 @@ export function montaDecision(cont, { giro = 'otro', familia = 'otro', icono = '
       if (id === (espera || est)) return
       if (est) [espera, corte] = [id, espera ? corte : t]
       else [est, en, antes] = [id, t, -1]
+      if (reduced) calle.encuadra()
     },
   }
 }

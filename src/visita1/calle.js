@@ -151,6 +151,7 @@ export function capas({ giro, familia, icono, negocio }) {
  * monta en el primer `encuadra`. `cuadro(vertical)` es lo que siempre tiene que caber: ancho, alto y
  * cuánto se ve por debajo del piso.
  */
+const quieta = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja, paso, alMontar, alEncuadrar }) {
   let [W, H] = [1440, 810]
   let suelo = 0 // en vertical, dónde empieza el texto
@@ -223,6 +224,8 @@ export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja
     for (const g of cont.querySelectorAll('[data-z]')) g.setAttribute('transform', `scale(${z1.toFixed(4)})`)
     for (const e of cont.querySelectorAll('.s0i-todo')) e.setAttribute('viewBox', `0 0 ${W} ${H}`)
     paso(l.q, ultimo)
+    // sin movimiento el motor pinta una sola vez: lo que acaba de cambiar de forma se dibuja otra vez
+    if (quieta) Trazo.modo('suave')
   }
 
   return {

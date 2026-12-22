@@ -212,7 +212,7 @@ function siembra(p, o = {}) {
 }
 
 /** Siembra lo que necesita la segunda visita (primera visita terminada, hallazgos y propuesta) y devuelve
- *  el id del negocio. Con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes; `banco`
+ *  el id del negocio. `escena` es la lámina en la que abre; con `marcados`, los hallazgos son esos tantos de sus problemas frecuentes; `banco`
  *  pone una cuenta de mentira y `stripe`, el pago con tarjeta. */
 function siembraVisita2(p, o = {}) {
   o = { van: (process.env.SOMA_VAN || 'dali').split(','), ...o }
@@ -222,6 +222,7 @@ function siembraVisita2(p, o = {}) {
     if (o.stripe) store.ponAjuste('stripe', { conectado: true, cuenta: 'Prueba', termina: '0000' })
     const a = store.guardar('prospectos', { negocio: o.negocio || 'La Casona', nicho: o.nicho || 'restaurante', etapa: 'demo', contacto: 'Rosa Elizondo', telefono: '523411234567' })
     const v = store.guardar('visitas', { prospecto_id: a.id, tipo: 1, inicio: new Date(Date.now() - 7 * 864e5).toISOString(), presentadores: o.van, estado: 'terminada' })
+    if (o.escena) store.guardar('visitas', { prospecto_id: a.id, tipo: 2, inicio: new Date().toISOString(), presentadores: o.van, estado: 'en_curso', datos: { escena: o.escena } })
     const { nicho: nichoPorId } = await import('/src/content/nichos/index.js')
     const n = nichoPorId(a.nicho)
     const frecuentes = n.problemas.filter((x) => x.frecuente)
@@ -280,14 +281,14 @@ const ESTADOS = {
   'v2:portada': { visita2: true },
   // la lámina de antes de «Lo que nos contó»: --tecla ArrowRight --t … para verla entrar
   'v2:negocio': { visita2: { marcados: 3 }, pasos: AL_NEGOCIO },
-  'v2:recap': { visita2: { marcados: 3 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 5000]] },
-  'v2:recap-todas': { visita2: { marcados: 7 }, pasos: [...AL_NEGOCIO, SIGUE, ['espera', 8000]] },
+  'v2:recap': { visita2: { marcados: 3, escena: 1 }, pasos: [['espera', 3600]] },
+  'v2:recap-todas': { visita2: { marcados: 7, escena: 1 }, pasos: [['espera', 6600]] },
   // las que siguen, cada una ya asentada. «-antes» es la misma sin su último paso: para verla entrar
   ...Object.fromEntries(
     ['sistema', 'precio', 'pago', 'decision', 'gracias'].flatMap((k, i) => {
-      const pasos = [...AL_NEGOCIO, SIGUE, ['espera', 5000], ...Array.from({ length: i + 1 }, () => [SIGUE, ['espera', 2200]]).flat()]
-      const visita2 = { marcados: 3, banco: true, prueba: 7 }
-      return [['v2:' + k, { visita2, pasos }], [`v2:${k}-antes`, { visita2, pasos: pasos.slice(0, -2) }], [`v2:${k}-tarjeta`, { visita2: { ...visita2, stripe: true }, pasos }]]
+      const pasos = [['espera', 1000]]
+      const visita2 = { marcados: 3, banco: true, prueba: 7, escena: i + 2 }
+      return [['v2:' + k, { visita2, pasos }], [`v2:${k}-antes`, { visita2: { ...visita2, escena: i + 1 }, pasos: i ? pasos : [['espera', 3600]] }], [`v2:${k}-tarjeta`, { visita2: { ...visita2, stripe: true }, pasos }]]
     }),
   ),
   // la página que se le manda al dueño, en cada uno de sus pasos
