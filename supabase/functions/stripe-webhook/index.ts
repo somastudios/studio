@@ -31,19 +31,12 @@ async function firmaValida(cuerpo: string, cabecera: string, secreto: string) {
   })
 }
 
-const pagina = (titulo: string, texto: string) =>
-  new Response(
-    `<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titulo}</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#efece4;color:#050506;font-family:system-ui,sans-serif"><main style="max-width:28rem;padding:2rem"><svg width="56" height="56" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="none" stroke="#050506" stroke-width="6"/><circle cx="32" cy="32" r="9" fill="#216fff"/></svg><h1 style="font-size:1.8rem;margin:1.2rem 0 .5rem">${titulo}</h1><p style="font-size:1.05rem;line-height:1.5;opacity:.72">${texto}</p></main></body></html>`,
-    { headers: { 'Content-Type': 'text/html; charset=utf-8' } },
-  )
+// Los enlaces de pago viejos regresaban aquí. Se mandan a la página pública, porque Supabase
+// entrega como texto plano el HTML de sus funciones.
+const PUBLICO = 'https://somastudios.github.io/studio/recibo/'
 
 Deno.serve(async (req) => {
-  if (req.method === 'GET') {
-    const q = new URL(req.url).searchParams
-    return q.has('cancelado')
-      ? pagina('No se hizo ningún cargo', 'Puede cerrar esta página. Si quiere intentarlo de nuevo, use el mismo enlace o escríbanos.')
-      : pagina('Pago recibido', 'Gracias. Su pago quedó registrado y en un momento le confirmamos por mensaje. Ya puede cerrar esta página.')
-  }
+  if (req.method === 'GET') return Response.redirect(PUBLICO + (new URL(req.url).searchParams.has('cancelado') ? '#cancelado' : '#gracias'), 302)
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const secreto = Deno.env.get('STRIPE_WEBHOOK_SECRET') || ((await sb.rpc('secreto_servidor', { p_nombre: 'stripe_webhook' })).data as string | null)
   const cuerpo = await req.text()
@@ -84,6 +77,9 @@ Deno.serve(async (req) => {
       const sub = o.subscription || o.parent?.subscription_details?.subscription
       const { data: m } = sub ? await sb.from('membresias').select('*').eq('stripe_suscripcion', sub).is('eliminado', null).maybeSingle() : { data: null }
       if (m && ev.type === 'invoice.paid' && o.billing_reason !== 'subscription_create') {
+        // Stripe puede avisar dos veces de lo mismo. Si esa factura ya está, no se registra ni se extiende otra vez.
+        const { data: ya } = await sb.from('pagos').select('id').eq('stripe_id', o.id).limit(1)
+        if (ya?.length) return new Response(JSON.stringify({ recibido: true, repetido: true }), { headers: { 'Content-Type': 'application/json' } })
         const hasta = await extender(m.id)
         await sb.from('pagos').insert({ prospecto_id: m.prospecto_id, membresia_id: m.id, concepto: 'Renovación automática', monto: pesos(o.amount_paid || 0), moneda: String(o.currency || 'mxn').toUpperCase(), metodo: 'stripe', estado: 'confirmado', fecha: hoy, referencia: o.id, stripe_id: o.id, cubre_hasta: hasta, registrado_por: 'Stripe' })
         await sb.from('bitacora').insert({ prospecto_id: m.prospecto_id, tipo: 'pago', texto: `Renovación automática cobrada: $${pesos(o.amount_paid || 0).toLocaleString('es-MX')}.`, quien: 'Stripe' })

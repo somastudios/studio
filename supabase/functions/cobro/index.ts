@@ -5,6 +5,9 @@ import { createClient } from 'jsr:@supabase/supabase-js@2'
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } })
 const MESES: Record<string, number> = { mensual: 1, semestral: 6, anual: 12 }
+// Al terminar, el cliente cae en su recibo. Aquí no se puede servir una página: Supabase entrega
+// como texto plano el HTML de sus funciones, y el cliente vería el código.
+const PUBLICO = 'https://somastudios.github.io/studio/'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
@@ -21,6 +24,8 @@ Deno.serve(async (req) => {
     if (!llave) return json({ error: 'Los pagos con tarjeta todavía no están conectados. Se conectan en Ajustes → Pagos con tarjeta.' }, 400)
 
     const { pago_id, recurrente } = await req.json()
+    const { data: aj } = await sb.from('ajustes').select('valor').eq('id', 'url_publica').is('eliminado', null).maybeSingle()
+    const publica = typeof aj?.valor === 'string' && /^https:\/\/\S+$/.test(aj.valor) ? aj.valor.replace(/\/*$/, '/') : PUBLICO
     const { data: pago } = await sb.from('pagos').select('*').eq('id', pago_id).is('eliminado', null).maybeSingle()
     if (!pago) return json({ error: 'Ese pago todavía no llega al servidor. Espera a que sincronice e intenta de nuevo.' }, 404)
     if (!(Number(pago.monto) > 0)) return json({ error: 'El pago necesita un monto mayor a cero.' }, 400)
@@ -32,8 +37,8 @@ Deno.serve(async (req) => {
     const p = new URLSearchParams()
     p.set('mode', sub ? 'subscription' : 'payment')
     p.set('locale', 'es-419')
-    p.set('success_url', `${url}/functions/v1/stripe-webhook?gracias=1`)
-    p.set('cancel_url', `${url}/functions/v1/stripe-webhook?cancelado=1`)
+    p.set('success_url', `${publica}recibo/#${pago.id}`)
+    p.set('cancel_url', `${publica}recibo/#cancelado`)
     p.set('client_reference_id', pago.id)
     p.set('line_items[0][quantity]', '1')
     p.set('line_items[0][price_data][currency]', String(pago.moneda || 'mxn').toLowerCase())

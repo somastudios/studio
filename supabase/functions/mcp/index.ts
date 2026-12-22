@@ -24,6 +24,7 @@ const GIROS: Record<string, string> = {
   consultorio: 'Consultorio médico', dentista: 'Consultorio dental', optica: 'Óptica', veterinaria: 'Veterinaria',
   hotel: 'Hotel o hospedaje', eventos: 'Salón de eventos o banquetes', escuela: 'Escuela o academia', general: 'Otro giro',
 }
+const ORIGENES: Record<string, string> = { caminando: 'Pasamos por ahí', recomendado: 'Nos recomendaron', redes: 'Redes o internet', conocido: 'Conocido', claude: 'Lo buscó Claude', otro: 'Otro' }
 const TIPOS_CITA = ['visita1', 'visita2', 'seguimiento', 'llamada', 'cobro', 'otro']
 
 const s = (tipo: string, descripcion: string, extra: Record<string, unknown> = {}) => ({ type: tipo, description: descripcion, ...extra })
@@ -36,6 +37,10 @@ const PROSPECTO = {
   telefono: s('string', 'Teléfono o WhatsApp, solo dígitos.'),
   correo: s('string', 'Correo.'),
   direccion: s('string', 'Dirección o referencia de dónde está.'),
+  redes: s('string', 'Su Instagram, su Facebook o su página: la dirección o el usuario.'),
+  mejor_hora: s('string', 'Cuándo se puede hablar con el dueño, por ejemplo "entre semana de 4 a 6".'),
+  origen: s('string', `De dónde salió. Uno de: ${Object.keys(ORIGENES).join(', ')}.`),
+  recomendado_por: s('string', 'Quién lo recomendó, si alguien lo hizo.'),
   notas: s('string', 'Lo que conviene saber antes de visitarlo: de dónde salió el dato, horario, qué se observó.'),
   proxima_accion: s('string', 'Qué sigue con este prospecto, por ejemplo "Visitar".'),
   proxima_fecha: s('string', 'Fecha de esa acción, AAAA-MM-DD.'),
@@ -117,6 +122,31 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { desde: s('string', 'AAAA-MM-DD.'), hasta: s('string', 'AAAA-MM-DD.') } },
   },
   {
+    name: 'agregar_tarea',
+    description: 'Deja un pendiente para Dalí o para Alex, con o sin negocio. Sirve para lo que no es una cita: mandar algo, preguntar un precio, terminar una demo.',
+    inputSchema: {
+      type: 'object',
+      required: ['texto'],
+      properties: {
+        texto: s('string', 'Qué hay que hacer, en una frase corta que empiece con un verbo.'),
+        prospecto_id: s('string', 'Id del prospecto al que se refiere, si aplica.'),
+        quien: s('string', 'A quién le toca: "dali" o "alex". Vacío si a cualquiera.'),
+        para: s('string', 'Para qué día, AAAA-MM-DD. Hoy si no se dice.'),
+        nota: s('string', 'Un detalle que ayude a hacerlo.'),
+      },
+    },
+  },
+  {
+    name: 'ver_tareas',
+    description: 'Los pendientes sin terminar, los atrasados primero. Se puede pedir solo los de una persona o los de un negocio.',
+    inputSchema: { type: 'object', properties: { quien: s('string', '"dali" o "alex".'), prospecto_id: s('string', 'Id del prospecto.') } },
+  },
+  {
+    name: 'terminar_tarea',
+    description: 'Marca un pendiente como hecho.',
+    inputSchema: { type: 'object', required: ['id'], properties: { id: s('string', 'Id de la tarea.') } },
+  },
+  {
     name: 'ver_cobranza',
     description: 'Las membresías con su negocio, su monto y su vencimiento, y cuáles vencen en los próximos días o ya vencieron. Solo consulta: los pagos se registran en el CRM.',
     inputSchema: { type: 'object', properties: { dias: s('integer', 'Cuántos días hacia adelante cuenta como «por vencer». 7 si no se dice.') } },
@@ -125,9 +155,10 @@ const TOOLS = [
 
 type Args = Record<string, unknown>
 const txt = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null)
-const llana = (v: unknown) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '')
+const llana = (v: unknown) => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '')
 const digitos = (v: unknown) => String(v || '').replace(/\D/g, '').slice(-10)
 const dia = (d: Date) => d.toISOString().slice(0, 10)
+const hoyMx = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(new Date())
 const QUIEN = 'Claude'
 
 function camposProspecto(a: Args) {
@@ -139,7 +170,8 @@ function camposProspecto(a: Args) {
     if (!(g in GIROS)) o.nicho_otro = txt(a.giro_otro) || String(a.giro)
   }
   if ('giro_otro' in a && txt(a.giro_otro)) o.nicho_otro = txt(a.giro_otro)
-  for (const k of ['contacto', 'puesto', 'correo', 'direccion', 'notas', 'proxima_accion']) if (k in a) o[k] = txt(a[k])
+  for (const k of ['contacto', 'puesto', 'correo', 'direccion', 'redes', 'mejor_hora', 'recomendado_por', 'notas', 'proxima_accion']) if (k in a) o[k] = txt(a[k])
+  if ('origen' in a) o.origen = String(a.origen || '') in ORIGENES ? a.origen : null
   if ('telefono' in a) o.telefono = digitos(a.telefono) || null
   if ('proxima_fecha' in a) o.proxima_fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(a.proxima_fecha || '')) ? a.proxima_fecha : null
   if ('etapa' in a && a.etapa) {
@@ -149,7 +181,7 @@ function camposProspecto(a: Args) {
   return o
 }
 
-const verProspecto = (p: Args) => ({ id: p.id, negocio: p.negocio, giro: p.nicho === 'general' && p.nicho_otro ? p.nicho_otro : GIROS[String(p.nicho)] || p.nicho, etapa: ETAPAS[String(p.etapa)] || p.etapa, contacto: p.contacto, telefono: p.telefono, direccion: p.direccion, proxima_accion: p.proxima_accion, proxima_fecha: p.proxima_fecha, notas: p.notas })
+const verProspecto = (p: Args) => ({ id: p.id, negocio: p.negocio, giro: p.nicho === 'general' && p.nicho_otro ? p.nicho_otro : GIROS[String(p.nicho)] || p.nicho, etapa: ETAPAS[String(p.etapa)] || p.etapa, contacto: p.contacto, telefono: p.telefono, direccion: p.direccion, redes: p.redes, mejor_hora: p.mejor_hora, origen: ORIGENES[String(p.origen)] || null, recomendado_por: p.recomendado_por, proxima_accion: p.proxima_accion, proxima_fecha: p.proxima_fecha, notas: p.notas })
 
 // deno-lint-ignore no-explicit-any
 async function llamar(sb: any, nombre: string, a: Args) {
@@ -259,12 +291,44 @@ async function llamar(sb: any, nombre: string, a: Args) {
   }
 
   if (nombre === 'ver_agenda') {
-    const desde = /^\d{4}-\d{2}-\d{2}$/.test(String(a.desde || '')) ? String(a.desde) : dia(new Date())
-    const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(a.hasta || '')) ? String(a.hasta) : dia(new Date(Date.now() + 7 * 864e5))
-    const { data, error } = await sb.from('citas').select('*').is('eliminado', null).gte('inicio', `${desde}T00:00:00Z`).lte('inicio', `${hasta}T23:59:59Z`).order('inicio')
+    // Los días van en hora del centro de México: con UTC, las citas de la tarde caían en el día siguiente.
+    const desde = /^\d{4}-\d{2}-\d{2}$/.test(String(a.desde || '')) ? String(a.desde) : hoyMx()
+    const hasta = /^\d{4}-\d{2}-\d{2}$/.test(String(a.hasta || '')) ? String(a.hasta) : dia(new Date(Date.parse(`${desde}T12:00:00Z`) + 7 * 864e5))
+    const { data, error } = await sb.from('citas').select('*').is('eliminado', null).gte('inicio', `${desde}T00:00:00-06:00`).lte('inicio', `${hasta}T23:59:59-06:00`).order('inicio')
     if (error) throw new Error(error.message)
     const n = await negocios(data.map((c: Args) => c.prospecto_id))
     return { desde, hasta, citas: data.map((c: Args) => ({ id: c.id, negocio: n[String(c.prospecto_id)] || '', prospecto_id: c.prospecto_id, tipo: c.tipo, inicio: c.inicio, minutos: c.minutos, lugar: c.lugar, estado: c.estado, notas: c.notas })) }
+  }
+
+  if (nombre === 'agregar_tarea') {
+    if (!txt(a.texto)) throw new Error('Falta decir qué hay que hacer.')
+    if (a.prospecto_id) {
+      const { data: p } = await sb.from('prospectos').select('id').eq('id', a.prospecto_id).is('eliminado', null).maybeSingle()
+      if (!p) throw new Error('No existe un prospecto con ese id.')
+    }
+    const { data, error } = await sb.from('tareas').insert({ prospecto_id: a.prospecto_id || null, texto: txt(a.texto), tipo: 'manual', quien: txt(a.quien)?.toLowerCase() || null, para: /^\d{4}-\d{2}-\d{2}$/.test(String(a.para || '')) ? a.para : hoyMx(), nota: txt(a.nota) }).select('*').single()
+    if (error) throw new Error(error.message)
+    return { id: data.id, texto: data.texto, para: data.para, quien: data.quien }
+  }
+
+  if (nombre === 'ver_tareas') {
+    let q = sb.from('tareas').select('*').is('eliminado', null).is('hecha', null).order('para', { ascending: true, nullsFirst: false }).limit(100)
+    if (txt(a.quien)) q = q.or(`quien.eq.${String(a.quien).toLowerCase().replace(/[^a-z0-9_-]/g, '')},quien.is.null`)
+    if (a.prospecto_id) q = q.eq('prospecto_id', a.prospecto_id)
+    const { data, error } = await q
+    if (error) throw new Error(error.message)
+    const n = await negocios(data.map((t: Args) => t.prospecto_id))
+    const hoy = hoyMx()
+    return { pendientes: data.length, tareas: data.map((t: Args) => ({ id: t.id, texto: t.texto, para: t.para, atrasada: !!t.para && String(t.para) < hoy, quien: t.quien, negocio: n[String(t.prospecto_id)] || null, prospecto_id: t.prospecto_id, nota: t.nota })) }
+  }
+
+  if (nombre === 'terminar_tarea') {
+    if (!a.id) throw new Error('Falta el id de la tarea.')
+    const ya = new Date().toISOString()
+    const { data, error } = await sb.from('tareas').update({ hecha: ya, hecha_por: QUIEN, actualizado: ya }).eq('id', a.id).is('eliminado', null).select('*').maybeSingle()
+    if (error) throw new Error(error.message)
+    if (!data) throw new Error('No existe una tarea con ese id.')
+    return { id: data.id, texto: data.texto, hecha: true }
   }
 
   if (nombre === 'ver_cobranza') {
@@ -272,8 +336,8 @@ async function llamar(sb: any, nombre: string, a: Args) {
     const { data, error } = await sb.from('membresias').select('*').is('eliminado', null)
     if (error) throw new Error(error.message)
     const n = await negocios(data.map((m: Args) => m.prospecto_id))
-    const hoy = dia(new Date())
-    const limite = dia(new Date(Date.now() + aviso * 864e5))
+    const hoy = hoyMx()
+    const limite = dia(new Date(Date.parse(`${hoy}T12:00:00Z`) + aviso * 864e5))
     const ver = (m: Args) => ({ id: m.id, negocio: n[String(m.prospecto_id)] || '', prospecto_id: m.prospecto_id, modalidad: m.modalidad, monto: m.monto, vence: m.vence, estado: m.estado })
     const vivas = data.filter((m: Args) => !['cancelada', 'pausada', 'liquidada'].includes(String(m.estado)) && m.modalidad !== 'contado')
     return {
@@ -288,7 +352,7 @@ async function llamar(sb: any, nombre: string, a: Args) {
     const { data: pr } = await sb.from('prospectos').select('etapa').is('eliminado', null)
     const etapas: Record<string, number> = {}
     for (const p of pr || []) etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] = (etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] || 0) + 1
-    return { prospectos_por_etapa: etapas, agenda: await llamar(sb, 'ver_agenda', {}), cobranza: await llamar(sb, 'ver_cobranza', {}) }
+    return { prospectos_por_etapa: etapas, agenda: await llamar(sb, 'ver_agenda', {}), pendientes: await llamar(sb, 'ver_tareas', {}), cobranza: await llamar(sb, 'ver_cobranza', {}) }
   }
 
   throw new Error(`No existe la acción ${nombre}.`)
@@ -319,7 +383,7 @@ Deno.serve(async (req) => {
     return ok2({
       protocolVersion: (m.params?.protocolVersion as string) || '2025-03-26',
       capabilities: { tools: {} },
-      serverInfo: { name: 'soma-crm', version: '1.0.0' },
+      serverInfo: { name: 'soma-crm', version: '1.1.0' },
       instructions: 'CRM de Soma, agencia de soluciones digitales. Sirve para llevar prospectos, citas y cobranza. Empieza con `resumen`. Antes de agregar prospectos investigados, confirma que los datos sean reales; lo que no se sepa se deja vacío. Nada de aquí borra información.',
     })
   if (m.method === 'ping') return ok2({})
