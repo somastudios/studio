@@ -1076,150 +1076,8 @@ textarea.v-in {
 }
 
 /* Cómo se paga */
-.wp {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 25) 1fr;
-  column-gap: calc(var(--u) * 5);
-  align-items: center;
-}
-
-.wp-h {
-  font-size: calc(var(--u) * 7.4);
-}
-
-.wp-intro {
-  margin-top: calc(var(--u) * 1.8);
-  color: var(--fg-2);
-}
-
-.wp-prueba {
-  margin-top: calc(var(--u) * 2.4);
-  padding-top: calc(var(--u) * 1.4);
-  border-top: var(--stroke) solid var(--fg-4);
-}
-
-.wp-ops {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: calc(var(--u) * 2);
-}
-
-.wp-op {
-  display: flex;
-  flex-direction: column;
-  padding: calc(var(--u) * 2.4);
-  border: var(--stroke) solid var(--fg);
-  color: var(--fg-2);
-}
-
-.wp-op--m {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: rgb(239 236 228 / 0.66);
-  --fg: var(--color-paper);
-  --fg-2: rgb(239 236 228 / 0.66);
-  --fg-3: rgb(239 236 228 / 0.36);
-  --bg: var(--color-ink);
-}
-
-.wp-n {
-  margin-top: calc(var(--u) * 1.2);
-  font-size: calc(var(--u) * 7.6);
-  font-variant-numeric: tabular-nums;
-  color: var(--fg);
-}
-
-.wp-al {
-  margin-left: 0.35em;
-  font-size: 0.22em;
-  font-stretch: 100%;
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--fg-2);
-}
-
-.wp-plazos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--u) * 0.7);
-  margin-top: calc(var(--u) * 1.4);
-}
-
-.wp-total {
-  min-height: 1.4em;
-  margin-top: calc(var(--u) * 1.1);
-  color: var(--color-blue);
-}
-
-.wp-op--m .wp-total {
-  color: #7fb0ff;
-}
-
-.wp-d {
-  margin-top: calc(var(--u) * 1);
-  font-size: var(--fs-small);
-}
-
-.wp-k {
-  margin-top: calc(var(--u) * 1.4);
-}
-
-.wp-inc {
-  margin-top: calc(var(--u) * 2.2);
-  color: var(--fg-2);
-}
-
-.wp-inc ul {
-  margin-top: calc(var(--u) * 0.8);
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.35em calc(var(--u) * 3);
-  color: var(--fg);
-}
-
-.wp-inc li {
-  position: relative;
-  padding-left: 1.4em;
-}
-
-.wp-inc li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 0.8em;
-  height: var(--stroke);
-  background: currentColor;
-  opacity: 0.5;
-}
 
 /* Su decisión */
-
-.wp-tv svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-@media (max-aspect-ratio: 1/1) {
-  .wp {
-    grid-template-columns: 1fr;
-    align-content: start;
-    row-gap: calc(var(--u) * 3);
-    overflow-y: auto;
-    touch-action: pan-y;
-  }
-
-  .wp-ops {
-    grid-auto-flow: row;
-  }
-
-  .wp-inc ul {
-    grid-template-columns: 1fr;
-  }
-}
 
 .wd-h .ln + .ln {
   margin-left: 0.22em;
@@ -1557,18 +1415,6 @@ textarea.v-in {
 }
 
 /* Segunda visita: la etiqueta de «Cómo se paga». */
-.wp-tv {
-  width: calc(var(--u) * 10);
-  margin-bottom: calc(var(--u) * 1.6);
-  pointer-events: none;
-}
-
-@media (max-aspect-ratio: 1/1) {
-
-  .wp-tv {
-    width: calc(var(--u) * 8);
-  }
-}
 
 /* «El siguiente paso»: con el calendario arriba, el título baja de tamaño para que todo quepa. */
 
@@ -1589,8 +1435,7 @@ textarea.v-in {
   .ve,
 .vl,
 .vr,
-.vs,
-.wp {
+.vs {
     align-content: start;
   }
 }
@@ -1785,19 +1630,6 @@ textarea.v-in {
 }
 
 /* La tarjeta negra de la membresía vive en una lámina de papel: sus piezas son de tinta. */
-.wp-op--m {
-  --p-alto: #24252c;
-  --p-bajo: #17181d;
-  --p-borde: rgb(255 255 255 / 0.07);
-  --p-luz: rgb(255 255 255 / 0.1);
-  --p-som: 0 0 0;
-  --p-amb: 0.6;
-  --p-pri-a: #fbfaf6;
-  --p-pri-b: #e6e2d8;
-  --p-pri-s: #9d998e;
-  --p-pri-tx: #050506;
-  --p-pri-borde: #fff;
-}
 
 /* ───────────────────────── Dos colores con significado ─────────────────────────
    Azul es Soma (el punto y lo que resuelve). Rojo es el problema: la grieta, el hilo que se
@@ -2120,10 +1952,6 @@ textarea.v-in {
   margin-top: calc(var(--u) * 1.2);
   font-size: var(--fs-small);
   color: var(--fg-3);
-}
-
-.wp-suyo {
-  color: #7fb0ff;
 }
 
 /* «Antes de cerrar»: la cifra propia, cuando ya hay visitas suficientes para decirla. */
@@ -4128,6 +3956,118 @@ textarea.v-in {
   .wg-t,
   .wg--tres .wg-t {
     font-size: calc(var(--u) * 3.6);
+  }
+}
+
+/* ───────── «Cómo se paga» (visita2/precio.js): la azotea de día, con los meses en el tendedero ───────── */
+[data-theme='paper'] .az .az-piso {
+  fill: #dfdacd;
+}
+
+.pr-mes,
+.pr-nombre {
+  text-anchor: middle;
+  font-family: var(--font-sans);
+  font-stretch: 68%;
+  font-weight: 800;
+}
+
+.pr-mes {
+  font-size: 13.5px;
+  fill: #050506;
+}
+
+.pr-nombre {
+  fill: #fbf9f3;
+  letter-spacing: -0.01em;
+}
+
+.tv.cine .pr-manta {
+  fill: #17181d;
+}
+
+.wg--precio .wg-h {
+  display: flex;
+  column-gap: 0.24em;
+  font-size: calc(var(--u) * 6.4);
+  white-space: nowrap;
+}
+
+.wg--precio .wg-lista {
+  gap: calc(var(--u) * 2.8);
+  margin-top: calc(var(--u) * 2.8);
+}
+
+/* los dos precios se leen siempre; el que no se está viendo solo baja un poco, y hasta que lo tocan */
+.wg--precio .wg-item:not([data-viva]) > * {
+  opacity: 1;
+}
+
+.wg--precio .wg-lista[data-toco] .wg-item:not([data-viva]) > * {
+  opacity: 0.5;
+}
+
+.wp-linea {
+  display: flex;
+  align-items: baseline;
+  column-gap: calc(var(--u) * 1.6);
+}
+
+.wg--precio .wg-t {
+  font-size: calc(var(--u) * 3);
+}
+
+.wg--precio .wg-b {
+  align-items: baseline;
+}
+
+.wg--precio .wg-aro {
+  align-self: center;
+}
+
+.wp-n {
+  font-size: calc(var(--u) * 6.4);
+  line-height: 0.92;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wp-al {
+  margin-left: 0.4em;
+  font-size: calc(var(--u) * 2.2);
+}
+
+.wp-plazos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--u) * 0.8);
+  margin: calc(var(--u) * 1.3) 0 calc(var(--u) * 1.2);
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .wg--precio .wg-h {
+    font-size: calc(var(--u) * 5.5);
+  }
+
+  .wg--precio .wg-lista {
+    gap: calc(var(--u) * 2);
+    margin-top: calc(var(--u) * 1.9);
+  }
+
+  .wg--precio .wg-t {
+    font-size: calc(var(--u) * 2.7);
+  }
+
+  .wp-n {
+    font-size: calc(var(--u) * 5.6);
+  }
+
+  .wp-al {
+    font-size: calc(var(--u) * 1.9);
+  }
+
+  .wp-plazos {
+    margin: calc(var(--u) * 1.1) 0 calc(var(--u) * 1);
   }
 }
 

@@ -19,7 +19,7 @@ import { despedida, quienesVan } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
 import { montaRepaso } from '../visita1/repaso.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
-import { precioVivo } from '../visita1/trazos-escenas.js'
+import { ENTRA as PRECIO_ENTRA, montaPrecio } from './precio.js'
 import { ENTRA as PAGO_ENTRA, montaPago } from './pago.js'
 import { ENTRA as DECISION_ENTRA, montaDecision } from './decision.js'
 
@@ -161,61 +161,96 @@ export function vistaVisita2({ id }) {
   })
 
   // ── Cómo se paga ──
+  let modo = 0 // 1, 6 o 12 meses, o 'suyo': si regresa a esta lámina, está como la dejó
   const precio = escena({
     id: 'precio',
     theme: 'paper',
     title: V2.precio.nav,
-    pinta(el, { on, dot }) {
+    pinta(el, { on, dot, reduced }) {
       const T = V2.precio
-      const pr = propuesta()
-      const hay = pr && (pr.precio_contado || pr.precio_mensual)
+      const pr = propuesta() || {}
+      const [alMes, contado] = [Number(pr.precio_mensual) || 0, Number(pr.precio_contado) || 0]
+      const dias = pr.prueba_dias ? `${pr.prueba_dias} ${pr.prueba_dias === 1 ? 'día' : 'días'}` : ''
+      const intro = plantilla(!alMes && !contado ? T.sinPrecio : dias ? T.intro : alMes && contado ? T.sinPrueba : '', { dias })
       // «Hacerlo suyo»: cuánto le quedaría comprarlo después de un año de membresía
-      const alAnio = pr?.precio_contado && pr?.precio_mensual ? calculaCompra(pr.precio_contado, pr.precio_mensual * 12).total : 0
-      let plazo = 1
-      const pintaPlazo = () => {
+      const alAnio = alMes && contado ? calculaCompra(contado, alMes * 12).total : 0
+      if (!modo) modo = alMes ? 1 : 'suyo'
+      const fila = (id, t, n, resto) => `
+        <li class="wg-item" data-modo="${id}">
+          <div class="wp-linea">
+            <button type="button" class="wg-b" aria-pressed="false"><span class="wg-aro"><i class="wg-a"></i></span><span class="t-display wg-t">${esc(t)}</span></button>
+            <p class="t-display wp-n">${n}</p>
+          </div>
+          ${resto}
+        </li>`
+      el.innerHTML = `
+        <div class="tv cine s0-intro cl-escena az" aria-hidden="true"></div>
+        <div class="cl-velo"></div>
+        <div class="scene-inner wg wg--precio">
+          <div class="wg-izq">
+            ${titular(T.titulo, 'wg-h')}
+            ${intro ? `<p class="wg-intro">${esc(intro)}</p>` : ''}
+            <ol class="wg-lista">
+              ${
+                alMes
+                  ? fila('mem', T.membT, `<span class="wp-mensual"></span><span class="wp-al">${esc(T.alMes)}</span>`, `
+                      <div class="wp-plazos">${T.plazos.map((x) => `<button type="button" class="v-chip" data-plazo="${x.meses}" aria-pressed="false">${esc(x.t)}</button>`).join('')}</div>
+                      <p class="wg-d wp-total" aria-live="polite"></p>
+                      ${alAnio ? `<p class="wg-d">${tx(T.suyo, { monto: dinero(alAnio) })}</p>` : ''}`)
+                  : ''
+              }
+              ${contado ? fila('suyo', T.contadoT, dinero(contado), `<p class="wg-d">${tx(T.contadoD, { meses: reglasCompra().meses })}</p>${pr.mantenimiento ? `<p class="wg-d">${esc(pr.mantenimiento)}</p>` : ''}`) : ''}
+            </ol>
+          </div>
+        </div>`
+      const azotea = montaPrecio($(el, '.cl-escena'), { familia: nicho.familia, negocio: E.negocio, modo, reloj: (el._reloj = { t: 0 }), reduced })
+      const ancla = () => $(el, '.wg-item[data-viva] .wg-a') || $(el, '.period')
+      let plazo = modo === 'suyo' ? 1 : modo
+      let visto = 0 // el precio que se está leyendo
+      const pinta = () => {
+        for (const x of $$(el, '.wg-item')) {
+          const si = (x.dataset.modo === 'suyo') === (modo === 'suyo')
+          x.toggleAttribute('data-viva', si)
+          $(x, '.wg-b').setAttribute('aria-pressed', String(si))
+        }
+        if (!alMes) return
         const x = precioPlazo(pr, plazo)
-        $(el, '.wp-mensual').textContent = dinero(x.mensual)
-        $(el, '.wp-total').textContent = plazo > 1 ? `${T.total}: ${dinero(x.total)}${x.ahorro > 0 ? ` · ${plantilla(T.ahorra, { monto: dinero(x.ahorro) })}` : ''}` : ''
+        const n = $(el, '.wp-mensual')
+        gsap.killTweensOf(n)
+        const rueda = { v: visto || x.mensual }
+        const escribe = () => (n.textContent = dinero(Math.round((visto = rueda.v))))
+        gsap.to(rueda, { v: x.mensual, duration: reduced || !visto ? 0 : 0.5, ease: 'power3.out', onUpdate: escribe, onComplete: escribe })
+        $(el, '.wp-total').textContent = plazo === 1 ? T.membD : plantilla(x.ahorro > 0 ? T.total : T.totalSolo, { monto: dinero(x.total), ahorro: dinero(x.ahorro) })
         $$(el, '[data-plazo]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.plazo === plazo)))
       }
-      el.innerHTML = `
-        <div class="scene-inner wp">
-          <header class="wp-cab"><div class="wp-tv"><svg class="tv cine" viewBox="92 -18 136 226" aria-hidden="true"></svg></div>${titular(T.titulo, 'wp-h')}<p class="t-body wp-intro">${esc(hay ? T.intro : T.sinPrecio)}</p>
-            ${hay && pr.prueba_dias ? `<p class="t-body wp-prueba">${tx(T.prueba, { dias: pr.prueba_dias })}</p>` : ''}</header>
-          ${
-            hay
-              ? `<div class="wp-cuerpo">
-                  <div class="wp-ops">
-                    ${
-                      pr.precio_mensual
-                        ? `<article class="wp-op wp-op--m"><p class="t-label">${esc(T.membT)}</p><p class="t-display wp-n"><span class="wp-mensual"></span><span class="wp-al">${esc(T.alMes)}</span></p>
-                            <div class="wp-plazos">${T.plazos.map((x) => `<button type="button" class="v-chip" data-plazo="${x.meses}" aria-pressed="false">${esc(x.t)}</button>`).join('')}</div>
-                            <p class="t-label wp-total"></p><p class="t-body wp-d">${esc(T.membD)}</p>${alAnio ? `<p class="t-body wp-d wp-suyo">${tx(T.suyo, { monto: dinero(alAnio) })}</p>` : ''}</article>`
-                        : ''
-                    }
-                    ${pr.precio_contado ? `<article class="wp-op"><p class="t-label">${esc(T.contadoT)}</p><p class="t-display wp-n">${dinero(pr.precio_contado)}</p><p class="t-body wp-d">${tx(T.contadoD, { meses: reglasCompra().meses })}</p>${pr.mantenimiento ? `<p class="t-label wp-k">${esc(T.mantenimiento)}</p><p class="t-body wp-d">${esc(pr.mantenimiento)}</p>` : ''}</article>` : ''}
-                  </div>
-                  ${pr.incluye?.length ? `<div class="wp-inc"><p class="t-label">${esc(T.incluye)}</p><ul>${pr.incluye.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-                </div>`
-              : ''
-          }
-        </div>`
-      if (hay && pr.precio_mensual) pintaPlazo()
-      on('[data-plazo]', (b) => {
-        plazo = +b.dataset.plazo
-        pintaPlazo()
-        dot.pulse(1.2)
-      })
-      precioVivo($(el, '.wp-tv svg'))
-      const tl = linea()
-      rise(tl, $$(el, '.wp-h .wi'), 0, { stagger: 0.07 })
-      tl.fromTo($(el, '.wp-tv'), { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.2)
-      fade(tl, [$(el, '.wp-intro'), $(el, '.wp-prueba')].filter(Boolean), 0.4)
-      if (hay) {
-        tl.fromTo($$(el, '.wp-op'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.15 }, 0.45)
-        if ($(el, '.wp-inc')) fade(tl, $(el, '.wp-inc'), 0.9)
+      const encuadra = () => acomoda(el, $(el, '.wg-izq'), azotea)
+      const elige = (id) => {
+        if (id !== 'suyo') plazo = id
+        if (id === modo) return
+        modo = id
+        $(el, '.wg-lista').toggleAttribute('data-toco', true)
+        pinta()
+        encuadra()
+        azotea.elige(id)
+        dot.to(ancla(), { duration: 0.6 })
       }
-      return { tl, anchor: () => $(el, '.period') }
+      pinta()
+      encuadra()
+      on('[data-plazo]', (b) => elige(+b.dataset.plazo))
+      on('[data-modo]', (x, e) => !e.target.closest('[data-plazo]') && elige(x.dataset.modo === 'suyo' ? 'suyo' : plazo))
+      // con ↑ ↓ se recorren en el orden en que se leen
+      const orden = [...(alMes ? T.plazos.map((x) => x.meses) : []), ...(contado ? ['suyo'] : [])]
+      const tecla = (e) => {
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false
+        const k = orden.indexOf(modo) + (e.key === 'ArrowDown' ? 1 : -1)
+        if (orden[k]) elige(orden[k])
+        return true
+      }
+      const tl = linea()
+      tl.to(el._reloj, { t: PRECIO_ENTRA, duration: PRECIO_ENTRA, ease: 'none' }, 0)
+      rise(tl, $$(el, '.wg-h .wi'), 0, { stagger: 0.07 })
+      fade(tl, [$(el, '.wg-intro'), ...$$(el, '.wg-item')].filter(Boolean), 0.35, { stagger: 0.09 })
+      return { tl, anchor: ancla, resize: encuadra, key: tecla }
     },
   })
 

@@ -24,8 +24,8 @@ const DIA = 864e5
 const fechaDe = (iso) => new Date(`${iso}T12:00:00`)
 
 // ── Medidas ──
-const POSTE = 111 // los postes del tendedero, a cada lado
-const SOGA = -204
+export const POSTE = 111 // los postes del tendedero, a cada lado
+export const SOGA = -204
 const S = 0.62 // el tamaño de la silla
 const LONA = [-44 * S, -104 * S, 88 * S, 43 * S]
 const ALTO_LONA = LONA[1] - 1
@@ -57,7 +57,7 @@ const cifra0 = () => D(CIFRAS[0].map(([a, b]) => [a, b]), false)
 // ── El calendario: el origen es la soga, entre sus dos pinzas ──
 const HOJA = remuestra([[-36, 5], [36, 5], [42, 11], [42, 79], [36, 85], [-36, 85], [-42, 79], [-42, 11]], 72)
 const GLOBO = remuestra([[-32, 9], [32, 9], [42, 19], [42, 61], [32, 71], [-4, 71], [-21, 88], [-18, 71], [-32, 71], [-42, 61], [-42, 19]], 72)
-const pinza = (x) => T(P.rect(x - 2.6, -6.5, 5.2, 15, 1.6), { cls: 'ln papel', amp: 0.12 }) + raya([L(x, -5, x, 0, 2)], 'ln fino tintero', 0.05)
+export const pinza = (x) => T(P.rect(x - 2.6, -6.5, 5.2, 15, 1.6), { cls: 'ln papel', amp: 0.12 }) + raya([L(x, -5, x, 0, 2)], 'ln fino tintero', 0.05)
 const calendario = () =>
   G(
     'cal',
@@ -137,6 +137,29 @@ const espalda = (k) =>
           raya([P.suave([[1.4, -20.6], [-3.4, -21.6], [-7.8, -17.4], [-8.8, -10]]), P.suave([[0.4, -17.8], [-3.2, -14.6], [-3.8, -8.4]]), P.suave([[3, -18.4], [4, -13.6], [2.6, -7.8]]), P.suave([[4.4, -20.8], [8.6, -17.4], [8.8, -9.6]])], 'ln fino rizo', 0.2),
       ) +
       brazo(k + 'bi', 0.38) + brazo(k + 'bd', 0.38),
+  )
+
+/** La azotea de su negocio: el pretil, el piso, el tinaco, la antena y los postes del tendedero. */
+export const techoDe = (fija = false, maceta = true) =>
+  capa(
+    'techo',
+    raya([L(-104, -18, -104, -66), L(-114, -61, -94, -61, 3), L(-111, -54, -97, -54, 3), L(-108, -47, -100, -47, 3)], 'ln fino') +
+      T(P.rect(-700, -17, 1400, 22, 0), { cls: 'cl-muro', amp: 0 }) +
+      raya([L(-700, -17, 700, -17, 60)], 'ln', 0.3) + raya([L(-700, -12.5, 700, -12.5, 60)], 'ln fino tenue', 0.3) +
+      // el tinaco, sobre su base
+      T([P.rect(83, -24, 34, 7, 1)], { cls: 'ln tapa', amp: 0.2 }) +
+      T(P.suave([[86, -24], [85, -42], [87, -53], [94, -57], [106, -57], [113, -53], [115, -42], [114, -24]], true), { cls: 'ln tapa', amp: 0.3 }) +
+      T(P.rect(94, -61, 12, 4.5, 1.5), { cls: 'ln tapa', amp: 0.15 }) +
+      raya([P.arco(100, -170, 131, 83.6, 96.4, 6), P.arco(100, -162, 131, 83.6, 96.4, 6)], 'ln fino tenue', 0.2) +
+      // la maceta del pretil
+      (maceta ? T([[-7, -9], [6, -10], [-3, -15], [2, -14], [0, -8]].map(([dx, dy]) => P.suave([[62, -25], [62 + dx * 0.5 - 1.2, -25 + dy * 0.6], [62 + dx, -25 + dy], [62 + dx * 0.6 + 1.2, -25 + dy * 0.5]], true)), { cls: 'ln fino tapa', amp: 0.25 }) +
+      T(P.poli([[56, -26], [68, -26], [66, -17], [58, -17]], true), { cls: 'ln tapa', amp: 0.15 }) : '') +
+      T(P.rect(-700, 0, 1400, 500, 0), { cls: 's0i-suelo az-piso', amp: 0 }) +
+      raya([L(-700, 0, 700, 0, 60)], 'ln', 0.35) +
+      raya([[-84, 9, 26], [-30, 7, 14], [36, 8, 20]].map(([x, y, w]) => L(x, y, x + w, y, 3)), 'ln fino tenue', 0.25) +
+      [-1, 1].map((d) => T([P.rect(d * POSTE - 2.2, SOGA - 12, 4.4, 12 - SOGA, 1), P.rect(d * POSTE - 11, SOGA - 7, 22, 4.4, 1.5)], { cls: 'ln tapa', amp: 0.2 })).join(''),
+    'cl-calle',
+    fija,
   )
 
 const nadie = () => ({ x: 0, s: 1, fuera: 1 })
@@ -287,27 +310,7 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
       capa('lejos', [0, 1, 2].map((i) => G('ce' + i, cerro())).join(''), 's0i-lejos', false) +
       '<div class="az-dia" data-n="dia"></div>' +
       capa('casas', [0, 1, 2, 3].map((i) => G('ca' + i, cuadra(0, 'ca' + i))).join(''), 's0i-casas', false) +
-      // la azotea: el pretil, el piso, el tinaco, la antena y los postes del tendedero
-      capa(
-        'techo',
-        raya([L(-104, -18, -104, -66), L(-114, -61, -94, -61, 3), L(-111, -54, -97, -54, 3), L(-108, -47, -100, -47, 3)], 'ln fino') +
-          T(P.rect(-700, -17, 1400, 22, 0), { cls: 'cl-muro', amp: 0 }) +
-          raya([L(-700, -17, 700, -17, 60)], 'ln', 0.3) + raya([L(-700, -12.5, 700, -12.5, 60)], 'ln fino tenue', 0.3) +
-          // el tinaco, sobre su base
-          T([P.rect(83, -24, 34, 7, 1)], { cls: 'ln tapa', amp: 0.2 }) +
-          T(P.suave([[86, -24], [85, -42], [87, -53], [94, -57], [106, -57], [113, -53], [115, -42], [114, -24]], true), { cls: 'ln tapa', amp: 0.3 }) +
-          T(P.rect(94, -61, 12, 4.5, 1.5), { cls: 'ln tapa', amp: 0.15 }) +
-          raya([P.arco(100, -170, 131, 83.6, 96.4, 6), P.arco(100, -162, 131, 83.6, 96.4, 6)], 'ln fino tenue', 0.2) +
-          // las macetas del pretil
-          T([[-7, -9], [6, -10], [-3, -15], [2, -14], [0, -8]].map(([dx, dy]) => P.suave([[62, -25], [62 + dx * 0.5 - 1.2, -25 + dy * 0.6], [62 + dx, -25 + dy], [62 + dx * 0.6 + 1.2, -25 + dy * 0.5]], true)), { cls: 'ln fino tapa', amp: 0.25 }) +
-          T(P.poli([[56, -26], [68, -26], [66, -17], [58, -17]], true), { cls: 'ln tapa', amp: 0.15 }) +
-          T(P.rect(-700, 0, 1400, 500, 0), { cls: 's0i-suelo az-piso', amp: 0 }) +
-          raya([L(-700, 0, 700, 0, 60)], 'ln', 0.35) +
-          raya([[-84, 9, 26], [-30, 7, 14], [36, 8, 20]].map(([x, y, w]) => L(x, y, x + w, y, 3)), 'ln fino tenue', 0.25) +
-          [-1, 1].map((d) => T([P.rect(d * POSTE - 2.2, SOGA - 12, 4.4, 12 - SOGA, 1), P.rect(d * POSTE - 11, SOGA - 7, 22, 4.4, 1.5)], { cls: 'ln tapa', amp: 0.2 })).join(''),
-        'cl-calle',
-        false,
-      ) +
+      techoDe() +
       `<svg class="s0i-todo" data-n="escena"><g data-n="mundo">` +
       T(D(Array.from({ length: 27 }, (_, i) => [i, 0]), false), { cls: 'ln fino', amp: 0.25, n: 'soga' }) +
       reloj() + calendario() +

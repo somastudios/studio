@@ -90,13 +90,19 @@ export const recorte = ([x, y, w, h], dentro) => `<svg x="${x}" y="${y}" width="
 /** Lo que se ve por la puerta. */
 export const porLaPuerta = (dentro) => recorte([-m, -vh, vw, vh], dentro)
 
+/** El cielo: las estrellas y la luna; de día, el sol. */
+export function cieloDe() {
+  const estrellas = Array.from({ length: 16 }, (_, i) => `<circle class="lleno s0i-estrella" cx="${((i * 37 + 11) % 100).toFixed(1)}%" cy="${(3 + ((i * 53) % 34)).toFixed(1)}%" r="${(0.8 + ((i * 7) % 5) * 0.22).toFixed(2)}" opacity="${(0.25 + ((i * 3) % 5) * 0.1).toFixed(2)}"/>`).join('')
+  return `<svg class="s0i-todo" data-n="cielo">${estrellas}${G('luna', '<circle class="s0i-halo" r="46"/>' + T(P.circ(0, 0, 24, 18), { cls: 'ln s0i-luna', amp: 0.4 }) + raya([P.arco(-7, -6, 5, 20, 300, 7), P.arco(8, 5, 3.4, 0, 280, 6)], 'ln fino tenue s0i-crater', 0.2) + G('rayos', raya(Array.from({ length: 12 }, (_, i) => ((g, l) => L(Math.cos(g) * 32, Math.sin(g) * 32, Math.cos(g) * l, Math.sin(g) * l, 2))((i / 12) * Math.PI * 2, i % 2 ? 39 : 45)), 'ln fino s0i-rayo', 0.2)))}</svg>`
+}
+export const nubeDe = () => capa('nube', raya([P.suave([[-44, 0], [-30, -7], [-14, -4], [2, -11], [20, -5], [44, 0]]), L(-26, 6, 30, 6, 4)], 'ln fino', 0.6), 's0i-lejos', false)
+
 /** Las capas quietas de esa calle, por nombre: cada escena las acomoda entre las suyas. */
 export function capas({ giro, familia, icono, negocio }) {
-  const estrellas = Array.from({ length: 16 }, (_, i) => `<circle class="lleno s0i-estrella" cx="${((i * 37 + 11) % 100).toFixed(1)}%" cy="${(3 + ((i * 53) % 34)).toFixed(1)}%" r="${(0.8 + ((i * 7) % 5) * 0.22).toFixed(2)}" opacity="${(0.25 + ((i * 3) % 5) * 0.1).toFixed(2)}"/>`).join('')
   const ventana = (x) => T(P.rect(x, -284, 50, 62, 2), { cls: 'ln tapa', amp: 0.25 })
   return {
-    cielo: `<svg class="s0i-todo" data-n="cielo">${estrellas}${G('luna', '<circle class="s0i-halo" r="46"/>' + T(P.circ(0, 0, 24, 18), { cls: 'ln s0i-luna', amp: 0.4 }) + raya([P.arco(-7, -6, 5, 20, 300, 7), P.arco(8, 5, 3.4, 0, 280, 6)], 'ln fino tenue s0i-crater', 0.2) + G('rayos', raya(Array.from({ length: 12 }, (_, i) => ((g, l) => L(Math.cos(g) * 32, Math.sin(g) * 32, Math.cos(g) * l, Math.sin(g) * l, 2))((i / 12) * Math.PI * 2, i % 2 ? 39 : 45)), 'ln fino s0i-rayo', 0.2)))}</svg>`,
-    nube: capa('nube', raya([P.suave([[-44, 0], [-30, -7], [-14, -4], [2, -11], [20, -5], [44, 0]]), L(-26, 6, 30, 6, 4)], 'ln fino', 0.6), 's0i-lejos', false),
+    cielo: cieloDe(),
+    nube: nubeDe(),
     lejos: capa('lejos', [0, 1].map((i) => G('ce' + i, cerro())).join(''), 's0i-lejos', false),
     vecinos: capa('vecinos', G('v0', cuadra(0, 'v0')) + G('v1', cuadra(0, 'v1')), 's0i-casas'),
     // el cuarto con la luz prendida
@@ -146,13 +152,25 @@ export function capas({ giro, familia, icono, negocio }) {
   }
 }
 
+const quieta = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+/** Lo que se repite en la calle: las casas de los lados, los cerros, las piedras; y el rótulo, del ancho que quepa. */
+function enLaCalle(q, negocio) {
+  pon(q('v0'), { x: -MURO - 4 - 330 })
+  pon(q('v1'), { x: MURO + 62 })
+  pon(q('ce0'), { x: -P_CERRO + 120 })
+  pon(q('ce1'), { x: 120 })
+  for (let i = 0; i < 6; i++) pon(q('pi' + i), { x: (i - 3) * 132, y: 20 })
+  const k = Math.min(0.84, (MURO * 2 - 16) / anchoRotulo(negocio))
+  pon(q('rot'), { x: -300 * k, y: -186 + 53 * k, sx: k })
+}
+
 /**
  * La cámara de esa calle. `dibuja()` devuelve las capas de la escena y `paso(q, s)` la mueve; se
  * monta en el primer `encuadra`. `cuadro(vertical)` es lo que siempre tiene que caber: ancho, alto y
- * cuánto se ve por debajo del piso.
+ * cuánto se ve por debajo del piso. `coloca(q)` acomoda lo que se repite (las casas, los cerros, las
+ * piedras): si la escena es en otro lugar, trae el suyo.
  */
-const quieta = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja, paso, alMontar, alEncuadrar }) {
+export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja, paso, coloca = enLaCalle, alMontar, alEncuadrar }) {
   let [W, H] = [1440, 810]
   let suelo = 0 // en vertical, dónde empieza el texto
   let techo = 0 // y dónde termina el encabezado
@@ -192,6 +210,7 @@ export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja
     const largo = W + 160 * z1
     q('nube').style.transform = `translate3d(${((t * 6 * z1 + largo * 0.72) % largo) - 80 * z1}px,${(H * 0.12).toFixed(1)}px,0)`
     // los focos del rótulo corren
+    if (!q('focosA')) return
     const par = Math.floor(t * 2.4) % 2
     ve(q('focosA'), par ? 1 : 0.25)
     ve(q('focosB'), par ? 0.25 : 1)
@@ -210,14 +229,7 @@ export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja
       for (const x of l.vivos) if (x.el.closest('.s0i-capa:not(.s0i-viva), [data-n="cielo"]')) x.duerme = x.nunca = true
       fijas = [...cont.querySelectorAll('[data-fija]')]
       const q = l.q
-      pon(q('v0'), { x: -MURO - 4 - 330 })
-      pon(q('v1'), { x: MURO + 62 })
-      pon(q('ce0'), { x: -P_CERRO + 120 })
-      pon(q('ce1'), { x: 120 })
-      for (let i = 0; i < 6; i++) pon(q('pi' + i), { x: (i - 3) * 132, y: 20 })
-      // el rótulo del negocio, del ancho que quepa
-      const k = Math.min(0.84, (MURO * 2 - 16) / anchoRotulo(negocio))
-      pon(q('rot'), { x: -300 * k, y: -186 + 53 * k, sx: k })
+      coloca(q, negocio)
       alMontar?.(q)
     }
     alEncuadrar?.(l.q)
