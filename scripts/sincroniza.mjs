@@ -329,6 +329,28 @@ const casos = {
     await A.senal(true)
     await A.alDia()
     cierto((await nube.sql(`select 1 from public.prospectos where negocio like 'Desde%'`)).length === 2, 'suben las dos')
+
+    // El choque, a propósito: la otra guarda sin haber visto lo que se acaba de guardar aquí.
+    await A.senal(false)
+    const { id: spa } = (await A.di('lista', 'prospectos')).find((x) => x.negocio === 'Desde la otra pestaña')
+    const era = await otra.evaluate(() => ['soma.db.prospectos', 'soma.cola'].map((k) => [k, localStorage.getItem(k)]))
+    const { id: nueva } = await A.di('guardar', 'prospectos', { negocio: 'En el mismo instante', etapa: 'nuevo' })
+    await A.di('guardar', 'prospectos', { id: spa, notas: 'Sin terraza' })
+    await A.di('guardar', 'prospectos', { id: spa, notas: 'Con terraza' })
+    await otra.evaluate((era) => era.forEach(([k, v]) => localStorage.setItem(k, v)), era)
+    await luego(250)
+    const [q, w] = [await A.uno('prospectos', nueva), await A.uno('prospectos', spa)]
+    cierto(q && w.notas === 'Con terraza', 'si las dos guardan en el mismo instante, tampoco se pierde')
+    const vueltas = await A.p.evaluate(() => new Promise((ok) => {
+      let n = 0
+      addEventListener('storage', () => n++)
+      setTimeout(() => ok(n), 400)
+    }))
+    cierto(!vueltas, 'y no se quedan contestando entre ellas')
+    cierto(await otra.evaluate(([a, b]) => !!window.__store.uno('prospectos', a) && window.__store.uno('prospectos', b).notas === 'Con terraza', [nueva, spa]), 'y la otra también lo ve')
+    await A.senal(true)
+    await A.alDia()
+    cierto((await enNube(spa, 'notas')).notas === 'Con terraza' && (await enNube(nueva, 'negocio'))?.negocio, 'y sube')
     await otra.close()
   },
 

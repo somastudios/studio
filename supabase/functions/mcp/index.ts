@@ -148,7 +148,7 @@ const TOOLS = [
   },
   {
     name: 'ver_cobranza',
-    description: 'Las membresías con su negocio, su monto y su vencimiento, y cuáles vencen en los próximos días o ya vencieron. Solo consulta: los pagos se registran en el CRM.',
+    description: 'Las membresías con su negocio, su monto y su vencimiento, y cuáles vencen en los próximos días o ya vencieron. Las pruebas gratis que terminaron van aparte, a esas no se les cobra. Solo consulta: los pagos se registran en el CRM.',
     inputSchema: { type: 'object', properties: { dias: s('integer', 'Cuántos días hacia adelante cuenta como «por vencer». 7 si no se dice.') } },
   },
 ]
@@ -192,16 +192,31 @@ async function llamar(sb: any, nombre: string, a: Args) {
     const { data } = await sb.from('prospectos').select('id, negocio').in('id', u)
     return Object.fromEntries((data || []).map((p: Args) => [p.id, p.negocio]))
   }
+  // El servidor entrega de mil en mil.
+  const todas = async (tabla: string, columnas: string) => {
+    const filas: Args[] = []
+    for (;;) {
+      const { data, error } = await sb.from(tabla).select(columnas).is('eliminado', null).order('id').range(filas.length, filas.length + 999)
+      if (error) throw new Error(error.message)
+      filas.push(...data)
+      if (data.length < 1000) return filas
+    }
+  }
 
   if (nombre === 'buscar_prospectos') {
-    let q = sb.from('prospectos').select('*').is('eliminado', null).order('actualizado', { ascending: false }).limit(Math.min(100, Number(a.limite) || 25))
+    const tope = Math.min(100, Number(a.limite) || 25)
+    const busca = llana(a.texto)
+    let q = sb.from('prospectos').select('*').is('eliminado', null).order('actualizado', { ascending: false }).limit(busca ? 1000 : tope)
     if (a.etapa) q = q.eq('etapa', a.etapa)
     if (a.giro) q = q.eq('nicho', String(a.giro).toLowerCase())
-    const t = txt(a.texto)?.replace(/[%,()]/g, ' ')
-    if (t) q = q.or(['negocio', 'contacto', 'direccion', 'notas', 'nicho_otro'].map((c) => `${c}.ilike.%${t}%`).join(','))
+    // Las vocales y la ñ van con comodín, para que «guero» encuentre «Güero». Luego se afina.
+    const donde = ['negocio', 'contacto', 'direccion', 'notas', 'nicho_otro']
+    const parecido = String(a.texto || '').replace(/[^\p{L}\p{N}]+/gu, '%').replace(/[aeiounáéíóúüñ]/gi, '_')
+    if (busca) q = q.or(donde.map((c) => `${c}.ilike.%${parecido}%`).join(','))
     const { data, error } = await q
     if (error) throw new Error(error.message)
-    return { encontrados: data.length, prospectos: data.map(verProspecto) }
+    const son = busca ? data.filter((p: Args) => donde.some((c) => llana(p[c]).includes(busca))) : data
+    return { encontrados: son.length, prospectos: son.slice(0, tope).map(verProspecto) }
   }
 
   if (nombre === 'agregar_prospectos') {
@@ -209,10 +224,9 @@ async function llamar(sb: any, nombre: string, a: Args) {
     if (!lista.length) throw new Error('Falta la lista de prospectos.')
     const etapa = a.etapa ? String(a.etapa) : 'nuevo'
     if (!(etapa in ETAPAS)) throw new Error(`Esa etapa no existe. Las etapas son: ${Object.keys(ETAPAS).join(', ')}.`)
-    const { data: hay, error: e0 } = await sb.from('prospectos').select('id, negocio, telefono').is('eliminado', null)
-    if (e0) throw new Error(e0.message)
-    const nombres = new Map((hay || []).map((p: Args) => [llana(p.negocio), p.id]))
-    const telefonos = new Map((hay || []).filter((p: Args) => digitos(p.telefono).length === 10).map((p: Args) => [digitos(p.telefono), p.id]))
+    const hay = await todas('prospectos', 'id, negocio, telefono')
+    const nombres = new Map(hay.map((p: Args) => [llana(p.negocio), p.id]))
+    const telefonos = new Map(hay.filter((p: Args) => digitos(p.telefono).length === 10).map((p: Args) => [digitos(p.telefono), p.id]))
     const agregados: Args[] = []
     const saltados: Args[] = []
     for (const x of lista) {
@@ -333,15 +347,16 @@ async function llamar(sb: any, nombre: string, a: Args) {
 
   if (nombre === 'ver_cobranza') {
     const aviso = Math.max(1, Number(a.dias) || 7)
-    const { data, error } = await sb.from('membresias').select('*').is('eliminado', null)
-    if (error) throw new Error(error.message)
+    const data = await todas('membresias', '*')
     const n = await negocios(data.map((m: Args) => m.prospecto_id))
     const hoy = hoyMx()
     const limite = dia(new Date(Date.parse(`${hoy}T12:00:00Z`) + aviso * 864e5))
     const ver = (m: Args) => ({ id: m.id, negocio: n[String(m.prospecto_id)] || '', prospecto_id: m.prospecto_id, modalidad: m.modalidad, monto: m.monto, vence: m.vence, estado: m.estado })
     const vivas = data.filter((m: Args) => !['cancelada', 'pausada', 'liquidada'].includes(String(m.estado)) && m.modalidad !== 'contado')
+    const pasadas = vivas.filter((m: Args) => m.vence && String(m.vence) < hoy)
     return {
-      vencidas: vivas.filter((m: Args) => m.vence && String(m.vence) < hoy).map(ver),
+      vencidas: pasadas.filter((m: Args) => m.modalidad !== 'prueba').map(ver),
+      pruebas_terminadas: pasadas.filter((m: Args) => m.modalidad === 'prueba').map(ver),
       por_vencer: vivas.filter((m: Args) => m.vence && String(m.vence) >= hoy && String(m.vence) <= limite).map(ver),
       pagos_unicos_pendientes: data.filter((m: Args) => m.modalidad === 'contado' && m.estado !== 'liquidada' && m.estado !== 'cancelada').map(ver),
       al_corriente: vivas.filter((m: Args) => m.vence && String(m.vence) > limite).length,
@@ -349,9 +364,8 @@ async function llamar(sb: any, nombre: string, a: Args) {
   }
 
   if (nombre === 'resumen') {
-    const { data: pr } = await sb.from('prospectos').select('etapa').is('eliminado', null)
     const etapas: Record<string, number> = {}
-    for (const p of pr || []) etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] = (etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] || 0) + 1
+    for (const p of await todas('prospectos', 'id, etapa')) etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] = (etapas[ETAPAS[String(p.etapa)] || String(p.etapa)] || 0) + 1
     return { prospectos_por_etapa: etapas, agenda: await llamar(sb, 'ver_agenda', {}), pendientes: await llamar(sb, 'ver_tareas', {}), cobranza: await llamar(sb, 'ver_cobranza', {}) }
   }
 
@@ -383,7 +397,7 @@ Deno.serve(async (req) => {
     return ok2({
       protocolVersion: (m.params?.protocolVersion as string) || '2025-03-26',
       capabilities: { tools: {} },
-      serverInfo: { name: 'soma-crm', version: '1.1.0' },
+      serverInfo: { name: 'soma-crm', version: '1.2.0' },
       instructions: 'CRM de Soma, agencia de soluciones digitales. Sirve para llevar prospectos, citas y cobranza. Empieza con `resumen`. Antes de agregar prospectos investigados, confirma que los datos sean reales; lo que no se sepa se deja vacío. Nada de aquí borra información.',
     })
   if (m.method === 'ping') return ok2({})

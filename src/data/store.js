@@ -13,7 +13,8 @@ import { uid, ahora } from '../app/util.js'
 //    cambian la misma, gana la edición más nueva, aunque la otra haya tardado en subir.
 //  - Un cambio sale de la cola cuando el servidor lo guardó y nadie lo tocó mientras subía.
 //  - Una fila que el servidor no acepta se queda en la cola sin detener a las demás.
-//  - Dos pestañas comparten lo guardado: antes de escribir, cada una toma lo que escribió la otra.
+//  - Dos pestañas comparten lo guardado: antes de escribir, cada una toma lo que escribió la otra. Si
+//    las dos escriben en el mismo instante, la que quedó encimada vuelve a poner lo suyo.
 
 const LS = 'soma.db.'
 const mem = {}
@@ -82,6 +83,7 @@ function alcanza(t) {
   try {
     for (const f of JSON.parse(s || '[]')) pon(t, f)
   } catch {}
+  if (s) repone(t)
   return true
 }
 
@@ -90,6 +92,7 @@ function alcanzaCola() {
   if (s === escrito.cola) return
   escrito.cola = s
   cola = leer('soma.cola', [])
+  if (s) reponeCola()
 }
 
 function guardaCola() {
@@ -108,6 +111,67 @@ function persistir(t) {
   if (escribir(LS + t, s, true)) escrito[t] = s
 }
 const emitir = (tabla) => oyentes.forEach((fn) => fn(tabla))
+
+// Lo que guarda una pestaña tarda unos milisegundos en verse en la otra. Si la otra escribe en ese
+// instante, encima lo que no alcanzó a ver. Por eso cada una recuerda un momento lo que acaba de
+// escribir: si en lo guardado ya no está, lo vuelve a poner.
+// Lo editado aquí y lo que bajó del servidor van por separado. Varias ediciones seguidas de una fila son
+// una: `era` es la tabla antes de la primera, `fila` cómo quedó con la última y `v` la versión en la cola.
+const recientes = new Map()
+const claveDe = (r, mia) => [r.tabla, r.id, mia ? 'editada' : 'bajada'].join(' ')
+
+function recuerda(filas) {
+  const t = performance.now()
+  for (const [k, r] of recientes) if (r.hasta < t) recientes.delete(k)
+  for (const r of filas) {
+    const k = claveDe(r, r.v)
+    const x = recientes.get(k)
+    recientes.delete(k) // para que quede al final: van en el orden en que se escribieron
+    recientes.set(k, { ...r, campos: x ? x.campos && [...new Set([...x.campos, ...(r.campos || [])])] : r.campos, era: x ? x.era : escrito[r.tabla], hasta: t + 3000 })
+  }
+}
+
+const deAntes = (r) => JSON.parse(r.era || '[]').find((f) => f.id === r.id) || {}
+
+function repone(t) {
+  let falto = false
+  for (const r of recientes.values()) {
+    if (r.tabla !== t || r.hasta < performance.now()) continue
+    const hay = mem[t].get(r.id)
+    if (!hay || (!r.campos && Date.parse(hay.actualizado) < Date.parse(r.fila.actualizado))) pon(t, r.fila)
+    else {
+      // de una columna que quedó como estaba antes, la otra no vio el cambio; si trae algo distinto, lo cambió ella
+      const era = r.campos ? deAntes(r) : {}
+      const perdidas = (r.campos || []).filter((k) => igual(hay[k], era[k]) && !igual(hay[k], r.fila[k]))
+      if (!perdidas.length) continue
+      pon(t, { ...hay, ...solo(r.fila, perdidas), actualizado: Date.parse(hay.actualizado) > Date.parse(r.fila.actualizado) ? horaDe(hay) : r.fila.actualizado })
+    }
+    falto = true
+  }
+  if (falto) persistir(t)
+}
+
+function reponeCola() {
+  let falto = false
+  for (const r of recientes.values()) {
+    if (!r.v || r.hasta < performance.now()) continue
+    const c = cola.find((x) => x.tabla === r.tabla && x.id === r.id)
+    const nuevas = r.campos && c?.campos ? r.campos.filter((k) => !c.campos.includes(k)) : r.campos
+    if (c && (!c.campos || (r.campos && !nuevas.length))) continue
+    falto = true
+    if (!r.campos) {
+      cola = cola.filter((x) => x !== c)
+      cola.push({ tabla: r.tabla, id: r.id, v: r.v })
+      continue
+    }
+    const x = c || { tabla: r.tabla, id: r.id, campos: [], antes: {} }
+    if (!c) cola.push(x)
+    x.v = Math.max(x.v || 0, r.v)
+    x.campos.push(...nuevas)
+    x.antes = { ...solo(deAntes(r), nuevas), ...x.antes }
+  }
+  if (falto) guardaCola()
+}
 
 function programa(ms) {
   clearTimeout(temporizador)
@@ -142,12 +206,15 @@ function encolar(tabla, id, campos, previa) {
   }
   guardaCola()
   programa(1500)
+  return c.v
 }
 
 /** Saca de la cola lo que ya subió. Si alguien lo volvió a tocar mientras subía, se queda con lo que
  *  cambió después; `subio` es lo que el servidor ya tiene. */
 function saca(c, subio) {
   alcanzaCola()
+  const r = recientes.get(claveDe(c, true))
+  if (r?.v <= c.v) r.v = 0 // ya subió: no hay que volver a formarlo
   const x = cola.find((y) => y.tabla === c.tabla && y.id === c.id)
   if (!x) return
   if (x.v === c.v) cola = cola.filter((y) => y !== x)
@@ -355,6 +422,7 @@ function aplica(t, filas, suyas = []) {
     pendientes.delete(c.id)
     saca(c)
   }
+  const puestas = []
   for (const { sincronizado: _, ...f } of filas) {
     const aqui = mem[t].get(f.id)
     const c = aqui && pendientes.get(f.id)
@@ -362,10 +430,12 @@ function aplica(t, filas, suyas = []) {
     if (c?.campos && !c.campos.length) saca(c)
     if (aqui && ESQUEMA[t].cols.every((k) => igual(aqui[k], fila[k]))) continue
     pon(t, fila)
+    puestas.push({ tabla: t, id: f.id, fila })
     toca = true
   }
   if (pendientes.size) guardaCola()
   if (!toca) return
+  recuerda(puestas)
   persistir(t)
   emitir(t)
 }
@@ -396,7 +466,7 @@ export const store = {
     const t = horaDe(previa)
     const fila = { ...(previa || { creado: t, creado_por: nube?.quien?.() || null }), ...x, id, actualizado: t }
     if (tabla === 'ajustes') delete fila.creado_por
-    encolar(tabla, id, campos, previa)
+    recuerda([{ tabla, id, fila, campos, v: encolar(tabla, id, campos, previa) }])
     pon(tabla, fila)
     persistir(tabla)
     emitir(tabla)
@@ -409,8 +479,10 @@ export const store = {
     const previa = mem[tabla].get(id)
     if (!previa) return
     const t = horaDe(previa)
-    encolar(tabla, id, ['eliminado'], previa)
-    pon(tabla, { ...previa, eliminado: t, actualizado: t })
+    const fila = { ...previa, eliminado: t, actualizado: t }
+    const campos = ['eliminado']
+    recuerda([{ tabla, id, fila, campos, v: encolar(tabla, id, campos, previa) }])
+    pon(tabla, fila)
     persistir(tabla)
     emitir(tabla)
   },
@@ -523,6 +595,7 @@ export const store = {
       } catch {}
     }
     cola = []
+    recientes.clear()
     escrito.cola = null
     marcas = {}
     sinCaber.clear()
@@ -549,7 +622,8 @@ if (typeof window !== 'undefined') {
   addEventListener('storage', (e) => {
     if (e.key && !/^soma\.(db\.|cola|marcas)/.test(e.key)) return
     clearTimeout(avisado)
-    avisado = setTimeout(mira, 30)
+    if (recientes.size) mira()
+    else avisado = setTimeout(mira, 30)
   })
   addEventListener('online', () => store.sincronizar())
   document.addEventListener('visibilitychange', () => {

@@ -50,7 +50,7 @@ const dir = mkdtempSync(join(tmpdir(), 'listo-'))
  * Sale del contenido y no del commit: lo que pasó en una foto o antes de guardar sigue valiendo.
  */
 function huella() {
-  const que = 'src scripts index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js public'
+  const que = 'src scripts supabase index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js public'
   const como = { env: { ...process.env, GIT_INDEX_FILE: join(dir, 'indice') }, maxBuffer: 1 << 28 }
   try {
     execSync('git read-tree HEAD', como)
@@ -147,6 +147,8 @@ if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin señal', '
 // dos personas con cuenta contra un Postgres de verdad (el del repo, no el de producción)
 if (grupos.includes('crm')) conNavegador.push(() => corre('crm · dos dispositivos', 'node', ['scripts/sincroniza.mjs', P]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin almacén', 'node', ['scripts/sin-almacen.cjs']))
+// las funciones de Supabase, las de verdad, con esa misma base y un Stripe de mentira
+if (grupos.includes('crm')) conNavegador.push(() => corre('crm · servidor', 'node', ['scripts/funciones.mjs']))
 
 let servidor = null
 if (conNavegador.length) {

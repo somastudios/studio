@@ -137,15 +137,17 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
     const parte = (v) => [v.slice(0, v.indexOf('.')), v.slice(v.indexOf('.') + 1)]
     const cond = []
     let orden = ''
-    let tope = ''
+    let tope = 1000 // lo más que entrega el servidor de una vez
+    let desde = 0
     for (const [k, v] of u.searchParams) {
       if (k === 'select' || k === 'columns' || k === 'on_conflict') continue
       if (k === 'order') orden = ' order by ' + v.split(',').map((x) => `${comillas(x.split('.')[0])}${x.includes('.desc') ? ' desc' : ' asc'}${x.includes('nullslast') ? ' nulls last' : ''}`).join(', ')
-      else if (k === 'limit') tope = ' limit ' + Number(v)
+      else if (k === 'limit') tope = Math.min(tope, Number(v))
+      else if (k === 'offset') desde = Number(v)
       else if (k === 'or') cond.push('(' + v.slice(1, -1).split(',').map((x) => { const [c, r] = parte(x); return uno(c, ...parte(r)) }).join(' or ') + ')')
       else cond.push(uno(k, ...parte(v)))
     }
-    return { val, orden, tope, donde: cond.length ? ' where ' + cond.join(' and ') : '' }
+    return { val, orden, tope: ` limit ${tope} offset ${desde}`, donde: cond.length ? ' where ' + cond.join(' and ') : '' }
   }
   const pedidas = (u) => (u.searchParams.get('select') || '*').split(',').map((c) => (c.trim() === '*' ? '*' : comillas(c))).join(', ')
   /** Como `.single()`: una fila, o el error de que no era una. */

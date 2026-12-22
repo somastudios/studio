@@ -17,7 +17,7 @@ const cambiados = ({ contra = '', conUltimo = false } = {}) =>
 const COMPARTIDO = /src\/(core|icons)\/|src\/styles\/(main|app)\.css|src\/main\.js|(^|\s)index\.html|vite\.config|package(-lock)?\.json/m
 const VISITA = /src\/(visita1|visita2|deck|scenes)\/|visita\.css|scenes\.css|content\/(visita|nichos)/
 const PARA = /src\/(para|recibo|propuesta)\/|(^|\s)(para|recibo|propuesta)\/|content\/(para|recibo)|app\/precios|visita1\/(cortina|calle|local|pueblo)|demo-suelta/
-const CRM = /src\/(crm|interno|data|app|operacion)\/|crm.*\.css|hoy\.css|interno\.css|operacion\.css/
+const CRM = /src\/(crm|interno|data|app|operacion)\/|supabase\/|crm.*\.css|hoy\.css|interno\.css|operacion\.css/
 const DEMOS = /src\/(demos|operacion)\/|demo.*\.css|content\/(nichos|soluciones)/
 
 /** Grupos de comprobaciones (los de listo.mjs). */
