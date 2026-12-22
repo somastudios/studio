@@ -191,11 +191,13 @@ button {
   animation-delay: -0.12s;
 }
 
+/* Un pelo más del tercio: con 33.33 % quedaba un instante sin ningún dibujo, y si la pantalla pintaba
+   justo ahí desaparecían todos los iconos por un cuadro. */
 @keyframes boil {
   0% {
     visibility: visible;
   }
-  33.33%,
+  33.34%,
   100% {
     visibility: hidden;
   }
