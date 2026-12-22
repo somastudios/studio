@@ -12,7 +12,7 @@ export default {
   nombre: 'Tablero',
   vistas: {
     hoy: { titulo: 'Su venta de hoy, en vivo', dispositivo: 'telefono' },
-    sucursales: { titulo: 'Sus sucursales, lado a lado', dispositivo: 'escritorio' },
+    sucursales: { titulo: 'Sus sucursales, lado a lado', dispositivo: 'escritorio', parado: false },
   },
   montar(el, ctx) {
     return ctx.vista === 'sucursales' ? sucursales(el, ctx) : hoy(el, ctx)

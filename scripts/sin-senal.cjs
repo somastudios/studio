@@ -7,7 +7,7 @@ const path = require('path')
 const http = require('http')
 const { navegador, pagina } = require('./lib/soma.cjs')
 
-const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' }
 ;(async () => {
   const casa = fs.mkdtempSync(path.join(os.tmpdir(), 'soma-sin-senal-'))
   fs.cpSync('dist', casa, { recursive: true })
@@ -54,6 +54,35 @@ const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
     await p.waitForSelector('.crm .a-pagina > *', { timeout: 8000 })
     await ctx.setOffline(false)
   })
+  const demo = (r) => `${url}#/demo/${r}?n=restaurante&b=Fonda%20Lupe`
+  const abre = async (dir, espera) => {
+    await p.goto('about:blank')
+    await p.goto(dir)
+    await p.waitForSelector(espera, { state: 'attached', timeout: 20000 })
+  }
+  await revisa('una demo en 3D que ya se vio abre sin señal', async () => {
+    await abre(demo('caja/corte'), '.es-con-foto')
+    await ctx.setOffline(true)
+    await abre(demo('caja/corte'), '.es-con-foto')
+  })
+  await revisa('y una que no se ha bajado abre con su pantalla, sin quedarse en blanco', async () => {
+    await abre(demo('salon/mapa'), '.dk > :not(style)')
+    await ctx.setOffline(false)
+  })
+  await revisa('las demos en 3D abren con doble clic, sin servidor', async () => {
+    const q = await b.newPage()
+    const mal = []
+    q.on('pageerror', (e) => mal.push(e.message))
+    await q.goto(`file://${path.join(casa, 'index.html')}#/demo/caja/corte?n=restaurante&b=Fonda%20Lupe`)
+    await q.waitForSelector('.es-con-foto', { state: 'attached', timeout: 20000 })
+    await q.waitForSelector('.es-toca:not([hidden])', { state: 'attached', timeout: 20000 })
+    // que de verdad haya pintado algo
+    const pinta = await q.screenshot()
+    await q.close()
+    if (mal.length) throw new Error(mal[0])
+    return pinta.length > 60000
+  })
+  await p.goto(url + '#/crm')
   await revisa('avisa cuando hay versión nueva', async () => {
     fs.appendFileSync(path.join(casa, 'index.html'), '\n<!-- otra versión -->')
     await p.reload()

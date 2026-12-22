@@ -45,9 +45,9 @@ export default {
       set: 'monedas',
       clase: `es--monedas es--${modo}`,
       encuadres: {
-        todo: (f) => (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(6)),
+        todo: (f) => (muestra ? (f > 1.15 ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : [X(6) - 0.435, 0.17, X(6) + 0.065, 0.8]) : f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(6)),
         par: (f) => (muestra ? [X(1), 0.26, X(5), 0.76] : f > 1.15 ? [X(3) - 0.48, 0.24, X(3) + 0.26, 0.84] : [X(3) - 0.19, 0.23, X(3) + 0.19, 0.91]),
-        cuatro: (f) => (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : f > 1.15 ? [0, 0.17, 0.97, 0.9] : [(X(2) + X(3)) / 2 - 0.19, 0.23, (X(2) + X(3)) / 2 + 0.19, 0.91]),
+        cuatro: (f) => (f > 1.15 ? (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : [0, 0.17, 0.97, 0.9]) : [(X(2) + X(3)) / 2 - 0.19, 0.23, (X(2) + X(3)) / 2 + 0.19, 0.91]),
       },
       frente: muestra ? '' : telefono(`<div class="mo-tel">${PAN[modo]}</div>`),
     })
@@ -121,10 +121,10 @@ export default {
     }
     const acerca = (i, seg = 1.5) => set.encuadra((f) => (f > 1.15 ? [X(i) - 0.36, 0.3, X(i) + 0.26, 0.9] : [X(i) - 0.2, 0.28, X(i) + 0.2, 0.86]), seg)
     const aleja = (seg = 1.4) => set.encuadra(lejos, seg)
-    /** Cuatro pilas: separadas en lo ancho, y una junto a la otra en el teléfono, para verlas todas. */
+    /** Cuatro pilas: separadas en lo ancho, y una junto a la otra donde no caben, para verlas todas. */
     const cuatro = () => {
       const r = T.el.getBoundingClientRect()
-      const chico = !muestra && r.width < r.height * 1.15
+      const chico = r.width < r.height * 1.15
       lejos = 'cuatro'
       set.encuadra(lejos, 0)
       T.el.classList.toggle('es-juntas', chico)
@@ -188,10 +188,9 @@ export default {
           filas(S.top(d.venta), 'Lo que más salió')
           cifra(d.venta)
         }
-        if (!muestra) {
-          set.encuadra((f) => (f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(0)), 0)
-          T.despues(0.5, () => set.encuadra('todo', 1.9))
-        }
+        // donde no caben las siete, la cámara las recorre mientras caen
+        set.encuadra((f) => (f > 1.15 ? (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : [0, 0.17, 0.97, 0.9]) : muestra ? [X(0) - 0.065, 0.17, X(0) + 0.435, 0.8] : hacia(0)), 0)
+        T.despues(0.5, () => set.encuadra('todo', muestra ? 2.6 : 1.9))
         S.dias.forEach((d, i) => {
           pie(i, i === 6 ? 'hoy' : d.dia.slice(0, 3), dinero(0))
           pila(i, cuantas[i], { en: 0.5 + i * 0.17, cada: 0.095, vol: 0.28, alCaer: (j) => monto(i, (d.venta * j) / cuantas[i]) })

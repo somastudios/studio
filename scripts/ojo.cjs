@@ -76,7 +76,7 @@ for (const q of ques)
     const foto = async (rotulo) => {
       const f = path.join(dir, `ojo-${toma.i}-${tam}-${toma.fotos.length}-${Math.random().toString(36).slice(2, 6)}.png`)
       const [x, y, w, h] = (o.recorte || '0,0,1,1').split(',').map(Number)
-      const dispara = () => p.screenshot({ path: f, timeout: 7000, ...(o.recorte ? { clip: { x: x * ancho, y: y * alto, width: w * ancho, height: h * alto } } : {}) })
+      const dispara = () => p.screenshot({ path: f, timeout: 20000, ...(o.recorte ? { clip: { x: x * ancho, y: y * alto, width: w * ancho, height: h * alto } } : {}) })
       // a veces Chrome se queda esperando un cuadro que el reloj de mentira no le da: se le da y se repite
       await dispara().catch(async () => {
         await avanza(p, 120)

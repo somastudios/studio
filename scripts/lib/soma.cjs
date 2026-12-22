@@ -424,7 +424,16 @@ function listaDemos(p) {
 /** Hace una acción de las que se escriben en un estado o en la línea de comandos. Devuelve un texto si falló. */
 async function hazPaso(p, [k, v, x], { deja = 1200 } = {}) {
   let falla = null
-  if (k === 'clic') await p.locator(v).first().click({ timeout: 4000 }).catch(() => (falla = `no se pudo hacer clic en ${v}`))
+  // con una escena en 3D corriendo, el navegador de prueba no alcanza a ver el botón quieto: se toca directo
+  if (k === 'clic')
+    await p
+      .locator(v)
+      .first()
+      .click({ timeout: 4000 })
+      .catch(async () => {
+        const pudo = await p.evaluate((q) => { const e = document.querySelector(q); e?.click(); return !!e }, v).catch(() => false)
+        if (!pudo) falla = `no se pudo hacer clic en ${v}`
+      })
   else if (k === 'tecla') await p.keyboard.press(v)
   else if (k === 'escribe') await p.locator(v).first().fill(x, { timeout: 4000 }).catch(() => (falla = `no se pudo escribir en ${v}`))
   if (k !== 'espera') await asentada(p)

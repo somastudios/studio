@@ -23,7 +23,7 @@ const solo = opcion('solo')
 const hoja = opcion('hoja')
 const dir = hoja && fs.mkdtempSync(path.join(os.tmpdir(), 'tresd-'))
 const giro = opcion('giro')
-const TAM = { lap: { width: 1280, height: 760 }, cel: { width: 390, height: 844 }, tab: { width: 1024, height: 768 } }
+const TAM = { lap: { width: 1280, height: 760 }, cel: { width: 390, height: 844 }, tab: { width: 1024, height: 768 }, 'tab-v': { width: 820, height: 1180 }, baja: { width: 1366, height: 650 } } // baja: la laptop de todos, ya con la barra del navegador
 const PRISA = hoja ? 1 : 5 // cuántas veces más rápido corre la escena cuando nadie la está viendo
 
 const AQUI = '.es-toca:not([hidden])'
@@ -159,7 +159,7 @@ async function recorre(b, h, tam, { calma = false } = {}) {
 ;(async () => {
   const b = await navegador()
   const t0 = Date.now()
-  const tams = opcion('tam') ? opcion('tam').split(',') : ['lap', 'cel']
+  const tams = opcion('tam') ? opcion('tam').split(',') : ['lap', 'baja', 'cel']
   const lista = HISTORIAS.flatMap((h) => [...tams.map((t) => [h, t]), ...(hoja ? [] : [[h, 'cel', { calma: true }]])])
   const hechas = []
   await enTandas(lista, hoja ? 2 : 4, async (x) => {

@@ -59,6 +59,20 @@
   background: rgb(10 14 13 / 0.8);
 }
 
+/* En un teléfono parado la pantalla llega hasta la orilla: el botón baja a su propia franja. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .es-dentro .dv-dentro {
+    bottom: 68px;
+  }
+
+  .es-dentro .dv-por {
+    top: auto;
+    right: 50%;
+    bottom: 12px;
+    translate: 50% 0;
+  }
+}
+
 .dv-por:active {
   transform: translateY(2px);
 }
@@ -1375,7 +1389,6 @@
 }
 
 .mo-c {
-  min-height: 2.5em;
   margin: 0.5em 0 0;
   font-size: 1.18em;
   font-weight: 560;
@@ -1384,7 +1397,7 @@
 }
 
 .mo-sub {
-  margin: 1.5em 0 0;
+  margin: 1.25em 0 0;
   font-size: 1.14em;
   font-weight: 650;
 }

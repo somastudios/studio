@@ -20,6 +20,8 @@ export const DISPOSITIVOS = {
   tableta: { w: 1000, h: 700 },
   escritorio: { w: 1240, h: 760 },
 }
+/** En un teléfono parado una tableta no se lee: sus paneles van uno bajo el otro, en este ancho. */
+const PARADO = 440
 
 /** Lo que mide un aparato, con todo y marco, en un hueco de `cw` × `ch`; `k` es su escala. */
 export function medidaDe(disp, cw, ch, mini = false) {
@@ -154,9 +156,13 @@ function montarPantalla(contenedor, { modulo, vista, negocio, nicho, plena = fal
     const cw = contenedor.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
     const ch = contenedor.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
     if (!(cw > 0) || !(ch > 0)) return
-    if (plena) {
-      const k = cw / w
-      pantalla.style.width = `${w}px`
+    const parado = disp !== 'telefono' && meta?.parado !== false && !mini && !url && cw < 620 && ch > cw
+    dv.toggleAttribute('data-parado', parado)
+    dv.classList.toggle('dv--plena', plena || parado)
+    if (plena || parado) {
+      const ancho = parado ? PARADO : w
+      const k = cw / ancho
+      pantalla.style.width = `${ancho}px`
       pantalla.style.height = `${ch / k}px`
       pantalla.style.transform = `scale(${k})`
       marco.style.width = `${cw}px`

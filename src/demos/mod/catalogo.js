@@ -10,7 +10,7 @@ export default {
   id: 'catalogo',
   nombre: 'Catálogo',
   vistas: {
-    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio', fotos: true },
+    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio', parado: false, fotos: true },
     whatsapp: { titulo: 'El pedido llega armado a su WhatsApp', dispositivo: 'telefono', fotos: true },
     menu: { titulo: 'Precios al día, sin reimprimir', dispositivo: 'telefono', fotos: true },
   },

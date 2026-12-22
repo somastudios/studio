@@ -83,9 +83,13 @@
   color: rgb(0 0 0 / 0.55);
 }
 
-/* Una demo de tableta en un teléfono parado se ve chiquita: se le avisa cómo verla en grande. */
+/* Un sitio de escritorio en un teléfono parado se ve chiquito: se le avisa cómo verlo en grande. */
 .dv-gira {
   display: none;
+}
+
+.dv[data-parado] .dv-gira {
+  display: none !important;
 }
 
 @media (max-width: 560px) and (orientation: portrait) {
@@ -857,6 +861,156 @@ button.dk-fila:active {
 .dk-dos > * + * {
   border-left: 1px solid var(--dk-linea);
   background: var(--dk-sup);
+}
+
+/* Lo mismo en un teléfono parado: un panel bajo el otro, y las columnas se recorren de lado. */
+[data-parado] .dk-dos {
+  display: block;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+[data-parado] .dk-dos > * {
+  overflow: visible;
+}
+
+[data-parado] .dk-dos > * + * {
+  border-top: 1px solid var(--dk-linea);
+  border-left: 0;
+}
+
+[data-parado] .dk-cols {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+[data-parado] .dk-col {
+  flex: 0 0 78%;
+  scroll-snap-align: center;
+}
+
+/* un renglón con dos botones: el nombre completo arriba y los botones abajo */
+[data-parado] .dk-fila:has(> .dk-btn ~ .dk-btn) {
+  flex-wrap: wrap;
+}
+
+[data-parado] .dk-fila:has(> .dk-btn ~ .dk-btn) > .dk-crece {
+  flex: 1 1 calc(100% - 190px);
+}
+
+[data-parado] .dk-fila > .dk-chip + .dk-btn {
+  margin-left: auto;
+}
+
+[data-parado] .dk-rejilla:has(> :is(.cj-tecla, article)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* el sitio web: la portada en una columna, como se ve una página en el teléfono */
+[data-parado] .dk-cuerpo > section {
+  display: block !important;
+  padding: 26px 20px !important;
+}
+
+[data-parado] .dk-cuerpo > section > div + .dk-rejilla {
+  margin-top: 20px;
+}
+
+[data-parado] .dk-cuerpo > section > div > .dk-fila-s {
+  margin-top: 20px;
+}
+
+[data-parado] article .dk-entre {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+[data-parado] .dk-barra > .dk-tabs {
+  display: none;
+}
+
+[data-parado] .dk-entre:has(> .dk-tabs) {
+  display: block;
+}
+
+[data-parado] .dk-entre > .dk-tabs {
+  width: 100%;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-parado] .iv-ex {
+  display: block;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+[data-parado] .iv-ex > * {
+  overflow: visible;
+}
+
+[data-parado] .iv-avisos {
+  border-top: 1px solid var(--dk-linea);
+  border-left: 0;
+}
+
+[data-parado] .iv-ex .iv-fila {
+  grid-template-columns: minmax(0, 1fr) 76px 92px;
+}
+
+[data-parado] .iv-ex .iv-fila > :is(:nth-child(3), :nth-child(4)),
+[data-parado] .iv-co .iv-fila > :is(:nth-child(2), :nth-child(5)),
+[data-parado] .iv-ca .iv-fila > :nth-child(3),
+[data-parado] .iv-ca .iv-fila--cab {
+  display: none;
+}
+
+[data-parado] .iv-prov-cab {
+  flex-wrap: wrap;
+}
+
+[data-parado] .iv-prov-cab > .dk-crece {
+  flex: 1 1 60% !important;
+}
+
+[data-parado] .iv-prov-cab > .dk-btn {
+  flex: 1 1 100%;
+}
+
+[data-parado] .iv-co .iv-fila {
+  grid-template-columns: minmax(0, 1fr) 62px 128px 68px;
+  gap: 8px;
+}
+
+[data-parado] .iv-ca .iv-fila {
+  grid-template: 'nombre estado' 'cuantos valor' 'botones botones' / minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding-block: 12px;
+}
+
+[data-parado] .iv-ca .iv-fila > :nth-child(1) {
+  grid-area: nombre;
+}
+
+[data-parado] .iv-ca .iv-fila > :nth-child(2) {
+  grid-area: cuantos;
+  text-align: left;
+}
+
+[data-parado] .iv-ca .iv-fila > :nth-child(4) {
+  grid-area: estado;
+  text-align: right;
+}
+
+[data-parado] .iv-ca .iv-fila > :nth-child(5) {
+  grid-area: valor;
+}
+
+[data-parado] .iv-ca .iv-fila > :nth-child(6) {
+  grid-area: botones;
 }
 
 /* Chat */
