@@ -3281,35 +3281,71 @@ textarea.v-in {
   max-width: 38ch;
 }
 
+/* «La azotea» (azotea.js): el pueblo y su cielo ocupan toda la lámina, detrás del texto. */
 .vg-tv {
   position: absolute;
-  inset: 0 0 0 46%;
+  inset: 0;
   pointer-events: none;
 }
 
-.vg-tv svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+.az .cl-muro {
+  fill: #14141a;
 }
 
-/* La orilla del lado del texto se funde con el fondo. */
-.vg-tv::after {
-  content: '';
+.az .az-piso {
+  fill: #101015;
+}
+
+/* De día, una luz clara encima del cielo y del cerro. */
+.az .az-dia {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(180deg, var(--bg) 4%, transparent 13%, transparent 86%, var(--bg) 96%),
-    linear-gradient(90deg, var(--bg), transparent 14%);
+  background: linear-gradient(180deg, rgb(239 236 228 / 0.07) 0%, rgb(239 236 228 / 0.2) 62%);
+  opacity: 0;
 }
 
-.vg-tv .tv.cine .ln {
-  stroke-width: 1.55;
+.tv.cine.az .az-sol {
+  fill: #ffdc7a;
+  stroke: none;
 }
 
-.vg-tv .tv.cine .fino {
-  stroke-width: 1.1;
+.tv.cine.az .az-rayo {
+  stroke: #ffdc7a;
+  stroke-width: 3.2;
+}
+
+.az .az-brillo {
+  fill: rgb(255 220 122 / 0.075);
+}
+
+/* Lo escrito en la lona y en las hojas. */
+.az .az-nombre,
+.az .az-puesto {
+  fill: var(--bg);
+  text-anchor: middle;
+  font-family: var(--font-sans);
+}
+
+.az .az-nombre {
+  font-stretch: 68%;
+  font-weight: 800;
+}
+
+.az .az-puesto {
+  font-size: 5px;
+  font-weight: 600;
+}
+
+.az .az-tinta {
+  fill: var(--bg);
+}
+
+.tv.cine.az .az-hueco {
+  stroke-width: 0.55;
+}
+
+.tv.cine.az .az-num {
+  stroke-width: 2.4;
 }
 
 .vg-dias {
@@ -3470,15 +3506,6 @@ textarea.v-in {
 }
 
 @media (max-aspect-ratio: 1/1) {
-  .vg-tv {
-    inset: 5% 0 auto;
-    height: 37%;
-  }
-
-  .vg-tv::after {
-    background: linear-gradient(180deg, var(--bg), transparent 12%, transparent 78%, var(--bg));
-  }
-
   .vk--medio .vk-zona {
     max-width: 100%;
   }

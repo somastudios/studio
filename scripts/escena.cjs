@@ -1,14 +1,15 @@
 // Fotografía el dibujo de trazo vivo de una escena de la primera visita, en varios instantes.
-//   node scripts/escena.cjs <puerto> <carpeta> <escena> [giro]
+//   node scripts/escena.cjs <puerto> <carpeta> <escena> [giro] [ancho x alto, p. ej. 390x844]
 // <escena> es una de las claves de ESCENAS. Deja tira.png (los cuadros del dibujo), laptop.png y
 // movil.png (la escena completa). Para detener el reloj usa Trazo.fija y el `_vivo` que cada
 // escena deja en su <svg>.
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
-const [, , puerto, salida, cual, giro = 'restaurante'] = process.argv
+const { pagina, ponEstado } = require('./lib/soma.cjs')
+const [, , puerto, salida, cual, giro = 'restaurante', medida = '1440x810'] = process.argv
 
-// flechas: cuántas veces → hasta llegar; sel: el svg; cuadros(p, api): devuelve [rótulo, prepara()]
+// flechas: cuántas veces → hasta llegar (o `estado`, uno de los de lib/soma.cjs, que llega directo); sel: el svg; cuadros(p, api): devuelve [rótulo, prepara()]
 const ESCENAS = {
   premisa: {
     flechas: 5,
@@ -74,33 +75,30 @@ const ESCENAS = {
       return c
     },
   },
+  // «La azotea»: cada respuesta y lo que mueve. Los tiempos son segundos después de contestar.
   agenda: {
-    flechas: 6,
-    antes: async (p) => {
-      for (let i = 0; i < 30 && !(await p.locator('.vg-tv svg').count()); i++) {
-        await p.keyboard.press('ArrowRight')
-        await p.waitForTimeout(1500)
-      }
-    },
-    sel: '.vg-tv',
+    estado: 'v1:fecha',
+    sel: '.az',
+    vivoEn: '.az',
+    derecha: true, // en la tira solo va la mitad del dibujo
     cuadros: (api) => {
       const c = [['reposo', () => api.fija(20.5)]]
-      const paso = (rot, t0, campo, v, us) => us.forEach((u, i) => c.push([`${rot} · ${u}`, async () => (i ? 0 : await api.vivo('pon', campo, v, t0), api.fija(t0 + u))]))
-      paso('día 9', 100, 'dia', 9, [0.2, 0.32, 0.5, 0.75, 1.0, 3.2])
-      paso('hora 17', 200, 'hora', 17, [0.3, 0.6, 1.0, 3.2])
-      paso('día 24', 300, 'dia', 24, [0.32, 0.6, 0.9, 3.2])
-      paso('hora 19', 400, 'hora', 19, [0.5, 3.2])
-      paso('nombre 4', 500, 'nombre', 4, [0.12, 0.6])
-      paso('nombre 11', 501, 'nombre', 11, [0.12, 0.6])
-      paso('puesto 7', 502, 'puesto', 7, [0.5])
-      paso('tel 6', 503, 'tel', 6, [0.3])
-      paso('tel 10', 504, 'tel', 10, [0.15, 0.4, 0.62, 3.4])
-      paso('decide sí', 600, 'decide', 'si', [0.2, 0.5, 3.2])
-      paso('decide no', 700, 'decide', 'no', [0.15, 0.32, 0.6])
-      paso('decisor 8', 701, 'decisor', 8, [0.6, 3.4])
-      c.push(['listo · 0.2', async () => (await api.vivo('listo', 800), api.fija(800.2))], ['0.4', () => api.fija(800.4)], ['0.7', () => api.fija(800.7)], ['2', () => api.fija(802)])
-      paso('mensaje', 900, 'mensaje', true, [0.25, 0.6, 3.2])
-      c.push(['msj listo · 0.5', async () => (await api.vivo('listo', 1000), api.fija(1000.5))], ['2', () => api.fija(1002)])
+      const en = (rot, t0, us, haz) => us.forEach((u, i) => c.push([`${rot} · ${u}`, async () => (i ? 0 : await haz(t0), api.fija(t0 + u))]))
+      const fecha = (n) => new Date(Date.now() + n * 864e5).toLocaleDateString('sv')
+      en('yo decido', 100, [0.15, 0.3, 0.45, 0.6, 0.9], (t) => api.vivo('pon', 'decide', 'si', t))
+      en('¿qué día?', 200, [0.2, 0.4, 0.6, 1.2], (t) => api.vivo('mira', 'cal', false, t))
+      en('en 3 días', 300, [0.2, 0.4, 0.6, 0.8, 1.1, 1.5], (t) => api.vivo('pon', 'dia', fecha(3), t))
+      en('¿a qué hora?', 400, [0.2, 0.4, 0.7, 1.4], (t) => api.vivo('mira', 'rel', false, t))
+      en('19:00', 500, [0.3, 0.6, 1.0, 1.6], (t) => api.vivo('pon', 'hora', 19, t))
+      en('¿con quién?', 600, [0.3, 0.8, 1.6], (t) => api.vivo('mira', 'tar', false, t))
+      en('nombre', 700, [0.1, 0.5], (t) => api.vivo('pon', 'nombre', 'Rosa Elizondo', t))
+      en('puesto', 701, [0.1, 0.5], (t) => api.vivo('pon', 'puesto', 'Gerente', t))
+      en('teléfono', 702, [0.2, 0.6], (t) => api.vivo('pon', 'tel', 10, t))
+      en('quedamos', 800, [0.2, 0.5, 0.8, 1.4, 2.2, 3.2], async (t) => (await api.vivo('mira', 'junto', false, t), await api.vivo('listo', t)))
+      en('alguien más', 900, [0.2, 0.4, 0.6, 1.0], async (t) => (await api.vivo('pon', 'decide', '', 850), await api.vivo('mira', 'sil', true, 850), await api.vivo('pon', 'decide', 'no', t)))
+      en('su nombre', 950, [0.2, 0.6], (t) => api.vivo('pon', 'decisor', 'Don Memo', t))
+      en('por mensaje', 1000, [0.3, 0.7, 1.5], async (t) => (await api.vivo('mira', 'cal', true, 990), await api.vivo('pon', 'mensaje', true, t)))
+      en('quedó', 1100, [0.4, 1.0], async (t) => (await api.vivo('mira', 'junto', false, t), await api.vivo('listo', t)))
       return c
     },
   },
@@ -146,6 +144,14 @@ const ESCENAS = {
   const b = await chromium.launch()
   const errores = []
   const llega = async (vp) => {
+    if (E.estado) {
+      const p = await pagina(b, { ancho: vp.width, alto: vp.height, reloj: false })
+      p.on('pageerror', (e) => errores.push(e.message))
+      await ponEstado(p, +puerto, E.estado, { giro, negocio: 'La Casona', pasos: [] })
+      await p.waitForSelector(E.sel)
+      await p.waitForTimeout(900)
+      return p
+    }
     const p = await b.newPage({ viewport: vp, deviceScaleFactor: 1 })
     p.on('pageerror', (e) => errores.push(e.message))
     await p.addInitScript(() => {
@@ -167,9 +173,10 @@ const ESCENAS = {
     return p
   }
 
-  const p = await llega({ width: 1440, height: 810 })
+  const [ancho, alto] = medida.split('x').map(Number)
+  const p = await llega({ width: ancho, height: alto })
   const api = {
-    vivo: (fn, ...args) => p.evaluate(([s, f, a]) => document.querySelector(s + ' svg')._vivo[f](...a), [E.sel, fn, args]),
+    vivo: (fn, ...args) => p.evaluate(([s, f, a]) => document.querySelector(s)._vivo[f](...a), [E.vivoEn || E.sel + ' svg', fn, args]),
     fija: (s) => p.evaluate((x) => window.Trazo.fija(x), s),
   }
   const celdas = []
@@ -177,7 +184,8 @@ const ESCENAS = {
     await prepara()
     await p.waitForTimeout(60)
     const f = `${dir}/_${celdas.length}.png`
-    if (E.todo) await p.screenshot({ path: f })
+    if (E.derecha) await p.screenshot({ path: f, clip: ancho > alto ? { x: ancho - alto, y: 0, width: alto, height: alto } : { x: 0, y: 0, width: ancho, height: Math.round(alto * 0.5) } })
+    else if (E.todo) await p.screenshot({ path: f })
     else await p.locator(E.sel).screenshot({ path: f })
     celdas.push('<div style="position:relative"><img src="file://' + f + '" style="width:100%;display:block"><b style="position:absolute;left:4px;top:3px;background:#fff;color:#000;padding:0 4px">' + rotulo + '</b></div>')
   }
@@ -188,8 +196,8 @@ const ESCENAS = {
   await h.screenshot({ path: dir + '/tira.png', fullPage: true })
   await p.close()
 
-  // la escena completa, andando, en laptop y en celular
-  for (const [nombre, vp] of [['laptop', { width: 1440, height: 810 }], ['movil', { width: 390, height: 800 }]]) {
+  // la escena completa, andando, en laptop y en celular (con `estado`, eso lo hace mejor ojo.cjs)
+  if (!E.estado) for (const [nombre, vp] of [['laptop', { width: 1440, height: 810 }], ['movil', { width: 390, height: 800 }]]) {
     const q = await llega(vp)
     if (E.antesDeFoto) await E.antesDeFoto(q)
     await q.waitForTimeout(2600)

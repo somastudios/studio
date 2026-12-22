@@ -4,14 +4,14 @@ import { store } from '../data/store.js'
 import { V1 } from '../content/visita.js'
 import { esc, fecha, dia, sumaDias, telBonito, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
-import { citaViva } from './trazos-escenas.js'
+import { montaAzotea } from './azotea.js'
 import { sonido } from '../core/sonido.js'
 
 // «El siguiente paso»: apartar la demostración, una pregunta a la vez. Primero quién decide (si
 // es otra persona, el día se le pregunta pensando en ella), luego el día, la hora y con quién
-// quedamos. A la derecha, a media pantalla, el dibujo que lleva la cuenta: la hoja del
-// calendario se arranca, el reloj camina a la hora, la mano escribe el nombre. La cámara se
-// queda en lo que se está preguntando y al final se abre para ver todo junto.
+// quedamos. Atrás, la azotea de su negocio (azotea.js) lleva la cuenta: alguien se sienta en la
+// silla de director, las hojas del calendario vuelan, el cielo pasa los días y la mano escribe el
+// nombre. La cámara se queda en lo que se está preguntando y al final se abre para ver todo junto.
 
 const HORAS = [9, 10, 11, 12, 13, 16, 17, 18, 19]
 const horaTexto = (h) => `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'a. m.' : 'p. m.'}`
@@ -25,7 +25,7 @@ export const agenda = (E) =>
     id: 'agenda',
     theme: 'ink',
     title: V1.agenda.nav,
-    pinta(el, { on, dot, deck }) {
+    pinta(el, { on, dot, deck, reduced }) {
       const T = V1.agenda
       let previa = citaDe(E)
       const dias = Array.from({ length: 7 }, (_, k) => sumaDias(new Date(), k + 1)) // una semana: menos que elegir
@@ -101,26 +101,36 @@ export const agenda = (E) =>
       }
 
       el.innerHTML = `
-        <div class="vg-tv"><svg class="tv cine" viewBox="0 0 272 192" aria-hidden="true"></svg></div>
+        <div class="vg-tv" aria-hidden="true"><div class="tv cine s0-intro az"></div><div class="cl-velo"></div></div>
         <div class="scene-inner vk vk--medio">
           <div class="vk-zona"></div>
           <i class="vk-a0"></i>
         </div>`
       const zona = $(el, '.vk-zona')
-      const numDia = () => (selDia ? Number(selDia.slice(8, 10)) : null)
       const digitos = (v) => v.replace(/\D/g, '').length
-      const vivo = citaViva($(el, '.vg-tv svg'), {
-        dia: numDia(),
-        hora: selHora,
-        mensaje: porMensaje,
-        nombre: contacto.contacto.trim().length,
-        puesto: contacto.puesto.trim().length,
-        tel: digitos(contacto.telefono),
-        decide: decisor.decide,
-        decisor: decisor.nombre.trim().length,
-        hecho: !!previa,
-      })
-      $(el, '.vg-tv svg')._vivo = vivo
+      const vivo = montaAzotea(
+        $(el, '.az'),
+        {
+          hoy: dia(new Date()),
+          dia: selDia,
+          hora: selHora,
+          mensaje: porMensaje,
+          nombre: contacto.contacto,
+          puesto: contacto.puesto,
+          tel: digitos(contacto.telefono),
+          decide: decisor.decide,
+          decisor: decisor.nombre,
+          hecho: !!previa,
+        },
+        { reduced },
+      )
+      $(el, '.az')._vivo = vivo
+      /** En vertical el dibujo va arriba del texto: hay que decirle dónde empieza. */
+      const encuadra = (seco) => {
+        const suelo = zona.getBoundingClientRect().top - el.getBoundingClientRect().top
+        el.style.setProperty('--suelo', suelo + 'px')
+        vivo.encuadra(suelo, (document.querySelector('.hud-top')?.getBoundingClientRect().bottom || 0) + 6, seco)
+      }
 
       const ancla = () => $(el, '.vk-a') || $(el, '.vk-a0')
       const guardaDecisor = () => {
@@ -134,9 +144,9 @@ export const agenda = (E) =>
         deci?.addEventListener('input', (e) => {
           decisor.nombre = e.target.value
           guardaDecisor()
-          vivo.pon('decisor', decisor.nombre.trim().length)
+          vivo.pon('decisor', decisor.nombre)
         })
-        for (const [n, campoVivo, mide] of [['contacto', 'nombre', (v) => v.trim().length], ['puesto', 'puesto', (v) => v.trim().length], ['telefono', 'tel', digitos]])
+        for (const [n, campoVivo, mide] of [['contacto', 'nombre', String], ['puesto', 'puesto', String], ['telefono', 'tel', digitos]])
           $(el, `[name="${n}"]`)?.addEventListener('input', (e) => {
             contacto[n] = e.target.value
             vivo.pon(campoVivo, mide(e.target.value))
@@ -155,6 +165,7 @@ export const agenda = (E) =>
           aviso = ''
           gsap.set(zona, { x: 0 })
           vivo.mira(MIRA[paso])
+          encuadra(false)
           if (!deck.busy) dot.to(ancla(), { duration: 0.55, ease: 'expo.out' })
           enlaza()
         }
@@ -221,9 +232,9 @@ export const agenda = (E) =>
         marca('.vg-dia', b)
         vivo.pon('mensaje', false)
         vivo.pon('hora', selHora)
-        vivo.pon('dia', numDia())
+        vivo.pon('dia', selDia)
         sonido.toca('aro', { vol: 0.8, tono: 2 }) // cada respuesta, un escalón más arriba
-        luego(1000)
+        luego(vivo.tarda)
       })
       on('[data-mensaje]', (b) => {
         porMensaje = true
@@ -239,21 +250,26 @@ export const agenda = (E) =>
         marca('[data-hora]', b)
         vivo.pon('hora', selHora)
         sonido.toca('aro', { vol: 0.8, tono: 4 })
-        luego(960)
+        luego(1250)
       })
       on('[data-cambiar]', () => ir('dia'))
 
       zona.innerHTML = cuerpo()
       vivo.mira(MIRA[paso], true)
+      encuadra(true)
       enlaza()
       const tl = linea()
       tl.fromTo(zona, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out' }, 0.1)
-      tl.fromTo($(el, '.vg-tv'), { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out' }, 0.15)
+      tl.fromTo($(el, '.vg-tv'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 0.05)
       return {
         tl,
         anchor: ancla,
         next: () => sigue(),
         prev: () => paso !== 'listo' && ir(pasos()[en() - 1]),
+        resize() {
+          encuadra(true)
+          dot.snap(ancla())
+        },
         leave() {
           clearTimeout(espera)
           cambio?.kill()
