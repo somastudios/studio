@@ -28,7 +28,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 ## Código (`src/`)
 
-### src/app · 10 archivos, 915 líneas
+### src/app · 10 archivos, 927 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `mapa.js` | 70 | Dónde está cada negocio y cómo llegar | distancia, metros, tieneLugar, comoLlegar, rutaPorVarios, enOrden, yaDioPermiso, dondeEstoy, PORQUE |
 | `precios.js` | 12 | La cuenta de los plazos, sin nada más: la usan el CRM, la segunda visita y la página de la propuesta | MESES, precioPlazo |
 | `router.js` | 73 | Enrutador por hash | ruta, conGuardia, ir, rutaActual, consulta, iniciarRutas, recargar |
-| `sesion.js` | 219 | Quién está usando el sistema | sb, sesion, iniciarSesion, entrar, crearCuenta, salir, usarSinCuenta, funcion |
+| `sesion.js` | 231 | Quién está usando el sistema | sb, sesion, iniciarSesion, entrar, crearCuenta, salir, usarSinCuenta, funcion |
 | `transicion.js` | 47 | El iris de Soma, el mismo de la presentación: un círculo que crece desde el punto, con un anillo de contraste en el borde (la pro… | DURACION, BANDA, COLOR, reducido, lejos, irisA |
 | `util.js` | 172 | Utilidades compartidas por la presala, las visitas y el CRM | uid, esc, ahora, dia, deDia, sumaDias, sumaMeses, diasPara, fecha, relativo, dinero, telLimpio, … (25) |
 | `vista.js` | 24 | Utilidades para las vistas internas (las que no son presentación) | abrirApp, alTocar |
@@ -83,46 +83,46 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
 | `trazo.js` | 637 | Trazo vivo · el motor |  |
 
-### src/crm · 46 archivos, 8743 líneas
+### src/crm · 46 archivos, 8886 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `agenda.js` | 117 | Agenda: los siete días de un vistazo y, abajo, cada cita con lo que toca hacer con ella | filaAgenda, vistaAgenda |
-| `ajustes.js` | 303 | Ajustes: una lista corta donde cada renglón dice cómo está esa parte de Soma | clabeBien, listaAjustes, abreAjuste, vistaAjustes |
-| `alistar.js` | 80 | «Antes de salir a vender»: lo que hace falta dejar listo una sola vez | saltar, instalada, pasos, tarjetaAlistar, instalar |
+| `ajustes.js` | 311 | Ajustes: una lista corta donde cada renglón dice cómo está esa parte de Soma | clabeBien, listaAjustes, abreAjuste, vistaAjustes |
+| `alistar.js` | 85 | «Antes de salir a vender»: lo que hace falta dejar listo una sola vez | saltar, instalada, pasos, tarjetaAlistar, instalar |
 | `busca.js` | 107 | Buscar: desde cualquier pantalla del CRM, un negocio, una cita, un sistema o algo que hacer | abreBusca |
 | `camino.js` | 62 | En qué va un negocio: cinco pasos sobre una línea y el punto azul en el que está | CORTO, camino, mueveCamino, cambiaEtapa, retoma |
-| `captura.js` | 180 | Anotar un negocio en la banqueta, en diez segundos y con una mano: su nombre, su giro y, si se puede, una foto y dónde está | girosFrecuentes, parecido, anotarNegocio |
-| `cobranza.js` | 201 | Las reglas de membresías y cobros, en un solo lugar | nombreModalidad, estadoMembresia, requiereAtencion, siguienteVencimiento, montoModalidad, registrarPago, confirmarPago, activarMembresia, reglasCompr… |
+| `captura.js` | 186 | Anotar un negocio en la banqueta, en diez segundos y con una mano: su nombre, su giro y, si se puede, una foto y dónde está | girosFrecuentes, parecido, anotarNegocio |
+| `cobranza.js` | 245 | Las reglas de membresías y cobros, en un solo lugar | nombreModalidad, estadoMembresia, porDecidir, requiereAtencion, siguienteVencimiento, montoModalidad, registrarPago, confirmarPago, activarMembresia,… |
 | `conexiones.js` | 147 | Las dos conexiones del CRM: Stripe, para cobrar con tarjeta, y Claude, para que trabaje con los prospectos | dlgTarjeta, dlgClaude, dlgCodigo |
-| `cuentas.js` | 161 | Cobranza: arriba lo que hay que cobrar, con el botón para cobrarlo; después, quién va al corriente | filaCuenta, filaPago, vistaCobranza, accionesCuenta, registraPago |
+| `cuentas.js` | 163 | Cobranza: arriba lo que hay que cobrar, con el botón para cobrarlo; después, quién va al corriente | filaCuenta, filaPago, vistaCobranza, accionesCuenta, registraPago |
 | `demos.js` | 191 | «Demos»: todo lo que se le puede enseñar a un negocio, con su giro y su nombre puestos | enlaceDemo, vistaDemos |
-| `dialogos.js` | 483 | Los diálogos del CRM | campo, area, lista, GUARDAR, qrSvg, editarProspecto, TIPOS_CITA, editarCita, avisar, dlgHacerloSuyo, dlgPago, editarMembresia, … (16) |
+| `dialogos.js` | 495 | Los diálogos del CRM | campo, area, lista, GUARDAR, qrSvg, editarProspecto, TIPOS_CITA, editarCita, avisar, dlgHacerloSuyo, dlgPago, editarMembresia, … (16) |
 | `emblemas.js` | 191 | Emblemas: el dibujo que encabeza cada sección del CRM | emblemaFecha, emblemaOrbita, emblemaHoja, emblemaDona, emblemaPulso, emblemaEngranes, emblemaGiro, chispa, animaEmblema, ponHora |
 | `escenas.js` | 25 | Las películas de «Hoy» | escena |
 | `expediente.js` | 407 | El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe | vistaExpediente |
-| `fila.js` | 45 | Un pendiente en pantalla: su icono, qué pasa y el botón que lo resuelve | ASPECTO, filaPendiente, filaSigue |
+| `fila.js` | 46 | Un pendiente en pantalla: su icono, qué pasa y el botón que lo resuelve | ASPECTO, filaPendiente, filaSigue |
 | `firma.js` | 352 | La escena al pie de Ajustes: suena el teléfono, Claude contesta (llama Soma), camina a la computadora, escribe el programa, lo co… | firma, montarFirma |
 | `fotos.js` | 130 | Las fotos de cada negocio: su fachada, su menú, su logotipo | achica, pideFotos, guardaFoto, fotosDe, urlFoto, tarjetaFotos, ponFotos, tomarFoto, verFoto |
-| `hacer.js` | 57 | Lo que pasa al tocar el botón de un pendiente | conVuelta, haz |
+| `hacer.js` | 58 | Lo que pasa al tocar el botón de un pendiente | conVuelta, haz |
 | `hoy.js` | 220 | «Hoy»: lo primero que se abre | semana, vistaHoy |
 | `iconos.js` | 39 | Los iconos de línea del CRM: todos con el mismo grosor y las mismas formas redondas, para que puestos juntos se lean como un juego | ico |
 | `marco.js` | 418 | El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el contenido, que entra con su propia coreog… | marco, enRuta |
 | `mas.js` | 29 | El «+» del teléfono: lo que se hace en la calle, a dos toques | abreMas |
-| `mensajes.js` | 108 | Los mensajes que se le mandan al cliente, en el orden en que pasan con un negocio | MENSAJES, nombreMensaje, dlgMensajes |
+| `mensajes.js` | 114 | Los mensajes que se le mandan al cliente, en el orden en que pasan con un negocio | MENSAJES, nombreMensaje, dlgMensajes |
 | `menu.js` | 28 | Una hoja con opciones de un toque: lo que no cabe, o no conviene, tener siempre a la vista | menu, botonMas |
-| `motivo.js` | 31 | Cuando un negocio no avanza, saber por qué es lo que mejora la siguiente visita | pideMotivo |
-| `numeros.js` | 184 | Números: cómo va Soma | metas, vistaNumeros |
+| `motivo.js` | 42 | Cuando un negocio no avanza, saber por qué es lo que mejora la siguiente visita | pideMotivo |
+| `numeros.js` | 189 | Números: cómo va Soma | metas, vistaNumeros |
 | `operacion.js` | 618 | #/crm/prospecto/:id/operacion — la operación de un negocio: sus mesas en el mapa, su equipo, su carta y sus reglas | vistaOperacion |
 | `pagina.js` | 68 | «Su página»: la que se le manda al dueño después de la primera visita (para/index.html) | enlacePagina, mandada, mandarPagina |
 | `peli-clientes.js` | 272 | «Los agentes»: la película de la ficha de Clientes | peliClientes |
 | `peli-cobrado.js` | 224 | «Cayó el pago»: la película de la ficha de Cobrado | peliCobrado |
 | `peli-cobro.js` | 242 | «Se acerca el día»: la película de la ficha de Por cobrar | peliCobro |
 | `peli-puertas.js` | 372 | «De puerta en puerta»: la película de la ficha de Prospectos | peliPuertas |
-| `pendientes.js` | 243 | Qué toca hoy | dejaParaManana, pendientes, siguientePaso, estoyEn, miLugar, yo, esMio |
+| `pendientes.js` | 254 | Qué toca hoy | dejaParaManana, pendientes, siguientePaso, estoyEn, miLugar, yo, esMio |
 | `pixel.js` | 273 | Pixel art animado, sin imágenes | PALETA, lienzo, punto, pon, raya, caja, linea, elipse, sombra, tramos, tinte, calca, … (25) |
 | `prompt.js` | 124 | El prompt para construir el sistema de un cliente | decisorDe, promptDe |
-| `propuesta.js` | 164 | La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué contestó y, si dijo que sí, dejar anda… | enlacePropuesta, propuestaDe, modulosDe, editarPropuesta, faltaEnPropuesta, mandarPropuesta, dlgRespuesta, activa, estadoPropuesta |
+| `propuesta.js` | 195 | La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué contestó y, si dijo que sí, dejar anda… | enlacePropuesta, propuestaDe, modulosDe, editarPropuesta, faltaEnPropuesta, mandarPropuesta, dlgRespuesta, activa, dlgQueda, estadoPropuesta |
 | `prospectos.js` | 112 | Prospectos: todos los negocios, primero los que necesitan algo | vistaProspectos |
 | `recibo.js` | 111 | El recibo de un pago | enlaceRecibo, datosRecibo, faltaRecibo, botonRecibo, dlgRecibo |
 | `reparto.js` | 668 | El reparto y la utilería que comparten las películas de «Hoy» | W, H, FPS, PASOS, DALI, ALEX, DON, DO, AGENTE, AGENTE_2, busto, nuca, … (27) |
@@ -134,12 +134,12 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `vinetas.js` | 558 | Viñetas: la animación que encabeza cada sección del CRM | vineta, animaVinetas |
 | `vistas.js` | 57 | Las pantallas del CRM, menos el expediente y los ajustes (que tienen su propio archivo) | cab |
 
-### src/data · 3 archivos, 533 líneas
+### src/data · 3 archivos, 537 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `archivos.js` | 112 | Archivos (grabaciones y comprobantes) | archivos |
-| `esquema.js` | 169 | El mapa de datos | ESQUEMA, TABLAS, ETAPAS, EN_PROCESO, ORIGENES, MOTIVOS, TIPOS_FOTO, MODALIDADES, METODOS, AJUSTES_BASE |
+| `esquema.js` | 173 | El mapa de datos | ESQUEMA, TABLAS, ETAPAS, EN_PROCESO, ORIGENES, MOTIVOS, TIPOS_FOTO, MODALIDADES, METODOS, AJUSTES_BASE |
 | `store.js` | 252 | Almacén local primero | store |
 
 ### src/deck · 2 archivos, 216 líneas
@@ -199,13 +199,13 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 `_crm.js` · `_ejemplo.js` · `comida.js` · `cuidado.js` · `estancia.js` · `salud.js` · `servicios.js` · `tiendas.js`
 
-### src/interno · 6 archivos, 781 líneas
+### src/interno · 6 archivos, 798 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `antes.js` | 13 | Lo que conviene llevar en la cabeza al cruzar la puerta: cómo empezar la plática y en qué fijarse, según el giro | antesDeEntrar |
 | `cierre.js` | 168 | Al salir del negocio: un minuto para anotar cómo fue, mientras está fresco | ANIMOS, RESULTADOS, vistaCierre |
-| `entrar.js` | 136 | Acceso del equipo | vistaEntrar |
+| `entrar.js` | 153 | Acceso del equipo | vistaEntrar |
 | `fachada.js` | 164 | La fachada del negocio al que van, antes de tocar la puerta: es la misma calle que verá el dueño en la presentación | deNoche, cajaFachada, montaFachada |
 | `presala.js` | 280 | «Nueva visita»: lo que se prepara en la banqueta, antes de tocar la puerta | vistaPresala |
 | `rutas.js` | 20 | Rutas internas: lo que usa el equipo | registrarInterno |
@@ -325,14 +325,14 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | Hoja | Líneas | Qué es | Prefijos de clase más usados |
 |---|---|---|---|
 | `app.css` | 1107 | La parte interna: presala, CRM, galerías | `a-` `demo-` `an-` `dlg-` `ico-` `gal-` `aviso-` |
-| `crm-piezas.css` | 2684 | Las piezas del CRM para el trabajo de todos los días: la lista de «Para hoy», los pendientes, | `pend-` `crm-` `a-` `num-` `hoy-` `dem-` `exp-` `camino-` `c-` `msj-` `es-` `pros-` `alista-` `cap-` |
+| `crm-piezas.css` | 2691 | Las piezas del CRM para el trabajo de todos los días: la lista de «Para hoy», los pendientes, | `pend-` `crm-` `a-` `num-` `hoy-` `dem-` `exp-` `camino-` `c-` `msj-` `es-` `pros-` `alista-` `cap-` |
 | `crm-volumen.css` | 620 | El resto del CRM, con el mismo lenguaje que «Hoy»: las cosas se levantan del papel | `vn-` `a-` `crm-` |
 | `crm.css` | 1301 | El CRM | `crm-` `a-` `emb-` `es-` |
 | `demo-piso.css` | 176 | Las demos de piso (cocina, salón, cuentas, propinas, cierre) | `pi-` `dk-` |
 | `demo-soma.css` | 799 | UI Soma en las demos · una sola hoja para las 52 pantallas | `dk-` |
 | `demo.css` | 1178 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `cd-` `capa-` `es-` |
 | `hoy.css` | 639 | «Hoy»: la pantalla que se ve primero | `hoy-` `ficha-` `sd-` `rj-` `crm-` `a-` `emb-` |
-| `interno.css` | 910 | Acceso, presala y cierre de visita | `ps-` `en-` `a-` `c-` |
+| `interno.css` | 929 | Acceso, presala y cierre de visita | `ps-` `en-` `a-` `c-` |
 | `main.css` | 703 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 877 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `a-` `es-` |
 | `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
