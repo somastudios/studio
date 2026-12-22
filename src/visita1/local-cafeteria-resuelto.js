@@ -1,7 +1,8 @@
 import Trazo from '../core/trazo-vivo.js'
 import { alguien, brazo, busto, cara, deCalle, dePie, destello, ensena, entre, JUSTO, L, mano, ondas, PALMA, palomita, aparato, PUNO, raya, ruta, sala, tubo, verBrazo, vive } from './local-piezas.js'
-import { ATIENDE, estrella, FORMADOS, jarra, moneda, PATO, PIVOTE, ponBalanza, ponCarton, TAZAS, VIVE } from './local-cafeteria.js'
+import { estrella, jarra, moneda, PATO, PIVOTE, ponBalanza, ponCarton, TAZAS, VIVE } from './local-cafeteria.js'
 import { audifonos } from './local-gente.js'
+import { sinFila } from './local-comunes.js'
 
 // La cafetería, ya resuelta. Se escribe igual que las otras (`local-resuelto.js`): la misma gente,
 // tres segundos, y al final alguien enseña el celular.
@@ -21,56 +22,8 @@ const conNombre = (n, nombre) =>
 const CORAZON = (e = 1) => P.suave([[0, 5], [-6.4, -1.4], [-4.6, -6.4], [0, -3.4], [4.6, -6.4], [6.4, -1.4]].map(([x, y]) => [x * e, y * e]), true)
 const corazon = (n, e = 1) => G(n, T(CORAZON(e), { cls: 'lleno', amp: 0.2 }))
 
-/** 1 · Pidió desde el coche: pasa junto a la fila, y su vaso ya está ahí con su nombre. */
-const fila = {
-  foco: [168, 291, 238],
-  celu: [157, 252, 26.6, 47.6],
-  quita: ['nW', 'nba', 'nbm', 'z0', 'z1', 'z2', 'p0', 'p1', 'p2', 're', 'gia', 'gim'],
-  svg: (k) => conNombre(k + 'va', 'Beto') + palomita(k + 'ok', 0.8) + destello(k + 'tq', 17, 25, 10, 'ln fino ln-azul') + aparato(k + 'ze'),
-  paso(q, t, k) {
-    const s = (n) => q(k + n)
-    const gx = ruta(t, [[0, 62], [0.86, 190, frena]])
-    const anda = 1 - tramo(t, 0.66, 0.86)
-    // los de la fila le hacen lugar y lo siguen con la mirada
-    FORMADOS.forEach(([x], i) => {
-      const pasa = campana(gx, x + 10, 34)
-      const gusto = tramo(t, 1.3 + i * 0.1, 1.5 + i * 0.1)
-      const p = tramo(t, 0.05 + i * 0.05, 0.6 + i * 0.05)
-      dePie(q, k + 'a' + i, { x: x - 46 * suave(p) + 8 * i * suave(p), s: 0.4, r: -3 * pasa, f: -t * 15, a: 0.7 * salto(p) }, {
-        ...vive(t, i),
-        ...cara({ s: 0.7 * pasa + 0.4 * entre(t, 1.0, 1.1, 1.3, 1.45), g: gusto }),
-        mira: [Math.max(-4, Math.min(4, (gx - (x - 42)) / 9)), gusto > 0.5 ? -0.4 : 0],
-        gira: 4 * gusto * Math.sin(t * 3 + i),
-      })
-    })
-    // la que atiende, tranquila: lo manda por la barra
-    const manda = suave(tramo(t, 0.55, 0.72)) * (1 - suave(tramo(t, 1.02, 1.25)))
-    const vx = ruta(t, [[0.3, ATIENDE + 2], [0.72, ATIENDE - 4], [1.0, 216, frena]])
-    const c = busto(q, k + 'q', { x: ATIENDE + 12 - 5 * manda, y: 331, r: -4 * manda }, { ...vive(t, 6), ...cara({ g: 1 }), mira: [-3.8, manda > 0.4 ? 1.8 : 0], gira: -3 * manda, feliz: t > 1.5 && t < 2.3 ? 1 : 0 }, true)
-    mano(q, k + 'qi', c, -1, [mezcla(c.x - 21, vx + 10, manda), mezcla(312, 306, manda)], PUNO, -1, JUSTO)
-    mano(q, k + 'qd', c, 1, [c.x + 21, 312], PUNO, 1, JUSTO)
-    // él: ni se detuvo
-    const toma = suave(tramo(t, 1.05, 1.24))
-    const brinda = entre(t, 1.3, 1.5, 1.85, 2.05)
-    const g = dePie(q, k + 'g', { x: gx, s: 0.4, lado: 1, r: 4 * anda, f: t * 17, a: anda, sube: 2 * anda * Math.abs(Math.sin(t * 17)) }, {
-      ...vive(t, 3),
-      ...cara({ g: 1, abre: 0.25 * brinda }),
-      mira: t < 0.86 ? [3.6, 0] : toma < 1 ? [3.4, 2.4] : brinda > 0.3 ? [-3.8, 0] : [0, 0],
-      gira: -6 * brinda,
-      feliz: t > 2.5 ? 1 : 0,
-      gota: 0,
-    })
-    const zancada = 11 * Math.sin(t * 17) * anda
-    const vaso = [mezcla(vx, 221, toma), mezcla(316, 306, toma) - 20 * brinda]
-    pon(s('va'), { x: vaso[0], y: vaso[1], r: 5 * brinda, o: t > 0.28 ? 1 : 0, sx: rebota(tramo(t, 0.28, 0.5)) })
-    const agarra = suave(tramo(t, 0.9, 1.06))
-    mano(q, k + 'gd', g, 1, [mezcla(gx + 19 + zancada, vaso[0] - 8, agarra), mezcla(g.y - 4, vaso[1] - 11, agarra)], PUNO, 1, JUSTO)
-    pon(s('ok'), { x: 220, y: 270 - 3 * salto(tramo(t, 1.02, 1.3)) - 18 * brinda, o: 1 - tramo(t, 2.1, 2.3) })
-    traza(s('okt'), suave(tramo(t, 1.0, 1.2)))
-    pon(s('tq'), { x: 217, y: 302, sx: 0.8 + 0.4 * tramo(t, 1.0, 1.25), o: golpe(t, 1.0, 0.35) })
-    ensena(q, k + 'ze', g, -1, t, 2.3, [gx - 18 - zancada, g.y - 14, 0.5], [157, 252, 1.4], { desde: -1, largo: JUSTO })
-  },
-}
+/** 1 · Pidió desde el coche: su vaso ya está ahí con su nombre. */
+const fila = sinFila((n) => conNombre(n, 'Beto'))
 
 /** 2 · Una sola receta, a la vista: los dos sirven igual y sale el mismo corazón. */
 const distinto = {

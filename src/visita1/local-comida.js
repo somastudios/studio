@@ -1,5 +1,6 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, alguien, aMedias, bola, brazo, caja, calvo, camina, charola, clienta, cocinero, comanda, copa, deSalida, destello, dobla, duda, dueno, duermeZ, hombro, joven, L, lim, manco, mesa, mesera, mesero, PALMA, parado, PIE, plato, prisa, PUNO, raya, sala, SENALA, tubo, VA, verBrazo, VISERA, zeta } from './local-piezas.js'
+import { act, alguien, aMedias, bola, brazo, caja, calvo, camina, charola, clienta, cocinero, comanda, copa, deSalida, destello, dobla, duda, duermeZ, hombro, joven, L, lim, manco, mesa, mesera, mesero, PALMA, parado, PIE, plato, prisa, PUNO, raya, sala, SENALA, VA, verBrazo, VISERA, zeta } from './local-piezas.js'
+import { noCuadra } from './local-comunes.js'
 
 // El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas,
 // una por cada problema frecuente del giro. Quien las monta, mueve la cámara y amarra los hilos
@@ -695,106 +696,8 @@ const ofrecenAgotado = {
   },
 }
 
-/** 7 · La caja no cuadra al cerrar: cuenta, le falta una, vuelve a contar… y la que falta se va
- *  rodando. */
-const MONEDAS = 7
-const cajaNoCuadra = {
-  ata: [474, 138],
-  cuartos: ['oficina'],
-  foco: [478, 104, 200],
-  dur: 8,
-  cartel: 3.4,
-  nudo: [474, 150],
-  amarre: [383, 150],
-  lazo: [92, 8],
-  svg: (k) =>
-    alguien(k + 'a', dueno) +
-    brazo(k + 'd') +
-    // el escritorio
-    caja(388, 139, 172, 7.5, 1.5) +
-    caja(440, 146.5, 68, 28, 1) +
-    caja(396, 146.5, 44, 39.5, 1.5) +
-    caja(508, 146.5, 44, 39.5, 1.5) +
-    raya([L(396, 166, 440, 166), L(508, 166, 552, 166), L(414, 156, 422, 156, 2), L(414, 176, 422, 176, 2), L(526, 156, 534, 156, 2), L(526, 176, 534, 176, 2)], 'ln fino tenue') +
-    // la sumadora y su tira
-    T(D(Array.from({ length: 24 }, (_, i) => [540, 120 - i])), { cls: 'ln papel', amp: 0.3, n: k + 'ti' }) +
-    G(k + 'su', T(P.poli([[-16, 0], [16, 0], [13, -17], [-13, -17]], true), { cls: 'ln tapa', amp: 0.2 }) + raya([0, 1].flatMap((i) => [0, 1, 2, 3].map((j) => L(-8.6 + j * 5.2, -11 + i * 5, -6.6 + j * 5.2, -11 + i * 5, 2))), 'ln fino', 0.08)) +
-    // las dos pilas: lo vendido y lo que hay
-    raya([L(410, 138, 436, 138, 3), L(490, 138, 516, 138, 3)], 'ln') +
-    Array.from({ length: MONEDAS * 2 - 1 }, (_, i) => G(k + 'm' + i, T(P.elipse(0, 0, 10.5, 3.1, 12), { cls: 'ln tapa', amp: 0.12 }))).join('') +
-    G(k + 'fa', T(P.elipse(0, 0, 11.5, 3.6, 12), { cls: 'ln ln-rojo punteada', amp: 0.1 })) +
-    G(k + 'ex', T(L(0, -9, 0, 0, 3), { cls: 'ln ln-rojo', amp: 0.15 }) + '<circle class="rojo" cx="0" cy="5" r="1.5"/>') +
-    destello(k + 'pu', 16, 25, 9) +
-    G(k + 'ro', T([P.circ(0, 0, 6.4, 10), P.circ(0, 0, 3.4, 8)], { cls: 'ln tapa', amp: 0.12 })),
-  paso(q, t, k) {
-    const s = (n) => q(k + n)
-    const fin = suave(tramo(t, 7.35, 7.85))
-    const PILA = [423, 503] // dónde va cada una
-    const y0 = 136
-    const golpeMesa = 5.35
-    // cuenta dos veces, la segunda más rápido: toca cada moneda y la moneda brinca
-    const cuenta1 = tramo(t, 0.35, 1.85) * (MONEDAS - 1)
-    const cuenta2 = tramo(t, 2.75, 3.6) * (MONEDAS - 1)
-    const va = t < 2.3 ? cuenta1 : cuenta2
-    const contando = (t > 0.35 && t < 1.9) || (t > 2.75 && t < 3.65)
-    const tumba = tramo(t, golpeMesa, golpeMesa + 0.5)
-    for (let i = 0; i < MONEDAS * 2 - 1; i++) {
-      const pila = i < MONEDAS ? 0 : 1
-      const n = pila ? i - MONEDAS : i
-      const toque = contando ? campana(va, n, 0.55) : 0
-      const brinca = golpe(t, golpeMesa, 0.42) * Math.abs(Math.sin((t - golpeMesa) * 11)) * (3 + n * 2.6)
-      const ladea = tumba * (1 - fin) * Math.sin(n * 2.3 + pila) * (2 + n * 0.9)
-      pon(s('m' + i), { x: PILA[pila] + 0.8 * Math.sin(n * 2.1) + ladea + (pila ? 2.6 : -2.6) * toque, y: y0 - n * 4.9 - 1.6 * toque - brinca, r: ladea * 1.3 })
-    }
-    // falta una: el hueco en rojo
-    const falta = (suave(tramo(t, 1.85, 2.0)) - suave(tramo(t, 2.6, 2.75)) + suave(tramo(t, 3.6, 3.7))) * (1 - suave(tramo(t, golpeMesa, golpeMesa + 0.1)))
-    const late = 1 + 0.1 * Math.sin(t * 14)
-    pon(s('fa'), { x: 503, y: y0 - (MONEDAS - 1) * 4.9, sx: rebota(tope(falta)) * late, sy: rebota(tope(falta)) * late, o: tope(falta) })
-    pon(s('ex'), { x: 503, y: y0 - (MONEDAS - 1) * 4.9 - 14 - 2 * Math.abs(Math.sin(t * 7)), sx: rebota(tope(falta)), o: tope(falta) })
-    // la sumadora escupe tira y tira
-    const tecla = (t > 1.95 && t < 2.6) || (t > 3.7 && t < 5.1)
-    const largo = 9 + 26 * tramo(t, 1.95, 2.6) + 98 * tramo(t, 3.7, 5.1)
-    const queda = largo * (1 - fin) + 9 * fin
-    pon(s('su'), { x: 541, y: 139 - (tecla ? 1.2 * Math.abs(Math.sin(t * 38)) : 0), sx: 1, sy: tecla ? 1 - 0.05 * Math.abs(Math.sin(t * 38)) : 1 })
-    // la tira sube, se enrosca hacia afuera y cae por la orilla del escritorio hasta el piso
-    const enTira = (p) => {
-      if (p < 16) return [541, 122 - p]
-      const g = (p - 16) / 13
-      if (g < Math.PI * 0.9) return [554 - 13 * Math.cos(g), 106 - 13 * Math.sin(g)]
-      const cae = p - 16 - 13 * Math.PI * 0.9
-      return [566.4 + 2.4 * Math.sin(cae * 0.1 + t * 1.6), 102 + cae]
-    }
-    forma(s('ti'), tubo(Array.from({ length: 12 }, (_, i) => enTira((i / 11) * Math.min(queda, 134))), 11))
-    // él
-    const mareo = suave(tramo(t, 3.7, 5.1))
-    const cabezazo = acelera(tramo(t, golpeMesa - 0.22, golpeMesa)) * (1 - suave(tramo(t, 6.15, 6.45)))
-    const busca = suave(tramo(t, 6.2, 6.4)) * (1 - fin)
-    const rueda = tramo(t, 6.0, 7.5)
-    const rx = mezcla(452, 604, frena(rueda) * 0.4 + rueda * 0.6)
-    pon(s('aW'), { x: 463, y: 158 + 2 * cabezazo, r: 0.8 * Math.sin(t * 1.9) })
-    act(q, k + 'a', {
-      gira: 3 * Math.sin(t * 2) + 6 * tope(falta) + 2 * cabezazo,
-      dy: 27 * cabezazo + 2 * mareo,
-      sy: 1 - 0.06 * golpe(t, golpeMesa, 0.2),
-      mira: contando ? [3.4 * Math.sin(va * 3.14) * 0.4 + 1.4, 3.2 - va * 0.45] : busca ? [lim((rx - 463) / 34) * 4.4, 1.2] : [3 * tope(falta), 1.4 * tope(falta)],
-      abre: (1 + 0.4 * golpe(t, 1.9, 0.6) + 0.35 * golpe(t, 3.62, 0.5) - 0.45 * mareo * (1 - busca) + 0.25 * busca) * (1 - 0.95 * cabezazo) * (1 - 0.9 * campana(t, 2.45, 0.08)),
-      cejas: [-4 * golpe(t, 1.9, 0.6) + 3 * mareo * (1 - busca) - 4 * busca, 8 * mareo * (1 - busca), -4 * golpe(t, 1.9, 0.6) + 3 * mareo * (1 - busca) - 4 * busca, -8 * mareo * (1 - busca)],
-      boca: [0, contando ? 0.1 : -0.5 * tope(falta) - 0.3 * mareo, contando ? 0.22 * Math.abs(Math.sin(va * 3.14)) : 0.3 * golpe(t, 1.9, 0.5) + 0.25 * busca],
-      brazo: 0,
-      mano: [0, 30 * cabezazo, 0],
-      gota: mareo > 0.2 && cabezazo < 0.2 && !busca ? (t * 1.1) % 1 : -1,
-      resp: 0.012 * Math.sin(t * 2.2),
-    })
-    // el dedo que cuenta
-    const cuentaYa = suave(tramo(t, 0.1, 0.35)) * (1 - suave(tramo(t, 1.9, 2.1))) + suave(tramo(t, 2.5, 2.75)) * (1 - suave(tramo(t, 3.65, 3.85)))
-    dobla(q, k + 'd', [444, 141], [mezcla(446, 441, cuentaYa), mezcla(152, y0 - va * 4.9 + 5 - 1.5 * Math.abs(Math.sin(va * 3.14)), cuentaYa)], 1, 14, 7.6, { ...SENALA, r: -74 })
-    verBrazo(q, k + 'd', tramo(cuentaYa, 0.05, 0.3))
-    pon(s('pu'), { x: 463, y: 134, sx: 1.2, sy: 0.7, o: golpe(t, golpeMesa, 0.3) })
-    // ahí va la que faltaba
-    const y = rx < 562 ? 131 : 131 + 49 * acelera(tramo(rx, 562, 590))
-    pon(s('ro'), { x: rx, y: y - 7 * Math.abs(Math.sin(rueda * 9)) * (1 - rueda), r: rx * 9, o: rueda > 0 && rueda < 1 ? 1 : 0 })
-  },
-}
+/** 7 · La caja no cuadra al cerrar. */
+const cajaNoCuadra = noCuadra()
 
 /** Cada problema del giro, con su escena. */
 export const ESCENAS = {

@@ -3,10 +3,12 @@ import { RESUELTAS } from './local-resuelto.js'
 import * as bar from './local-bar.js'
 import * as cafeteria from './local-cafeteria.js'
 import * as taqueria from './local-taqueria.js'
+import { arma } from './local-negocio-giros.js'
 import { LOCALES } from './local-registro.js'
 
 // Los locales de «Por dentro», uno por giro. El motor (local.js) es el mismo para todos: mueve la
-// cámara, prende las luces, amarra los hilos y abre la fachada. Cada giro pone lo suyo:
+// cámara, prende las luces, amarra los hilos y abre la fachada. Los cuatro de comida tienen sus
+// propias escenas; los demás visten las de `local-negocio.js`. Cada giro pone lo suyo:
 //
 //   CUARTOS    los cuatro cuartos: { caja: [x, y, ancho, alto], fondo(), frente(), paso?(q, t) }
 //   ESCENAS    un problema, una escena (las llaves son los ids de `content/nichos/<giro>.js`)
@@ -24,5 +26,23 @@ Object.assign(LOCALES, {
   bar,
   cafeteria,
   taqueria,
+  abarrotes: arma('abarrotes'),
+  barberia: arma('barberia'),
+  carniceria: arma('carniceria'),
+  consultorio: arma('consultorio'),
+  dentista: arma('dentista'),
+  escuela: arma('escuela'),
+  eventos: arma('eventos'),
+  farmacia: arma('farmacia'),
+  ferreteria: arma('ferreteria'),
+  general: arma('general'),
+  gimnasio: arma('gimnasio'),
+  hotel: arma('hotel'),
+  optica: arma('optica'),
+  papeleria: arma('papeleria'),
+  ropa: arma('ropa'),
+  salon: arma('salon'),
+  spa: arma('spa'),
+  veterinaria: arma('veterinaria'),
 })
 export { LOCALES }

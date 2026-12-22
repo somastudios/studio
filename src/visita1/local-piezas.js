@@ -87,16 +87,19 @@ export const deVestido = (cuerpo) => (k) => piernas(k) + cuerpo(k) + ['ln tapa',
 // El torso de siempre es un busto, ancho de abajo. De pie necesita talle.
 export const TALLE = [[107, 218], [105, 190], [109, 165], [129, 149.5], [150, 145.5], [171, 149.5], [191, 165], [195, 190], [193, 218]]
 export const PIE = 108 // de la cintura al piso, para una persona de pie
+/** Le hace talle y le quita el brazo de siempre: ya no es un busto, es alguien de cuerpo entero. */
+export function entalla(q, k) {
+  const torso = q(k + 'torso')
+  if (torso._talle) return
+  torso._talle = true
+  forma(torso, TALLE)
+  forma(q(k + 'tinte'), TALLE)
+  forma(q(k + 'tblq'), corre(TALLE, 6, 6))
+  manco(q, k)
+}
 /** Da el paso: `f` es en qué va la zancada y `a` qué tan larga es. */
 export function camina(q, k, f, a = 1) {
-  const torso = q(k + 'torso')
-  if (!torso._talle) {
-    torso._talle = true
-    forma(torso, TALLE)
-    forma(q(k + 'tinte'), TALLE)
-    forma(q(k + 'tblq'), corre(TALLE, 6, 6))
-    manco(q, k)
-  }
+  entalla(q, k)
   for (const i of [0, 1]) {
     const g = f + i * Math.PI
     const pie = [134 + 32 * i + 30 * a * Math.sin(g), 314 - 13 * a * Math.max(0, Math.cos(g))]

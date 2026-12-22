@@ -1,5 +1,6 @@
 import Trazo from '../core/trazo-vivo.js'
 import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, VA, verBrazo } from './local-piezas.js'
+import { cuadra } from './local-comunes.js'
 
 // Las mismas escenas de `local-comida.js`, ya resueltas. Es la misma gente, en el mismo cuarto:
 // el punto suelta el hilo y ahora todo corre bien. Duran unos tres segundos, enseñan la solución
@@ -326,46 +327,6 @@ const agotado = {
   },
 }
 
-/** 7 · Regresa la moneda que faltaba, las dos pilas quedan iguales y él se estira en la silla. */
-const corte = {
-  celu: [424, 92, 26.6, 47.6],
-  quita: ['fa', 'ex', 'pu'],
-  fin: 3.2,
-  svg: (k) => G(k + 'mx', T(P.elipse(0, 0, 10.5, 3.1, 12), { cls: 'ln tapa', amp: 0.12 })) + raya([L(410, 101, 436, 101, 3), L(490, 101, 516, 101, 3)], 'ln ln-azul pareja', 0.1) + palomita(k + 'ok') + destello(k + 'tq', 13, 20, 9, 'ln fino') + celular(k + 'ph', true),
-  paso(q, t, k) {
-    const s = (n) => q(k + n)
-    const y0 = 136
-    // regresa rodando y brinca hasta arriba de su pila
-    const rueda = suave(tramo(t, 0.05, 0.72))
-    const brinca = tramo(t, 0.72, 0.96)
-    const rx = mezcla(mezcla(606, 524, rueda), 503, brinca)
-    pon(s('ro'), { x: rx, y: mezcla(mezcla(174, 131, tramo(rueda, 0.05, 0.42)), y0 - 6 * 4.9, brinca) - 30 * salto(brinca), r: -rx * 9, o: t < 0.95 ? 1 : 0 })
-    const cae = golpe(t, 0.95, 0.3)
-    pon(s('mx'), { x: 503, y: y0 - 6 * 4.9 - 3 * salto(tramo(t, 0.95, 1.15)), sx: 1 + 0.2 * cae, sy: 1 - 0.2 * cae, o: t >= 0.95 ? 1 : 0 })
-    for (let i = 0; i < 13; i++) {
-      const pila = i < 7 ? 0 : 1
-      const n = pila ? i - 7 : i
-      pon(s('m' + i), { x: [423, 503][pila] + 0.8 * Math.sin(n * 2.1) * (1 - tramo(t, 0, 0.4)), y: y0 - n * 4.9 + 1.2 * cae, sx: 1 + 0.05 * cae })
-    }
-    pon(s('tq'), { x: 503, y: y0 - 31, sx: 0.9 + 0.5 * tramo(t, 0.95, 1.2), o: cae })
-    pon(s('ok'), { x: 463, y: 70 - 4 * salto(tramo(t, 1.05, 1.4)), sx: 1.25 })
-    traza(s('okt'), suave(tramo(t, 1.05, 1.32)))
-    ve(s('ok'), 1 - tramo(t, 2.2, 2.35))
-    // la tira se guarda sola
-    const queda = mezcla(110, 9, suave(tramo(t, 0, 0.6)))
-    pon(s('su'), { x: 541, y: 139 })
-    forma(s('ti'), [...Array(12)].map((_, i) => [535.5, 122 - (Math.min(16, queda) * i) / 11]).concat([...Array(12)].map((_, i) => [546.5, 122 - (Math.min(16, queda) * (11 - i)) / 11])))
-    // él: no lo cree, sonríe y se estira
-    const descansa = suave(tramo(t, 1.35, 1.7))
-    pon(s('aW'), { x: 463 + 4 * descansa, y: 158 - 2 * descansa, r: 3 * descansa })
-    act(q, k + 'a', { gira: 6 * descansa + 2 * Math.sin(t * 3) * descansa, mira: t < 1 ? [Math.max(-4, Math.min(4, (rx - 463) / 12)), 0.6 + 1.2 * (1 - rueda)] : t < 2.2 ? [2, -2] : [0, 0], abre: 1 + 0.4 * golpe(t, 0.95, 0.5), cejas: [-4 * tramo(t, 0.1, 0.3), 0, -4 * tramo(t, 0.1, 0.3), 0], boca: [0, 0.2 + 0.7 * tramo(t, 0.9, 1.1), 0.3 * golpe(t, 0.95, 0.4)], feliz: t > 1.4 ? 1 : 0, brazo: 0.3 * descansa, va: descansa })
-    const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [438, 130, 0.5], [424, 92, 1.4], -6)
-    ve(s('ph'), tramo(t, 2.2, 2.3))
-    dobla(q, k + 'd', [446, 140], [px + 2, py + mezcla(8, 21, p)], -1, 18)
-    verBrazo(q, k + 'd', tramo(t, 2.2, 2.35))
-  },
-}
-
 export const RESUELTAS = {
   'servicio-lento': servicio,
   'cuenta-tarda': cuenta,
@@ -373,5 +334,5 @@ export const RESUELTAS = {
   'comandas-perdidas': comandas,
   'cierre-eterno': cierre,
   'ofrecen-agotado': agotado,
-  'caja-no-cuadra': corte,
+  'caja-no-cuadra': cuadra,
 }

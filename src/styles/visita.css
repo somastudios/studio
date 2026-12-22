@@ -3201,7 +3201,8 @@ textarea.v-in {
   font-weight: 700;
 }
 
-[data-theme='paper'] .lo .lo-rotulo {
+[data-theme='paper'] .lo .lo-rotulo,
+.lo .lo-claro {
   fill: var(--fg);
 }
 

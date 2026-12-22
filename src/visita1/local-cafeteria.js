@@ -1,6 +1,7 @@
 import Trazo from '../core/trazo-vivo.js'
-import { alguien, bola, brazo, busto, caja, calvo, cara, chispas, clienta, deCalle, dePie, destello, deVestido, duermeZ, enFila, entre, joven, JUSTO, L, lim, mano, mesa, PALMA, PUNO, raya, ruta, sala, SENALA, tiembla, tubo, verBrazo, vive, zeta as zz } from './local-piezas.js'
-import { audifonos, barista, chinos, coletas, godin, jefa } from './local-gente.js'
+import { alguien, brazo, busto, caja, calvo, cara, chispas, clienta, dePie, destello, deVestido, duermeZ, enFila, entre, JUSTO, L, lim, mano, mesa, PALMA, PUNO, raya, ruta, sala, SENALA, tiembla, tubo, vive, zeta as zz } from './local-piezas.js'
+import { audifonos, barista, chinos, coletas, godin } from './local-gente.js'
+import { haceFila } from './local-comunes.js'
 
 // La cafetería por dentro. Arriba, el altillo con su ventanal y la oficina del cierre; abajo, el
 // mostrador con la entrada y la barra. Seis escenas, una por cada problema frecuente del giro
@@ -174,90 +175,8 @@ export const CUARTOS = {
 // ═══════════════ Las seis escenas ═══════════════
 
 const S = 0.4
-/** 1 · El bostezo recorre la fila; uno se asoma y se arrepiente, y al de la oficina ya se le hizo tarde. */
-export const FORMADOS = [[182, jefa], [143, chinos], [104, calvo]]
-const PRISA = 62 // dónde se forma el de la oficina
-export const ATIENDE = 238 // y dónde está la que atiende
-const fila = {
-  cuartos: ['mostrador'],
-  foco: [130, 291, 250],
-  dur: 8.4,
-  cartel: 4.05,
-  nudo: [120, 350],
-  amarre: [210, 348],
-  lazo: [92, 8.5],
-  ata: [122, 344],
-  svg: (k) =>
-    alguien(k + 'q', coletas) +
-    brazo(k + 'qi') +
-    brazo(k + 'qd') +
-    alguien(k + 'n', deCalle(joven), S) +
-    brazo(k + 'nb', 0.38) +
-    FORMADOS.map(([, c], i) => alguien(k + 'a' + i, enFila(c), S)).join('') +
-    [0, 1, 2].map((i) => zz(k + 'z' + i)).join('') +
-    brazo(k + 'gi', 0.38) +
-    alguien(k + 'g', deCalle(godin), S) +
-    brazo(k + 'gd', 0.38) +
-    G(k + 're', T(P.circ(0, 0, 4, 9), { cls: 'ln fino papel', amp: 0.1 })) +
-    [0, 1, 2].map((i) => bola(k + 'p' + i, 4.4)).join(''),
-  paso(q, t, k) {
-    const s = (n) => q(k + n)
-    const EN = [0.9, 1.4, 1.9, 2.4]
-    const bosteza = (i) => entre(t, EN[i], EN[i] + 0.28, EN[i] + 0.52, EN[i] + 0.78)
-    const seVa = entre(t, 5.95, 6.1, 7.1, 7.5)
-    FORMADOS.forEach(([x], i) => {
-      const b = bosteza(i)
-      const sueno = (1 - b) * (1 - seVa) * (0.5 + 0.5 * Math.sin(t * 1.5 + i * 2.1))
-      dePie(q, k + 'a' + i, { x, s: S, r: 1.6 * Math.sin(t * 1.5 + i * 2.1) - 4 * b, sube: 2.4 * b }, {
-        ...vive(t, i, mezcla(0.42, 1.1, seVa) * (1 - 0.85 * b)),
-        ...cara({ e: 0.4 * (1 - b), s: 0.4 * seVa, p: 0.3 * b, abre: 1.05 * b }),
-        gira: -9 * b + 7 * sueno,
-        dy: 4 * sueno - 4 * b,
-        mira: seVa > 0.5 ? [-4, 0.4] : [2.6, 1.6],
-      })
-    })
-    duermeZ(q, k + 'z', t, FORMADOS[2][0] + 9, 268, entre(t, 3.1, 3.5, 5.8, 6))
-    // la única que atiende no se da abasto
-    const w = t * 11
-    const c = busto(q, k + 'q', { x: ATIENDE + 4 * Math.sin(t * 2.6), y: 331 - 2 * Math.abs(Math.sin(w)), r: 3 * Math.sin(t * 2.6) }, { ...vive(t, 6, 1.1), ...cara({ p: 0.6, s: 0.4 }), mira: t % 2 < 1.3 ? [1.6 * Math.sin(w), 3] : [-4, 0], gota: 1 }, true)
-    mano(q, k + 'qi', c, -1, [c.x - 23, 311 - 8 * Math.max(0, Math.sin(w))], PUNO, -1, JUSTO)
-    mano(q, k + 'qd', c, 1, [c.x + 23, 311 - 8 * Math.max(0, -Math.sin(w))], PUNO, 1, JUSTO)
-    // el que se asoma, ve la fila y se va de reversa
-    const nx = ruta(t, [[3.35, -34], [3.75, 24, rebota], [4.3, 24], [5.15, -40, acelera]])
-    const reversa = tramo(t, 4.3, 4.4)
-    const cuenta = tramo(t, 3.7, 3.8) * (1 - reversa)
-    const n = dePie(q, k + 'n', { x: nx, s: S, r: 9 * cuenta - 7 * reversa, f: -t * 13, a: 0.8 * reversa + 0.8 * (1 - tramo(t, 3.6, 3.75)), o: t > 3.3 && t < 5.2 ? 1 : 0 }, { ...vive(t, 5, 1 + 0.3 * cuenta), ...cara({ s: cuenta, e: 0.2, abre: 0.25 * reversa }), mira: [4, reversa ? -2 : 0], gira: 3 * Math.sin(t * 16) * cuenta })
-    mano(q, k + 'nb', n, 1, [mezcla(nx + 20, nx + 27, cuenta), mezcla(n.y - 4, n.y - 34 + 3 * Math.sin(t * 16), cuenta)], cuenta > 0.4 ? { ...SENALA, r: 20 } : PUNO, 1)
-    if (t < 3.3 || t > 5.2) verBrazo(q, k + 'nb', 0)
-    // el de la oficina: llega corriendo, ve el reloj, brinca para ver qué pasa adelante, y se va
-    const gx = ruta(t, [[0, -36], [0.6, PRISA, frena], [6, PRISA], [6.12, PRISA + 6], [6.75, -46, acelera]])
-    const corre = (1 - tramo(t, 0.42, 0.6)) + tramo(t, 6.1, 6.16)
-    const da = t > 6.05 ? -1 : 1
-    const b = bosteza(3)
-    const ve1 = Math.max(entre(t, 3.25, 3.45, 4.05, 4.25), entre(t, 5.05, 5.2, 5.9, 6))
-    const puntas = entre(t, 4.4, 4.5, 4.95, 5.05)
-    const nervio = tramo(t, 5.2, 5.3) * (1 - tramo(t, 6, 6.05))
-    const g = dePie(q, k + 'g', { x: gx, s: S, lado: 1, r: 9 * corre * da - 4 * b - 7 * golpe(t, 0.6, 0.3), f: t * 21, a: Math.max(corre, 0.22 * nervio), sube: 3 * corre * Math.abs(Math.sin(t * 21)) + 6 * puntas + 2.4 * nervio * Math.abs(Math.sin(t * 25)) + 2.4 * b }, {
-      ...vive(t, 3, 1 + 0.25 * nervio - 0.85 * b),
-      ...cara({ e: 0.3 + 0.4 * ve1, p: 0.5 * nervio, s: 0.7 * nervio, abre: 1.1 * b + 0.3 * nervio }),
-      gira: -9 * b + 6 * ve1,
-      dy: 3 * ve1 - 4 * b,
-      mira: ve1 > 0.4 ? [2.6, 3.6] : corre > 0.3 ? [4 * da, 0] : [3.4, -0.4],
-      gota: tramo(t, 3.4, 5.9),
-      pelo: 0.6 * corre,
-    })
-    const sacude = tiembla(t, 5.3, 5.95, 7)
-    const muneca = [mezcla(gx + 20, gx + 4 + 2 * sacude, ve1), mezcla(g.y - 3, g.y - 23 + 2 * sacude, ve1)]
-    const zancada = 13 * Math.sin(t * 21) * corre
-    const m = mano(q, k + 'gd', g, 1, [muneca[0] + zancada, muneca[1] - 8 * corre], PUNO, 1)
-    pon(s('re'), { x: m[0] + 5 - 1.4 * ve1, y: m[1] + 2.4, sx: 1 + 0.35 * ve1 })
-    mano(q, k + 'gi', g, -1, [gx - 20 - zancada, g.y - 3 - 8 * corre], PUNO, -1)
-    for (const i of [0, 1, 2]) {
-      const p = tramo(t, 6.2 + i * 0.1, 6.75 + i * 0.1)
-      pon(s('p' + i), { x: 58 - i * 18 - 8 * p, y: 374 - 9 * p, sx: 0.4 + 0.9 * p, o: salto(p) })
-    }
-  },
-}
+/** 1 · La fila de la mañana. */
+const fila = haceFila()
 
 /** La jarrita de la leche; el pico queda arriba a la izquierda. */
 export const jarra = (n) => G(n, T(D([[-6, -13], [-6, -13], [-8, 0], [-8, 0], [8, 0], [8, 0], [6, -13], [6, -13]]), { cls: 'ln tapa', amp: 0.15 }) + raya([P.suave([[7, -10], [13, -9], [12, -3], [8, -3]])], 'ln', 0.1))

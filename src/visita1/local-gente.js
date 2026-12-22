@@ -7,8 +7,8 @@ import { gente, persona } from './reparto-trazo.js'
 // `parado` (mandil), `deCalle` o `deVestido`.
 
 const { P, T } = Trazo
-const lentes = (r = 9.5) => fino([P.circ(138.5, 98, r, 10), P.circ(161.5, 98, r, 10), P.linea(148, 97, 152, 97, 2)])
-const mandil = T(P.poli([[132, 156], [168, 156], [173, 212], [127, 212]], true), { cls: 'ln fino tapa', amp: 0.3 }) + fino([P.linea(133, 156, 138, 147, 3), P.linea(167, 156, 162, 147, 3), P.linea(140, 184, 160, 184, 3)])
+export const lentes = (r = 9.5) => fino([P.circ(138.5, 98, r, 10), P.circ(161.5, 98, r, 10), P.linea(148, 97, 152, 97, 2)])
+export const mandil = T(P.poli([[132, 156], [168, 156], [173, 212], [127, 212]], true), { cls: 'ln fino tapa', amp: 0.3 }) + fino([P.linea(133, 156, 138, 147, 3), P.linea(167, 156, 162, 147, 3), P.linea(140, 184, 160, 184, 3)])
 
 // ── Los de Soma: siempre se ven igual, en la presentación y en el CRM ──
 /** Dalí: castaño, peinado de librito (la raya en medio) y playera negra. */
