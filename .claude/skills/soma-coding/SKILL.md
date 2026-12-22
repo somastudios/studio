@@ -42,10 +42,14 @@ node scripts/escena.cjs 5180 <carpeta> agenda cafeteria 390x844  «El siguiente 
 node scripts/locales.cjs 5180                                    los 22 giros por dentro, cada problema y su solución (1 min)
 node scripts/sistema.cjs 5180 --giro bar --tam cel --salida x.png   «Su sistema» pieza por pieza; sin `--giro` revisa los 22 en 45 s
 node scripts/ojo.cjs v2:sistema --propuesta '{"demo_url":"…"}'   la segunda visita con otra propuesta (incluye, precio, prueba…)
-node scripts/importa.mjs                                         arregla los import de las escenas; Vite no avisa si falta uno
+node scripts/ojo.cjs mes mes:agenda mes:expediente --largo 1300  el CRM con un mes de trabajo inventado; `--largo` es el alto de la pantalla
+node scripts/ojo.cjs presala:nombre --hora 21                    a esa hora: de 7 a 6 las fachadas salen de noche
+node scripts/ojo.cjs para:problema=vacunas-se-pasan --giro veterinaria --t 0.5,2.5   la página del dueño con ese problema
+node scripts/manos.cjs 5180 <salida.png> [giro…]                 de cerca, las manos que sostienen un celular
+node scripts/importa.mjs                                         arregla los import de todo `src`; Vite no avisa si falta uno
 ```
 
-Imprime una línea con los errores de la página, lo que se sale de la lámina en cada tamaño y dónde quedó la hoja. Sin argumentos lista los estados con nombre. Un estado nuevo se agrega en `ESTADOS` de `scripts/lib/soma.cjs`.
+Imprime una línea con los errores de la página, lo que se sale de la lámina en cada tamaño y dónde quedó la hoja. Sin argumentos lista los estados con nombre. Un estado nuevo se agrega en `ESTADOS` de `scripts/lib/soma.cjs`. Tres o cuatro `ojo.cjs` a la vez caben bien en la misma llamada.
 
 ### Cambio: qué pantallas cambiaron
 
@@ -66,12 +70,25 @@ Para que dos fotos de la misma pantalla salgan idénticas (medido: 107 de 107, v
 ```
 node scripts/listo.mjs            lo que toca según los archivos cambiados
 node scripts/listo.mjs rapido     sin navegador: 2 s
-node scripts/listo.mjs visita     un grupo: datos, visita, visita2, intro, demos, crm
+node scripts/listo.mjs visita     un grupo: datos, visita, visita2, intro, para, demos, crm
+node scripts/listo.mjs crm --aparte   revisa una foto del código desde otra carpeta: aquí se sigue editando
 node scripts/listo.mjs todo       todo: 55 s
 node scripts/listo.mjs todo --otra-vez   aunque ya haya pasado con este código
 ```
 
-Usa su propio servidor en un puerto libre, reparte el trabajo en los núcleos de la máquina y al final imprime una tabla con ✓ o ✗ y solo el detalle de lo que falló. Lo que ya pasó con el mismo código sale como «ya pasó» y no se repite.
+Usa su propio servidor en un puerto libre, reparte el trabajo en los núcleos de la máquina y al final imprime una tabla con ✓ o ✗ y solo el detalle de lo que falló. Lo que ya pasó con el mismo código sale como «ya pasó» y no se repite: la huella sale del contenido de `src` y `scripts`, así que lo que se revisó con `--aparte` también cuenta. Sin `--aparte` no se edita `src` mientras corre, porque el resultado mezcla dos versiones.
+
+### A clics: que lo que se guarda, se guarde
+
+```
+node scripts/crm-flujo.cjs 5180 [carpeta/] [caso…] [--tam cel|lap]   el CRM usado como en un día de trabajo: 27 casos en teléfono y laptop
+node scripts/recibo.cjs 5180        el recibo que abre el cliente, con un servidor de mentira
+node scripts/propuesta.cjs 5180     la propuesta por enlace, igual
+npx vite build && node scripts/sin-senal.cjs   abre sin señal y avisa de versión nueva
+node scripts/ancho.cjs 5180         desplazamiento de lado en el CRM, en seis anchos
+```
+
+Una foto no dice si el botón hace algo. Cada diálogo o botón nuevo del CRM se agrega como caso en `crm-flujo.cjs`: así salieron el «Qué lleva» que abría otro menú y el giro que se quitaba al tocarlo. La carpeta se escribe con `/` al final; sin eso se lee como nombre de caso.
 
 ### Entrega: un comando
 
@@ -141,6 +158,9 @@ Un arreglo chico (un texto, un color, un margen) hace 3 y 6: menos de un minuto 
 
 - Lo que se afirma, se corrió. Si no se corrió, se dice.
 - Antes de editar un archivo que cambió, se vuelve a leer el pedazo.
+- `src/crm/marco.js` escucha en todo el CRM los botones con `data-mas`, `data-buscar`, `data-sync` y `data-salir`. Ningún otro botón usa esos nombres: abriría dos cosas a la vez.
+- Una falla que solo sale en el servidor de desarrollo de siempre puede ser suya: después de muchas recargas en caliente quedan dos copias del almacén. Se repite en uno recién levantado antes de buscarla en el código.
+- Lo que dice un texto se prueba en un giro que no sea comida (una ferretería, un salón): ahí salen los «mesero» y las «mesas» que no van.
 - Los reemplazos por guion llevan `assert` de que el texto estaba una sola vez: si el archivo no es el esperado, truena en vez de romper algo en silencio.
 - Animaciones: se revisan en cuadros detenidos (`ojo.cjs --t`, `scripts/intro.cjs` o `scripts/local.cjs`), no a ojo en tiempo real. Si la escena es una función del tiempo, se congela con `Trazo.fija(segundo)`: siete escenas salen en 17 s.
 - Fluidez: se mide con el procesador frenado 4 veces y se compara contra la intro en la misma corrida (da 60). Un número solo no dice nada, porque la máquina de prueba cambia de un día a otro.

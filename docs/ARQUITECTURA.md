@@ -4,10 +4,12 @@ Una sola aplicación web (Vite, JavaScript sin framework, GSAP, un solo `index.h
 
 | Cara | Ruta | Para quién |
 |---|---|---|
+| CRM | `#/crm/…`, `#/demos` | El equipo. Qué toca hoy, prospectos, agenda, cobranza, sistemas, números y las demos de cada negocio. |
+| Visitas | `#/presala`, `#/visita/:id`, `#/visita/:id/cierre`, `#/visita2/:id` | El equipo, antes, durante y al salir de una visita. |
 | Presentación general | `#/general` | Cualquiera. Las diez escenas originales. |
-| Presala y visitas | `#/presala`, `#/visita/:id`, `#/visita2/:id` | El equipo, antes y durante una visita. |
-| CRM | `#/crm/…` | El equipo. Prospectos, agenda, membresías, pagos, sistemas. |
 | Demo suelta | `#/demo/:modulo/:vista?n=<nicho>&b=<negocio>` | El cliente, en su propio teléfono. |
+
+Y tres páginas aparte, ligeras, que el cliente abre con un enlace: `para/` (su página), `propuesta/` y `recibo/`. Ver «Lo que abre el cliente con su enlace».
 
 Los datos viven primero en el dispositivo y se sincronizan con Supabase (proyecto **SOMA CRM**) cuando hay sesión y conexión.
 
@@ -17,23 +19,30 @@ Los datos viven primero en el dispositivo y se sincronizan con Supabase (proyect
 src/
   main.js               arranque y rutas públicas
   config.js             URL y llave publicable de Supabase
-  app/                  router, sesión, capas (diálogos, avisos), utilidades, galerías
-  data/                 esquema, almacén local con sincronización, archivos (audio, comprobantes)
+  app/                  router, sesión, capas (diálogos, avisos), utilidades, galerías, instalarla en el teléfono
+  data/                 esquema, almacén local con sincronización, archivos (audio, comprobantes, fotos)
   core/                 motor de la presentación: deck (iris), punto, HUD, boil, fx
   deck/                 montar una presentación con cualquier lista de escenas
   scenes/               las diez escenas de la presentación general
   content/              textos: es.js (general), base.js (áreas, familias, vocabulario),
-                        soluciones.js (catálogo), nichos/<id>.js (un archivo por giro)
+                        soluciones.js (catálogo), nichos/<id>.js (un archivo por giro),
+                        adivina.js (propone el giro por el nombre del negocio)
   icons/                icons.js (áreas, botón de anillo), proceso.js, nichos/*.js, render.js
   demos/                host.js (dispositivo), kit.js, muestra.js, mod/<modulo>.js
-  interno/              acceso, inicio, presala
+  interno/              entrar, «Nueva visita» (presala.js), «¿Cómo te fue?» (cierre.js),
+                        la fachada que comparten y lo que conviene saber antes de entrar (antes.js)
   visita1/, visita2/    escenas de la primera y la segunda visita
-  crm/                  vistas del CRM
+  operacion/            la operación de un negocio: plantilla, reglas de piso, mapa y cómo se le dice
+                        a cada cosa según el giro (palabras.js)
+  crm/                  el CRM (ver «El CRM por dentro»)
+  para/                 la página del dueño y la hoja que comparten las páginas con enlace
+  propuesta/, recibo/   las otras dos páginas que abre el cliente
   styles/               main.css + scenes.css (presentación), app.css (interno y CRM),
                         demo.css (demos), interno.css, visita.css
 supabase/               migraciones SQL y funciones edge (copia de lo desplegado)
-scripts/                validar.mjs (contenido), foto.cjs (capturas)
+scripts/                las herramientas (skill soma-coding) y las comprobaciones
 public/soma-connect.js  el fragmento que enlaza un sistema entregado con el CRM
+public/sw.js, app/      lo que hace que se instale y abra sin señal
 ```
 
 ## Voz
@@ -68,8 +77,8 @@ export default {
   vocab: { cliente: 'el cliente', clientes: 'los clientes', personal: 'el barbero', empleado: 'el barbero',
            producto: 'servicio', productos: 'servicios', pedido: 'pedido', pedidos: 'pedidos',
            cita: 'cita', citas: 'citas', lugar: 'local' },   // solo las que cambian; con artículo donde aplica
-  apertura: '…',             // una pregunta para romper el hielo, específica del giro. La lee quien presenta.
-  observa: ['…', '…', '…'],  // tres cosas en las que fijarse al entrar, antes de abrir la laptop
+  apertura: '…',             // una pregunta para romper el hielo, específica del giro. Sale en «Nueva visita» y en el expediente.
+  observa: ['…', '…', '…'],  // tres cosas en las que fijarse al entrar; salen en los mismos dos lugares
   muestra: {                 // datos ilustrativos para las demos, creíbles para el giro y para México
     productos: [{ nombre, precio, categoria }],   // 10 a 14, en 3 o 4 categorías; precios en pesos
     servicios: [{ nombre, precio, minutos }],     // 4 a 6: lo que se agenda o reserva en este giro
@@ -185,15 +194,36 @@ Tablas y columnas: `src/data/esquema.js`. Fechas de día como `'AAAA-MM-DD'`; mo
 Utilidades de fecha, dinero, teléfono y enlaces (WhatsApp, correo, calendario): `src/app/util.js`.
 Diálogos, confirmaciones y avisos: `src/app/capas.js`.
 
-## La página del dueño
+## Lo que abre el cliente con su enlace
 
-`para/index.html` es una página aparte, ligera (224 KB), que se abre desde WhatsApp sin cargar la app. La compila `vite.para.config.js`, que corre solo al final de `vite build`, y queda en `dist/para/` (no se sube al repo: la compila el flujo de GitHub Pages).
+Tres páginas aparte, que se abren desde WhatsApp sin cargar la app. Las compila `vite.para.config.js`, que corre solo al final de `vite build`, y quedan en `dist/para/`, `dist/propuesta/` y `dist/recibo/` (no se suben al repo: las compila el flujo de GitHub Pages). Cada una tiene su `tarjeta.png`, la imagen que arma WhatsApp al pegar el enlace (`scripts/tarjetas.cjs`).
+
+### Su página (`para/`)
 
 - **Todo va en el enlace.** `para/#negocio/nombre/quienes/código`: lo que está después del `#` no se manda a ningún servidor. `src/para/enlace.js` lo escribe (`arma`) y lo lee (`desarma`); si llegó cortado, la página lo dice y pide otro. No lleva teléfonos, notas ni precios.
 - **Los ids van en dos o tres letras** (`clave(id, n)`). Por eso cambiar el id de un giro, un problema o una solución rompe los enlaces que ya se mandaron, y dos ids no pueden dar las mismas letras. `scripts/validar.mjs` revisa lo segundo.
 - **Quién decide qué se cuenta** es `src/crm/pagina.js`: el problema es el que marcó como más urgente; la solución, la que eligió o la que le interesó.
 - **Un local nuevo se registra en dos listas:** `src/visita1/local-giros.js` (la app) y `src/para/locales.js` (la página, que baja solo el de su giro). `validar.mjs` avisa si no coinciden. Un giro sin local usa la fachada, y el hilo amarra a la persona en la puerta.
 - **Los textos** están en `src/content/para.js`.
+
+### Su propuesta y su recibo
+
+Estas dos sí se leen del servidor, porque llevan precios y pagos. El enlace trae solo el id, que no se puede adivinar, y dos funciones públicas de la base (`propuesta_ver` y `recibo_ver`, en `005_ventas_y_recibos.sql`) devuelven nada más lo que esa hoja enseña. `src/para/servidor.js` hace las dos preguntas sin la librería de Supabase.
+
+- La propuesta usa la misma hoja que la página del dueño (`src/para/hoja.js`): su fachada arriba y un paso a la vez. No pide firma ni datos; contestar abre WhatsApp con el mensaje escrito y quien lo recibe lo anota en «¿Qué contestó?».
+- El recibo se dibuja en un lienzo (`src/recibo/papel.js`) para que la página, la vista previa del CRM y la imagen sean la misma. Si el pago con tarjeta todavía no se confirma, la página pregunta cada pocos segundos y se sella sola.
+- Si no existe, si venció o si no hay señal, lo dicen con sus palabras y ofrecen escribirle a Soma.
+
+## El CRM por dentro
+
+- **«Para hoy» se calcula, no se captura.** `src/crm/pendientes.js` lee citas, membresías, propuestas, visitas, pagos, sistemas y tareas, y devuelve qué hay que hacer y con quién. `hacer.js` es lo que pasa al tocar su botón; `fila.js`, cómo se ve. El mismo pendiente sale en «Hoy», en Prospectos y en «Qué sigue» del expediente.
+- **Guardar siempre es local y al instante.** Lo que se resuelve de un toque ofrece «Deshacer».
+- **Un renglón, un botón.** Lo que no cabe va en el menú de tres puntos (`menu.js`), que en teléfono sube como hoja.
+- **Nombres reservados.** `marco.js` escucha en todo el CRM `data-mas`, `data-buscar`, `data-sync` y `data-salir`: ningún otro botón puede usarlos.
+- **Los diálogos viven fuera del CRM** (en `#capas`), así que sus estilos llevan `.dlg` además de `.crm`. Una página clara que está fuera del CRM y usa sus piezas lleva `.piel` («Nueva visita», la entrada, «¿Cómo te fue?» y `#/creditos`); en las negras no se usa.
+- **La fachada** (`src/interno/fachada.js`) es la calle de la presentación con el negocio de verdad. De 7 de la noche a 6 de la mañana lleva la clase `de-noche`, y las reglas del papel no la tocan.
+- **Sin señal.** `public/sw.js` guarda la app en el teléfono y baja la versión nueva por detrás; `src/app/instala.js` avisa cuando ya está. Las páginas del cliente no se guardan.
+- **Ajustes que cambian el trabajo:** `metas`, `entrega` (los pasos que se crean al vender), `mensajes`, `dias_aviso`. Todos tienen un valor de fábrica.
 
 ## Trabajo en paralelo
 
@@ -223,7 +253,7 @@ Las cuatro fichas de «Hoy» llevan una película de pixel art con cortes de cá
 
 «Hoy» es el modelo y todo lo demás lo sigue:
 
-- `src/styles/hoy.css`: el encabezado de todas las secciones (título ancho con su barra azul), el sello del día y las fichas.
+- `src/styles/hoy.css`: el encabezado de todas las secciones (título ancho, sin adornos), el sello del día y las fichas.
 - `src/styles/crm-volumen.css`: lo que se levanta del papel. Botones, tarjetas, campos, encabezados de sección y las viñetas.
 - `src/crm/vinetas.js`: la ilustración animada que abre cada sección (tres planos, con iris entre ellos).
 - `cortina()` en `src/crm/marco.js`: la transición entre secciones, con el punto.

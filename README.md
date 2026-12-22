@@ -8,30 +8,44 @@ Ahora es también la herramienta completa de visita y el CRM de Soma: se prepara
 
 | Parte | Dónde | Para qué |
 |---|---|---|
-| Presentación general | `#/general` | Las diez escenas originales. No pide cuenta. |
-| Presala | `#/presala` | Antes de entrar: negocio, giro, quién va y si se graba. |
+| CRM | `#/crm` | Lo de todos los días. «Para hoy» dice qué toca y con quién, y cada cosa se resuelve desde ahí. También prospectos, agenda, cobranza (Membresía Soma), sistemas entregados, números y ajustes. |
+| Nueva visita | `#/presala` | En la banqueta, antes de tocar la puerta: qué negocio es, de qué giro y quién va. Su fachada se pinta con lo que se escribe y abajo sale cómo abrir la plática. |
 | Primera visita | `#/visita/:id` | Diez minutos, sin precios: el trato, lo que le pasa (una carta a la vez), cómo se resuelve lo que más le pesa con el sistema en su mano, lo que entendimos, la fecha y las gracias. |
+| ¿Cómo te fue? | `#/visita/:id/cierre` | Al salir: cómo lo viste, en qué quedó y notas. De ahí sale lo que toca después. |
 | Segunda visita | `#/visita2/:id` | Recapitulación, su sistema, precios y decisión. |
-| La página del dueño | `para/#…` | La que se le manda por WhatsApp después de la primera visita: su local, lo que más le pesa, cómo se resuelve (con la muestra para probar) y la fecha. Se arma sola y se manda desde el expediente o desde el cierre de la visita. No pide cuenta. |
-| CRM | `#/crm` | Prospectos, agenda, cobranza (Membresía Soma), sistemas entregados y ajustes. En cada expediente, la pestaña «Construir» arma el prompt para Claude. |
-| Demos | `#/demos` | Todas las demostraciones, vestidas con el giro que elijas. |
+| Demos de un negocio | `#/demos?p=<id>` | Todas las demostraciones con su nombre y su giro. Cada una se abre en grande o se le manda por WhatsApp para que la pruebe en su teléfono. |
+| Presentación general | `#/general` | Las diez escenas originales. No pide cuenta. |
+
+Y lo que abre el cliente con un enlace, en su teléfono y sin cuenta:
+
+| Página | Dónde | Cuándo se manda |
+|---|---|---|
+| Su página | `para/#…` | Después de la primera visita: su local, lo que más le pesa, cómo se resuelve y la fecha. Todo va dentro del enlace. |
+| Su propuesta | `propuesta/#<id>` | Cuando ya hay precios: qué incluye, cómo puede pagarlo y su respuesta por WhatsApp. Necesita cuenta de equipo, porque se lee del servidor. |
+| Su recibo | `recibo/#<id>` | Cada vez que paga. También es a donde regresa al pagar con tarjeta. |
 
 ## Para correrlo
 
 ```
 npm install
 npm run dev        # http://localhost:5173
-npm run build      # genera dist/ (un solo index.html, soma-connect.js y la carpeta para/ con la página del dueño)
+npm run build      # genera dist/: la app en un solo index.html, las tres páginas del cliente (para/, propuesta/, recibo/),
+                   # app/ y sw.js para instalarla, y soma-connect.js
 ```
 
 Funciona sin cuenta («Usar solo en este dispositivo») y sin internet: todo se guarda primero en el navegador. Con cuenta, se sincroniza con Supabase y lo ven todos los dispositivos del equipo.
 
+Desde el sitio publicado se instala en el teléfono como app (Ajustes → «Instalarlo en el teléfono») y abre aunque no haya señal.
+
 ## Primeros pasos
 
-1. **Crear las cuentas.** En `#/entrar`, «Crear una cuenta», con el código de equipo. La primera cuenta queda como administradora y puede cambiar el código en Ajustes.
-2. **Llenar Ajustes.** Contacto de Soma, la línea de cada quien, la cuenta para transferencias y los mensajes de cobro.
-3. **Conectar Stripe (opcional).** En el CRM, **Ajustes → Pagos con tarjeta**: se pega la llave secreta de Stripe y se toca «Conectar Stripe». Ahí mismo está el tutorial paso a paso. La llave se comprueba contra Stripe en ese momento, se guarda cifrada en el servidor y los avisos de pago (webhook) se activan solos. Necesita sesión iniciada. Sin Stripe, el CRM sigue registrando pagos por transferencia y en efectivo.
-4. **Publicarlo.** Subir `dist/` a un hosting y poner esa dirección en Ajustes → Publicación.
+«Antes de salir a vender», arriba en «Hoy», va pidiendo esto mismo un paso a la vez y desaparece cuando ya está.
+
+1. **Crear las cuentas.** En `#/entrar`, «Crear cuenta», con el código de equipo. La primera cuenta queda como administradora y puede cambiar el código en Ajustes → «Cuenta del equipo». Sin cuenta todo funciona menos lo que vive en el servidor: mandar propuestas y recibos por enlace, cobrar con tarjeta y compartir los datos entre los dos.
+2. **Llenar lo que sale en rojo en Ajustes.** El WhatsApp de Soma (a donde contestan los dueños) y la cuenta para depositar.
+3. **Instalarlo en cada teléfono**, desde el sitio publicado.
+4. **Conectar Stripe (opcional).** En **Ajustes → Pagos con tarjeta** se pega la llave secreta de Stripe y se toca «Conectar Stripe». Ahí mismo está el tutorial paso a paso. La llave se comprueba contra Stripe en ese momento, se guarda cifrada en el servidor y los avisos de pago (webhook) se activan solos. Sin Stripe, el CRM sigue registrando pagos por transferencia y en efectivo.
+5. **Publicarlo en otra dirección (opcional).** GitHub Pages lo publica solo con cada cambio en `main`. Si se sube `dist/` a otro hosting, esa dirección se pone en Ajustes → «Dirección pública»: con ella se arman los enlaces.
 
 ## Cómo se organiza
 
@@ -93,36 +107,44 @@ node scripts/configurador.cjs <puerto> <carpeta>  # el configurador de operació
 node scripts/recorrido.cjs <puerto> <carpeta>   # recorre una primera visita completa con capturas
 node scripts/visita2.cjs <puerto> <carpeta>     # recorre la segunda visita
 node scripts/crm.cjs <puerto> <carpeta>         # captura cada pantalla del CRM con datos de ejemplo
+node scripts/crm-flujo.cjs <puerto> [carpeta/] [caso…]   # usa el CRM a clics, como en un día de trabajo: 27 casos en teléfono y laptop
+node scripts/ancho.cjs <puerto> [anchos]       # busca desplazamiento de lado en el CRM, en seis anchos
+npx vite build && node scripts/sin-senal.cjs   # abre sin señal y avisa cuando hay versión nueva
+node scripts/sin-almacen.cjs                   # la app cuando el navegador no deja guardar
 node scripts/acuerdo.cjs <puerto> <carpeta>     # «Antes de empezar»: cada compromiso y el dibujo cuadro por cuadro
 node scripts/intro.cjs <puerto> <carpeta> [ancho] [alto]  # la intro de la portada, cuadro por cuadro
 node scripts/local.cjs <puerto> <carpeta> [qué] [--giro bar]   # «Por dentro» en la lámina, cuadro por cuadro; con `fps` mide la fluidez
 node scripts/escenas.cjs <puerto> <carpeta> --giro bar [ya]   # todas las escenas de un local en una hoja, en unos 4 s; `ya` son las resueltas
 node scripts/importa.mjs   # deja al día los `import` de las escenas y avisa de lo que nadie declara (Vite no lo dice)
 node scripts/video.cjs <estado> <salida.mp4> --dur 12 --pasos "0.5:ArrowRight"   # graba un pedazo en video
-node scripts/para.cjs <puerto> [carpeta]   # la página del dueño: 10 casos en 5 tamaños
+node scripts/para.cjs <puerto> [carpeta]        # la página del dueño: 10 casos en 5 tamaños
+node scripts/propuesta.cjs <puerto> [carpeta]   # la propuesta por enlace, con los casos raros: vencida, sin precios, sin señal
+node scripts/recibo.cjs <puerto> [carpeta]      # el recibo, y el pago con tarjeta que se confirma mientras espera
+node scripts/manos.cjs <puerto> <salida.png> [giro…]   # de cerca, las manos que sostienen un celular en cada giro
+node scripts/iconos-app.cjs                     # vuelve a sacar los iconos con los que se instala en el teléfono
 node scripts/tarjetas.cjs [cual] [puerto]  # vuelve a sacar las imágenes que arma WhatsApp con un enlace: para, propuesta y recibo (public/<cual>/tarjeta.png)
 node scripts/portada.cjs <puerto> <carpeta> [negocio]   # la portada en sus dos tiempos y el cambio entre ellos
 ```
 
-Las tres últimas necesitan el servidor de desarrollo corriendo en ese puerto.
+Las que llevan `<puerto>` necesitan el servidor de desarrollo corriendo ahí.
 
 ## Cómo probar todo
 
 Sin cuenta se puede recorrer todo: en la pantalla de entrada, «Usar solo en este dispositivo» (o «Probar sin cuenta» si el navegador no deja guardar datos; en ese caso lo que registres se borra al cerrar).
 
-1. **Presala.** En el CRM, «Nueva visita». Escribe un negocio, elige el giro y quién va. Al elegir giro aparece la frase para abrir y qué observar.
-2. **Primera visita.** «Empezar presentación». Se avanza solo con las flechas ← →, no hace falta el ratón.
-   - *Portada*: llega con la marca de Soma; con → se transforma en el nombre del negocio, enorme, con el icono de su giro dentro del aro.
-   - *Antes de empezar*: los tres compromisos, uno a la vez (↓ o → para pasar de uno a otro). El dibujo de la derecha se transforma con cada uno.
-   - *Lo que le pasa* (restaurante): el punto toca la puerta del local, la fachada se abre y cada pregunta es una escena en un cuarto. «Sí» la amarra con un hilo rojo, «A veces» lo deja flojo y «No» apaga la luz. En «¿Cuál le pesa más?» se ve todo el local con sus hilos. Los demás giros llevan el carrete.
-   - *Lo que suele pasar*: aquí están los problemas del giro. Toca los que «sí pasan»; «Ver otras» muestra los menos frecuentes y abajo se puede escribir uno propio.
-   - *Diagnóstico*: de lo general a lo concreto. Por cada problema marcado: una o dos preguntas de sí o no (cambian el orden de las rutas y tachan la que no encaja), cuatro rutas arriba (↑ ↓ o tocándolas), «Ver demostración» y «Le interesa / No le convence». Si las cuatro se rechazan aparece «A la medida». → pasa al siguiente problema.
-   - *Antes de cerrar*, *Alcance*, *Lo que entendimos* (el expediente), *Siguiente paso* (calendario) y *Gracias*. En *Siguiente paso* se pregunta quién decide: si es alguien más, la fecha se aparta con esa persona y queda anotado en el expediente.
-   - «Terminar» lleva al cierre interno: ánimo, en qué quedó y notas.
-3. **CRM.** El expediente queda en Prospectos. En la pestaña *Propuesta* se capturan la demo y los precios. En *Construir* está el prompt para Claude, armado con lo que dijo el cliente; arriba avisa qué falta antes de construir.
-4. **Segunda visita.** Desde *Propuesta*, «Presentar». Al final el cliente decide y, de vuelta en el expediente, «Activar» crea su membresía.
-5. **Cobranza.** «Registrar pago» y «Avisar» sobre esa membresía. Para ver cómo se ve una vencida, edítala y ponle una fecha de vencimiento pasada.
-6. **Sistemas.** «Nuevo sistema», luego «Conectar» (la línea para pegar) y «Accesos» (necesita sesión iniciada).
+1. **Anotar un negocio.** En «Hoy» o en Prospectos, «Anotar un negocio»: su nombre, una foto y dónde está. El giro lo propone solo por el nombre.
+2. **Nueva visita.** El botón negro del menú. Elige el negocio y quién va: su fachada aparece pintada y abajo sale la frase para abrir y en qué fijarse. «Empezar».
+3. **Primera visita.** Se avanza con las flechas ← →, con un toque o con el botón de la pantalla.
+   - *Portada*: espera en bucle; un toque corre la intro y llega el cartel de Soma, y otro lo cambia por el nombre del negocio.
+   - *El trato*: que hoy no se vende nada.
+   - *Lo que le pasa*: se entra a su local y cada pregunta es una escena. «Sí», «A veces» o «No». Al final escoge lo que más le pesa y cada cuánto le pasa.
+   - *Cómo se resuelve*: una pregunta de sí o no y la misma escena ya sin el problema, con el sistema de verdad en la mano de su gente, listo para tocarse.
+   - *Lo que entendimos*, *El siguiente paso* (la fecha y quién decide) y *Gracias*, que lleva a «¿Cómo te fue?».
+4. **Para hoy.** De vuelta en el CRM, «Hoy» ya sabe qué sigue: mandarle su página, preparar la propuesta o llevar la segunda visita. Cada renglón trae el botón que lo resuelve.
+5. **Propuesta y segunda visita.** En el expediente, pestaña *Propuesta*: precios, qué incluye y la demo. Se presenta en persona o se manda por enlace. «¿Qué contestó?» anota la respuesta; si dijo que sí, se crean su membresía y su lista de entrega.
+6. **Cobranza.** «Registrar un pago» o «Ya pagó». Al guardar ofrece mandar el recibo por WhatsApp.
+7. **Sistemas.** «Agregar un sistema», luego «Conectar» (la línea para pegar) y «Accesos» (necesita sesión iniciada). El que deja de avisar sale en «Para hoy».
+8. **Construir.** En el expediente está el prompt para Claude, armado con lo que dijo el cliente; arriba avisa qué falta antes de construir.
 
 Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre la demo de la ruta en la que estás, `Escape` dos veces sale.
 
@@ -141,7 +163,12 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 **Pulido**
 - [x] CRM, primera pasada: navegación con iconos boil vivos y el punto azul como cursor, emblemas con datos reales que se dibujan al entrar a cada sección, pestañas con subrayado que se desliza, cifras que cuentan y vista de celular con barra inferior.
 - [x] CRM, animaciones: la cortina del punto entre secciones, una viñeta SVG de tres planos por sección y las cuatro películas de pixel art en «Hoy». El diseño de «Hoy» ya está en todo el CRM.
-- [ ] CRM, lo que falta: estados vacíos ilustrados, animación al guardar o registrar un pago, viñeta propia para el expediente, y llevar el mismo diseño a los diálogos, la presala y la pantalla de entrada.
+- [x] **El CRM, listo para salir a vender (22 dic).** «Para hoy» se arma solo con lo que ya está anotado (`src/crm/pendientes.js`) y cada cosa se resuelve de un toque (`hacer.js`), con deshacer. Anotar un negocio en diez segundos con foto y ubicación, y salir a visitar con la ruta del más cercano al más lejano. El expediente enseña en qué va, qué sigue, su página, sus fotos, lo que dijo y su lista de entrega. Prospectos, agenda, cobranza, sistemas y ajustes en renglones que se leen de una mirada. Buscador con Ctrl K, números que se leen en una frase, copia de todo para Excel y app instalable que abre sin señal. Se comprueba a clics con `node scripts/crm-flujo.cjs`.
+- [x] **Recibos (22 dic).** Un solo dibujo (`src/recibo/papel.js`) para la página que abre el cliente, la vista previa y la imagen. El papel sale de la impresora y el punto deja el sello. Con tarjeta, la página espera a que Stripe confirme y se sella sola.
+- [x] **La propuesta por enlace (22 dic).** `propuesta/`: su fachada, qué incluye, cómo puede pagarlo y su respuesta por WhatsApp, con lo que eligió ya escrito. Reglas en `src/crm/propuesta.js`.
+- [x] **Demos de cada negocio (22 dic).** `src/crm/demos.js`: el catálogo con su nombre y su giro, lo que le sirve por lo que dijo primero, y se manda por WhatsApp.
+- [x] **La operación fuera de la comida (22 dic).** En una barbería hay sillas y barberos, y en una ferretería mostrador y anaqueles: las palabras salen de `src/operacion/palabras.js` y las reglas que no aplican no se enseñan.
+- [x] **La fachada en «Nueva visita», la entrada y «¿Cómo te fue?» (22 dic).** `src/interno/fachada.js` usa la calle de la presentación con el negocio de verdad; de noche sale de noche.
 - [x] «Antes de empezar» en grande: se ve un compromiso a la vez, el texto entra por palabras y un dibujo de trazo vivo, de media pantalla, se transforma de uno a otro: etiqueta, reloj, globo (`src/visita1/trazos.js`). Es el modelo para las demás escenas.
 - [x] Trazo vivo en las dos visitas (`src/visita1/trazos-escenas.js`), segunda vuelta: «Primero el problema» es un corto de tres planos (la lupa, lo que ve la lente, la grieta marcada); «Lo que suele pasar» es un carrete que se enreda en una madeja con cada problema; en «Lo que entendimos» y «Lo que nos contó» la madeja cae sobre la ficha real y cada hilo se vuelve una fila, con sello al final; «Antes de cerrar» es una libreta con mano y lápiz que anota cada respuesta; «Alcance» se construye pieza por pieza con cámara; «Cómo trabajamos» tiene una figura por paso. El dueño solo aparece en «Antes de empezar» y «Su decisión». Cada lámina se fotografía con `node scripts/escena.cjs <puerto> <carpeta> <escena>`.
 - [x] Cortos de portada para las seis familias de giro (`src/visita1/cortos-giro.js`, `node scripts/cortos.cjs <puerto> <salida.png>`). El remate es el mismo en todas (toca la tableta y presume); falta darle uno propio a cada familia.
@@ -180,7 +207,8 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 - [x] **El link para el dueño (22 dic).** `para/` arma una página con su nombre, lo que contó y su local ya sin esos problemas. Todo viaja en la dirección, después del `#`: no pasa por ningún servidor.
 - [x] **«Hoy no vendemos nada», «Esto entendimos» y «El siguiente paso» (22 dic).** La llegada de día (`llegada.js`), su local vivo con lo que contó (`repaso.js`) y la azotea de noche donde cada respuesta deja algo (`azotea.js`).
 - [ ] De todo lo anterior falta: el veredicto de Alex y verlo en la tableta que van a llevar.
-- [ ] Ocho escenas de los 18 giros se perdieron el 22 de diciembre al reemplazarse la máquina (se acaba en la oficina, mercancía que nadie compra, entregas, falta dinero, cotizar tarda, busca una talla, se cuela y se lleva a los clientes). Esos problemas usan hoy otra escena. Se vuelven a dibujar solo si Alex lo pide.
+- [x] Las ocho escenas que se perdieron el 22 de diciembre al reemplazarse la máquina, dibujadas otra vez en `src/visita1/local-negocio-mas.js`: se acaba en la oficina, mercancía que nadie compra, entregas, falta dinero, cotizar tarda, busca una talla, se cuela y se lleva a los clientes. Cada una con su versión resuelta.
+- [x] La mano que sostiene un celular (22 dic): el pulgar sale de lado y dobla sobre la orilla, y los dedos asoman por el otro lado. Es la misma pieza en todos los dibujos (`src/core/trazo.js`) y se revisa con `scripts/manos.cjs`.
 - [x] **La segunda visita, con el mismo trato que la primera (22 dic).** Letra grande, una cosa a la vez y un lugar vivo detrás de cada lámina: «Lo que nos contó» y «Su sistema» en su propio local (el aparato de verdad sale de la mano de su gente y se toca ahí mismo), «Cómo se paga» en la azotea de día, «Formas de pago» en la banqueta y «Su decisión» con su rótulo que se prende. Si la tableta se recarga, abre en la misma lámina. Cada giro se revisa con `node scripts/sistema.cjs 5180`.
 - [ ] Capturas de Intensity (el sistema de Soma que ya funciona) para prender la lámina «Quién ya lo usa». Sin fotos reales no se llena.
 - [x] Investigación de skills de animación (16 dic): doce repositorios revisados (siete leídos completos), las tres mejores probadas sobre el comandero y seis instaladas (ver «Skills»). La de mejor criterio es la de Emil Kowalski.
@@ -191,12 +219,14 @@ Durante una presentación: `M` abre el índice, `F` pantalla completa, `D` abre 
 **Por probar con cuenta real** (no se pudo desde el entorno donde se construyó)
 - [ ] Crear cuenta con el código de equipo e iniciar sesión.
 - [ ] Sincronización entre dos dispositivos.
+- [ ] Mandar una propuesta y un recibo por enlace a un teléfono de verdad, y ver la imagen que arma WhatsApp.
 - [ ] Guardar y ver una contraseña en «Accesos».
 - [ ] Grabación de audio de una visita y su reproducción en el expediente.
 - [ ] Enlace de pago con tarjeta (requiere conectar Stripe, ver «Primeros pasos»).
 - [ ] Soma Connect en un sistema real: señal de vida, aviso de vencimiento y pausa.
+- [ ] Instalar la app en un iPhone y en un Android, y abrirla sin señal.
 
 **Antes de usarlo con clientes**
-- [ ] Llenar Ajustes (contacto, cuenta bancaria, mensajes).
+- [ ] Llenar Ajustes (WhatsApp de Soma y cuenta para depositar) y revisar los mensajes, las metas y los pasos de entrega: los que vienen puestos son una propuesta.
 - [ ] Definir precios y política de la Membresía Soma.
-- [ ] Publicarlo en un hosting propio.
+- [ ] Un dominio propio, si se quiere que los enlaces no digan `github.io`.
