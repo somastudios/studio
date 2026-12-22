@@ -254,7 +254,7 @@ a.pend-tx:hover b {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  color: var(--fg-3);
+  color: var(--fg-2);
   transition:
     color 0.18s,
     background 0.18s;
@@ -457,7 +457,237 @@ a.pend-tx:hover b {
 }
 
 .exp-quien {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
   max-width: 60ch;
+}
+
+/* ───────────────────────── Prospectos ───────────────────────── */
+
+.crm .pros-lista {
+  margin-top: 14px;
+}
+
+.crm .pros {
+  --cols: minmax(0, 1fr) minmax(0, 1.25fr) 156px;
+  gap: 18px;
+}
+
+.pros .a-chip {
+  justify-self: end;
+}
+
+.crm .pros[hidden],
+.crm .pros-lista[hidden] {
+  display: none;
+}
+
+.pros-sigue {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  font-size: 14.5px;
+  line-height: 1.32;
+  color: var(--fg-2);
+}
+
+.pros-sigue.es-hoy {
+  color: var(--fg);
+}
+
+.pros-sigue.es-tarde {
+  color: var(--mal);
+  font-weight: 550;
+}
+
+.pros-punto {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-blue);
+  transform: translateY(-1px);
+}
+
+.pros-punto--rojo {
+  background: #f2483d;
+}
+
+.pros-punto--amarillo {
+  background: #ffb91f;
+}
+
+.pros-punto--verde {
+  background: #1fb964;
+}
+
+.pros-punto--tinta {
+  background: var(--color-ink);
+}
+
+.pros-busca {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+
+.pros-busca .c-ico {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  color: var(--fg-3);
+  pointer-events: none;
+}
+
+.crm .pros-busca .a-in {
+  width: 100%;
+  max-width: none;
+  padding-left: 44px;
+  border-radius: 999px;
+}
+
+/* ───────────────────────── Agenda, cobranza y sistemas ───────────────────────── */
+
+/* Los siete días que vienen: el que tiene citas se levanta, el vacío se puede apartar. */
+.semana {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 26px;
+}
+
+.semana-dia {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 92px;
+  border: 1.5px solid var(--fg-4);
+  border-radius: 24px;
+  color: var(--fg-2);
+  transition:
+    border-color 0.18s,
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.semana-dia:hover {
+  border-color: var(--fg-3);
+}
+
+.semana-dia:active {
+  transform: translateY(2px);
+}
+
+.semana-dia span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.semana-dia b {
+  font-size: 29px;
+  font-stretch: 78%;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.semana-dia i {
+  display: flex;
+  gap: 4px;
+  height: 8px;
+}
+
+.semana-dia u {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-blue);
+}
+
+.semana-dia.con-citas {
+  border: 1px solid #fff;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  color: var(--fg);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--sombra-suave);
+}
+
+.semana-dia.es-hoy {
+  border: 1px solid #3a3b44;
+  background: linear-gradient(180deg, #2d2e36, #050506);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 3px 0 #000,
+    0 12px 18px -8px rgb(5 5 6 / 0.45);
+}
+
+.semana-dia.es-hoy u {
+  background: #6a9dff;
+}
+
+.cita-hora {
+  margin-right: 9px;
+  color: var(--azul);
+}
+
+.crm .pend-tx .cita-hora {
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--azul);
+}
+
+button.pend-tx {
+  text-align: left;
+}
+
+button.pend-tx:hover b {
+  text-decoration: underline;
+  text-decoration-color: var(--fg-3);
+  text-underline-offset: 3px;
+}
+
+.cita.es-hecha {
+  background: none;
+  border-color: var(--fg-4);
+  box-shadow: none;
+}
+
+.cita.es-hecha .pend-ico {
+  --i1: #dedacf;
+  --i2: #cfcabd;
+  --i3: #aca799;
+  color: var(--fg-2);
+}
+
+.pend-acc .a-chip {
+  margin: 0 6px;
+}
+
+.cuentas-g + .cuentas-g {
+  margin-top: 30px;
+}
+
+.cuenta-acc {
+  gap: 12px;
+}
+
+.cuenta-n {
+  font-size: 19px;
+  font-stretch: 84%;
+  font-weight: 800;
+}
+
+.cuenta {
+  padding-right: 15px;
+}
+
+.cuentas-g > .hoy-dia:first-child {
+  margin-top: 0;
 }
 
 /* Lo de todos los días, a un toque: llamar, escribir, llegar. */
@@ -985,6 +1215,31 @@ a.pend-tx:hover b {
 
 .crm-opciones .a-btn:hover {
   border-color: var(--fg-3);
+}
+
+.crm-opciones .es-peligro {
+  margin-top: 8px;
+  color: var(--mal);
+}
+
+/* Las casillas de la propuesta: lo que el dueño va a poder probar. */
+.prop-mod {
+  display: grid;
+  gap: 7px;
+}
+
+.crm-opcion.prop-op {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+.crm-opcion.prop-op input {
+  border-radius: 7px;
+}
+
+.crm-opcion.prop-op input:checked {
+  border: 0;
+  background: var(--azul) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.5l3.4 3.4L16.3 8'/%3E%3C/svg%3E") center / 100%;
 }
 
 .crm-opcion {
@@ -1526,6 +1781,45 @@ a.pend-tx:hover b {
 
   .alista-acc .a-btn--pri {
     flex: 1;
+  }
+
+  .crm .pros {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 7px 12px;
+  }
+
+  .crm .pros .pros-sigue {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .semana {
+    gap: 5px;
+    margin-bottom: 22px;
+  }
+
+  .semana-dia {
+    min-height: 76px;
+    border-radius: 17px;
+  }
+
+  .semana-dia span {
+    font-size: 13px;
+  }
+
+  .semana-dia b {
+    font-size: 23px;
+  }
+
+  .semana-dia u {
+    width: 6px;
+    height: 6px;
+  }
+
+  .cuenta-acc {
+    justify-content: space-between;
+    padding-right: 4px;
   }
 
   .exp-bs {

@@ -7,7 +7,7 @@
 //
 // Toca los `import { … } from './…'` (o '../…') y el `const { … } = Trazo` del archivo. Si un nombre
 // se mudó de archivo, o falta y solo un archivo del proyecto lo exporta, pone el import él solo.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseAst } from 'vite'
 
@@ -109,6 +109,15 @@ for (const f of archivos) {
   const cambios = []
   for (const m of listas) {
     const deTrazo = m[3] !== undefined
+    if (!deTrazo && !existsSync(resolve(dirname(f), m[2]))) {
+      console.log(`${f}  ✗ no existe ${m[2]}`)
+      mal++
+      // se quita esa línea: sus nombres vuelven a faltar y abajo se busca de dónde salen
+      s = s.replace(new RegExp(`${m[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\n`), '')
+      m[1].split(',').map((x) => local(x.trim())).filter((n) => n && usa.has(n)).forEach((n) => falta.add(n))
+      cambios.push(`−${m[2]}`)
+      continue
+    }
     const de = deTrazo ? TRAZO : exporta(resolve(dirname(f), m[2]))
     const antes = (deTrazo ? m[3] : m[1]).split(',').map((x) => x.trim()).filter(Boolean)
     // se queda lo que se usa y sigue existiendo allá; lo que se mudó vuelve a faltar y se busca abajo

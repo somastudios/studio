@@ -204,8 +204,8 @@ export function pendientes() {
 }
 
 /** Lo que sigue con un negocio. Primero lo que ya toca; si no hay nada, lo que le falta según en qué va. */
-export function siguientePaso(p) {
-  const suyos = pendientes().filter((x) => x.p?.id === p.id)
+export function siguientePaso(p, todos = pendientes()) {
+  const suyos = todos.filter((x) => x.p?.id === p.id)
   const toca = suyos.filter((x) => x.que !== 'tarea' && x.que !== 'ruta')
   if (toca.length) return toca.slice(0, 3)
   const base = { id: `sigue:${p.id}`, nivel: 1, p, t: p.negocio, de: [], otra: null }

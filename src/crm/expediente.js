@@ -12,10 +12,9 @@ import { V1 } from '../content/visita.js'
 import { marco } from './marco.js'
 import { NICHO } from '../content/nichos/index.js'
 import { emblemaGiro } from './emblemas.js'
-import { estadoMembresia, nombreModalidad, precioPlazo, puedeComprar } from './cobranza.js'
-import { avisar, dlgHacerloSuyo, dlgPago, editarCita, editarMembresia, editarProspecto, editarSistema } from './dialogos.js'
-import { botonRecibo, dlgRecibo } from './recibo.js'
-import { accionesSistema, cab, filaSistema, giro, vacio } from './vistas.js'
+import { nombreModalidad, precioPlazo, requiereAtencion } from './cobranza.js'
+import { avisar, dlgPago, editarCita, editarMembresia, editarProspecto, editarSistema } from './dialogos.js'
+import { cab, giro, vacio } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
 import { promptDe, decisorDe } from './prompt.js'
 import { enlacePagina, mandada, mandarPagina } from './pagina.js'
@@ -28,6 +27,8 @@ import { ico } from './iconos.js'
 import { cambiaTarea, dlgTarea, filaTarea, nombreDe, tareasDe } from './tareas.js'
 import { comoLlegar } from '../app/mapa.js'
 import { haz } from './hacer.js'
+import { accionesSistema, filaSistema } from './sistemas.js'
+import { accionesCuenta, filaCuenta, filaPago } from './cuentas.js'
 
 // El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe.
 
@@ -236,27 +237,14 @@ export function vistaExpediente({ id, consulta }) {
     }
 
     const laCuenta = () => `
-      <section><div class="a-seccion-cab"><h2 class="a-h2">Sistemas</h2><button type="button" class="a-btn a-btn--ch" data-nuevo-sistema>Agregar sistema</button></div>
-        ${sistemas.length ? sistemas.map(filaSistema).join('') : `<p class="a-p" style="margin-top:12px">Deberías registrar aquí su sistema cuando lo entregues, así podrás cuidarlo a distancia.</p>`}
+      <section><div class="hoy-lista-cab"><h2 class="a-h2">Su sistema</h2><button type="button" class="a-btn a-btn--ch hoy-quien" data-nuevo-sistema>Agregar</button></div>
+        ${sistemas.length ? `<ol class="pends">${sistemas.map((x) => filaSistema(x, true)).join('')}</ol>` : '<p class="a-p">Deberías registrar aquí su sistema cuando lo entregues, así podrás cuidarlo a distancia.</p>'}
       </section>
-      <section class="a-seccion"><div class="a-seccion-cab"><h2 class="a-h2">Membresía y pagos</h2><button type="button" class="a-btn a-btn--ch" data-nueva-membresia>Agregar membresía</button></div>
-        ${
-          membresias.length
-            ? `<div class="a-lista">${membresias
-                .map((x) => {
-                  const e = estadoMembresia(x)
-                  return `<div class="a-item" style="--cols:1.4fr auto auto auto auto auto" data-membresia="${x.id}"><span><span class="a-item-t">${esc(nombreModalidad(x.modalidad))} · ${dinero(x.monto || 0)}</span><br><span class="a-item-s">Desde ${esc(fecha(x.inicio, 'completa'))}${x.vence ? ` · ${x.modalidad === 'contado' ? 'soporte incluido hasta el' : 'vence'} ${esc(fecha(x.vence, 'completa'))}` : ''}${x.auto ? ' · se renueva sola con tarjeta' : ''}</span></span>
-                    <span class="a-chip a-chip--${e.chip}">${esc(e.texto)}</span><button type="button" class="a-btn a-btn--ch a-btn--fantasma" data-editar-membresia>Editar</button>${puedeComprar(x) ? '<button type="button" class="a-btn a-btn--ch" data-suyo>Hacerlo suyo</button>' : '<span></span>'}<button type="button" class="a-btn a-btn--ch" data-avisar>Avisar</button><button type="button" class="a-btn a-btn--ch a-btn--pri" data-pagar>Registrar pago</button></div>`
-                })
-                .join('')}</div>`
-            : `<p class="a-p" style="margin-top:12px">Todavía no tiene membresía, aparecerá cuando acepte su propuesta.</p>`
-        }
-        ${
-          pagos.length
-            ? `<p class="a-k crm-dia">Pagos</p><div class="a-lista">${pagos.map((x) => `<div class="a-item" style="--cols:96px 1fr auto auto auto"><span class="a-item-s a-num">${esc(fecha(x.fecha, 'corta'))}</span><span><span class="a-item-t">${esc(x.concepto || 'Pago')}</span><br><span class="a-item-s">${esc(x.metodo || '')}${x.referencia ? ` · ${esc(x.referencia)}` : ''}${x.cubre_hasta ? ` · cubre hasta ${esc(fecha(x.cubre_hasta, 'corta'))}` : ''}</span></span><span class="a-fuerte a-num">${dinero(x.monto || 0)}</span><span class="a-chip a-chip--${x.estado === 'confirmado' ? 'ok' : x.estado === 'pendiente' ? 'alerta' : 'mal'}">${{ confirmado: 'Pagado', pendiente: 'Pendiente', fallido: 'Falló', reembolsado: 'Reembolsado' }[x.estado] || ''}</span>${botonRecibo(x) || '<span></span>'}</div>`).join('')}</div>`
-            : ''
-        }
-        <div class="a-fila" style="margin-top:14px"><button type="button" class="a-btn a-btn--ch" data-pago-suelto>Registrar un pago suelto</button></div>
+      <section class="a-seccion"><div class="hoy-lista-cab"><h2 class="a-h2">Su membresía</h2>${membresias.length ? '' : '<button type="button" class="a-btn a-btn--ch hoy-quien" data-nueva-membresia>Agregar</button>'}</div>
+        ${membresias.length ? `<ol class="pends">${membresias.map((x) => filaCuenta(x, true)).join('')}</ol>` : '<p class="a-p">Todavía no tiene membresía, aparecerá cuando acepte su propuesta.</p>'}
+      </section>
+      <section class="a-seccion"><div class="hoy-lista-cab"><h2 class="a-h2">Sus pagos</h2><button type="button" class="a-btn a-btn--ch hoy-quien" data-pago-suelto>Registrar un pago</button></div>
+        ${pagos.length ? `<ol class="pends">${pagos.map((x) => filaPago(x, true)).join('')}</ol>` : '<p class="a-p">Todavía no ha pagado nada, cada pago quedará aquí con su recibo.</p>'}
       </section>`
 
     // El encargo para Claude: sale de lo que dijo el cliente y de su propuesta.
@@ -297,7 +285,7 @@ export function vistaExpediente({ id, consulta }) {
       <p class="a-k crm-miga"><a class="a-enlace" href="#/crm/prospectos">Prospectos</a> / ${esc(giro(p))}</p>
       ${cab({
         t: esc(p.negocio),
-        extra: quien.length ? `<p class="hoy-lectura exp-quien">${quien.map(esc).join(' · ')}</p>` : '',
+        extra: quien.length ? `<p class="hoy-lectura exp-quien">${quien.map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : '',
         emblema: emblemaGiro(NICHO[p.nicho]?.icono || 'general'),
         acc: `<div class="exp-bs">${rapidos.join('')}</div>`,
       })}
@@ -397,12 +385,11 @@ export function vistaExpediente({ id, consulta }) {
     alTocar(m.main, '[data-nuevo-sistema]', () => editarSistema(null, id)),
     ...accionesSistema(m.main),
     alTocar(m.main, '[data-nueva-membresia]', () => editarMembresia(null, P())),
-    alTocar(m.main, '[data-editar-membresia]', (b) => editarMembresia(deMembresia(b), P())),
-    alTocar(m.main, '[data-avisar]', (b) => avisar({ prospecto: P(), membresia: deMembresia(b) })),
-    alTocar(m.main, '[data-pagar]', (b) => dlgPago({ prospecto: P(), membresia: deMembresia(b) })),
-    alTocar(m.main, '[data-suyo]', (b) => dlgHacerloSuyo({ prospecto: P(), membresia: deMembresia(b) })),
-    alTocar(m.main, '[data-recibo]', (b) => dlgRecibo(store.uno('pagos', b.dataset.recibo))),
-    alTocar(m.main, '[data-pago-suelto]', () => dlgPago({ prospecto: P() })),
+    ...accionesCuenta(m.main),
+    alTocar(m.main, '[data-pago-suelto]', () => {
+      const suyas = store.lista('membresias', (x) => x.prospecto_id === id && x.estado !== 'cancelada')
+      dlgPago({ prospecto: P(), membresia: suyas.find(requiereAtencion) || suyas[0] || null })
+    }),
     alTocar(m.main, '[data-audio]', async (b) => {
       const z = b.closest('[data-visita]').querySelector('[data-reproductor]')
       b.disabled = true

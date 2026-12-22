@@ -501,26 +501,47 @@
   transform: scale(1);
 }
 
-/* Pestañas: un solo subrayado que se desliza. */
+/* Pestañas: un interruptor hundido y una pieza clara que se desliza a la elegida. */
 .crm .a-tabs {
   position: relative;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0;
+  padding: 5px;
+  border: 0;
+  border-radius: 999px;
+  background: #e0dcd1;
+  box-shadow:
+    inset 0 1px 3px rgb(5 5 6 / 0.16),
+    0 1px 0 #fff;
+}
+
+.crm .a-tab {
+  z-index: 1;
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  transition: color 0.3s;
 }
 
 .crm .a-tab[aria-selected='true']::after {
   display: none;
 }
 
-.crm .a-tab {
-  transition: color 0.3s;
-}
-
 .a-tabs-ind {
   position: absolute;
   left: 0;
-  bottom: 0;
-  height: 3px;
+  top: 5px;
+  bottom: 5px;
   width: 0;
-  background: var(--azul);
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fdfcf9, #f1eee6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 2px rgb(5 5 6 / 0.16),
+    0 6px 12px -6px rgb(5 5 6 / 0.3);
   pointer-events: none;
 }
 
@@ -620,57 +641,6 @@
   color: #fff;
 }
 
-/* La semana, de un vistazo. */
-.crm-semana {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.crm-dia-celda {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  padding: 11px 0 9px;
-  border: 1.5px solid var(--fg-4);
-  border-radius: var(--radio);
-  color: var(--fg-2);
-}
-
-.crm-dia-celda.es-hoy {
-  border-color: var(--fg);
-  color: var(--fg);
-}
-
-.crm-dia-celda .a-k {
-  color: inherit;
-}
-
-.crm-dia-n {
-  font-stretch: 62%;
-  font-weight: 800;
-  font-size: 28px;
-  line-height: 1;
-}
-
-.crm-dia-p {
-  display: flex;
-  gap: 3px;
-  height: 7px;
-}
-
-.crm-dia-p i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--azul);
-}
-
-.crm-dia {
-  margin: 24px 0 2px;
-}
-
 .crm-filtros {
   justify-content: space-between;
 }
@@ -691,27 +661,6 @@
   background: var(--fg);
   border-color: var(--fg);
   color: var(--bg);
-}
-
-.crm-cita {
-  border-bottom: 1px solid var(--fg-4);
-}
-
-.crm-cita .a-item {
-  border-bottom: 0;
-}
-
-.crm-cita-acc {
-  padding: 0 0 10px 100px;
-}
-
-.crm-cita-acc:empty {
-  display: none;
-}
-
-.crm-sistema {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--fg-4);
 }
 
 .crm-cuerpo {
@@ -1163,10 +1112,6 @@
     min-width: 0;
   }
 
-  .crm-cita-acc {
-    padding-left: 2px;
-  }
-
   .crm-dos {
     grid-template-columns: 1fr;
     gap: 26px;
@@ -1203,18 +1148,6 @@
     width: 100%;
   }
 
-  .crm-semana {
-    gap: 4px;
-  }
-
-  .crm-dia-n {
-    font-size: 22px;
-  }
-
-  .crm-dia-celda .a-k {
-    font-size: 8.4px;
-  }
-
   .crm-nota {
     flex-wrap: wrap;
   }
@@ -1240,10 +1173,6 @@
   .crm .a-datos dd {
     margin-bottom: 10px;
     overflow-wrap: anywhere;
-  }
-
-  .crm-sistema .a-entre {
-    flex-wrap: wrap;
   }
 
   .crm-etapa {

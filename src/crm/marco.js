@@ -154,7 +154,7 @@ function ponPunto(crm, animar) {
   punto.classList.add('es-puesto')
 }
 
-/** El subrayado de las pestañas: uno solo, que se desliza a la elegida. */
+/** La pieza que marca la pestaña elegida: una sola, que se desliza. */
 function ponTabs(main, clave, animar) {
   main.querySelectorAll('.a-tabs').forEach((tabs, k) => {
     const sel = tabs.querySelector('[aria-selected="true"]')
@@ -165,8 +165,8 @@ function ponTabs(main, clave, animar) {
       ind.className = 'a-tabs-ind'
       tabs.appendChild(ind)
     }
-    const x = sel.offsetLeft + 12
-    const w = Math.max(12, sel.offsetWidth - 24)
+    const x = sel.offsetLeft
+    const w = sel.offsetWidth
     const id = `${clave}:${k}`
     const p = tabsPrevias[id]
     if (animar && p && !reducido) gsap.fromTo(ind, { x: p.x, width: p.w }, { x, width: w, duration: 0.55, ease: 'expo.out' })
@@ -190,7 +190,7 @@ function entrada(main, dir, espera = 0) {
   if (acc) tl.fromTo(acc.children, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', stagger: 0.05, clearProps: 'transform,opacity,visibility' }, 0.3)
   const resto = [...main.children].filter((x) => !x.matches('.crm-cab, .crm-miga'))
   if (resto.length) tl.fromTo(resto, { autoAlpha: 0, y: 22 * dir }, { autoAlpha: 1, y: 0, duration: 0.75, ease: 'expo.out', stagger: 0.07, clearProps: 'transform,opacity,visibility' }, 0.22)
-  const filas = [...main.querySelectorAll('.a-item, .crm-sistema, .crm-nodo, .crm-dia-celda')].slice(0, 14)
+  const filas = [...main.querySelectorAll('.a-item, .pend, .crm-nodo, .semana-dia')].slice(0, 14)
   if (filas.length) tl.fromTo(filas, { autoAlpha: 0, x: -12 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: 'expo.out', stagger: 0.035, clearProps: 'transform,opacity,visibility' }, 0.4)
   // Las cifras cuentan hasta su valor.
   main.querySelectorAll('.a-cifra-n[data-n], .ficha-n[data-n]').forEach((el, i) => {
@@ -393,7 +393,7 @@ export function marco(activa, pintar, { despues } = {}) {
         const cuerpo = main.querySelector('[data-cuerpo]')
         if (cuerpo) {
           gsap.fromTo(cuerpo, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'expo.out', clearProps: 'transform,opacity,visibility' })
-          const filas = [...cuerpo.querySelectorAll('.a-item, .crm-sistema, .a-tarjeta')].slice(0, 12)
+          const filas = [...cuerpo.querySelectorAll('.a-item, .pend, .a-tarjeta')].slice(0, 12)
           if (filas.length) gsap.fromTo(filas, { autoAlpha: 0, x: -10 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: 'expo.out', stagger: 0.03, clearProps: 'transform,opacity,visibility' })
         }
       }
