@@ -52,7 +52,7 @@ function google(el, { negocio, m, v, nicho }) {
           ${tiene.has('menu') ? `<div class="dk-mt">${m.productos.slice(0, 3).map((p) => `<div class="dk-entre" style="padding:3px 0"><span class="dk-fila-s">${esc(p.nombre)}</span><span class="dk-fila-s dk-num">${dinero(p.precio)}</span></div>`).join('')}</div>` : ''}
           <div class="dk-rejilla dk-rejilla--3 dk-mt-g">${['Llamar', 'Cómo llegar', accion(v)].map((b, k) => `<button class="dk-btn dk-btn--chico ${k === 2 ? 'dk-btn--pri' : ''}" ${k < 2 && !tiene.has('tel') ? 'disabled' : ''}>${b}</button>`).join('')}</div>
         </div>
-        <div class="dk-tarjeta dk-mt"><div class="dk-entre"><span class="dk-fuerte">Su ficha está al ${pct} %</span><span class="dk-chip ${pct === 100 ? 'dk-chip--ok' : 'dk-chip--alerta'}">${pct === 100 ? 'Completa' : 'Le faltan datos'}</span></div><div class="dk-avance dk-mt"><i style="width:${pct}%"></i></div></div>
+        <div class="dk-tarjeta dk-mt"><div class="dk-entre"><span class="dk-fuerte">Su ficha está al ${pct} %</span><span class="dk-chip ${pct === 100 ? 'dk-chip--ok' : 'dk-chip--alerta'}">${pct === 100 ? 'Completa' : 'Le faltan datos'}</span></div><div class="dk-avance dk-mt"><i style="--p:${pct}%"></i></div></div>
         <div class="dk-lista dk-mt">
           ${DATOS.map((d) => `<button class="dk-fila" data-dato="${d.id}"><span class="dk-chip ${tiene.has(d.id) ? 'dk-chip--ok' : ''}" style="width:26px;height:26px;justify-content:center;padding:0">${tiene.has(d.id) ? '✓' : ''}</span><div class="dk-crece"><p class="dk-fila-t">${esc(d.t)}</p></div><span class="dk-nota">${tiene.has(d.id) ? 'Listo' : 'Agregar'}</span></button>`).join('')}
         </div>

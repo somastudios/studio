@@ -49,7 +49,7 @@ function checklist(el, { negocio, m, nicho, avisar }) {
       <nav class="dk-tabs" role="tablist">${Object.keys(LISTAS).map((k) => `<button class="dk-tab" role="tab" aria-selected="${k === cual}" data-lista="${k}">${k}</button>`).join('')}</nav>
       <div class="dk-cuerpo" data-rueda>
         <div class="dk-tarjeta"><div class="dk-entre"><span class="dk-fuerte">${n} de ${lista.length} hechas</span><span class="dk-chip ${n === lista.length ? 'dk-chip--ok' : ''}">${n === lista.length ? 'Completa' : 'En curso'}</span></div>
-          <div class="dk-avance dk-mt"><i style="width:${(n / lista.length) * 100}%"></i></div></div>
+          <div class="dk-avance dk-mt"><i style="--p:${(n / lista.length) * 100}%"></i></div></div>
         <div class="dk-lista dk-mt-g">
           ${lista
             .map((t) => {

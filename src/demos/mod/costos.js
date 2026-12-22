@@ -40,7 +40,7 @@ function producto(el, { negocio, m, v }) {
               .map((x, i) => {
                 const p = margen(x)
                 return `<button class="dk-fila" data-sel="${i}" style="${i === sel ? 'background:var(--dk-acento-f)' : ''}"><div class="dk-crece"><p class="dk-fila-t">${esc(x.nombre)}</p>
-                  <div class="dk-avance dk-mt" style="height:6px"><i style="width:${Math.max(4, p)}%;background:${color(p)}"></i></div></div>
+                  <div class="dk-avance dk-mt" style="height:6px"><i style="--p:${Math.max(4, p)}%;background:${color(p)}"></i></div></div>
                   <span class="dk-num dk-fuerte" style="color:${color(p)}">${p} %</span></button>`
               })
               .join('')}

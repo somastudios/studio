@@ -23,28 +23,31 @@ export const wordsDot = (text) => {
     .join(' ')
 }
 
+/** Una fila que entra: los primeros se separan más y los últimos casi se alcanzan. Dura lo mismo. */
+const cascada = (cada) => (typeof cada === 'number' ? { each: cada, ease: 'power1.out' } : cada)
+
 /**
  * Piezas de entrada reutilizables: mismo vocabulario de movimiento en todas las escenas.
  * Siempre fromTo: el estado final es explícito y no depende de lo que el
  * navegador tenga calculado en ese instante (transiciones CSS en curso, visitas previas).
  */
-export const rise = (tl, targets, at = 0, vars = {}) =>
-  tl.fromTo(targets, { yPercent: 118 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.05, ...vars }, at)
+export const rise = (tl, targets, at = 0, { stagger = 0.05, ...vars } = {}) =>
+  tl.fromTo(targets, { yPercent: 118 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: cascada(stagger), ...vars }, at)
 
-export const fade = (tl, targets, at = 0, { y = 14, ...vars } = {}) =>
-  tl.fromTo(targets, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.07, ...vars }, at)
+export const fade = (tl, targets, at = 0, { y = 14, stagger = 0.07, ...vars } = {}) =>
+  tl.fromTo(targets, { autoAlpha: 0, y }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: cascada(stagger), ...vars }, at)
 
 /** Aparece creciendo desde su centro. */
-export const pop = (tl, targets, at = 0, { from = 0.6, ...vars } = {}) =>
+export const pop = (tl, targets, at = 0, { from = 0.6, stagger = 0.05, ...vars } = {}) =>
   tl.fromTo(
     targets,
     { autoAlpha: 0, scale: from, transformOrigin: '50% 50%' },
-    { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05, ...vars },
+    { autoAlpha: 1, scale: 1, duration: 0.7, ease: 'expo.out', stagger: cascada(stagger), ...vars },
     at,
   )
 
-export const draw = (tl, targets, at = 0, vars = {}) =>
-  tl.fromTo(targets, { '--draw': 1.06 }, { '--draw': 0, duration: 1.1, ease: 'power3.inOut', stagger: 0.08, ...vars }, at)
+export const draw = (tl, targets, at = 0, { stagger = 0.08, ...vars } = {}) =>
+  tl.fromTo(targets, { '--draw': 1.06 }, { '--draw': 0, duration: 1.1, ease: 'power3.inOut', stagger: cascada(stagger), ...vars }, at)
 
 /** Sustituye contenido con una salida corta y una entrada larga. */
 export function swap(el, html) {

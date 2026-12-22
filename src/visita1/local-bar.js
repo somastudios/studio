@@ -81,7 +81,7 @@ export const CUARTOS = {
     fondo: () =>
       T(P.poli(CIUDAD), { cls: 'ln fino tenue', amp: 0.3 }) +
       [[30, 76], [42, 84], [88, 70], [94, 82], [86, 104], [150, 84], [160, 96], [214, 74], [224, 86], [214, 98], [284, 86], [302, 98]].map(([x, y]) => `<rect class="lleno tenue" x="${x}" y="${y}" width="3" height="4"/>`).join('') +
-      G('luna', T(P.circ(0, 0, 11, 11), { cls: 'lleno', amp: 0.2 })) +
+      G('luna', T(P.circ(0, 0, 11, 11), { cls: 'lleno luna', amp: 0.2 })) +
       T([P.suave([[0, 6], [54, 24], [108, 8]]), P.suave([[108, 8], [162, 26], [216, 8]]), P.suave([[216, 8], [268, 24], [320, 6]])], { cls: 'ln fino', amp: 0.4 }) +
       G('foA', T([[27, 19], [81, 20], [135, 21], [189, 22], [242, 20], [294, 18]].map(([x, y]) => P.circ(x, y + 3, 2.8, 7)), { cls: 'lleno', amp: 0.15 })) +
       G('foB', T([[54, 24], [108, 9], [162, 26], [216, 9], [268, 24]].map(([x, y]) => P.circ(x, y + 3, 2.8, 7)), { cls: 'lleno', amp: 0.15 })) +

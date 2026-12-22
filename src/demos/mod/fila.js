@@ -33,7 +33,7 @@ function turno(el, { negocio, m, v, avisar }) {
             : `<div class="dk-centro" style="flex:none;padding:22px 0"><p class="dk-nota">Su turno</p><p class="dk-titulo dk-titulo--g dk-num" style="font-size:64px;color:var(--dk-acento)">${mio}</p>
                  <p class="dk-fuerte dk-mt">${faltan > 0 ? `Faltan ${faltan} antes de usted` : 'Es su turno, puede pasar'}</p>
                  <p class="dk-nota ${faltan > 0 ? 'dk-pulso' : ''}">${faltan > 0 ? `Unos ${faltan * 4} minutos. Puede esperar donde quiera.` : `Lo atiende ${esc(m.personal[0])}.`}</p></div>
-               <div class="dk-tarjeta"><div class="dk-entre"><span>Van atendiendo el</span><span class="dk-titulo dk-num">${va}</span></div><div class="dk-avance dk-mt"><i style="width:${Math.min(100, ((va - 41) / (mio - 41)) * 100)}%"></i></div></div>
+               <div class="dk-tarjeta"><div class="dk-entre"><span>Van atendiendo el</span><span class="dk-titulo dk-num">${va}</span></div><div class="dk-avance dk-mt"><i style="--p:${Math.min(100, ((va - 41) / (mio - 41)) * 100)}%"></i></div></div>
                <p class="dk-nota dk-mt" style="text-align:center">Le avisaremos aquí y por WhatsApp cuando falten dos.</p>`
         }
       </div>

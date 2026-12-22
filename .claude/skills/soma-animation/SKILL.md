@@ -338,6 +338,40 @@ Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un r
 
 **Para que corra fluido** con 700 trazos: `Trazo.duerme(grupo, true)` esconde un grupo y deja de calcularlo; `lienzo.cada = 3` reparte el hervor en tres cuadros (lo que se mueve se dibuja siempre); `pon`, `ve`, `traza` y `forma` ya no tocan el DOM si el valor no cambió. Se mide con `node scripts/local.cjs 5180 <carpeta> fps`. Lo que está en opacidad 0 tampoco se calcula, y `Trazo.lento(svg, 4)` hace que un fondo (muros, muebles, el pizarrón) hierva cuatro veces más despacio que la gente: no se nota y ahorra la mitad del trabajo.
 
+### Un escenario que llena la lámina
+
+Veredicto de Alex (22 dic): «eso de que se esté moviendo siempre algo al fondo me encanta, porque antes era un fondo negro». Una lámina de la visita ya no lleva un dibujo a un lado: lleva **un lugar completo detrás del texto**, y ese lugar cuenta lo mismo que el texto.
+
+| Lámina | Archivo | Qué pasa |
+|---|---|---|
+| Portada | `intro.js` | «Cuesta arriba»: el dueño sube jalando su maraña y el punto la vuelve la rueda de un carrito |
+| Hoy no vendemos nada | `llegada.js` | De día: llegan, se dan la mano y el letrero voltea a «Regreso en 10 minutos» |
+| Los problemas | `local.js` y un `local-<giro>.js` | Su negocio por dentro; la cámara va al cuarto de cada problema |
+| Esto entendimos | `repaso.js` | Su local vivo: cada renglón prende su cuarto y el punto suelta un hilo |
+| El siguiente paso | `azotea.js` | De noche en la azotea: cada respuesta deja algo |
+| Gracias | `cortina.js` | Baja la cortina y queda el letrero de cuándo volvemos |
+
+- **Cada respuesta deja algo a la vista.** Quien decide se sienta en la silla, vuela una hoja por cada día que falta, el sol se pone a la hora que eligió, su nombre queda en la lona. Al final la cámara se abre y ahí está todo junto.
+- **Lo que se queda esperando también actúa**: el gato ocupa la silla mientras nadie decide y se quita cuando alguien llega.
+- **El mismo pueblo une todo.** `pueblo.js` (el cerro y las casas), `calle.js` (la calle del negocio, de día y de noche según el tema) y el gato de `local-piezas.js` se reusan. Un lugar nuevo empieza de ahí.
+
+Cómo se arma, para que no pese:
+
+1. **Una capa por cada cosa quieta.** `capa(nombre, dibujo)` es un `<svg>` que se dibuja una vez y solo se desliza con `transform` de CSS. Se dibuja al acercamiento más grande que vaya a tener: si se agranda después, sale borrosa. Lleva `duerme` y `nunca` para que no tiemble ni se calcule.
+2. **Un solo `<svg>` para lo vivo**, a todo lo ancho, con un grupo `mundo` que lleva la cámara. Unidades del mundo, con el piso en y = 0.
+3. **La cámara sale del hueco libre, no de un número fijo.** En laptop es la mitad derecha; en celular, lo que hay entre el encabezado y donde empieza el texto. Cada encuadre se pide como «que quepan 124 de ancho y 112 de alto» y de ahí sale el acercamiento. Si el texto crece (aparece un campo), se vuelve a pedir.
+4. **Profundidad**: cada capa se acerca `z1 * (z / z1) ** hondo`. El cerro lleva 0.3, las casas 0.5 y lo de enfrente 1.
+5. **El velo** (`.cl-velo`) oscurece detrás del texto; el dibujo nunca pelea con las letras.
+6. **Lo que late en grande, late por escalones.** Cambiar la opacidad de las estrellas en cada cuadro repintaba el cielo entero: con cuatro escalones pasó de 43 a 58 cuadros por segundo.
+
+### Un local para cada giro sin dibujar cien escenas
+
+Los 22 giros tienen su negocio por dentro. Cuatro (restaurante, bar, cafetería, taquería) y la barbería traen escenas propias; los demás comparten diez escenas (`local-negocio.js`) que se visten con su gente, su mueble y su producto (`local-negocio-utiles.js`, `local-negocio-giros.js`). Lo que hace que no parezcan la misma:
+
+- Dos problemas de un giro pueden usar la misma escena, pero **no en dos cartas seguidas**.
+- El remate cambia con el producto: lo que cae, lo que se pierde y lo que trae el que se cuela son cosas de ese negocio.
+- En el problema no hay nada azul. El azul entra con la versión resuelta.
+
 ### Dos colores, cada uno con un solo sentido
 
 Azul es Soma: el punto y lo que resuelve. Rojo es el problema: la grieta, el hilo que se examina, el «!». Nunca al revés y nunca de adorno. Un tinte suave (`.tinte`) da color a toldos y ventanas sin competir con ninguno de los dos.
@@ -487,6 +521,8 @@ forma(q('hoja'), mezclaPts(PUERTA, CARPETA, elastico(tramo(t, 2.3, 3.4))))
 - **Una mano que escribe** es `manoLapiz(k)`: el origen es la punta del lápiz y se mueve con `lapiz(…)`. Las manos se revisan en un acercamiento a escala 3, que es donde se ve si parecen garra.
 - **Una persona** sale de `reparto.js`: `persona(k)` dibuja a Alex, `gente(k, { pelo, pecho, ropa })` a cualquier otra (tú le das el pelo o el gorro y lo que lleva en el pecho) y `actua(q, k, { gira, mira, abre, cejas, boca, brazo, dedo, mano, pelo, lentes, … })` la pone en una pose. `mezclaPose(A, B, p)` pasa de una pose a otra sin brinco. Un oficio se dice con una prenda: gorro de cocinero, cuello de camisa, mandil.
 - Para que se parezca a alguien bastan **tres rasgos**: la silueta del pelo, lo que lleva en la cara (lentes, barba) y la ropa. El resto queda igual de simple.
+- **El codo va hacia afuera.** Con la mano abajo, el codo apunta al lado contrario que con la mano arriba del hombro. Si los antebrazos se cruzan en X, el signo está al revés: se ve de inmediato en la foto y nunca en el código.
+- **De espaldas también se actúa**: brazos arriba, manos en la nuca, la cabeza que sigue lo que pasa. Se reconoce por el pelo peinado desde el remolino y la nuca recortada.
 - Los ojos son elipses (`ojo`), las cejas una raya cada una, la boca un trazo cerrado que se abre. Con eso alcanza para dudar, suspirar, sorprenderse, sonreír y guiñar.
 
 ### Tiempos de referencia
@@ -553,8 +589,16 @@ El script también avisa de errores y de desplazamiento lateral. Al entregar di 
 | En celular se encima con el pie de la lámina | La lámina tiene alto fijo y el contenido no cabe. En vertical se desplaza y cada mitad mide lo que su contenido |
 | Se ve bien hecha y no dice nada | No hay nadie a quien le pase algo. Vuelve a «Lo que ya se probó» |
 | Todo se ve gris en oscuro | Se escribió un color fijo en vez de una variable |
+| Una pieza sale volando al girarla | `ox, oy` es el punto que se queda quieto, en las medidas de la pieza. Para poner su centro en X, Y va `x: X - ox, y: Y - oy` |
+| En la versión resuelta falta algo | El problema lo escondió en su primer cuadro. `pon` sin `o` no lo regresa: en la resuelta siempre va `o: 1` |
+| Una escena truena en un solo giro | Quita una pieza que ese giro no tiene. Los nombres de `quita` tienen que existir en su variante |
+| Dos dibujos iguales se recortan mal | Comparten el `id` del recorte. Cada montaje lleva el suyo |
+| Una nube se ve llena de rayas | Primero van todos los contornos y luego todos los rellenos |
+| Algo escondido sigue costando | En opacidad 0 se sigue calculando. Va con `display: none` o dormido |
+| El texto se encima en el dibujo del celular | Creció después de montar. Se vuelve a encuadrar y el punto se muda con él |
+| «X is not defined» solo en una escena | Una variable se llama igual que una pieza importada y `importa.mjs` se la saltó |
 
-Y tres cosas del motor: `forma` acepta cualquier número de puntos (vuelve a calcular los nudos), pero dos formas que se mezclan con `mezclaPts` necesitan el mismo número; el costo con todo en pantalla debe quedar bajo 4 ms por cuadro (lo que no está a la vista no se calcula); con `prefers-reduced-motion` se muestra el `cartel` y nada se mueve, así que elige un `cartel` donde la historia ya se entienda.
+Y cinco cosas del motor: si la máquina no alcanza, el hervor se espacia solo hasta que vuelve a alcanzar; `forma` no redibuja lo que se movió menos de 0.045; `forma` acepta cualquier número de puntos (vuelve a calcular los nudos), pero dos formas que se mezclan con `mezclaPts` necesitan el mismo número; el costo con todo en pantalla debe quedar bajo 4 ms por cuadro (lo que no está a la vista no se calcula); con `prefers-reduced-motion` se muestra el `cartel` y nada se mueve, así que elige un `cartel` donde la historia ya se entienda.
 
 ## 9. Antes de entregar
 
@@ -574,4 +618,4 @@ Y tres cosas del motor: `forma` acepta cualquier número de puntos (vuelve a cal
 
 ## 10. En el repositorio de Soma (studio)
 
-La galería vive también en `docs/soma-animation.html` (es la que está publicada) y hay que mantener las dos copias iguales. El motor está en `src/core/trazo.js` (copia exacta de `trazo.js`, se importa con `src/core/trazo-vivo.js`) y el reparto en `src/visita1/reparto-trazo.js` (de ahí sale `reparto.js`). Dentro de la app las clases del dibujo van bajo `svg.tv`. Las láminas de las dos visitas están en `src/visita1/trazos-escenas.js` (la madeja, «Primero el problema» en tres planos con el local del giro, la libreta, la cita, los cinco pasos, el local que se construye; `fichaViva` mide la ficha real), los tres compromisos en `src/visita1/trazos.js` y el acompañante del pie en `src/visita1/hilo.js` (se revisan con `node scripts/escena.cjs <puerto> <carpeta> <escena>`). Ya lo usan la portada de la visita (`src/visita1/cortos-giro.js`, la plantilla `corto(persona, cosa)` con seis familias; se revisan con `node scripts/cortos.cjs`) y «Antes de empezar» (`src/visita1/trazos.js`, el dueño que reacciona a cada compromiso; se revisa con `node scripts/acuerdo.cjs`). Las películas de pixel art, las viñetas de cada sección y el boil de tres dibujos del CRM son otra cosa: skill `animacion-soma`.
+La galería vive también en `docs/soma-animation.html` (es la que está publicada) y hay que mantener las dos copias iguales. El motor está en `src/core/trazo.js` (copia exacta de `trazo.js`, se importa con `src/core/trazo-vivo.js`) y el reparto en `src/visita1/reparto-trazo.js` (de ahí sale `reparto.js`). Dentro de la app las clases del dibujo van bajo `svg.tv`. Las láminas de las dos visitas están en `src/visita1/trazos-escenas.js` (la madeja, «Primero el problema» en tres planos con el local del giro, la libreta, los cinco pasos, el local que se construye) y las que ya son un escenario completo, en su propio archivo (la tabla de «Un escenario que llena la lámina»), los tres compromisos en `src/visita1/trazos.js` y el acompañante del pie en `src/visita1/hilo.js` (se revisan con `node scripts/escena.cjs <puerto> <carpeta> <escena>`). Ya lo usan la portada de la visita (`src/visita1/cortos-giro.js`, la plantilla `corto(persona, cosa)` con seis familias; se revisan con `node scripts/cortos.cjs`) y «Antes de empezar» (`src/visita1/trazos.js`, el dueño que reacciona a cada compromiso; se revisa con `node scripts/acuerdo.cjs`). Las películas de pixel art, las viñetas de cada sección y el boil de tres dibujos del CRM son otra cosa: skill `animacion-soma`.

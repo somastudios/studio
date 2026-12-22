@@ -131,7 +131,7 @@ export const CUARTOS = {
       // los techos de enfrente
       raya([P.poli([[0, 112], [22, 112], [22, 96], [52, 96], [52, 108], [78, 108]]), P.suave([[78, 108], [80, 92], [92, 84], [104, 92], [106, 108]]), L(92, 84, 92, 74), L(88.6, 78, 95.4, 78), P.poli([[106, 108], [134, 108], [134, 90], [160, 90], [160, 104], [196, 104], [196, 94], [226, 94], [226, 110], [320, 110]])], 'ln fino tenue', 0.2) +
       raya([P.rect(30, 101, 5, 6), P.rect(40, 101, 5, 6), P.rect(140, 95, 5, 6), P.rect(150, 95, 5, 6), P.rect(204, 99, 5, 5), P.rect(214, 99, 5, 5)], 'ln fino tenue', 0.1) +
-      T(P.circ(40, 40, 9, 12), { cls: 'lleno', amp: 0.2 }) +
+      T(P.circ(40, 40, 9, 12), { cls: 'lleno luna', amp: 0.2 }) +
       raya([[82, 30], [124, 52], [186, 26], [222, 56], [300, 20], [150, 20]].map(([x, y]) => L(x - 1.4, y, x + 1.4, y, 2)), 'ln fino tenue') +
       // el tinaco
       raya([L(262, 104, 262, 134), L(298, 104, 298, 134), L(262, 128, 298, 110)], 'ln fino') +
@@ -190,7 +190,7 @@ export const CUARTOS = {
     fondo: () =>
       caja(346, 208, 66, 48, 2, 'ln tapa') +
       G('sol', T(P.circ(0, 0, 6.4, 11), { cls: 'ln', amp: 0.2 }) + raya(Array.from({ length: 8 }, (_, i) => L(Math.cos(i * 0.785) * 9.4, Math.sin(i * 0.785) * 9.4, Math.cos(i * 0.785) * 12.6, Math.sin(i * 0.785) * 12.6, 2)), 'ln fino', 0.15)) +
-      G('luna', T(P.circ(0, 0, 6.4, 11), { cls: 'lleno', amp: 0.2 })) +
+      G('luna', T(P.circ(0, 0, 6.4, 11), { cls: 'lleno luna', amp: 0.2 })) +
       raya([L(379, 208, 379, 256)], 'ln', 0.1) +
       caja(341, 256, 76, 4.4, 1) +
       // lo que cuelga

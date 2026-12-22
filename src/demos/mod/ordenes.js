@@ -36,7 +36,7 @@ function orden(el, { negocio, m, v, avisar }) {
               (o, i) => `<div class="dk-fila" style="align-items:flex-start;padding:14px">
                 <span class="dk-mosaico dk-num" style="background:var(--dk-fondo);font-weight:700;font-size:12px">${o.folio}</span>
                 <div class="dk-crece"><p class="dk-fila-t">${esc(o.trabajo)} · ${esc(o.quien)}</p><p class="dk-fila-s">Lo lleva ${esc(o.lleva)} · se recibió ${haceMin(o.min)}${o.nota ? ` · ${esc(o.nota)}` : ''}</p>
-                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${ETAPAS.map((e, k) => `<div><div class="dk-avance" style="height:6px"><i style="width:${k <= o.etapa ? 100 : 0}%;${o.etapa === 3 ? 'background:var(--dk-ok)' : ''}"></i></div><p class="dk-nota" style="margin-top:4px;${k === o.etapa ? 'color:var(--dk-tx);font-weight:600' : ''}">${e}</p></div>`).join('')}</div>
+                  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px">${ETAPAS.map((e, k) => `<div><div class="dk-avance" style="height:6px"><i style="--p:${k <= o.etapa ? 100 : 0}%;${o.etapa === 3 ? 'background:var(--dk-ok)' : ''}"></i></div><p class="dk-nota" style="margin-top:4px;${k === o.etapa ? 'color:var(--dk-tx);font-weight:600' : ''}">${e}</p></div>`).join('')}</div>
                 </div>
                 <div style="text-align:right"><p class="dk-num dk-fuerte">${dinero(o.precio)}</p>${o.etapa < 3 ? `<button class="dk-btn dk-btn--chico ${o.etapa === 2 ? 'dk-btn--pri' : ''} dk-mt" data-avanza="${i}">${['Empezar', 'Marcar listo', 'Entregar'][o.etapa]}</button>` : '<span class="dk-chip dk-chip--ok dk-mt">Entregado</span>'}</div>
               </div>`,

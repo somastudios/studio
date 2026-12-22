@@ -230,7 +230,7 @@ const cuentaTarda = {
   amarre: [214, 154],
   lazo: [66, 7.5],
   svg: (k) =>
-    G(k + 'l', T(P.suave([...Array.from({ length: 12 }, (_, i) => { const a = 0.92 + (i / 11) * 4.44; return [Math.cos(a) * 11, Math.sin(a) * 11] }), ...Array.from({ length: 9 }, (_, i) => { const a = 5.0 - (i / 8) * 3.72; return [4.6 + Math.cos(a) * 8.9, Math.sin(a) * 8.9] })], true), { cls: 'lleno', amp: 0.15 })) +
+    G(k + 'l', T(P.suave([...Array.from({ length: 12 }, (_, i) => { const a = 0.92 + (i / 11) * 4.44; return [Math.cos(a) * 11, Math.sin(a) * 11] }), ...Array.from({ length: 9 }, (_, i) => { const a = 5.0 - (i / 8) * 3.72; return [4.6 + Math.cos(a) * 8.9, Math.sin(a) * 8.9] })], true), { cls: 'lleno luna', amp: 0.15 })) +
     prisa(k + 'pw') +
     alguien(k + 'w', parado(mesero), 0.37) +
     brazo(k + 'wi') +
@@ -532,7 +532,7 @@ const cierreEterno = {
     `<clipPath id="${k}vent"><rect x="80" y="214" width="54" height="48"/></clipPath>` +
     caja(78, 212, 58, 52, 2, 'ln tapa') +
     `<g clip-path="url(#${k}vent)">` +
-    G(k + 'l', T(P.circ(0, 0, 9, 10), { cls: 'lleno', amp: 0.2 })) +
+    G(k + 'l', T(P.circ(0, 0, 9, 10), { cls: 'lleno luna', amp: 0.2 })) +
     G(k + 's', T(P.circ(0, 0, 11, 10), { cls: 'ln tapa', amp: 0.3 }) + destello(k + 'sr', 14.5, 21, 9, 'ln')) +
     '</g>' +
     raya([L(107, 212, 107, 264), L(78, 238, 136, 238)]) +

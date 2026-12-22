@@ -625,7 +625,7 @@ button.dk-fila:active {
   color: var(--dk-tx2);
 }
 
-/* Barra de avance y barras de gráfica */
+/* Barra de avance: --p es cuánto va. Se recorre en vez de cambiar de ancho, que obliga a reacomodar. */
 .dk-avance {
   height: 8px;
   border-radius: 999px;
@@ -636,31 +636,11 @@ button.dk-fila:active {
 .dk-avance > i {
   display: block;
   height: 100%;
-  width: var(--p, 0%);
+  width: 100%;
+  transform: translateX(calc(var(--p, 0%) - 100%));
   border-radius: inherit;
   background: var(--dk-acento);
-  transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dk-barras {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 120px;
-}
-
-.dk-barras > i {
-  flex: 1;
-  min-width: 0;
-  height: var(--h, 10%);
-  border-radius: 6px 6px 2px 2px;
-  background: var(--dk-acento-f);
-  transition: height 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dk-barras > i.es-hoy,
-.dk-barras > i[data-on] {
-  background: var(--dk-acento);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Columnas (tableros en tableta y escritorio) */

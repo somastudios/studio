@@ -38,6 +38,8 @@ node scripts/ojo.cjs demo:comandero/mesas
 node scripts/ojo.cjs v1:problema=cuenta-tarda --tecla ArrowRight --t 0.8,2.4,3.9,5.6   el diagnóstico con ese solo problema
 node scripts/escenas.cjs 5180 <carpeta> --giro cafeteria        las escenas de un local en una hoja (4 s); con `ya`, las resueltas; varias se separan con espacio o coma
 node scripts/escenas.cjs 5180 <carpeta> --giro bar botella:ya --t 0.3,1.1,2.4 --ancho 440    una, grande, en esos segundos
+node scripts/escena.cjs 5180 <carpeta> agenda cafeteria 390x844  «El siguiente paso» respuesta por respuesta, 50 cuadros en 14 s
+node scripts/locales.cjs 5180                                    los 22 giros por dentro, cada problema y su solución (1 min)
 node scripts/importa.mjs                                         arregla los import de las escenas; Vite no avisa si falta uno
 ```
 
@@ -93,6 +95,15 @@ node scripts/sonidos.mjs                                   mide los 18 sonidos e
 
 Graba cuadro por cuadro con el reloj detenido, así sale parejo aunque la máquina vaya lenta. Sirve para que Alex y Dalí la vean desde el teléfono y para reels. Tarda unas tres veces lo que dura el video.
 
+### Fluidez: cuántos cuadros por segundo
+
+```
+node scripts/fps.cjs v1:cartas --giro hotel --tecla ArrowRight --tramos 0-2,2-5 --frena 4 --tam lap,cel
+node scripts/perfil.cjs v1:cita --giro cafeteria --tam lap     qué se escribe en cada segundo y en qué se va el tiempo
+```
+
+Van siempre solos: con otra cosa corriendo, el número no vale. `perfil.cjs` dice qué atributo se escribe sin necesidad; así salió lo de las estrellas (una línea, 15 cuadros más por segundo).
+
 ### El mapa
 
 `docs/MAPA.md` lista las rutas, cada archivo con lo que es y lo que exporta, en qué hoja de estilos vive cada prefijo de clase, los guiones y las skills. Se lee al empezar una sesión o al buscar dónde va algo. Lo regenera `node scripts/mapa.mjs` (y cada entrega).
@@ -118,7 +129,7 @@ Un arreglo chico (un texto, un color, un margen) hace 3 y 6: menos de un minuto 
 2. **Juntar arreglos.** Una vuelta por arreglo es lo que más tiempo cuesta.
 3. **Mirar poco y bien.** Primero la hoja con muchas fotos chicas; a tamaño real (`--grande`) solo las dos o tres que deciden.
 4. **Lo que se deshace, se decide rápido.** Un color, un texto o un tiempo de animación se prueban, no se piensan diez minutos. Se piensa despacio lo que no tiene regreso: datos, base, lo que ve un cliente.
-5. **Entregar por partes.** Cada pieza terminada se sube y se avisa.
+5. **Entregar por partes.** Cada pieza terminada se sube y se avisa. Y después de cada tanda, un guardado a la rama aunque no esté lista: la máquina se puede reemplazar y lo que no se subió se pierde (el 22 de diciembre se perdieron ocho escenas así).
 6. **Lo lento corre de fondo.** Mientras corre una comprobación larga se escribe lo que no dependa de ella.
 7. **Nada de esperas fijas.** En un guion se usa `avanza` (reloj) o se espera a que aparezca lo que se necesita. `waitForTimeout` solo para medir tiempo de verdad (cuadros por segundo).
 8. **Avisar seguido.** Una línea cada tantos pasos diciendo qué se está haciendo.

@@ -209,7 +209,7 @@ export function cuartos(giro) {
     casa: {
       caja: [0, -6, 320, 193],
       fondo: () =>
-        caja(196, 18, 70, 62, 2) + G('cluna', T(P.circ(0, 0, 9, 13), { cls: 'lleno', amp: 0.3 })) + raya([[208, 30], [252, 40], [218, 62], [244, 26]].map(([x, y]) => P.circ(x, y, 0.8, 4)), 'ln fino', 0.05) + raya([L(231, 18, 231, 80), L(196, 49, 266, 49)], 'ln', 0.12) + caja(190, 80, 82, 5, 1) +
+        caja(196, 18, 70, 62, 2) + G('cluna', T(P.circ(0, 0, 9, 13), { cls: 'lleno luna', amp: 0.3 })) + raya([[208, 30], [252, 40], [218, 62], [244, 26]].map(([x, y]) => P.circ(x, y, 0.8, 4)), 'ln fino', 0.05) + raya([L(231, 18, 231, 80), L(196, 49, 266, 49)], 'ln', 0.12) + caja(190, 80, 82, 5, 1) +
         raya([P.suave([[194, 16], [186, 40], [190, 78]]), P.suave([[268, 16], [276, 40], [272, 78]])], 'ln') +
         // la cabecera y las almohadas
         caja(34, 82, 124, 70, 9) + raya([L(44, 92, 148, 92)], 'ln fino tenue') + T([P.rect(48, 104, 46, 30, 10), P.rect(98, 104, 46, 30, 10)], { cls: 'ln papel', amp: 0.3 }) +

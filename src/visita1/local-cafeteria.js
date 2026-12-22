@@ -102,7 +102,7 @@ export const CUARTOS = {
     fondo: () =>
       caja(20, 14, 172, 96, 2, 'ln tapa') +
       G('sol', T(P.circ(0, 0, 8.6, 12), { cls: 'ln', amp: 0.3 }) + raya(Array.from({ length: 9 }, (_, i) => L(Math.cos(i * 0.698) * 12.6, Math.sin(i * 0.698) * 12.6, Math.cos(i * 0.698) * 17, Math.sin(i * 0.698) * 17, 2)), 'ln fino', 0.2)) +
-      G('luna', T(P.circ(0, 0, 8.6, 12), { cls: 'lleno', amp: 0.3 })) +
+      G('luna', T(P.circ(0, 0, 8.6, 12), { cls: 'lleno luna', amp: 0.3 })) +
       raya([P.suave([[22, 96], [48, 86], [76, 94], [104, 84], [134, 93], [162, 85], [190, 92]])], 'ln fino tenue') +
       raya([L(106, 14, 106, 110), L(20, 58, 192, 58)], 'ln', 0.15) +
       caja(14, 110, 184, 5, 1) +
