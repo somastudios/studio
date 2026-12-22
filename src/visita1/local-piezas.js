@@ -77,8 +77,8 @@ export const parado = (cuerpo) => (k) =>
   cuerpo(k) +
   T(P.poli([[109, 200], [191, 200], [194, 262], [106, 262]], true), { cls: 'ln tapa', amp: 0.4 }) +
   fino([P.linea(136, 220, 164, 220, 3), P.linea(136, 220, 138, 238, 3), P.linea(164, 220, 162, 238, 3), P.linea(138, 238, 162, 238, 3)], 'ln fino tenue')
-/** De pie, pero de cliente: camisa por fuera en vez de mandil. */
-export const deCalle = (cuerpo) => (k) => piernas(k) + cuerpo(k) + T(P.suave([[107, 196], [107, 200], [106, 226], [150, 231], [194, 226], [193, 200], [193, 196]]), { cls: 'ln tapa', amp: 0.4 })
+/** De pie, pero de cliente: camisa por fuera en vez de mandil. `tela` es la clase de esa camisa, si no es clara. */
+export const deCalle = (cuerpo, tela = 'ln tapa') => (k) => piernas(k) + cuerpo(k) + T(P.suave([[107, 196], [107, 200], [106, 226], [150, 231], [194, 226], [193, 200], [193, 196]]), { cls: tela, amp: 0.4 })
 /** De pie y con las manos en las bolsas: para quien nomás espera. Trae sus brazos puestos, no hay que moverlos. */
 export const enFila = (cuerpo) => (k) =>
   deCalle(cuerpo)(k) + [-1, 1].map((l) => T(D(tubo([[36, 162], [44, 170], [49, 184], [49, 200], [41, 220]].map(([x, y]) => [150 + l * x, y]), 17)), { cls: 'ln tapa', amp: 0.3 })).join('')
@@ -138,8 +138,12 @@ export function tubo(pts, w) {
   })
   return [...pts.map((p, i) => [p[0] + lado[i][0], p[1] + lado[i][1]]), ...pts.map((p, i) => [p[0] - lado[i][0], p[1] - lado[i][1]]).reverse()]
 }
-/** Un brazo libre, de hombro a muñeca, con el puño de la galería. El codo se dobla solo. */
-export const brazo = (n, s = 0.4) => T(D(Array.from({ length: 14 }, (_, i) => [i, i % 3])), { cls: 'ln tapa', amp: 0.2, n: n + 'a' }) + G(n + 'm', `<g class="ps" transform="scale(${s})">${manoSvg(n + 'f')}</g>`)
+/** Un brazo libre, de hombro a muñeca, con el puño de la galería. El codo se dobla solo. `tela` es la
+ *  clase de la ropa, si no es clara, y `manga`, la de una manga corta. */
+export const brazo = (n, s = 0.4, { tela = 'ln tapa', manga = '' } = {}) =>
+  T(D(Array.from({ length: 14 }, (_, i) => [i, i % 3])), { cls: tela, amp: 0.2, n: n + 'a' }) +
+  (manga ? T(D(Array.from({ length: 8 }, (_, i) => [i, i % 3])), { cls: manga, amp: 0.2, n: n + 's' }) : '') +
+  G(n + 'm', `<g class="ps" transform="scale(${s})">${manoSvg(n + 'f')}</g>`)
 export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = null) {
   let dx = mano[0] - hombro[0]
   let dy = mano[1] - hombro[1]
@@ -159,6 +163,8 @@ export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = 
     return [0, 1].map((j) => (1 - p) ** 2 * hombro[j] + 2 * p * (1 - p) * c[j] + p * p * m[j])
   })
   forma(q(n + 'a'), tubo(eje, w))
+  const manga = q(n + 's')
+  if (manga) forma(manga, tubo(eje.slice(0, 4), w * 1.3))
   pon(q(n + 'm'), { x: m[0], y: m[1], r: (Math.atan2(m[1] - eje[5][1], m[0] - eje[5][0]) * 180) / Math.PI + 90 + (pose?.r || 0) })
   dedos(q, n + 'f', pose || PUNO)
   return m
@@ -171,7 +177,7 @@ export const SENALA = { i: 1 }
 export const VA = { va: 1 }
 /** Entre el puño y una pose. */
 export const aMedias = (pose, p) => Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v * p]))
-export const verBrazo = (q, n, o) => (ve(q(n + 'a'), o), ve(q(n + 'm'), o))
+export const verBrazo = (q, n, o) => ['a', 's', 'm'].forEach((x) => q(n + x) && ve(q(n + x), o))
 /** Dónde queda el hombro de alguien de pie en (x, y), de tamaño `s` y girado `r` grados. */
 export function hombro(x, y, s, r, lado) {
   const g = (r * Math.PI) / 180

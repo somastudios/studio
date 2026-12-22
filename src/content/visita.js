@@ -15,9 +15,12 @@ export const V1 = {
     ceja: 'Antes de empezar',
     titulo: ['Hoy no', 'vendemos', 'nada'],
     puntos: ['Venimos a entender cómo trabaja {negocio}.', 'Si tiene que atender algo, lo esperamos.', 'Si algo no le sirve, nos lo dice.'],
-    minutos: 'minutos',
     somos: 'Somos {quienes}, de Soma.',
     soy: 'Soy {quienes}, de Soma.',
+    // lo que dice el letrero de su puerta, antes y después de que lleguemos (llegada.js)
+    abierto: 'Abierto',
+    letrero: ['Regreso en', '{minutos} minutos'],
+    dura: 'La visita dura {minutos} minutos.',
     // cuando se cumple el tiempo prometido, solo lo ve quien presenta
     cumplido: 'Ya son los {minutos} minutos',
   },

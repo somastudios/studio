@@ -1,6 +1,6 @@
 import Trazo from '../core/trazo-vivo.js'
 import { BIGOTE, fino, pelo } from './local-piezas.js'
-import { gente } from './reparto-trazo.js'
+import { gente, persona } from './reparto-trazo.js'
 
 // La gente de los locales que no es del restaurante (esa está en local-piezas.js). Cada quien es
 // un `gente(k, …)`: de medio cuerpo, con la cabeza en (150, 100). Para que camine se envuelve con
@@ -9,6 +9,19 @@ import { gente } from './reparto-trazo.js'
 const { P, T } = Trazo
 const lentes = (r = 9.5) => fino([P.circ(138.5, 98, r, 10), P.circ(161.5, 98, r, 10), P.linea(148, 97, 152, 97, 2)])
 const mandil = T(P.poli([[132, 156], [168, 156], [173, 212], [127, 212]], true), { cls: 'ln fino tapa', amp: 0.3 }) + fino([P.linea(133, 156, 138, 147, 3), P.linea(167, 156, 162, 147, 3), P.linea(140, 184, 160, 184, 3)])
+
+// ── Los de Soma: siempre se ven igual, en la presentación y en el CRM ──
+/** Dalí: castaño, peinado de librito (la raya en medio) y playera negra. */
+export const dali = (k) =>
+  gente(k, {
+    pelo:
+      pelo([[113, 108], [108, 90], [111, 71], [124, 57], [140, 51.5], [150, 57], [160, 51.5], [176, 57], [189, 71], [192, 90], [187, 108], [183, 97], [173, 88], [161, 78], [150, 65], [139, 78], [127, 88], [117, 97]]) +
+      T([P.suave([[146, 60], [132, 68], [118, 85]]), P.suave([[154, 60], [168, 68], [182, 85]])], { cls: 'ln fino rizo', amp: 0.3 }),
+    pecho: T([P.suave([[132, 148.5], [150, 159], [168, 148.5]])], { cls: 'ln fino rizo', amp: 0.3 }),
+    ropa: 'cabello',
+  })
+/** Alex: rizos negros, lentes y suéter marino. */
+export const alex = persona
 
 /** El cantinero: barba cerrada, camisa blanca, tirantes y moño. */
 export const cantinero = (k) =>

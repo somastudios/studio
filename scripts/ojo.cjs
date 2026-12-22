@@ -18,6 +18,8 @@
 //   --espera 800           deja pasar ese tiempo
 //   --t 0.1,0.4,1.2        en vez de una foto, una por instante (segundos desde la última acción), cuadro por cuadro
 //   --alto 400             alto de cada foto en la hoja
+//   --van dali,alex        quiénes presentan esa visita (dali si no se dice)
+//   --recorte .5,0,.5,1    solo ese pedazo de la pantalla (x, y, ancho y alto, de 0 a 1), para ver de cerca
 //   --grande               además de la hoja, deja cada foto a tamaño real
 //   --salida ruta.png      dónde dejar la hoja (si no, en una carpeta temporal)
 //   --puerto 5180          el servidor de desarrollo (si no está arriba, lo levanta)
@@ -27,6 +29,8 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const van = process.argv.indexOf('--van')
+if (van > 0) process.env.SOMA_VAN = process.argv[van + 1]
 const { TAM, ESTADOS, navegador, pagina, avanza, ponEstado, estadoDe, medir, hojaPorFilas, enTandas, servidor } = require('./lib/soma.cjs')
 
 const args = process.argv.slice(2)
@@ -66,7 +70,8 @@ for (const q of ques)
     const p = await pagina(b, { ancho, alto })
     const foto = async (rotulo) => {
       const f = path.join(dir, `ojo-${toma.i}-${tam}-${toma.fotos.length}-${Math.random().toString(36).slice(2, 6)}.png`)
-      await p.screenshot({ path: f })
+      const [x, y, w, h] = (o.recorte || '0,0,1,1').split(',').map(Number)
+      await p.screenshot({ path: f, ...(o.recorte ? { clip: { x: x * ancho, y: y * alto, width: w * ancho, height: h * alto } } : {}) })
       toma.fotos.push({ f, rotulo })
     }
     const fallas = await ponEstado(p, puerto, que, { giro: o.giro, negocio: o.negocio, pasos: o.pasos, sinUltima: !!o.t })

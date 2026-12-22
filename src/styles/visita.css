@@ -2831,16 +2831,13 @@ textarea.v-in {
 /* ───────── El trato ───────── */
 
 .vt {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: calc(var(--u) * 5);
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .vt-izq {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+  max-width: 46%;
 }
 
 .vt-h {
@@ -2872,56 +2869,6 @@ textarea.v-in {
   border: var(--stroke) solid currentColor;
   border-radius: 50%;
   translate: 0 -0.08em;
-}
-
-.vt-der {
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--u) * 1.6);
-}
-
-.vt-reloj {
-  position: relative;
-  width: calc(var(--u) * 27);
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-}
-
-.vt-reloj svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: var(--fg);
-}
-
-.vt-aro {
-  stroke-width: 9;
-}
-
-.vt-min {
-  display: grid;
-  justify-items: center;
-  line-height: 1;
-}
-
-.vt-min b {
-  font-size: calc(var(--u) * 12.5);
-  line-height: 0.8;
-}
-
-.vt-min span {
-  margin-top: calc(var(--u) * 0.9);
-  font-size: max(16px, calc(var(--u) * 1.9));
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-
-.vt-somos {
-  font-size: max(15px, calc(var(--u) * 1.4));
-  color: var(--fg-2);
 }
 
 /* ───────── Las cartas ───────── */
@@ -3542,10 +3489,13 @@ textarea.v-in {
 /* ───────── En vertical ───────── */
 
 @media (max-aspect-ratio: 1/1) {
+  /* el dibujo va arriba y el texto abajo, como en las demás */
   .vt {
-    grid-template-columns: 1fr;
-    align-content: center;
-    row-gap: calc(var(--u) * 3.4);
+    justify-content: flex-end;
+  }
+
+  .vt-izq {
+    max-width: none;
   }
 
   /* «VENDEMOS» es la palabra más larga: a este tamaño cabe con su margen en un teléfono angosto. */
@@ -3555,34 +3505,8 @@ textarea.v-in {
   }
 
   .vt-lista {
-    margin-top: calc(var(--u) * 2.6);
+    margin-top: calc(var(--u) * 2.2);
     font-size: max(16px, calc(var(--u) * 1.85));
-  }
-
-  /* el aro y quiénes somos, en un renglón */
-  .vt-der {
-    grid-auto-flow: column;
-    justify-content: start;
-    justify-items: start;
-    align-items: center;
-    column-gap: calc(var(--u) * 2.6);
-  }
-
-  .vt-reloj {
-    width: calc(var(--u) * 15);
-  }
-
-  .vt-aro {
-    stroke-width: 11;
-  }
-
-  .vt-min b {
-    font-size: calc(var(--u) * 6.6);
-  }
-
-  .vt-min span {
-    margin-top: calc(var(--u) * 0.4);
-    font-size: max(12px, calc(var(--u) * 1.3));
   }
 
   .vk {
@@ -4105,7 +4029,7 @@ textarea.v-in {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #0b0b0f 38%, rgb(11 11 15 / 0.7) 46%, transparent 54%);
+  background: linear-gradient(90deg, var(--velo, #0b0b0f) 38%, color-mix(in srgb, var(--velo, #0b0b0f) 70%, transparent) 46%, transparent 54%);
 }
 
 .cl-ancla {
@@ -4196,6 +4120,115 @@ textarea.v-in {
   font-weight: 500;
 }
 
+/* ── La misma calle, de día: es la de las láminas de papel (llegada.js). La gente va casi blanca
+   para despegarse del cuarto, que queda en sombra; lo de lejos se pierde en el papel. ── */
+[data-theme='paper'] {
+  --velo: var(--color-paper);
+}
+
+/* arriba va el encabezado: ahí la calle se borra */
+[data-theme='paper'] .cl-velo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--velo) calc(var(--techo, 60px) - 12px), transparent calc(var(--techo, 60px) + 8px));
+}
+
+[data-theme='paper'] .tv.cine.s0-intro {
+  background: none;
+  --tinta: #050506;
+  --lamina: #fbf9f3;
+  --bloque: rgb(5 5 6 / 0.13);
+  --acento: #216fff;
+  --pelo: #17181d;
+  --rizo: rgb(239 236 228 / 0.5);
+}
+
+[data-theme='paper'] .s0-intro .s0i-lejos {
+  --tinta: #cbc5b6;
+  --lamina: #e9e5da;
+}
+
+[data-theme='paper'] .s0-intro .s0i-cerro {
+  fill: #e6e1d5;
+}
+
+[data-theme='paper'] .s0-intro .s0i-casas {
+  --tinta: #a5a092;
+  --lamina: #f1eee5;
+}
+
+[data-theme='paper'] .tv.cine.s0-intro .s0i-luz {
+  fill: #dcd7c9;
+}
+
+[data-theme='paper'] .s0-intro .s0i-suelo {
+  fill: #dfdacd;
+}
+
+[data-theme='paper'] .s0-intro .s0i-piedras {
+  --tinta: #bdb7a8;
+}
+
+[data-theme='paper'] .tv.cine.s0-intro .s0i-luna {
+  fill: #ffdc7a;
+  stroke: var(--tinta);
+}
+
+[data-theme='paper'] .s0-intro .s0i-halo {
+  fill: rgb(255 214 92 / 0.22);
+}
+
+[data-theme='paper'] .s0-intro .s0i-estrella,
+[data-theme='paper'] .s0-intro .s0i-crater,
+[data-theme='paper'] .s0-intro .cono,
+[data-theme='ink'] .s0-intro .s0i-rayo {
+  display: none;
+}
+
+[data-theme='paper'] .s0-intro .cl-fachada,
+[data-theme='paper'] .s0-intro .cl-calle,
+[data-theme='paper'] .s0-intro .cl-frente {
+  --lamina: #fbf9f3;
+}
+
+[data-theme='paper'] .s0-intro .cl-muro {
+  fill: #f6f3ea;
+}
+
+[data-theme='paper'] .s0-intro .cl-cuarto {
+  fill: #d3cdbe;
+}
+
+[data-theme='paper'] .s0-intro [data-n='dentro'] {
+  --lamina: #e4dfd2;
+  --tinta: #8d8879;
+}
+
+[data-theme='paper'] .s0-intro .cl-cono {
+  fill: rgb(255 246 214 / 0.16);
+}
+
+[data-theme='paper'] .tv.cine.s0-intro .papel {
+  fill: #fff;
+  stroke: var(--tinta);
+}
+
+[data-theme='paper'] .tv.cine.s0-intro .tintero {
+  stroke: var(--tinta);
+}
+
+/* La ropa de un solo tono: el suéter de Alex. */
+.s0-intro .tela {
+  fill: color-mix(in srgb, var(--tinta) 15%, var(--lamina));
+}
+
+/* El letrero de su puerta es de él: papel y tinta. El azul es de Soma. */
+.s0-intro .cl-aviso .cl-letra,
+.s0-intro .cl-aviso .cl-chico {
+  fill: #050506;
+}
+
 /* Lo mismo que dice el letrero, para lectores de pantalla. */
 .s9-dicho {
   position: absolute;
@@ -4217,7 +4250,7 @@ textarea.v-in {
 
 @media (max-aspect-ratio: 1/1) {
   .cl-velo {
-    background: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 40px), #0b0b0f calc(var(--suelo, 50%) - 4px));
+    background: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 40px), var(--velo, #0b0b0f) calc(var(--suelo, 50%) - 4px));
   }
 
   .s9--local {
@@ -4230,5 +4263,11 @@ textarea.v-in {
 
   .s9--local .s9-foot {
     margin-top: calc(var(--u) * 2.4);
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  [data-theme='paper'] .cl-velo {
+    background: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 26px), var(--velo) calc(var(--suelo, 50%) - 2px));
   }
 }

@@ -179,8 +179,10 @@ async function entra(p, puerto, ruta = '/') {
  *   conSolucion                ese ya tiene su solución elegida
  *   cita: { en, hora, mensaje } la segunda visita ya acordada: en cuántos días y a qué hora, o por mensaje
  *   datos                      lo que se quiera encimar en `visita.datos`
+ *   van                        quiénes presentan: ['dali', 'alex'] (o SOMA_VAN=dali,alex)
  */
 function siembra(p, o = {}) {
+  o = { van: (process.env.SOMA_VAN || 'dali').split(','), ...o }
   return p.evaluate(async (o) => {
     const { store } = await import('/src/data/store.js')
     const { nicho: nichoPorId } = await import('/src/content/nichos/index.js')
@@ -193,7 +195,7 @@ function siembra(p, o = {}) {
     if (o.cartas === 'todas') for (const x of lista) cartas[x.id] ||= 'no'
     const urgente = o.urgente && ids[0] ? ids[0] : null
     const datos = { escena: o.escena || 0, marcados: ids, propios: [], ronda: {}, cartas, urgente, eligioUrgente: !!urgente, frecuencia: urgente ? { [urgente]: 'diario' } : {}, ...(o.datos || {}) }
-    const v = store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: ['dali'], estado: 'en_curso', datos })
+    const v = store.guardar('visitas', { prospecto_id: pr.id, tipo: 1, inicio: new Date().toISOString(), presentadores: o.van, estado: 'en_curso', datos })
     ids.forEach((id, i) => {
       const x = n.problemas.find((y) => y.id === id)
       const sol = i === 0 && o.conSolucion ? x.rutas?.[0]?.sol || null : null
@@ -261,6 +263,8 @@ const ESTADOS = {
   // la lámina de antes, para ver bajar la cortina: --tecla ArrowRight --t …
   'v1:adios': { visita: { escena: 5, ...TRES, conSolucion: true, contacto: 'Rosa Elizondo', cita: { en: 2, hora: 10 } } },
   'v2:portada': { visita2: true },
+  // la página que se le manda al dueño, en cada uno de sus pasos
+  ...Object.fromEntries(['para', 'para:pesa', 'para:resuelto', 'para:todo', 'para:cita'].map((k, i) => [k, { para: true, pasos: Array.from({ length: i }, () => [['clic', '.pa-sigue'], ['espera', 2600]]).flat() }])),
 }
 
 /** Qué estado es `que`: uno con nombre, «demo:<módulo>/<vista>», «v1:problema=<id>» (el diagnóstico
@@ -290,6 +294,40 @@ async function hazPaso(p, [k, v], { deja = 1200 } = {}) {
   return falla
 }
 
+/** Abre la página del dueño con los tres problemas más frecuentes de su giro y cita en dos días. */
+async function entraPara(p, puerto, { nicho, negocio }) {
+  // su texto se desplaza con el movimiento suave del navegador, que no le hace caso al reloj de
+  // mentira: aquí se mueve a mano para que en los videos dure lo que dura
+  if (p.conReloj)
+    await p.addInitScript(() => {
+      const nativo = Element.prototype.scrollTo
+      Element.prototype.scrollTo = function (a, ...mas) {
+        if (a?.behavior !== 'smooth') return nativo.call(this, a, ...mas)
+        const [de, t0] = [this.scrollTop, performance.now()]
+        this.style.scrollSnapType = 'none'
+        const va = (n) => {
+          const k = Math.min(1, (n - t0) / 480)
+          this.scrollTop = de + (a.top - de) * (k < 0.5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2)
+          if (k < 1) requestAnimationFrame(va)
+          else this.style.scrollSnapType = ''
+        }
+        requestAnimationFrame(va)
+      }
+    })
+  const { arma } = await import('../../src/para/enlace.js')
+  const n = (await import(`../../src/content/nichos/${nicho}.js`)).default
+  const van = n.problemas.filter((x) => x.frecuente).slice(0, 4)
+  const cita = new Date(FECHA_FIJA && p.conReloj ? FECHA_FIJA : Date.now())
+  cita.setDate(cita.getDate() + 2)
+  cita.setHours(10, 0, 0, 0)
+  const enlace = arma({ negocio, contacto: 'Rosa', quienes: 'Dalí y Alex', giro: nicho, problema: van[0].id, solucion: van[0].rutas[0].sol, otros: van.slice(1).map((x) => x.id), cita: { inicio: cita.toISOString() } })
+  await p.goto(`http://localhost:${puerto}/para/#${enlace}`)
+  for (let k = 0; k < 80 && !(await p.$('.pa.ya')); k++) {
+    await asentada(p, { calma: 40 })
+    if (p.conReloj) await p.clock.runFor(16)
+  }
+}
+
 /**
  * Lleva la página a un estado y lo deja asentado. `o.giro` y `o.negocio` dicen de quién es;
  * `o.pasos` son acciones de más; `o.sinUltima` no deja pasar el tiempo tras la última acción
@@ -299,7 +337,8 @@ async function ponEstado(p, puerto, que, o = {}) {
   const e = estadoDe(que, o)
   if (!e) throw new Error(`No conozco «${que}»`)
   const quien = { nicho: o.giro || 'restaurante', negocio: o.negocio || 'La Casona' }
-  if (e.visita) {
+  if (e.para) await entraPara(p, puerto, quien)
+  else if (e.visita) {
     await entra(p, puerto, '/crm')
     const x = await siembra(p, { ...quien, ...e.visita })
     await entra(p, puerto, `/visita/${x.visita}`)
@@ -314,7 +353,7 @@ async function ponEstado(p, puerto, que, o = {}) {
   } else await entra(p, puerto, e.ruta)
   await Promise.race([p.evaluate(() => document.fonts.ready.then(() => 1)).catch(() => 0), new Promise((r) => setTimeout(r, 2500))])
   await asentada(p)
-  await avanza(p, 2600)
+  if (!e.para) await avanza(p, 2600)
   const fallas = []
   const pasos = [...(e.pasos || []), ...(o.pasos || [])]
   for (let i = 0; i < pasos.length; i++) {

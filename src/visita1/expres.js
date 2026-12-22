@@ -1,5 +1,4 @@
 import gsap from 'gsap'
-import { boil, P } from '../core/boil.js'
 import { $, $$, words, wordsDot, rise, fade } from '../core/fx.js'
 import { V1 } from '../content/visita.js'
 import { MINUTOS_VISITA } from '../config.js'
@@ -8,10 +7,11 @@ import { escena, tx, linea } from './base.js'
 import { sueleVivo } from './trazos-escenas.js'
 import { ordenCartas } from './sugerencias.js'
 import { hayLocal, montaLocal } from './local.js'
+import { DURA as LLEGADA, montaLlegada } from './llegada.js'
 import { sonido } from '../core/sonido.js'
 
 // La visita corta. Dos láminas que antes eran cinco:
-//   · el trato: cuánto dura y qué no va a pasar, de un vistazo
+//   · el trato: quiénes somos, qué no va a pasar y cuánto dura, con la llegada a su puerta (llegada.js)
 //   · las cartas: lo que suele pasar en su giro, una cosa a la vez. El cliente no explica nada,
 //     solo reconoce. Al final elige la que más le pesa y dice cada cuánto le pasa.
 
@@ -24,29 +24,46 @@ export const trato = (E) =>
     id: 'trato',
     theme: 'paper',
     title: V1.trato.nav,
-    pinta(el) {
+    pinta(el, { reduced }) {
       const T = V1.trato
-      const quienes = E.presentadores().map((x) => x.nombre).filter(Boolean)
+      const van = E.presentadores()
+      const quienes = van.map((x) => x.nombre).filter(Boolean)
+      const regreso = T.letrero.map((x) => x.replace('{minutos}', MINUTOS_VISITA))
       el.innerHTML = `
+        <div class="tv cine s0-intro cl-escena" aria-hidden="true"></div>
+        <div class="cl-velo"></div>
         <div class="scene-inner vt">
           <div class="vt-izq">
-            <p class="t-ceja vt-k">${esc(T.ceja)}</p>
+            <p class="t-ceja vt-k">${quienes.length ? tx(quienes.length > 1 ? T.somos : T.soy, { quienes: juntos(quienes) }) : esc(T.ceja)}</p>
             <h2 class="t-display vt-h">${T.titulo.map((l, i) => `<span class="ln">${i === T.titulo.length - 1 ? wordsDot(l) : words(l)}</span>`).join('')}</h2>
             <ul class="vt-lista">${T.puntos.map((x) => `<li>${tx(x, { negocio: E.negocio })}</li>`).join('')}</ul>
-          </div>
-          <div class="vt-der">
-            <div class="vt-reloj">
-              <svg viewBox="-100 -100 200 200" aria-hidden="true">${boil(P.circle(0, 0, 90, 44), { amp: 0.42, cls: 'draw vt-aro' })}</svg>
-              <p class="vt-min"><b class="t-display">${MINUTOS_VISITA}</b><span>${esc(T.minutos)}</span></p>
-            </div>
-            ${quienes.length ? `<p class="vt-somos">${tx(quienes.length > 1 ? T.somos : T.soy, { quienes: juntos(quienes) })}</p>` : ''}
+            <p class="s9-dicho">${esc(T.dura.replace('{minutos}', MINUTOS_VISITA))}</p>
           </div>
         </div>`
+      const reloj = { t: 0 }
+      const suelo = () => $(el, '.vt-izq').getBoundingClientRect().top - el.getBoundingClientRect().top
+      const techo = () => (document.querySelector('.hud-top')?.getBoundingClientRect().bottom || 0) + 6
+      const llegada = montaLlegada($(el, '.cl-escena'), {
+        giro: E.nicho.id,
+        familia: E.nicho.familia,
+        icono: E.nicho.icono,
+        negocio: E.negocio,
+        quienes: van,
+        letreros: [[T.abierto], regreso],
+        reloj,
+        reduced,
+      })
+      const encuadra = () => {
+        el.style.setProperty('--suelo', suelo() + 'px')
+        el.style.setProperty('--techo', techo() + 'px')
+        llegada.encuadra(suelo(), techo())
+      }
+      encuadra()
       const tl = linea()
+      tl.to(reloj, { t: LLEGADA, duration: LLEGADA, ease: 'none' }, 0)
       rise(tl, $$(el, '.vt-h .wi'), 0, { stagger: 0.07 })
-      tl.fromTo($(el, '.vt-aro'), { '--draw': 1.06 }, { '--draw': 0, duration: 1.3, ease: 'expo.inOut' }, 0.15)
-      fade(tl, [$(el, '.vt-k'), $(el, '.vt-min'), ...$$(el, '.vt-lista li'), $(el, '.vt-somos')].filter(Boolean), 0.45, { stagger: 0.09 })
-      return { tl, anchor: () => $(el, '.period') }
+      fade(tl, [$(el, '.vt-k'), ...$$(el, '.vt-lista li')], 0.45, { stagger: 0.09 })
+      return { tl, anchor: () => $(el, '.period'), resize: encuadra }
     },
   })
 
