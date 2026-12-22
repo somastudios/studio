@@ -10,6 +10,7 @@ import { dondeEstoy, PORQUE, yaDioPermiso } from '../app/mapa.js'
 import { achica, guardaFoto, pideFotos } from './fotos.js'
 import { yo } from './pendientes.js'
 import { ico } from './iconos.js'
+import { adivinaGiro } from '../content/adivina.js'
 
 // Anotar un negocio en la banqueta, en diez segundos y con una mano: su nombre, su giro y, si se
 // puede, una foto y dónde está. Lo demás se completa en la visita. Funciona sin señal.
@@ -17,7 +18,7 @@ import { ico } from './iconos.js'
 const DE_CAJON = ['restaurante', 'taqueria', 'cafeteria', 'bar', 'barberia', 'salon', 'abarrotes', 'ropa']
 
 /** Los giros que más se anotan, primero. */
-function girosFrecuentes(n = 8) {
+export function girosFrecuentes(n = 8) {
   const van = {}
   store.lista('prospectos').forEach((p) => p.nicho && (van[p.nicho] = (van[p.nicho] || 0) + 1))
   const usados = Object.keys(van).sort((a, b) => van[b] - van[a])
@@ -78,8 +79,10 @@ export async function anotarNegocio(inicio = {}) {
       const marca = (g) => {
         giro = g
         dlg.querySelectorAll('[data-giro]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.giro === g)))
-        if (giros.includes(g)) $('[data-otro]').value = ''
+        $('[data-otro]').value = giros.includes(g) ? '' : g
       }
+      // el nombre propone el giro («Barbería Don Beto»); en cuanto alguien lo elige, ya no se toca
+      let aMano = !!giro
       const ponLugar = (l) => {
         lugar = l
         $('[data-lugar]').setAttribute('aria-pressed', String(!!l))
@@ -96,7 +99,7 @@ export async function anotarNegocio(inicio = {}) {
       if (enCelular) yaDioPermiso().then((si) => si && ubica())
       dlg.addEventListener('click', async (e) => {
         const g = e.target.closest('[data-giro]')
-        if (g) return marca(giro === g.dataset.giro ? '' : g.dataset.giro)
+        if (g) return (aMano = true), marca(giro === g.dataset.giro ? '' : g.dataset.giro)
         if (e.target.closest('[data-lugar]')) {
           if (lugar) return ponLugar(null)
           const l = await ubica()
@@ -124,9 +127,10 @@ export async function anotarNegocio(inicio = {}) {
           ir(`/crm/prospecto/${abre.dataset.abre}`)
         }
       })
-      $('[data-otro]').addEventListener('change', (e) => marca(e.target.value))
+      $('[data-otro]').addEventListener('change', (e) => ((aMano = true), marca(e.target.value)))
       $('[name="origen"]').addEventListener('change', (e) => ($('[data-recomienda]').hidden = e.target.value !== 'recomendado'))
       $('[name="negocio"]').addEventListener('input', (e) => {
+        if (!aMano) marca(adivinaGiro(e.target.value))
         const p = parecido(e.target.value)
         const z = $('[data-ya]')
         z.hidden = !p

@@ -1,82 +1,135 @@
 import { abrirApp, alTocar } from '../app/vista.js'
 import { ir } from '../app/router.js'
+import { reducido } from '../app/transicion.js'
 import { entrar, crearCuenta, usarSinCuenta, sesion } from '../app/sesion.js'
 import { leerCampos } from '../app/capas.js'
 import { esc } from '../app/util.js'
 import { store } from '../data/store.js'
+import { ico } from '../crm/iconos.js'
+import { cajaFachada, montaFachada } from './fachada.js'
 
-// Acceso del equipo. Tres caminos: entrar, crear cuenta con el código de equipo,
-// o trabajar solo en este dispositivo sin cuenta.
+// Acceso del equipo. Tres caminos: entrar, crear cuenta con el código de equipo, o trabajar solo en
+// este dispositivo sin cuenta. Lo escrito no se pierde: ni por un error, ni al cambiar de pestaña.
+// Con ?codigo=<código> (la invitación que se manda desde Ajustes) ya viene puesto el código.
 
-export function vistaEntrar() {
+const MODOS = {
+  entrar: { t: 'Entrar', h: 'Entra a Soma', d: 'Este es el CRM de Soma, entra para seguir donde te quedaste.', ok: 'Entrar', clave: 'current-password' },
+  crear: { t: 'Crear cuenta', h: 'Crea tu cuenta', d: 'Con tu cuenta verás lo mismo en tu teléfono y en tu computadora.', ok: 'Crear cuenta y entrar', clave: 'new-password' },
+}
+const FALTA = { nombre: 'Falta tu nombre.', correo: 'Falta tu correo.', clave: 'Falta tu contraseña.', codigo: 'Falta el código de equipo.' }
+
+export function vistaEntrar({ consulta = {} } = {}) {
   if (sesion.usuario) return void ir('/crm', { reemplazar: true })
-  const app = abrirApp({ tema: 'ink', titulo: 'Entrar · Soma' })
-  let modo = 'entrar'
+  const app = abrirApp({ tema: 'paper', titulo: 'Entrar · Soma' })
+  const $ = (s) => app.querySelector(s)
+  const guarda = store.estado.persistente
+  let modo = consulta.codigo ? 'crear' : 'entrar'
+  let ocupado = false
+  // el código no se queda en la dirección ni en el historial
+  if (consulta.codigo) history.replaceState(null, '', '#/entrar')
 
-  function pintar(error = '') {
-    const crear = modo === 'crear'
-    app.innerHTML = `
-      <div class="en">
-        <div class="en-marca"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="6.4"/><circle cx="32" cy="32" r="9.4" fill="#216fff"/></svg><p><b>SOMA</b> Studio</p></div>
+  app.innerHTML = `
+    <div class="ps en piel">
+      ${cajaFachada()}
+      <div class="ps-hoja">
+        <div class="a-seg en-modos" role="group" aria-label="Entrar o crear cuenta">${Object.entries(MODOS).map(([id, m]) => `<button type="button" data-modo="${id}">${m.t}</button>`).join('')}</div>
+        <h1 class="a-h1 ps-h"></h1>
+        <p class="ps-sub"></p>
         <form class="en-caja" novalidate>
-          <h1 class="a-h1 en-h">${crear ? 'Crear cuenta' : 'Entrar'}</h1>
-          <p class="a-p">${crear ? 'Para crear tu cuenta necesitarás el código de equipo.' : 'Este es el CRM de Soma, entra para seguir donde te quedaste.'}</p>
-          <div class="a-campos en-campos">
-            ${crear ? `<label class="a-campo"><span>Tu nombre</span><input class="a-in" name="nombre" autocomplete="name" required /></label>` : ''}
-            <label class="a-campo"><span>Correo</span><input class="a-in" name="correo" type="email" autocomplete="email" required /></label>
-            <label class="a-campo"><span>Contraseña</span><input class="a-in" name="clave" type="password" autocomplete="${crear ? 'new-password' : 'current-password'}" required />${crear ? '<span class="a-ayuda" style="text-transform:none;letter-spacing:0;font-family:inherit">Mínimo 8 caracteres.</span>' : ''}</label>
-            ${crear ? `<label class="a-campo"><span>Código de equipo</span><input class="a-in" name="codigo" autocomplete="off" required /></label>` : ''}
-          </div>
-          ${error ? `<p class="a-error" role="alert">${esc(error)}</p>` : ''}
-          <button type="submit" class="a-btn a-btn--azul a-btn--g en-ok">${crear ? 'Crear cuenta y entrar' : 'Entrar'}</button>
-          <p class="en-alt"><button type="button" class="a-enlace" data-modo>${crear ? 'Ya tengo cuenta' : 'Crear una cuenta'}</button></p>
+          <label class="a-campo" data-solo="crear"><span>Tu nombre</span><input class="a-in" name="nombre" autocomplete="name" autocapitalize="words" value="${esc(sesion.nombre)}" /></label>
+          <label class="a-campo"><span>Correo</span><input class="a-in" name="correo" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" /></label>
+          <div class="a-campo"><label for="en-clave"><span>Contraseña</span></label><div class="en-clave"><input class="a-in" id="en-clave" name="clave" type="password" /><button type="button" class="en-ojo" data-ver aria-pressed="false" aria-label="Ver la contraseña">${ico('ojo')}</button></div><small class="a-ayuda" data-solo="crear">Mínimo 8 caracteres.</small></div>
+          <label class="a-campo" data-solo="crear"><span>Código de equipo</span><input class="a-in" name="codigo" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(consulta.codigo || '')}" /><small class="a-ayuda">Sin él nadie de fuera puede crear una cuenta.</small></label>
+          <p class="a-error" role="alert" hidden></p>
+          <button type="submit" class="a-btn a-btn--pri a-btn--g en-ok"></button>
+          <p class="a-ayuda en-espera" role="status" hidden></p>
         </form>
         <div class="en-local">
-          <p class="a-k">Sin cuenta</p>
-          <p class="a-p">${store.estado.persistente ? 'Puedes usar todo sin cuenta, lo que registres se subirá cuando inicies sesión.' : 'Puedes probar todo sin cuenta, pero este navegador no guardará nada al cerrar.'}</p>
-          <button type="button" class="a-btn a-btn--pri" data-local>${store.estado.persistente ? 'Usar solo en este dispositivo' : 'Probar sin cuenta'}</button>
-          <a class="a-enlace en-gen" href="#/general">Ver la presentación general</a>
+          <p>${guarda ? 'Puedes usar todo sin cuenta, lo que registres se subirá cuando inicies sesión.' : 'Puedes probar todo sin cuenta, pero este navegador no guardará nada al cerrar.'}</p>
+          <div><button type="button" class="a-btn" data-local>${guarda ? 'Usar sin cuenta' : 'Probar sin cuenta'}</button><a class="a-btn a-btn--fantasma" href="#/general">Ver la presentación</a></div>
         </div>
-      </div>`
-  }
-  pintar()
+      </div>
+    </div>`
 
-  const q1 = alTocar(app, '[data-modo]', () => {
-    modo = modo === 'crear' ? 'entrar' : 'crear'
-    pintar()
-  })
-  const q2 = alTocar(app, '[data-local]', () => {
-    usarSinCuenta()
-    ir('/crm')
-  })
+  const local = montaFachada($('.ps-vista .tv'), { gente: store.ajuste('presentadores') || [], reducido })
+  local.pon({ negocio: 'SOMA', giro: 'general', familia: 'otro', icono: 'general' })
+  local.van((store.ajuste('presentadores') || []).map((p) => p.id))
+
+  function error(texto = '') {
+    const e = $('.a-error')
+    e.textContent = texto
+    e.hidden = !texto
+  }
+  function pinta() {
+    const m = MODOS[modo]
+    const suyo = modo === 'entrar' && sesion.nombre.trim().split(' ')[0]
+    $('.ps-h').textContent = suyo ? `Hola, ${suyo}` : m.h
+    $('.ps-sub').textContent = m.d
+    $('.en-ok').textContent = m.ok
+    $('#en-clave').autocomplete = m.clave
+    app.querySelectorAll('[data-solo]').forEach((x) => (x.hidden = x.dataset.solo !== modo))
+    app.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.modo === modo)))
+    error()
+  }
+  pinta()
+
   const enviar = async (e) => {
     e.preventDefault()
+    if (ocupado) return
     const c = leerCampos(app)
-    if (!c.correo || !c.clave || (modo === 'crear' && (!c.nombre || !c.codigo))) return pintar('Falta llenar un campo.')
-    const b = app.querySelector('.en-ok')
-    b.disabled = true
+    const falta = (modo === 'crear' ? ['nombre', 'correo', 'clave', 'codigo'] : ['correo', 'clave']).find((k) => !String(c[k] || '').trim())
+    if (falta) {
+      error(FALTA[falta])
+      return $(`[name="${falta}"]`).focus()
+    }
+    const b = $('.en-ok')
+    const espera = $('.en-espera')
+    error()
+    ocupado = b.disabled = true
     b.textContent = 'Un momento…'
     // si el servidor estaba dormido, se dice y se espera: no es un error de quien entra
     const avisa = (t) => {
       b.textContent = 'Despertando el servidor…'
-      let p = app.querySelector('[data-espera]')
-      if (!p) {
-        p = document.createElement('p')
-        p.className = 'a-ayuda'
-        p.dataset.espera = ''
-        p.setAttribute('role', 'status')
-        b.insertAdjacentElement('afterend', p)
-      }
-      p.textContent = t
+      espera.textContent = t
+      espera.hidden = false
     }
     const r = modo === 'crear' ? await crearCuenta(c, { avisa }) : await entrar(c.correo, c.clave, { avisa })
-    if (r.error) return pintar(r.error)
-    ir('/crm')
+    if (!r.error) return ir('/crm')
+    ocupado = b.disabled = false
+    b.textContent = MODOS[modo].ok
+    espera.hidden = true
+    error(r.error)
   }
+  // los de la banqueta se voltean mientras se escribe la contraseña
+  const mira = () => local.voltea(document.activeElement?.id === 'en-clave' && $('#en-clave').type === 'password')
   app.addEventListener('submit', enviar)
+  app.addEventListener('focusin', mira)
+  app.addEventListener('focusout', mira)
+  const q = [
+    alTocar(app, '[data-modo]', (b) => {
+      if (ocupado || modo === b.dataset.modo) return
+      modo = b.dataset.modo
+      pinta()
+    }),
+    alTocar(app, '[data-ver]', (b) => {
+      const i = $('#en-clave')
+      const ver = i.type === 'password'
+      i.type = ver ? 'text' : 'password'
+      b.setAttribute('aria-pressed', String(ver))
+      b.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Ver la contraseña')
+      i.focus()
+      mira()
+    }),
+    alTocar(app, '[data-local]', () => {
+      usarSinCuenta()
+      ir('/crm')
+    }),
+  ]
   return () => {
-    q1()
-    q2()
+    local.quita()
+    q.forEach((f) => f())
     app.removeEventListener('submit', enviar)
+    app.removeEventListener('focusin', mira)
+    app.removeEventListener('focusout', mira)
   }
 }

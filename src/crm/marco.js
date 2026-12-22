@@ -12,7 +12,7 @@ import { animaEmblema, ponHora } from './emblemas.js'
 import { animaVinetas } from './vinetas.js'
 import { ico } from './iconos.js'
 import { abreMas } from './mas.js'
-import { DURACION, BANDA, lejos, irisA } from '../app/transicion.js'
+import { BANDA, DURACION, lejos } from '../app/transicion.js'
 import { abreBusca } from './busca.js'
 
 // El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el
@@ -99,14 +99,6 @@ function construir(app) {
   const crm = app.querySelector('.crm')
 
   crm.addEventListener('click', async (e) => {
-    const salto = e.target.closest('a[href="#/presala"]')
-    if (salto && !e.metaKey && !e.ctrlKey) {
-      // A la presala se entra con el iris: la tinta sale de donde se tocó.
-      e.preventDefault()
-      const r = salto.getBoundingClientRect()
-      irisA({ x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 }, 'ink', () => ir('/presala'))
-      return
-    }
     if (e.target.closest('[data-mas]')) return abreMas()
     if (e.target.closest('[data-buscar]')) return abreBusca()
     if (e.target.closest('[data-sync]')) {

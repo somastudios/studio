@@ -3,6 +3,7 @@ import { mapa, colorDe } from '../../operacion/mapa.js'
 import { juntar, separar, grupoDe, nombreGrupo, duenoDe, alertas } from '../../operacion/logica.js'
 import { llenarMesas } from '../../operacion/plantilla.js'
 import { salonDeMuestra, meseros, mesaDe } from '../piso.js'
+import { palabras } from '../../operacion/palabras.js'
 
 // El salón. Lee la operación del negocio (ctx.op): sus mesas en el mapa y quién atiende cada una.
 //   mapa  — tableta del encargado: de quién es cada mesa, cuál lleva rato sin atención, juntar
@@ -25,8 +26,7 @@ export default {
 
 function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
   const t = relojes()
-  const comida = nicho?.familia === 'comida'
-  const L = comida ? { una: 'mesa', unas: 'mesas', Una: 'Mesa', ninguna: 'Ninguna mesa' } : { una: 'lugar', unas: 'lugares', Una: 'Lugar', ninguna: 'Ningún lugar' }
+  const L = palabras(nicho)
   // la demo trabaja sobre una copia: lo que se mueve aquí no cambia lo guardado en el CRM
   let op = { ...opBase, mesas: opBase.mesas.map((m) => ({ ...m })) }
   const vivas = salonDeMuestra(op)
@@ -41,7 +41,7 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
   const enAlerta = () => new Map(alertas(op, vivas, grupos).map((a) => [a.id, a]))
   const titulo = (id) => {
     const g = grupoDe(grupos, id)
-    return g ? `${L.Una}s ${nombreGrupo(op, g.ids)}` : mesaDe(nicho, op.mesas.find((m) => m.id === id))
+    return g ? `${L.Unas} ${nombreGrupo(op, g.ids)}` : mesaDe(nicho, op.mesas.find((m) => m.id === id))
   }
   const pinta = (m) => {
     if (modo === 'acomodar') return { color: colorDe(op, m.mesero), sub: m.mesero || 'Sin asignar' }
@@ -51,29 +51,29 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
     const a = enAlerta().get(g ? g.ids[0] : m.id)
     if (modo === 'juntar') return { color: colorDe(op, duenoDe(op, grupos, m.id)), clase: marcadas.includes(m.id) ? 'es-elegida' : '', sub: marcadas.includes(m.id) ? 'Elegida' : '' }
     if (cabeza.estado === 'libre') return { clase: 'es-libre', sub: 'Libre' }
-    return { color: colorDe(op, duenoDe(op, grupos, m.id)), clase: a ? 'es-alerta' : cabeza.estado === 'cuenta' ? 'es-cuenta' : '', sub: a ? `${cabeza.quieto} min sola` : `${cabeza.personas} pers.` }
+    return { color: colorDe(op, duenoDe(op, grupos, m.id)), clase: a ? 'es-alerta' : cabeza.estado === 'cuenta' ? 'es-cuenta' : '', sub: a ? `${cabeza.quieto} min sol${L.o}` : `${cabeza.personas} pers.` }
   }
 
   function ficha() {
     if (modo === 'juntar')
-      return `<p class="dk-titulo">Juntar ${L.unas}</p><p class="dk-nota dk-mt">Toque las ${L.unas} que van juntas. Se vuelven una sola cuenta y conservan su nombre.</p>
-        <p class="dk-fuerte dk-mt-g">${marcadas.length ? marcadas.map((id) => op.mesas.find((m) => m.id === id).nombre).join(' + ') : 'Ninguna todavía'}</p>
+      return `<p class="dk-titulo">Juntar ${L.unas}</p><p class="dk-nota dk-mt">Toque ${L.las} ${L.unas} que van junt${L.o}s. Se vuelven una sola cuenta y conservan su nombre.</p>
+        <p class="dk-fuerte dk-mt-g">${marcadas.length ? marcadas.map((id) => op.mesas.find((m) => m.id === id).nombre).join(' + ') : `Ningun${L.o} todavía`}</p>
         <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-junta ${marcadas.length < 2 ? 'disabled' : ''}>Juntar${marcadas.length >= 2 ? ` ${marcadas.length} ${L.unas}` : ''}</button>
         <button class="dk-btn dk-btn--bloque dk-mt" data-modo="ver">Cancelar</button>`
     if (modo === 'acomodar')
-      return `<p class="dk-titulo">Acomodar el salón</p><p class="dk-nota dk-mt">Arrastre cada ${L.una} a su lugar. Sirve cuando se mueve el salón para un evento.</p>
+      return `<p class="dk-titulo">Acomodar el salón</p><p class="dk-nota dk-mt">Arrastre cada ${L.una} a su sitio. Sirve cuando se mueve el salón para un evento.</p>
         <button class="dk-btn dk-btn--bloque dk-mt-g" data-nueva>Agregar ${L.una}</button>
-        <button class="dk-btn dk-btn--bloque dk-mt" data-reacomoda>Acomodarlas solas</button>
+        <button class="dk-btn dk-btn--bloque dk-mt" data-reacomoda>Acomodar${L.los} sol${L.o}s</button>
         <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-modo="ver">Listo</button>`
     const m = elegida && op.mesas.find((x) => x.id === elegida)
     if (!m) {
       const cuenta = (n) => op.mesas.filter((x) => duenoDe(op, grupos, x.id) === n && vivas[x.id].estado !== 'libre').length
       const al = alertas(op, vivas, grupos)
       return `<p class="dk-sub">Quién atiende qué</p>
-        <div class="dk-lista dk-mt">${ms.map((n) => `<div class="dk-fila"><span class="dk-avatar" style="background:${colorDe(op, n)}">${esc(n.charAt(0))}</span><div class="dk-crece"><p class="dk-fila-t">${esc(n)}</p><p class="dk-fila-s">${cuenta(n)} ${cuenta(n) === 1 ? `${L.una} ocupada` : `${L.unas} ocupadas`}</p></div></div>`).join('')}</div>
+        <div class="dk-lista dk-mt">${ms.map((n) => `<div class="dk-fila"><span class="dk-avatar" style="background:${colorDe(op, n)}">${esc(n.charAt(0))}</span><div class="dk-crece"><p class="dk-fila-t">${esc(n)}</p><p class="dk-fila-s">${cuenta(n)} ${cuenta(n) === 1 ? `${L.una} ocupad${L.o}` : `${L.unas} ocupad${L.o}s`}</p></div></div>`).join('')}</div>
         ${
           al.length
-            ? `<p class="dk-sub dk-mt-g">Llevan rato solas</p><div class="dk-lista dk-mt">${al.map((a) => `<button class="dk-fila" data-ver="${esc(a.id)}"><div class="dk-crece"><p class="dk-fila-t">${esc(titulo(a.id))}</p><p class="dk-fila-s">${a.quieto} min sin que nadie pase · ${esc(a.mesero || 'sin asignar')}</p></div><span class="dk-chip dk-chip--mal">${a.nivel === 'encargado' ? 'Vaya usted' : 'Avisado'}</span></button>`).join('')}</div>`
+            ? `<p class="dk-sub dk-mt-g">Llevan rato sol${L.o}s</p><div class="dk-lista dk-mt">${al.map((a) => `<button class="dk-fila" data-ver="${esc(a.id)}"><div class="dk-crece"><p class="dk-fila-t">${esc(titulo(a.id))}</p><p class="dk-fila-s">${a.quieto} min sin que nadie pase · ${esc(a.mesero || 'sin asignar')}</p></div><span class="dk-chip dk-chip--mal">${a.nivel === 'encargado' ? 'Vaya usted' : 'Avisado'}</span></button>`).join('')}</div>`
             : `<p class="dk-nota dk-mt-g">${L.ninguna} lleva más de ${lim} min sin atención.</p>`
         }`
     }
@@ -81,13 +81,13 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
     const v = vivas[g ? g.ids[0] : m.id]
     const dueno = duenoDe(op, grupos, m.id)
     const a = enAlerta().get(g ? g.ids[0] : m.id)
-    return `<div class="dk-entre"><span class="dk-titulo">${esc(titulo(m.id))}</span>${v.estado === 'libre' ? '<span class="dk-chip">Libre</span>' : v.estado === 'cuenta' ? '<span class="dk-chip dk-chip--alerta">Pidió la cuenta</span>' : '<span class="dk-chip dk-chip--ok">Ocupada</span>'}</div>
-      ${v.estado === 'libre' ? `<p class="dk-nota dk-mt">Cuando se siente alguien, le toca a ${esc(dueno || 'quien esté libre')}.</p>` : `<p class="dk-nota dk-mt">${v.personas} personas · abierta hace ${v.min} min · lleva ${dinero(v.total)}</p>`}
+    return `<div class="dk-entre"><span class="dk-titulo">${esc(titulo(m.id))}</span>${v.estado === 'libre' ? '<span class="dk-chip">Libre</span>' : v.estado === 'cuenta' ? '<span class="dk-chip dk-chip--alerta">Pidió la cuenta</span>' : `<span class="dk-chip dk-chip--ok">Ocupad${L.o}</span>`}</div>
+      ${v.estado === 'libre' ? `<p class="dk-nota dk-mt">Cuando se siente alguien, le toca a ${esc(dueno || 'quien esté libre')}.</p>` : `<p class="dk-nota dk-mt">${v.personas} personas · abiert${L.o} hace ${v.min} min · lleva ${dinero(v.total)}</p>`}
       ${a ? `<div class="pi-aviso dk-mt"><b>${v.quieto} min sin que nadie pase.</b> ${a.nivel === 'encargado' ? `${esc(dueno || 'Nadie')} ya tenía el aviso y sigue igual.` : `Ya se le avisó a ${esc(dueno || 'quien esté libre')}.`}</div>` : ''}
-      <p class="dk-sub dk-mt-g">La atiende</p>
+      <p class="dk-sub dk-mt-g">${L.Lo} atiende</p>
       <div class="dk-rejilla dk-mt">${ms.map((n) => `<button class="dk-btn dk-btn--chico ${dueno === n ? 'dk-btn--oscuro' : ''}" data-dueno="${esc(n)}">${esc(n)}</button>`).join('')}</div>
       ${v.estado !== 'libre' ? `<button class="dk-btn dk-btn--bloque dk-mt-g" data-pase>Ya pasó alguien</button>` : ''}
-      ${g ? `<button class="dk-btn dk-btn--bloque dk-mt" data-separa="${esc(g.id)}">Separar las ${L.unas}</button>` : ''}
+      ${g ? `<button class="dk-btn dk-btn--bloque dk-mt" data-separa="${esc(g.id)}">Separar ${L.las} ${L.unas}</button>` : ''}
       <button class="pi-enlace" data-ver="">Ver todo el salón</button>`
   }
 
@@ -96,12 +96,12 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
     const al = alertas(op, vivas, grupos).length
     el.innerHTML = `
       <header class="dk-barra">
-        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)} · salón</p><p class="dk-barra-s">${ocupadas} de ${op.mesas.length} ${L.unas} ocupadas${al ? ` · ${al} ${al === 1 ? 'lleva' : 'llevan'} rato sin atención` : ''}</p></div>
+        <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)} · salón</p><p class="dk-barra-s">${ocupadas} de ${op.mesas.length} ${L.unas} ocupad${L.o}s${al ? ` · ${al} ${al === 1 ? 'lleva' : 'llevan'} rato sin atención` : ''}</p></div>
         <button class="dk-btn dk-btn--chico ${modo === 'juntar' ? 'dk-btn--oscuro' : ''}" data-modo="juntar">Juntar ${L.unas}</button>
         <button class="dk-btn dk-btn--chico ${modo === 'acomodar' ? 'dk-btn--oscuro' : ''}" data-modo="acomodar">Acomodar</button>
       </header>
       <div class="dk-dos" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)">
-        <section class="pi-mapa"><div data-mapa></div><p class="dk-nota dk-mt" style="text-align:center">${modo === 'acomodar' ? `Arrastre una ${L.una} para moverla.` : modo === 'juntar' ? `Toque las ${L.unas} que van juntas.` : `Cada color es de quien atiende. Toque una ${L.una} para verla.`}</p></section>
+        <section class="pi-mapa"><div data-mapa></div><p class="dk-nota dk-mt" style="text-align:center">${modo === 'acomodar' ? `Arrastre ${L.un} ${L.una} para mover${L.lo}.` : modo === 'juntar' ? `Toque ${L.las} ${L.unas} que van junt${L.o}s.` : `Cada color es de quien atiende. Toque ${L.un} ${L.una} para ver${L.lo}.`}</p></section>
         <aside data-rueda data-ficha>${ficha()}</aside>
       </div>`
     mp?.destruir()
@@ -162,14 +162,14 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
     elegida = g.ids[0]
     marcadas = []
     pintar()
-    avisar(`${L.Una}s ${nombreGrupo(op, g.ids)}: ahora son una sola cuenta, de ${g.mesero || 'quien las tome'}`)
+    avisar(`${L.Unas} ${nombreGrupo(op, g.ids)}: ahora son una sola cuenta, de ${g.mesero || `quien ${L.los} tome`}`)
   })
   toca(el, '[data-separa]', (b) => {
     const g = grupos.find((x) => x.id === b.dataset.separa)
     grupos = separar(grupos, b.dataset.separa)
     g?.ids.slice(1).forEach((id) => Object.assign(vivas[id], { estado: 'libre', personas: 0, total: 0, min: 0, quieto: 0 }))
     pintar()
-    avisar(`Separadas: cada ${L.una} vuelve con su nombre y con quien la atiende`)
+    avisar(`Separad${L.o}s: cada ${L.una} vuelve con su nombre y con quien ${L.lo} atiende`)
   })
   toca(el, '[data-dueno]', (b) => {
     const g = grupoDe(grupos, elegida)
@@ -189,7 +189,7 @@ function elMapa(el, { negocio, nicho, op: opBase, avisar }) {
     op.mesas = [...op.mesas, { id: `m${n}`, nombre: String(n), x: 50, y: 50, sillas: 4, forma: 'cuadrada', zona: op.zonas[0], mesero: ms[0] || '' }]
     vivas[`m${n}`] = { estado: 'libre', personas: 0, min: 0, quieto: 0, total: 0 }
     pintar()
-    avisar(`${L.Una} ${n} agregada: arrástrela a su lugar`)
+    avisar(`${L.Una} ${n} agregad${L.o}: arrástre${L.lo} a su sitio`)
   })
   toca(el, '[data-reacomoda]', () => {
     const base = llenarMesas(op.mesas.length, op.zonas, ms)

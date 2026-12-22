@@ -282,11 +282,11 @@ function siembraMes(p) {
     negocio('hotel', 'Hotel Zapotlán', 'hotel', 'nuevo', 'Recepción', -2, { origen: 'claude', ubicacion: { lat: 19.7021, lng: -103.4598 } })
     negocio('vet', 'Veterinaria Huellas', 'veterinaria', 'pausa', 'Dra. Mónica', -20, { motivo: 'no_momento', proxima_accion: 'Volver a buscarla', proxima_fecha: dia(0) })
     negocio('spa', 'Spa Jazmín', 'spa', 'perdido', 'Jazmín', -14, { motivo: 'precio' })
-    const visita = (k, tipo, d, h, estado = 'terminada', mas = {}) => g('visitas', { prospecto_id: N[k].id, tipo, inicio: iso(d, h), fin: iso(d, h, 22), presentadores: ['dali', 'alex'], estado, animo: 'interesado', ...mas })
-    for (const [k, d] of [['casona', -26], ['gallo', -24], ['beto', -40], ['girasol', -12], ['cafe', -5], ['tacos', 0], ['gym', -8], ['spa', -20], ['vet', -20]]) visita(k, 1, d, 11)
+    const visita = (k, tipo, d, h, estado = 'terminada', mas = {}) => g('visitas', { prospecto_id: N[k].id, tipo, inicio: iso(d, h), fin: iso(d, h, 22), presentadores: ['dali', 'alex'], estado, animo: 'abierto', ...mas })
+    for (const [k, d] of [['casona', -26], ['gallo', -24], ['beto', -40], ['girasol', -12], ['cafe', -5], ['tacos', 0], ['gym', -8], ['spa', -20], ['vet', -20]]) N[k].v = visita(k, 1, d, 11).id
     for (const [k, d] of [['casona', -18], ['gallo', -15], ['beto', -33], ['girasol', -4]]) visita(k, 2, d, 17)
     for (const k of ['casona', 'gallo', 'girasol', 'cafe', 'tacos', 'gym'])
-      nicho(N[k].nicho).problemas.filter((x) => x.frecuente).slice(0, 3).forEach((x, i) => g('hallazgos', { prospecto_id: N[k].id, problema_id: x.id, area: x.area, titulo: x.titulo, elegida: i ? null : x.rutas?.[0]?.sol, rutas: x.rutas?.[0] ? [{ sol: x.rutas[0].sol, reaccion: 'interesa' }] : [], estado: 'explorado', orden: i }))
+      nicho(N[k].nicho).problemas.filter((x) => x.frecuente).slice(0, 3).forEach((x, i) => g('hallazgos', { prospecto_id: N[k].id, visita_id: N[k].v, problema_id: x.id, area: x.area, titulo: x.titulo, elegida: i ? null : x.rutas?.[0]?.sol, rutas: x.rutas?.[0] ? [{ sol: x.rutas[0].sol, reaccion: 'interesa' }] : [], estado: 'explorado', orden: i }))
     const cita = (k, tipo, d, h, estado, mas = {}) => g('citas', { prospecto_id: N[k].id, tipo, inicio: iso(d, h), minutos: 45, lugar: N[k].negocio, estado, quien: ['dali', 'alex'], ...mas })
     cita('cafe', 'visita2', 1, 17, 'pendiente')
     cita('tacos', 'visita2', 3, 12, 'confirmada')
@@ -314,7 +314,7 @@ function siembraMes(p) {
     // lo que se movió «hace días» no se quede como recién movido
     for (const x of Object.values(N)) void x
     localStorage.setItem('soma.db.prospectos', JSON.stringify(store.lista('prospectos')))
-    return { prospecto: N.casona.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id }
+    return { prospecto: N.casona.id, girasol: N.girasol.id, cafe: N.cafe.id, tacos: N.tacos.id, gallo: N.gallo.id, propuesta: pr.id, pago: g1.id, sistema: s1.id, visita: N.tacos.v, otraVisita: N.gym.v }
   })
 }
 
@@ -324,6 +324,10 @@ const AL_NEGOCIO = [SIGUE, ['espera', 600], SIGUE, ['espera', 400], SIGUE, ['esp
 const TRES = { marcados: 3, urgente: true }
 const ESTADOS = {
   presala: { ruta: '/presala' },
+  'presala:nombre': { ruta: '/presala', pasos: [['escribe', '#ps-negocio', 'Barbería Don Beto']] },
+  'presala:todos': { ruta: '/presala', pasos: [['escribe', '#ps-negocio', 'Óptica Zapotlán'], ['clic', '[data-todos]']] },
+  entrar: { ruta: '/entrar' },
+  'entrar:crear': { ruta: '/entrar', pasos: [['clic', '[data-modo="crear"]']] },
   general: { ruta: '/general' },
   demos: { ruta: '/demos' },
   crm: { ruta: '/crm', con: 'negocio' },
@@ -331,12 +335,19 @@ const ESTADOS = {
   'crm:prospectos': { ruta: '/crm/prospectos', con: 'negocio' },
   'crm:expediente': { ruta: (x) => `/crm/prospecto/${x.prospecto}`, con: 'negocio' },
   'crm:operacion': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion`, con: 'negocio' },
+  'crm:operacion-equipo': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion?t=equipo`, con: 'negocio' },
+  'crm:operacion-carta': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion?t=carta`, con: 'negocio' },
+  'crm:operacion-reglas': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion?t=reglas`, con: 'negocio' },
   'crm:agenda': { ruta: '/crm/agenda', con: 'negocio' },
   'crm:cobranza': { ruta: '/crm/cobranza', con: 'negocio' },
   'crm:sistemas': { ruta: '/crm/sistemas', con: 'negocio' },
   'crm:ajustes': { ruta: '/crm/ajustes' },
   // las mismas pantallas, con un mes de trabajo encima
   mes: { ruta: '/crm', con: 'mes' },
+  'mes:presala': { ruta: '/presala', con: 'mes' },
+  'mes:cierre': { ruta: (x) => `/visita/${x.visita}/cierre`, con: 'mes' },
+  'mes:cierre-vuelve': { ruta: (x) => `/visita/${x.otraVisita}/cierre`, con: 'mes', pasos: [['clic', '[data-resultado="no_decide"]']] },
+  'mes:cierre-no': { ruta: (x) => `/visita/${x.otraVisita}/cierre`, con: 'mes', pasos: [['clic', '[data-resultado="no_interesa"]']] },
   'mes:prospectos': { ruta: '/crm/prospectos', con: 'mes' },
   'mes:agenda': { ruta: '/crm/agenda', con: 'mes' },
   'mes:cobranza': { ruta: '/crm/cobranza', con: 'mes' },
@@ -407,10 +418,11 @@ function listaDemos(p) {
 }
 
 /** Hace una acción de las que se escriben en un estado o en la línea de comandos. Devuelve un texto si falló. */
-async function hazPaso(p, [k, v], { deja = 1200 } = {}) {
+async function hazPaso(p, [k, v, x], { deja = 1200 } = {}) {
   let falla = null
   if (k === 'clic') await p.locator(v).first().click({ timeout: 4000 }).catch(() => (falla = `no se pudo hacer clic en ${v}`))
   else if (k === 'tecla') await p.keyboard.press(v)
+  else if (k === 'escribe') await p.locator(v).first().fill(x, { timeout: 4000 }).catch(() => (falla = `no se pudo escribir en ${v}`))
   if (k !== 'espera') await asentada(p)
   if (k === 'espera') await avanza(p, +v)
   else if (deja) await avanza(p, deja)

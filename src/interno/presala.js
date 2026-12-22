@@ -1,113 +1,195 @@
-import { irisA } from '../app/transicion.js'
+import { irisA, reducido } from '../app/transicion.js'
 import { abrirApp, alTocar } from '../app/vista.js'
 import { ir } from '../app/router.js'
 import { aviso } from '../app/capas.js'
-import { esc, ahora } from '../app/util.js'
+import { ahora, dia, esc, fecha, sinAcentos } from '../app/util.js'
+import { distancia, enOrden, metros } from '../app/mapa.js'
 import { store } from '../data/store.js'
-import { NICHOS, nicho as nichoPorId } from '../content/nichos/index.js'
+import { NICHO, NICHOS, nicho as nichoPorId } from '../content/nichos/index.js'
 import { FAMILIAS } from '../content/base.js'
+import { adivinaGiro } from '../content/adivina.js'
 import { icoNicho } from '../icons/render.js'
 import { grabadora } from '../visita1/grabadora.js'
+import { girosFrecuentes } from '../crm/captura.js'
+import { miLugar, yo } from '../crm/pendientes.js'
+import { ubicame } from '../crm/ruta.js'
+import { ico } from '../crm/iconos.js'
+import { cajaFachada, montaFachada } from './fachada.js'
 
-// Presala: lo que se prepara antes de entrar al negocio. Tres decisiones y a presentar.
-// Con ?p=<id> se abre para un prospecto que ya tiene expediente.
+// «Nueva visita»: lo que se prepara en la banqueta, antes de tocar la puerta. A un lado, qué
+// negocio es y quién va; al otro, su fachada, que se pinta con lo que se va eligiendo. Si el
+// negocio ya estaba anotado, son dos toques. Con ?p=<id> se abre con ese negocio puesto.
 
-const sinAcentos = (s) =>
-  String(s || '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+const VAN = 'soma.van'
+const tactil = () => matchMedia('(pointer: coarse)').matches
+
+/** Los de la última vez; la primera, todos. */
+function quienesFueron(personas) {
+  let van = []
+  try {
+    van = JSON.parse(localStorage.getItem(VAN) || '[]')
+  } catch {}
+  van = personas.filter((p) => van.includes(p.id)).map((p) => p.id)
+  return van.length ? van : personas.slice(0, 2).map((p) => p.id)
+}
+
+/** A los que toca ir: primero las citas de hoy, luego los que faltan, del más cercano al más lejano. */
+function porVisitar(n = 4) {
+  const hoy = dia()
+  const citas = store
+    .lista('citas', (c) => c.tipo === 'visita1' && c.inicio && dia(c.inicio) === hoy && !['cancelada', 'hecha'].includes(c.estado))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))
+    .map((c) => ({ p: store.uno('prospectos', c.prospecto_id), d: `Hoy a las ${fecha(c.inicio, 'hora')}` }))
+    .filter((x) => x.p)
+  const ya = new Set(citas.map((x) => x.p.id))
+  const aqui = miLugar()
+  const faltan = enOrden(store.lista('prospectos', (p) => (p.etapa || 'nuevo') === 'nuevo' && !ya.has(p.id)), aqui).map((p) => ({
+    p,
+    d: aqui && p.ubicacion?.lat ? metros(distancia(aqui, p.ubicacion)) : p.nicho_otro || NICHO[p.nicho]?.nombre || 'Falta su giro',
+  }))
+  return [...citas, ...faltan].slice(0, n)
+}
 
 export function vistaPresala({ consulta }) {
-  const app = abrirApp({ tema: 'ink', titulo: 'Presala · Soma' })
+  const app = abrirApp({ tema: 'paper', titulo: 'Nueva visita · Soma' })
   const previo = consulta.p ? store.uno('prospectos', consulta.p) : null
   const personas = store.ajuste('presentadores') || []
+  const soy = yo()
   const st = {
     negocio: previo?.negocio || '',
     nicho: previo?.nicho || '',
     otro: previo?.nicho_otro || '',
-    van: new Set(personas.slice(0, 1).map((p) => p.id)),
+    elegido: !!previo?.nicho, // el giro lo puso alguien: ya no se adivina
+    todos: false,
+    van: new Set(quienesFueron(personas)),
     graba: false,
-    mic: '',
     filtro: '',
   }
+  if (soy) st.van.add(soy)
 
-  const conocido = () => previo || store.lista('prospectos', (p) => sinAcentos(p.negocio) === sinAcentos(st.negocio) && st.negocio.trim())[0] || null
+  const conocido = () => previo || store.lista('prospectos', (p) => st.negocio.trim() && sinAcentos(p.negocio.trim()) === sinAcentos(st.negocio.trim()))[0] || null
+  const falta = () => (!st.negocio.trim() ? 'Falta el nombre del negocio.' : !st.nicho ? 'Falta elegir el tipo de negocio.' : '')
+  const $ = (s) => app.querySelector(s)
 
-  const giros = () => {
-    const f = sinAcentos(st.filtro)
-    const lista = f ? NICHOS.filter((n) => sinAcentos(`${n.nombre} ${n.plural}`).includes(f)) : NICHOS
-    return FAMILIAS.map((fam) => ({ fam, lista: lista.filter((n) => n.familia === fam.id) })).filter((g) => g.lista.length)
-  }
+  // ── Lo que cambia ──
+  const boton = (n) => `<button type="button" class="ps-nicho ${st.nicho === n.id ? 'vivo' : ''}" data-nicho="${esc(n.id)}" aria-pressed="${st.nicho === n.id}">${icoNicho(n.icono)}<span>${esc(st.todos ? n.nombre : n.nombre.split(/ o |, /)[0])}</span></button>`
 
   function pintaGiros() {
-    const G = giros()
-    app.querySelector('.ps-giros').innerHTML =
-      G.map(
-        ({ fam, lista }) => `<div class="ps-fam"><p class="a-k">${esc(fam.nombre)}</p><div class="ps-rejilla">
-          ${lista.map((n) => `<button type="button" class="ps-nicho ${st.nicho === n.id ? 'vivo' : ''}" data-nicho="${esc(n.id)}" aria-pressed="${st.nicho === n.id}">${icoNicho(n.icono)}<span>${esc(n.nombre)}</span></button>`).join('')}
-        </div></div>`,
-      ).join('') || `<p class="a-p">No hay ningún giro con ese nombre, deberías elegir «Otro giro».</p>`
+    const f = sinAcentos(st.filtro.trim())
+    const z = $('.ps-giros')
+    if (!st.todos) {
+      const pocos = girosFrecuentes(8)
+      if (st.nicho && !pocos.includes(st.nicho)) pocos[7] = st.nicho
+      z.innerHTML = `<div class="ps-rejilla">${pocos.map((id) => boton(NICHO[id])).join('')}</div>`
+      return
+    }
+    const grupos = FAMILIAS.map((fam) => ({ fam, lista: NICHOS.filter((n) => n.familia === fam.id && (!f || sinAcentos(`${n.nombre} ${n.plural}`).includes(f) || adivinaGiro(st.filtro) === n.id)) })).filter((g) => g.lista.length)
+    z.innerHTML = grupos.map(({ fam, lista }) => `<div class="ps-fam"><h3>${esc(fam.nombre)}</h3><div class="ps-rejilla">${lista.map(boton).join('')}</div></div>`).join('') || '<p class="a-p">No hay un giro con ese nombre, deberías elegir «Otro giro».</p>'
   }
 
-  // Solo «Otro giro» pide algo más: a qué se dedica el negocio.
-  function pintaAntes() {
-    const n = st.nicho ? nichoPorId(st.nicho) : null
-    const z = app.querySelector('.ps-antes')
-    z.hidden = n?.id !== 'general'
-    if (z.hidden) return
-    z.innerHTML = `<label class="a-campo" style="max-width:420px"><span>¿A qué se dedica?</span><input class="a-in" data-otro value="${esc(st.otro)}" placeholder="Por ejemplo: vivero, imprenta, purificadora" /></label>`
+  // Solo «Otro giro» pide algo más: a qué se dedica.
+  function pintaOtro() {
+    const z = $('.ps-otro')
+    if (z.hidden === (st.nicho !== 'general') && z.firstChild) return
+    z.hidden = st.nicho !== 'general'
+    if (!z.hidden) z.innerHTML = `<label class="a-campo"><span>¿A qué se dedica?</span><input class="a-in" data-otro value="${esc(st.otro)}" placeholder="Por ejemplo: vivero, imprenta, purificadora" /></label>`
   }
 
+  function pintaLista() {
+    const z = $('.ps-faltan')
+    if (!z) return
+    const L = porVisitar()
+    z.hidden = !L.length
+    z.innerHTML = L.map(({ p, d }) => `<button type="button" class="ps-uno" data-p="${esc(p.id)}" aria-pressed="${conocido()?.id === p.id}"><span class="ps-uno-ico">${icoNicho(NICHO[p.nicho]?.icono || 'general')}</span><span><b>${esc(p.negocio)}</b><small>${esc(d)}</small></span></button>`).join('')
+  }
+
+  let listo = false
   function pintaPie() {
     const c = conocido()
-    app.querySelector('.ps-conocido').textContent = c && !previo ? 'Este negocio ya tiene expediente, la visita se sumará a su historial.' : ''
-    const listo = st.negocio.trim() && st.nicho
-    const b = app.querySelector('[data-empezar]')
-    b.disabled = !listo
-    app.querySelector('.ps-falta').textContent = listo ? 'La presentación se abrirá a pantalla completa, presiona Escape dos veces para salir.' : !st.negocio.trim() ? 'Falta el nombre del negocio.' : 'Falta elegir el tipo de negocio.'
+    $('.ps-conocido').textContent = c && !previo && c.etapa !== 'nuevo' ? 'Este negocio ya tiene expediente, la visita se sumará a su historial.' : ''
+    app.querySelectorAll('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === c?.id)))
+    const que = falta()
+    $('[data-empezar]').disabled = !!que
+    $('.ps-falta').textContent = que || (tactil() ? 'Se abrirá a pantalla completa. Si se acaba antes, toca «Salir» hasta arriba.' : 'Se abrirá a pantalla completa. Si se acaba antes, presiona Escape dos veces.')
+    if (!que !== listo) local.listo((listo = !que))
+  }
+
+  let reloj = 0
+  /** La fachada espera a que dejes de escribir: pintarla en cada letra trabaría al teléfono. */
+  function pintaFachada(espera = 0) {
+    clearTimeout(reloj)
+    const pinta = () => {
+      const n = st.nicho ? nichoPorId(st.nicho) : null
+      local.pon({ negocio: st.negocio.trim() || 'Su negocio', giro: n?.id || 'general', familia: n?.familia || 'otro', icono: n?.icono || 'general' })
+      $('.ps-vista').classList.toggle('es-vacia', !st.negocio.trim())
+    }
+    espera ? (reloj = setTimeout(pinta, espera)) : pinta()
   }
 
   app.innerHTML = `
-    <div class="ps">
-      <header class="ps-cab"><a class="a-enlace" href="#/crm">Volver al CRM</a><span class="a-k">Presala</span></header>
-      <h1 class="a-h1 ps-h">Nueva visita</h1>
+    <div class="ps piel">
+      <header class="ps-cab"><a class="ps-volver" href="#/crm">${ico('ir')}<span>Volver al CRM</span></a></header>
+      ${cajaFachada()}
+      <div class="ps-hoja">
+        <h1 class="a-h1 ps-h">Nueva visita</h1>
 
-      <section class="ps-paso">
-        <label class="a-k" for="ps-negocio">01 · ¿A dónde vas?</label>
-        <input id="ps-negocio" class="ps-negocio" value="${esc(st.negocio)}" placeholder="Nombre del negocio" autocomplete="off" list="ps-conocidos" ${previo ? 'readonly' : 'autofocus'} />
-        <datalist id="ps-conocidos">${store
-          .lista('prospectos')
-          .map((p) => `<option value="${esc(p.negocio)}"></option>`)
-          .join('')}</datalist>
-        <p class="a-ayuda ps-conocido"></p>
-      </section>
+        <section class="ps-paso">
+          <label class="ps-t" for="ps-negocio">¿A dónde vas?</label>
+          <input id="ps-negocio" class="a-in ps-negocio" value="${esc(st.negocio)}" placeholder="Nombre del negocio" autocomplete="off" autocapitalize="words" enterkeyhint="done" ${previo ? 'readonly' : ''} />
+          <p class="a-ayuda ps-conocido" role="status"></p>
+          ${previo ? '<a class="a-enlace ps-cambia" href="#/presala">Es otro negocio</a>' : '<div class="ps-faltan" role="group" aria-label="Los que faltan por visitar" hidden></div>'}
+        </section>
 
-      <section class="ps-paso">
-        <div class="ps-paso-cab"><p class="a-k">02 · ¿Qué tipo de negocio es?</p><input class="a-in ps-buscar" type="search" placeholder="Busca: tacos, barbería, taller…" aria-label="Filtrar giros" /></div>
-        <div class="ps-giros"></div>
-        <div class="ps-antes" hidden></div>
-      </section>
+        <section class="ps-paso">
+          <div class="ps-paso-cab"><h2 class="ps-t">¿Qué tipo de negocio es?</h2><button type="button" class="a-enlace" data-todos>Ver todos</button></div>
+          <input class="a-in ps-buscar" type="search" placeholder="Buscar un giro" aria-label="Buscar un giro" hidden />
+          <div class="ps-giros"></div>
+          <div class="ps-otro" hidden></div>
+        </section>
 
-      <section class="ps-paso">
-        <p class="a-k">03 · ¿Quién va?</p>
-        <div class="ps-van">${personas.map((p) => `<button type="button" class="ps-persona" data-va="${esc(p.id)}" aria-pressed="${st.van.has(p.id)}"><b>${esc(p.nombre)}</b><span>${esc(p.linea || '')}</span></button>`).join('')}</div>
-        <label class="a-sw ps-graba"><input type="checkbox" data-graba ${grabadora.soportada ? '' : 'disabled'} /><i></i><span><b>Grabar la conversación</b><br /><span class="a-ayuda ps-mic">${grabadora.soportada ? 'Deberías pedirle permiso antes de grabar, así podrás repasar después qué le interesó.' : 'Este navegador no permite grabar audio.'}</span></span></label>
-      </section>
+        <section class="ps-paso">
+          <h2 class="ps-t">¿Quién va?</h2>
+          <div class="ps-van">${personas.map((p) => `<button type="button" class="ps-persona" data-va="${esc(p.id)}" aria-pressed="${st.van.has(p.id)}"><i>${ico('listo')}</i>${esc(p.nombre)}</button>`).join('')}</div>
+          <label class="a-sw ps-graba"><input type="checkbox" data-graba ${grabadora.soportada ? '' : 'disabled'} /><i></i><span><b>Grabar la conversación</b><small class="ps-mic">${grabadora.soportada ? 'Deberías pedirle permiso antes, después podrás repasar qué le interesó.' : 'Este navegador no permite grabar audio.'}</small></span></label>
+        </section>
 
-      <footer class="ps-pie">
-        <button type="button" class="a-btn a-btn--azul a-btn--g" data-empezar>Empezar presentación</button>
-        <p class="a-ayuda ps-falta"></p>
-      </footer>
+        <footer class="ps-pie">
+          <button type="button" class="a-btn a-btn--pri a-btn--g" data-empezar>Empezar</button>
+          <p class="a-ayuda ps-falta" role="status"></p>
+        </footer>
+      </div>
     </div>`
-  pintaGiros()
-  pintaAntes()
-  pintaPie()
 
+  const local = montaFachada($('.ps-vista .tv'), { gente: personas, reducido })
+  local.van([...st.van])
+  pintaGiros()
+  pintaOtro()
+  pintaLista()
+  pintaFachada()
+  pintaPie()
+  if (!previo && !tactil()) $('#ps-negocio').focus()
+  // con permiso de ubicación, los más cercanos suben sin preguntar nada
+  ubicame().then((l) => l && app.contains($('.ps-faltan')) && pintaLista())
+
+  // ── Lo que se toca ──
+  function elegir(id, porAlguien = true) {
+    if (porAlguien) st.elegido = !!id
+    if (id === st.nicho) return
+    st.nicho = id
+    pintaGiros()
+    pintaOtro()
+    pintaPie()
+    pintaFachada()
+  }
   const alEscribir = (e) => {
     const t = e.target
-    if (t.id === 'ps-negocio') st.negocio = t.value
-    else if (t.matches('.ps-buscar')) {
+    if (t.id === 'ps-negocio') {
+      st.negocio = t.value
+      const c = conocido()
+      if (c?.nicho) elegir(c.nicho, false)
+      else if (!st.elegido) elegir(adivinaGiro(st.negocio), false)
+      pintaFachada(320)
+    } else if (t.matches('.ps-buscar')) {
       st.filtro = t.value
       pintaGiros()
     } else if (t.matches('[data-otro]')) st.otro = t.value
@@ -116,68 +198,70 @@ export function vistaPresala({ consulta }) {
   const alCambiar = async (e) => {
     if (!e.target.matches('[data-graba]')) return
     st.graba = e.target.checked
-    const nota = app.querySelector('.ps-mic')
-    if (st.graba) {
-      const ok = await grabadora.pedirPermiso()
-      if (!ok) {
-        st.graba = e.target.checked = false
-        nota.textContent = 'El navegador bloqueó el micrófono, revisa el permiso e inténtalo de nuevo.'
-      } else nota.textContent = 'El micrófono está listo, la grabación empezará con la presentación.'
-    } else grabadora.soltar()
+    if (!st.graba) return grabadora.soltar()
+    const nota = $('.ps-mic')
+    if (await grabadora.pedirPermiso()) return void (nota.textContent = 'El micrófono está listo, empezará a grabar con la presentación.')
+    st.graba = e.target.checked = false
+    nota.textContent = 'El navegador bloqueó el micrófono, revisa el permiso e inténtalo de nuevo.'
   }
   const alTeclear = (e) => {
-    if (e.key === 'Enter' && e.target.matches('.ps-buscar')) {
-      const primero = giros()[0]?.lista[0]
-      if (primero) elegir(primero.id)
-    }
+    if (e.key !== 'Enter') return
+    if (e.target.id === 'ps-negocio') e.target.blur()
+    if (e.target.matches('.ps-buscar')) $('.ps-giros [data-nicho]')?.click()
   }
-  function elegir(id) {
-    st.nicho = id
-    pintaGiros()
-    pintaAntes()
-    pintaPie()
+  const vivo = (e) => {
+    const b = e.target.closest?.('.ps-nicho')
+    b?.classList.toggle('vivo', e.type === 'pointerover' || b.getAttribute('aria-pressed') === 'true')
   }
-  // De regreso al CRM, el iris en papel.
-  const alVolver = (e) => {
-    const a = e.target.closest('a[href^="#/crm"]')
-    if (!a || e.metaKey || e.ctrlKey) return
-    e.preventDefault()
-    irisA({ x: e.clientX, y: e.clientY }, 'paper', () => ir(a.getAttribute('href').slice(1)))
-  }
-  app.addEventListener('click', alVolver)
-  app.addEventListener('input', alEscribir)
-  app.addEventListener('change', alCambiar)
-  app.addEventListener('keydown', alTeclear)
-  const vivo = (e, si) => e.target.closest?.('.ps-nicho')?.classList.toggle('vivo', si || e.target.closest('.ps-nicho').getAttribute('aria-pressed') === 'true')
-  const entra = (e) => vivo(e, true)
-  const sale = (e) => vivo(e, false)
-  app.addEventListener('pointerover', entra)
-  app.addEventListener('pointerout', sale)
+  const oye = { input: alEscribir, change: alCambiar, keydown: alTeclear, pointerover: vivo, pointerout: vivo }
+  for (const [k, f] of Object.entries(oye)) app.addEventListener(k, f)
 
   const q = [
     alTocar(app, '[data-nicho]', (b) => elegir(b.dataset.nicho)),
+    alTocar(app, '[data-todos]', (b) => {
+      st.todos = !st.todos
+      st.filtro = ''
+      b.textContent = st.todos ? 'Ver menos' : 'Ver todos'
+      const busca = $('.ps-buscar')
+      busca.hidden = !st.todos
+      busca.value = ''
+      pintaGiros()
+      if (st.todos && !tactil()) busca.focus()
+    }),
+    alTocar(app, '[data-p]', (b) => {
+      const p = store.uno('prospectos', b.dataset.p)
+      st.negocio = $('#ps-negocio').value = p.negocio
+      st.otro = p.nicho_otro || ''
+      elegir(p.nicho || adivinaGiro(p.negocio))
+      pintaFachada()
+      pintaPie()
+    }),
     alTocar(app, '[data-va]', (b) => {
       const id = b.dataset.va
       st.van.has(id) && st.van.size > 1 ? st.van.delete(id) : st.van.add(id)
       app.querySelectorAll('[data-va]').forEach((x) => x.setAttribute('aria-pressed', String(st.van.has(x.dataset.va))))
+      local.van([...st.van])
     }),
-    alTocar(app, '[data-empezar]', () => {
-      if (!st.negocio.trim() || !st.nicho) return aviso('Faltan el nombre del negocio y el giro.')
+    alTocar(app, '[data-empezar]', (b, e) => {
+      if (falta()) return aviso(falta())
+      try {
+        localStorage.setItem(VAN, JSON.stringify([...st.van]))
+      } catch {}
       const c = conocido()
       const prospecto = store.guardar('prospectos', { ...(c ? { id: c.id } : { etapa: 'nuevo' }), negocio: st.negocio.trim(), nicho: st.nicho, nicho_otro: st.nicho === 'general' ? st.otro.trim() || null : null })
       const visita = store.guardar('visitas', { prospecto_id: prospecto.id, tipo: 1, inicio: ahora(), presentadores: [...st.van], graba: st.graba, estado: 'en_curso', datos: {} })
+      b.disabled = true
       document.documentElement.requestFullscreen?.().catch(() => {})
-      ir(`/visita/${visita.id}`)
+      // la tinta sale del botón y cubre todo: lo siguiente que se ve ya es para el cliente
+      const r = b.getBoundingClientRect()
+      irisA({ x: e.clientX || r.left + r.width / 2, y: e.clientY || r.top + r.height / 2 }, 'ink', () => ir(`/visita/${visita.id}`))
     }),
   ]
 
   return () => {
+    clearTimeout(reloj)
+    local.quita()
     q.forEach((f) => f())
-    app.removeEventListener('input', alEscribir)
-    app.removeEventListener('change', alCambiar)
-    app.removeEventListener('click', alVolver)
-    app.removeEventListener('keydown', alTeclear)
-    app.removeEventListener('pointerover', entra)
-    app.removeEventListener('pointerout', sale)
+    for (const [k, f] of Object.entries(oye)) app.removeEventListener(k, f)
   }
 }

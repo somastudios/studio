@@ -314,7 +314,7 @@ function mesas(el, { negocio, m, v, nicho, op, avisar }) {
       el,
       `<p class="dk-nota">Enviar a preparación</p>
        <p class="dk-titulo dk-titulo--g" style="margin-top:2px">${esc(nombreDe(ms))}</p>
-       ${ms.dueno !== yo ? `<div class="pi-aviso pi-aviso--cambia dk-mt"><b>Esta ${L.uno.toLowerCase()} es de ${esc(ms.dueno)}.</b> Revise que la orden sí vaya aquí.</div>` : `<p class="dk-nota" style="margin-top:2px">Sale en cuanto usted confirme.</p>`}
+       ${ms.dueno !== yo ? `<div class="pi-aviso pi-aviso--cambia dk-mt"><b>Est${L.o === 'a' ? 'a' : 'e'} ${L.uno.toLowerCase()} es de ${esc(ms.dueno)}.</b> Revise que la orden sí vaya aquí.</div>` : `<p class="dk-nota" style="margin-top:2px">Sale en cuanto usted confirme.</p>`}
        <div class="dk-mt">
          ${[...ms.pend].map(([n, c]) => `<div class="cm-ren"><span>${c} × ${esc(n)}</span><span class="dk-num dk-fuerte">${dinero(c * precio(n))}</span></div>`).join('')}
        </div>
@@ -376,7 +376,7 @@ function mesas(el, { negocio, m, v, nicho, op, avisar }) {
     // Después de cobrar se anota la propina. «Sin propina» pide un motivo.
     const preguntaPropina = (sin) => {
       h.el.innerHTML = sin
-        ? `<p class="dk-titulo">¿Por qué no dejó propina?</p><p class="dk-nota" style="margin-top:2px">Con el motivo, esta ${L.uno.toLowerCase()} no cuenta para lo que usted aporta al fondo.</p>
+        ? `<p class="dk-titulo">¿Por qué no dejó propina?</p><p class="dk-nota" style="margin-top:2px">Con el motivo, est${L.o === 'a' ? 'a' : 'e'} ${L.uno.toLowerCase()} no cuenta para lo que usted aporta al fondo.</p>
            <div class="dk-lista dk-mt-g">${(pr.motivos || []).map((mo) => `<button class="dk-fila" data-motivo="${esc(mo)}"><div class="dk-crece"><p class="dk-fila-t">${esc(mo)}</p></div></button>`).join('')}</div>
            <button class="dk-btn dk-btn--bloque dk-mt" data-regresa>Regresar</button>`
         : `<p class="dk-titulo">Cobrad${L.o} con ${esc(pago.toLowerCase())}</p><p class="dk-nota" style="margin-top:2px">¿Cuánto dejó de propina?</p>

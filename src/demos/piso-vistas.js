@@ -2,6 +2,7 @@ import { esc, dinero, toca, hoja, relojes, hora, iniciales, tono } from './kit.j
 import { cortePropinas, repartoCierre, horaFloja, reconocimientos as reconocimientosDe } from '../operacion/logica.js'
 import { conRol } from '../operacion/plantilla.js'
 import { cuentasDeMuestra, meseros, mesaDe } from './piso.js'
+import { palabras, puestos } from '../operacion/palabras.js'
 
 // Cuatro pantallas de piso que viven dentro de otros módulos (comandero, caja y tareas).
 // Todas leen la operación del negocio (ctx.op): su equipo y sus reglas.
@@ -10,7 +11,6 @@ import { cuentasDeMuestra, meseros, mesaDe } from './piso.js'
 //   cierre          — teléfono de quien atiende: lo que le toca hoy para cerrar.
 //   reconocimientos — teléfono del dueño: quién va ganando cada reconocimiento del mes.
 
-const ROL = { mesero: 'Mesero', cocina: 'Cocina', barra: 'Barra', ayudante: 'Ayudante', caja: 'Caja', encargado: 'Encargado' }
 const avatar = (n) => `<span class="dk-avatar" style="background:${tono(n)}">${esc(iniciales(n))}</span>`
 
 // ───────────────────────── La cuenta con terminal ─────────────────────────
@@ -18,6 +18,7 @@ const avatar = (n) => `<span class="dk-avatar" style="background:${tono(n)}">${e
 export function cuenta(el, { negocio, nicho, op, avisar }) {
   const t = relojes()
   const ms = meseros(op)
+  const L = palabras(nicho)
   const pr = op.reglas.propina
   const conTerminal = op.reglas.terminal === 'mesero' ? ms[0] : conRol(op, 'encargado')[0] || 'El encargado'
   const mesa = (i) => mesaDe(nicho, op.mesas[i % op.mesas.length] || { nombre: String(i + 1) })
@@ -43,15 +44,15 @@ export function cuenta(el, { negocio, nicho, op, avisar }) {
             .map(
               (p) => `<div class="dk-tarjeta dk-mt dk-aparece">
                 <div class="dk-entre"><span class="dk-titulo">${esc(p.mesa)}</span><span class="dk-titulo dk-num">${dinero(p.total)}</span></div>
-                <p class="dk-nota dk-mt">La atiende ${esc(p.mesero)} · pidió la cuenta ${p.hace ? `hace ${p.hace} min` : 'ahora'}</p>
+                <p class="dk-nota dk-mt">${L.Lo} atiende ${esc(p.mesero)} · pidió la cuenta ${p.hace ? `hace ${p.hace} min` : 'ahora'}</p>
                 ${p.voy ? `<button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-cobra="${p.id}">Cobrar ${dinero(p.total)}</button>` : `<button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-voy="${p.id}">Voy con la terminal</button>`}
               </div>`,
             )
-            .join('') || `<div class="dk-tarjeta dk-mt"><p class="dk-fuerte">Nadie espera la terminal</p><p class="dk-nota">Cuando una mesa pida la cuenta con tarjeta, aparecerá aquí.</p></div>`
+            .join('') || `<div class="dk-tarjeta dk-mt"><p class="dk-fuerte">Nadie espera la terminal</p><p class="dk-nota">Cuando ${L.un} ${L.una} pida la cuenta con tarjeta, aparecerá aquí.</p></div>`
         }
-        <p class="dk-sub dk-mt-g">En efectivo, las cobra quien atiende</p>
-        <div class="dk-lista dk-mt">${efectivo.map((e) => `<div class="dk-fila"><div class="dk-crece"><p class="dk-fila-t">${esc(e.mesa)}</p><p class="dk-fila-s">La cobra ${esc(e.mesero)} en la mesa</p></div><span class="dk-fuerte dk-num">${dinero(e.total)}</span></div>`).join('')}</div>
-        <p class="dk-nota dk-mt" style="text-align:center">El mesero ya no busca a nadie: el aviso llega con la mesa y el total.</p>
+        <p class="dk-sub dk-mt-g">En efectivo, cobra quien atiende</p>
+        <div class="dk-lista dk-mt">${efectivo.map((e) => `<div class="dk-fila"><div class="dk-crece"><p class="dk-fila-t">${esc(e.mesa)}</p><p class="dk-fila-s">La cobra ${esc(e.mesero)}, sin moverse de ahí</p></div><span class="dk-fuerte dk-num">${dinero(e.total)}</span></div>`).join('')}</div>
+        <p class="dk-nota dk-mt" style="text-align:center">${L.quien} ya no busca a nadie: el aviso llega con ${L.la} ${L.una} y el total.</p>
       </div>`
   }
 
@@ -60,7 +61,7 @@ export function cuenta(el, { negocio, nicho, op, avisar }) {
     if (!p) return
     p.voy = true
     pintar()
-    avisar(`${p.mesero} ya sabe que usted va a la ${p.mesa.toLowerCase()}`)
+    avisar(`${p.mesero} ya sabe que usted va ${L.al} ${p.mesa.toLowerCase()}`)
   })
   // Al cobrar se anota la propina. «Sin propina» pide un motivo: esa mesa no se le cobra al mesero.
   toca(el, '[data-cobra]', (b) => {
@@ -71,7 +72,7 @@ export function cuenta(el, { negocio, nicho, op, avisar }) {
     const h = hoja(el, '')
     const dibuja = () => {
       h.el.innerHTML = sin
-        ? `<p class="dk-titulo">¿Por qué no dejó propina?</p><p class="dk-nota" style="margin-top:2px">Con el motivo, esta mesa no cuenta para lo que ${esc(p.mesero)} aporta al fondo. El encargado lo revisa en el corte.</p>
+        ? `<p class="dk-titulo">¿Por qué no dejó propina?</p><p class="dk-nota" style="margin-top:2px">Con el motivo, ${L.Esta.toLowerCase()} ${L.una} no cuenta para lo que ${esc(p.mesero)} aporta al fondo. El encargado lo revisa en el corte.</p>
            <div class="dk-lista dk-mt-g">${(pr.motivos || []).map((mo) => `<button class="dk-fila" data-motivo="${esc(mo)}"><div class="dk-crece"><p class="dk-fila-t">${esc(mo)}</p></div></button>`).join('')}</div>
            <button class="dk-btn dk-btn--bloque dk-mt" data-atras>Regresar</button>`
         : `<p class="dk-titulo">${esc(p.mesa)} · ${dinero(p.total)}</p><p class="dk-nota" style="margin-top:2px">¿Cuánto dejó de propina?</p>
@@ -84,7 +85,7 @@ export function cuenta(el, { negocio, nicho, op, avisar }) {
       cobrado += p.total
       h.cerrar()
       pintar()
-      avisar(propina ? `${p.mesa} cobrada. ${dinero(propina)} de propina para ${p.mesero}.` : `${p.mesa} cobrada sin propina: ${motivo.toLowerCase()}.`)
+      avisar(propina ? `${p.mesa} cobrad${L.o}. ${dinero(propina)} de propina para ${p.mesero}.` : `${p.mesa} cobrad${L.o} sin propina: ${motivo.toLowerCase()}.`)
     }
     dibuja()
     h.el.addEventListener('click', (e) => {
@@ -123,6 +124,8 @@ export function cuenta(el, { negocio, nicho, op, avisar }) {
 
 export function propinas(el, { negocio, nicho, op, avisar }) {
   const cuentas = cuentasDeMuestra(op, nicho)
+  const L = palabras(nicho)
+  const rol = (id) => puestos(nicho, [id]).find((r) => r.id === id)?.nombre || id
   const pr = op.reglas.propina
   let elegido = null
   let cerrado = false
@@ -132,7 +135,7 @@ export function propinas(el, { negocio, nicho, op, avisar }) {
     if (!elegido) elegido = r.porRevisar[0] || r.meseros[0]?.mesero
     const m = r.meseros.find((x) => x.mesero === elegido)
     el.innerHTML = `
-      <header class="dk-barra"><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)} · propinas del turno</p><p class="dk-barra-s">${cuentas.length} cuentas cerradas · cada mesero aporta ${pr.aporta} % de su venta al fondo</p></div>
+      <header class="dk-barra"><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)} · propinas del turno</p><p class="dk-barra-s">${cuentas.length} cuentas cerradas · cada quien aporta ${pr.aporta} % de su venta al fondo</p></div>
         ${cerrado ? '<span class="dk-chip dk-chip--ok">Cerrado</span>' : `<button class="dk-btn dk-btn--chico dk-btn--pri" data-cerrar-corte>Cerrar propinas</button>`}</header>
       <div class="dk-dos" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)">
         <section data-rueda>
@@ -140,14 +143,14 @@ export function propinas(el, { negocio, nicho, op, avisar }) {
           <div class="dk-lista dk-mt">${r.meseros
             .map(
               (x) => `<button class="dk-fila" data-quien="${esc(x.mesero)}" style="${x.mesero === elegido ? 'background:var(--dk-acento-f)' : ''}">${avatar(x.mesero)}
-                <div class="dk-crece"><p class="dk-fila-t">${esc(x.mesero)}</p><p class="dk-fila-s">${x.mesas} mesas · vendió ${dinero(x.venta)}${x.sin.length ? ` · ${x.sin.length} sin propina` : ''}</p></div>
+                <div class="dk-crece"><p class="dk-fila-t">${esc(x.mesero)}</p><p class="dk-fila-s">${x.mesas} ${x.mesas === 1 ? L.una : L.unas} · vendió ${dinero(x.venta)}${x.sin.length ? ` · ${x.sin.length} sin propina` : ''}</p></div>
                 ${r.porRevisar.includes(x.mesero) ? '<span class="dk-chip dk-chip--alerta">Revisar</span>' : ''}
                 <span style="text-align:right"><span class="dk-fuerte dk-num" style="display:block">${dinero(x.neto)}</span><span class="dk-nota">se lleva</span></span>
               </button>`,
             )
             .join('')}</div>
           <p class="dk-sub dk-mt-g">El fondo de hoy · ${dinero(r.fondo)}</p>
-          <div class="dk-lista dk-mt">${r.reparto.map((x) => `<div class="dk-fila">${avatar(x.quien)}<div class="dk-crece"><p class="dk-fila-t">${esc(x.quien)}</p><p class="dk-fila-s">${esc(ROL[x.rol] || x.rol)}</p></div><span class="dk-fuerte dk-num">${dinero(x.toca)}</span></div>`).join('') || '<p class="dk-nota" style="padding:14px">Hoy no hay a quién repartirle el fondo.</p>'}</div>
+          <div class="dk-lista dk-mt">${r.reparto.map((x) => `<div class="dk-fila">${avatar(x.quien)}<div class="dk-crece"><p class="dk-fila-t">${esc(x.quien)}</p><p class="dk-fila-s">${esc(rol(x.rol))}</p></div><span class="dk-fuerte dk-num">${dinero(x.toca)}</span></div>`).join('') || '<p class="dk-nota" style="padding:14px">Hoy no hay a quién repartirle el fondo.</p>'}</div>
         </section>
         <aside data-rueda>
           ${
@@ -158,8 +161,8 @@ export function propinas(el, { negocio, nicho, op, avisar }) {
                   <div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(m.aporte)}</p><p class="dk-cifra-e">Aporta al fondo</p></div>
                   <div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(m.neto)}</p><p class="dk-cifra-e">Se lleva</p></div>
                 </div>
-                <p class="dk-nota dk-mt">Aporta ${pr.aporta} % de ${dinero(m.base)}${m.base < m.venta ? `, no de los ${dinero(m.venta)} que vendió: se le descuentan las mesas sin propina con motivo.` : ', lo que vendió.'}</p>
-                <p class="dk-sub dk-mt-g">Mesas sin propina</p>
+                <p class="dk-nota dk-mt">Aporta ${pr.aporta} % de ${dinero(m.base)}${m.base < m.venta ? `, no de los ${dinero(m.venta)} que vendió: se le descuentan ${L.las} ${L.unas} sin propina con motivo.` : ', lo que vendió.'}</p>
+                <p class="dk-sub dk-mt-g">${L.Unas} sin propina</p>
                 ${
                   m.sin.length
                     ? `<div class="dk-lista dk-mt">${cuentas
@@ -168,8 +171,8 @@ export function propinas(el, { negocio, nicho, op, avisar }) {
                           (c) => `<div class="dk-fila" style="flex-wrap:wrap"><div class="dk-crece"><p class="dk-fila-t">${esc(c.mesa)} · ${dinero(c.total)}</p><p class="dk-fila-s">${c.motivo ? esc(c.motivo) : 'No puso motivo: sí cuenta'}</p></div>
                             ${c.motivo ? `<button class="dk-btn dk-btn--chico ${c.rechazada ? '' : 'dk-btn--oscuro'}" data-acepta="${esc(c.id)}">Vale</button><button class="dk-btn dk-btn--chico ${c.rechazada ? 'dk-btn--oscuro' : ''}" data-rechaza="${esc(c.id)}">No vale</button>` : '<span class="dk-chip">Se le cobra</span>'}</div>`,
                         )
-                        .join('')}</div><p class="dk-nota dk-mt">Si un motivo no vale, esa mesa vuelve a contar y el aporte se recalcula.</p>`
-                    : `<div class="dk-tarjeta dk-mt"><p class="dk-nota">Todas sus mesas dejaron propina.</p></div>`
+                        .join('')}</div><p class="dk-nota dk-mt">Si un motivo no vale, ${L.esa} ${L.una} vuelve a contar y el aporte se recalcula.</p>`
+                    : `<div class="dk-tarjeta dk-mt"><p class="dk-nota">Tod${L.o}s sus ${L.unas} dejaron propina.</p></div>`
                 }`
               : ''
           }
@@ -212,7 +215,7 @@ export function cierre(el, { negocio, nicho, op, avisar }) {
   const manana = repartoCierre(op, null, dia + 1).filter((x) => x.quien === yo)
   const ocupadas = 2
   let floja = horaFloja(op, ocupadas, dia)
-  const L = nicho?.familia === 'comida' ? 'mesas' : 'lugares'
+  const L = palabras(nicho)
 
   function pintar() {
     const mias = tareas.filter((x) => x.quien === yo)
@@ -228,7 +231,7 @@ export function cierre(el, { negocio, nicho, op, avisar }) {
           ${todo ? '<p class="dk-nota dk-mt">Todos terminaron lo suyo. Ya pueden irse.</p>' : loMio ? `<p class="dk-nota dk-mt">Lo suyo ya quedó. Faltan ${esc(gente.filter((g) => otras.some((x) => x.quien === g && !x.hecha)).join(' y '))}.</p>` : ''}</div>
         ${
           floja
-            ? `<div class="dk-tarjeta dk-tarjeta--acento dk-mt dk-aparece"><p class="dk-nota">Hay ${ocupadas} de ${op.mesas.length} ${L} ocupadas. Buen momento para:</p><p class="dk-fuerte dk-mt">${esc(floja)}</p><button class="dk-btn dk-btn--bloque dk-mt" data-floja>La tomo</button></div>`
+            ? `<div class="dk-tarjeta dk-tarjeta--acento dk-mt dk-aparece"><p class="dk-nota">Hay ${ocupadas} de ${op.mesas.length} ${L.unas} ocupad${L.o}s. Buen momento para:</p><p class="dk-fuerte dk-mt">${esc(floja)}</p><button class="dk-btn dk-btn--bloque dk-mt" data-floja>La tomo</button></div>`
             : ''
         }
         <p class="dk-sub dk-mt-g">Hoy le toca a usted</p>
@@ -304,8 +307,9 @@ export function cierre(el, { negocio, nicho, op, avisar }) {
 
 // ───────────────────────── Reconocimientos del mes ─────────────────────────
 
-export function reconocimientos(el, { negocio, op }) {
+export function reconocimientos(el, { negocio, nicho, op }) {
   const ms = meseros(op)
+  const L = palabras(nicho)
   const gente = op.equipo.filter((p) => p.rol !== 'encargado').map((p) => p.nombre)
   // un mes de muestra: casi todos llegan a tiempo, uno se retrasa seguido
   const entradas = gente.flatMap((quien, i) => Array.from({ length: 20 }, (_, d) => ({ quien, tarde: (d * 7 + i * 3) % [23, 6, 11, 9, 15][i % 5] === 0 ? 10 : 0 })))
@@ -314,7 +318,7 @@ export function reconocimientos(el, { negocio, op }) {
   const r = reconocimientosDe(op, { entradas, apoyos, ventas })
   const hoy = new Date()
   const faltan = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0).getDate() - hoy.getDate()
-  const DICE = { puntualidad: 'Quien más días llegó a tiempo', apoyo: 'Quien más ayudó en mesas que no eran suyas', venta: 'La venta más alta del mes' }
+  const DICE = { puntualidad: 'Quien más días llegó a tiempo', apoyo: `Quien más ayudó en ${L.unas} que no eran suy${L.o}s`, venta: 'La venta más alta del mes' }
 
   el.innerHTML = `
     <header class="dk-barra dk-barra--acento"><div class="dk-crece"><p class="dk-barra-t">${esc(negocio)}</p><p class="dk-barra-s">Reconocimientos · ${faltan === 0 ? 'el mes cierra hoy' : `faltan ${faltan} ${faltan === 1 ? 'día' : 'días'} para cerrar el mes`}</p></div></header>

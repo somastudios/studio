@@ -175,7 +175,7 @@ export const tituloDemo = (modulo, vista) => MODS[modulo]?.vistas?.[vista]?.titu
 /** Los datos con los que se viste una demo: la operación guardada del negocio, o la muestra del giro. */
 function datosDe(nicho, operacion) {
   const op = operacionDe({ operacion }, nicho)
-  return { op, m: op.propia ? muestraDe(op, muestra(nicho)) : muestra(nicho) }
+  return { op, m: op.propia ? muestraDe(op, muestra(nicho), nicho) : muestra(nicho) }
 }
 
 /** ¿Esta pantalla, con estos datos, va a salir con fotos? Solo entonces se ofrece el crédito. */

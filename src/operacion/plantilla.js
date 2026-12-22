@@ -36,6 +36,7 @@ const MINUTOS = [
   [['postre', 'pan'], 6],
   [['coctel', 'cocteler', 'trago', 'michelada'], 5],
   [['bebida', 'cerveza', 'vino', 'refresco', 'agua', 'jugo', 'cafe', 'shot'], 3],
+  [['servicio'], 30],
 ]
 
 // por palabra completa, con su plural: «cervezas» sí, «aguachile» no
@@ -92,11 +93,10 @@ export function llenarMesas(n, zonas = ['Salón'], meseros = [], prefijo = '') {
 /**
  * Lee un menú pegado como texto. Un renglón por platillo con su precio al final
  * («Enchiladas suizas 165» o «Enchiladas suizas ... $165.00»). Un renglón sin precio es el
- * nombre de la categoría de los que siguen.
+ * nombre de la categoría de los que siguen; antes del primero, vale la que se pase.
  */
-export function leerCarta(texto) {
+export function leerCarta(texto, categoria = 'Carta') {
   const carta = []
-  let categoria = 'Carta'
   for (const crudo of String(texto || '').split(/\r?\n/)) {
     const linea = crudo.replace(/\s+/g, ' ').trim()
     if (!linea) continue
@@ -114,6 +114,43 @@ export function leerCarta(texto) {
 }
 
 const MOTIVOS = ['No traía efectivo', 'Se quejó del servicio', 'La comida tardó', 'Hubo un problema en la mesa', 'Otro']
+
+// Fuera de la comida, el cierre de cada tipo de negocio: lo que se hace al cerrar y, aparte, lo que
+// se deja para cuando hay poca gente. Primero manda el giro; si no tiene el suyo, su familia.
+const CIERRES = {
+  cuidado: [
+    ['Barrer y trapear', 'Lavar y desinfectar la herramienta', 'Lavar y doblar toallas', 'Limpiar espejos y sillas', 'Anotar lo que se está acabando', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Limpiar secadoras y máquinas por dentro', 'Acomodar la bodega de productos', 'Revisar caducidades de tintes y cremas', 'Lavar a fondo los lavabos'],
+  ],
+  gimnasio: [
+    ['Acomodar pesas y mancuernas', 'Desinfectar los aparatos', 'Trapear el área de pesas', 'Juntar toallas y cosas olvidadas', 'Baños y regaderas limpios', 'Sacar la basura'],
+    ['Engrasar y apretar los aparatos', 'Lavar los tapetes', 'Limpiar ventiladores', 'Revisar qué aparato ya falla'],
+  ],
+  spa: [
+    ['Lavar y doblar sábanas y toallas', 'Limpiar cabinas y camillas', 'Rellenar aceites y cremas', 'Ventilar las cabinas', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Lavar cortinas y cojines', 'Revisar caducidades de aceites', 'Acomodar la bodega de blancos', 'Limpiar a fondo la recepción'],
+  ],
+  tiendas: [
+    ['Barrer y trapear', 'Acomodar los anaqueles', 'Anotar lo que se está acabando', 'Limpiar el mostrador', 'Guardar lo que quedó afuera', 'Sacar la basura'],
+    ['Limpiar los anaqueles por detrás', 'Acomodar la bodega', 'Cambiar los precios que ya no se leen', 'Contar lo que menos se vende'],
+  ],
+  carniceria: [
+    ['Lavar y desinfectar sierra y cuchillos', 'Guardar la carne en refrigeración', 'Lavar las vitrinas', 'Trapear con desinfectante', 'Anotar lo que se está acabando', 'Sacar la basura'],
+    ['Deshielar y lavar los refrigeradores', 'Afilar cuchillos', 'Revisar caducidades', 'Limpiar las básculas a fondo'],
+  ],
+  salud: [
+    ['Desinfectar el consultorio', 'Esterilizar el instrumental', 'Guardar los expedientes', 'Confirmar las citas de mañana', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Revisar caducidades', 'Acomodar el archivo', 'Limpiar a fondo la sala de espera', 'Contar el material'],
+  ],
+  estancia: [
+    ['Barrer y trapear', 'Revisar luces, llaves y ventanas', 'Dejar lista la recepción', 'Guardar lo que se quedó olvidado', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Lavar cortinas', 'Revisar focos y fugas de agua', 'Acomodar la bodega', 'Contar sillas, mesas y blancos'],
+  ],
+  otro: [
+    ['Barrer y trapear', 'Dejar cada cosa en su lugar', 'Anotar lo que se está acabando', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Limpiar a fondo donde no se ve', 'Acomodar la bodega', 'Contar lo que hay', 'Revisar qué hace falta arreglar'],
+  ],
+}
 
 const REGLAS = {
   alertaMesa: 10,
@@ -136,6 +173,21 @@ const REGLAS = {
   reconocimientos: { puntualidad: true, apoyo: true, venta: true },
 }
 
+/** Las reglas de arranque de un giro: en comida, las de un restaurante; en los demás, su propio cierre. */
+function reglasDe(nicho) {
+  const r = JSON.parse(JSON.stringify(REGLAS))
+  if (nicho?.familia === 'comida') return r
+  const [cierre, fondo] = CIERRES[nicho?.id] || CIERRES[nicho?.familia] || CIERRES.otro
+  r.cierre = [...cierre.map((tarea) => ({ tarea, rol: 'mesero' })), { tarea: 'Contar la caja', rol: 'caja' }]
+  r.fondo = [...fondo]
+  r.propina.motivos = ['No traía efectivo', 'Se quejó del servicio', 'Tardamos de más', 'Hubo un problema', 'Otro']
+  return r
+}
+
+// Los que venden su tiempo: lo primero de su lista son los servicios, y los productos van después.
+const DE_SERVICIO = ['cuidado', 'salud']
+const esServicio = (c) => norm(c.categoria) === 'servicios'
+
 /** Qué insumos lleva un platillo, adivinado por el nombre: «Arrachera a la parrilla» lleva arrachera. */
 function llevaDe(nombre, insumos) {
   const n = norm(nombre)
@@ -152,11 +204,13 @@ export function plantilla(nicho) {
   const equipo = [...nombres.map((nombre, i) => ({ nombre, rol: rolesBase[i % rolesBase.length] })), ...(comida ? [{ nombre: 'Rosa', rol: 'ayudante' }] : []), { nombre: 'Don Memo', rol: 'encargado' }]
   const meseros = equipo.filter((p) => p.rol === 'mesero').map((p) => p.nombre)
   const zonas = comida ? ['Salón', 'Terraza'] : ['Piso']
-  const base = m.productos?.length ? m.productos : (m.servicios || []).map((s) => ({ nombre: s.nombre, precio: s.precio, categoria: 'Servicios', minutos: s.minutos }))
+  const productos = m.productos || []
+  const servicios = DE_SERVICIO.includes(nicho?.familia) || !productos.length ? (m.servicios || []).map((s) => ({ nombre: s.nombre, precio: s.precio, categoria: 'Servicios', minutos: s.minutos })) : []
+  const base = [...servicios, ...productos]
   const carta = base.map((p) => ({
     nombre: p.nombre,
     precio: p.precio || 0,
-    categoria: p.categoria || 'Carta',
+    categoria: p.categoria || (comida ? 'Carta' : 'Productos'),
     estacion: comida ? p.estacion || estacionDe(p.categoria, p.nombre) : 'cocina',
     minutos: p.minutos || minutosDe(p.categoria, p.nombre),
     lleva: p.lleva || llevaDe(p.nombre, insumos),
@@ -175,7 +229,7 @@ export function plantilla(nicho) {
       : [{ id: 'cocina', nombre: 'Preparación', aLaVez: 2 }],
     carta,
     insumos,
-    reglas: JSON.parse(JSON.stringify(REGLAS)),
+    reglas: reglasDe(nicho),
   }
 }
 
@@ -218,15 +272,22 @@ export const conRol = (op, rol) => op.equipo.filter((p) => p.rol === rol).map((p
 
 /**
  * Los datos de muestra de una demo, tomados de la operación del negocio: su carta, su gente y
- * sus insumos. Lo que la operación no trae (clientes, servicios) se queda de la muestra.
+ * sus insumos. En los giros de servicio, lo que está en «Servicios» es lo que se agenda; si su lista
+ * no separa nada con ese nombre, toda es de servicios. Lo que la operación no trae (los clientes) se
+ * queda de la muestra.
  */
-export function muestraDe(op, m) {
+export function muestraDe(op, m, nicho = null) {
+  const deServicio = DE_SERVICIO.includes(nicho?.familia)
+  const separa = op.carta.some(esServicio)
+  const servicios = deServicio ? op.carta.filter((c) => !separa || esServicio(c)) : []
+  const productos = op.carta.filter((c) => !servicios.includes(c))
   const meseros = conRol(op, 'mesero')
   const otros = op.equipo.filter((p) => p.rol !== 'mesero' && p.rol !== 'encargado').map((p) => p.nombre)
   const personal = [...meseros, ...otros]
   return {
     ...m,
-    productos: op.carta.length ? op.carta.map((c) => ({ nombre: c.nombre, precio: c.precio, categoria: c.categoria })) : m.productos,
+    productos: productos.length ? productos.map((c) => ({ nombre: c.nombre, precio: c.precio, categoria: c.categoria })) : m.productos,
+    servicios: servicios.length ? servicios.map((c) => ({ nombre: c.nombre, precio: c.precio, minutos: c.minutos })) : m.servicios,
     personal: personal.length >= 2 ? personal : m.personal,
     insumos: op.insumos.length ? op.insumos : m.insumos,
   }

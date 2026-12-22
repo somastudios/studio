@@ -12,7 +12,7 @@ export const reducido = typeof matchMedia === 'function' && matchMedia('(prefers
 export const lejos = (c, x0, y0, w, h) => Math.hypot(Math.max(c.x - x0, x0 + w - c.x), Math.max(c.y - y0, y0 + h - c.y)) + 4
 
 /**
- * Salto entre pantallas de distinto tono (del CRM a la presala y de regreso): el color que
+ * Salto entre pantallas de distinto tono (de «Nueva visita» a la presentación): el color que
  * llega entra primero, desde donde se tocó; ya cubierto todo, cambia la pantalla y el color
  * se retira. `alCubrir` es quien navega.
  */
@@ -27,7 +27,8 @@ export function irisA(desde, tono, alCubrir) {
   const otro = tono === 'ink' ? 'paper' : 'ink'
   el.style.background = COLOR[otro]
   color.style.background = COLOR[tono]
-  const R = lejos(desde, 0, 0, innerWidth, innerHeight)
+  // al empezar una visita la pantalla crece a media carrera: se mide contra la pantalla entera
+  const R = lejos(desde, 0, 0, innerWidth, Math.max(innerHeight, tono === 'ink' ? screen.height || 0 : 0))
   const en = `at ${desde.x.toFixed(1)}px ${desde.y.toFixed(1)}px`
   const p = { r: 0 }
   const pinta = () => {

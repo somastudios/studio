@@ -68,7 +68,7 @@ export function mapa(el, opciones) {
           </button>`
         })
         .join('')}
-      ${op.mesas.length ? '' : '<p class="mp-vacio">Todavía no hay mesas en el mapa.</p>'}`
+      ${op.mesas.length ? '' : '<p class="mp-vacio">Todavía no hay nada en el mapa.</p>'}`
   }
 
   // El tamaño de las mesas sigue al ancho del mapa: --mp-u es un centésimo del ancho.

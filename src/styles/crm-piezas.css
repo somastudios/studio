@@ -26,6 +26,8 @@
 
 .crm .a-campo > span,
 .crm .a-etq,
+.piel .a-campo > span,
+.piel .a-etq,
 .dlg .a-campo > span,
 .dlg .a-etq {
   font-family: var(--font-sans);

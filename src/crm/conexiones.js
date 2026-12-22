@@ -5,6 +5,7 @@ import { aviso, dialogo } from '../app/capas.js'
 import { copiar, esc, fecha } from '../app/util.js'
 import { leerCampos } from '../app/capas.js'
 import { FUNCIONES } from '../config.js'
+import { base } from './cobranza.js'
 
 // Las dos conexiones del CRM: Stripe, para cobrar con tarjeta, y Claude, para que trabaje con los
 // prospectos. Las llaves viven en el servidor: por eso las dos piden cuenta.
@@ -118,6 +119,7 @@ export async function dlgClaude() {
 }
 
 export async function dlgCodigo() {
+  let nuevo = ''
   await dialogo({
     titulo: 'Cambiar el código de equipo',
     ancho: 460,
@@ -130,7 +132,15 @@ export async function dlgCodigo() {
       if ((codigo || '').length < 10) return aviso('El código necesita al menos 10 caracteres.'), false
       const { error } = await sb.rpc('cambiar_codigo_equipo', { p_nuevo: codigo })
       if (error) return aviso(/administrador/.test(error.message) ? 'Solo quien creó la primera cuenta puede cambiarlo.' : 'No se pudo cambiar, revisa tu conexión.', { tipo: 'mal' }), false
-      aviso('Código cambiado, el anterior ya no sirve.', { tipo: 'ok' })
+      nuevo = codigo
     },
   })
+  if (!nuevo) return
+  const r = await dialogo({
+    titulo: 'El código cambió',
+    ancho: 460,
+    html: '<p class="dlg-texto">El anterior ya no sirve. Con la invitación se crea la cuenta sin escribir el código, deberías mandarla solo a quien trabaje con ustedes.</p>',
+    acciones: [{ id: 'no', texto: 'Listo' }, { id: 'ok', texto: 'Copiar la invitación', pri: true }],
+  })
+  if (r === 'ok' && (await copiar(`${base()}#/entrar?codigo=${encodeURIComponent(nuevo)}`))) aviso('Invitación copiada.', { tipo: 'ok' })
 }

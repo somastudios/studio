@@ -168,9 +168,10 @@ function enLaCalle(q, negocio) {
  * La cámara de esa calle. `dibuja()` devuelve las capas de la escena y `paso(q, s)` la mueve; se
  * monta en el primer `encuadra`. `cuadro(vertical)` es lo que siempre tiene que caber: ancho, alto y
  * cuánto se ve por debajo del piso. `coloca(q)` acomoda lo que se repite (las casas, los cerros, las
- * piedras): si la escena es en otro lugar, trae el suyo.
+ * piedras): si la escena es en otro lugar, trae el suyo. `donde(W, H)`, si se da, es el hueco donde cabe
+ * el cuadro: { x, y0, y1, w }; sin él, el de las láminas, que dejan el otro lado para el texto.
  */
-export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja, paso, coloca = enLaCalle, alMontar, alEncuadrar }) {
+export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja, paso, coloca = enLaCalle, donde, alMontar, alEncuadrar }) {
   let [W, H] = [1440, 810]
   let suelo = 0 // en vertical, dónde empieza el texto
   let techo = 0 // y dónde termina el encabezado
@@ -180,7 +181,7 @@ export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja
   let fijas = []
   let ultimo = 0 // el último segundo que dio el motor
   const vertical = () => W < H
-  const lugar = () => (vertical() ? { x: W / 2, y0: techo || H * 0.08, y1: Math.max(H * 0.3, (suelo || H * 0.5) - 8), w: W } : { x: W * 0.745, y0: techo || H * 0.09, y1: H * 0.915, w: W * 0.47 })
+  const lugar = () => donde ? donde(W, H) : (vertical() ? { x: W / 2, y0: techo || H * 0.08, y1: Math.max(H * 0.3, (suelo || H * 0.5) - 8), w: W } : { x: W * 0.745, y0: techo || H * 0.09, y1: H * 0.915, w: W * 0.47 })
   const aPantalla = ([x, y]) => [cam[3] + (x - cam[0]) * cam[2], cam[4] + (y - cam[1]) * cam[2]]
   /** Acomoda una capa. Se dibujan al tamaño en que acaban (z1): de cerca siempre se ven nítidas. */
   function desliza(el, x, y, hondo = 1) {

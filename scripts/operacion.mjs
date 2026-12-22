@@ -35,8 +35,10 @@ const cierto = (x, que) => {
 }
 
 // ── La plantilla ──
+const NICHOS_SUELTOS = {}
 for (const f of readdirSync(join(raiz, 'content/nichos')).filter((x) => x.endsWith('.js') && x !== 'index.js')) {
   const n = (await importar(`content/nichos/${f}`)).default
+  NICHOS_SUELTOS[n.id] = n
   prueba(`plantilla de ${n.id}`, () => {
     const op = P.plantilla(n)
     cierto(op.mesas.length === 8, 'ocho mesas de arranque')
@@ -111,6 +113,35 @@ prueba('lo guardado va encima de la plantilla, y las reglas se mezclan', () => {
   cierto(o.carta.length === op.carta.length, 'la carta debía quedarse de la plantilla')
   cierto(o.propia === true && P.operacionDe(null, restaurante).propia === false, 'la marca de propia')
   cierto(!('propia' in P.paraGuardar(o)), 'lo que se guarda no lleva la marca')
+})
+
+prueba('fuera de la comida el cierre no habla de cocina', () => {
+  for (const g of ['salon', 'ferreteria', 'dentista', 'hotel', 'gimnasio', 'general']) {
+    const n = NICHOS_SUELTOS[g]
+    const r = P.plantilla(n).reglas
+    cierto(r.cierre.length >= 5 && r.fondo.length >= 3, `${g}: cierre corto`)
+    cierto(!/salser|campana|cristaler|botella|cava|comida/i.test(JSON.stringify([r.cierre, r.fondo, r.propina.motivos])), `${g}: el cierre habla de cocina`)
+    const hay = new Set(P.plantilla(n).equipo.map((p) => p.rol))
+    cierto(r.cierre.every((t) => hay.has(t.rol)), `${g}: una tarea va a un puesto que no hay`)
+  }
+})
+
+prueba('en los giros de servicio, lo que se pega llega a la agenda', () => {
+  const n = NICHOS_SUELTOS.salon
+  const op = P.plantilla(n)
+  igual(op.carta.slice(0, n.muestra.servicios.length).map((c) => c.nombre), n.muestra.servicios.map((s) => s.nombre))
+  const suya = P.leerCarta('Corte de dama 280\nTinte 900', 'Servicios')
+  igual(suya.map((c) => [c.categoria, c.minutos]), [['Servicios', 30], ['Servicios', 30]])
+  igual(P.muestraDe({ ...op, carta: suya }, n.muestra, n).servicios.map((s) => s.nombre), ['Corte de dama', 'Tinte'])
+  // sin una parte que se llame «Servicios», toda su lista es de servicios
+  const otra = P.leerCarta('Cortes\nCorte de dama 280\nUñas\nGelish 220')
+  igual(P.muestraDe({ ...op, carta: otra }, n.muestra, n).servicios.length, 2)
+  // con las dos partes, cada una a su lugar
+  const m = P.muestraDe(op, n.muestra, n)
+  igual([m.servicios.length, m.productos.length], [n.muestra.servicios.length, n.muestra.productos.length])
+  // en una tienda los servicios de muestra no se tocan
+  const f = NICHOS_SUELTOS.ferreteria
+  igual(P.muestraDe(P.plantilla(f), f.muestra, f).servicios, f.muestra.servicios)
 })
 
 prueba('la muestra de las demos sale de la operación', () => {

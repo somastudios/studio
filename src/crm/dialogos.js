@@ -78,15 +78,15 @@ export const TIPOS_CITA = [
   ['otro', 'Otro'],
 ]
 
-/** Crea o edita una cita. `para` = el día que se tocó en la agenda, ya puesto. */
-export async function editarCita(c = null, prospecto_id = null, para = '') {
+/** Crea o edita una cita. `para` = el día que se tocó en la agenda, y `tipo`, para qué es: ya puestos. */
+export async function editarCita(c = null, prospecto_id = null, para = '', tipo = 'seguimiento') {
   const prospectos = store.lista('prospectos').sort((a, b) => (a.negocio || '').localeCompare(b.negocio || '', 'es'))
   const ini = c?.inicio ? new Date(c.inicio) : null
   const r = await dialogo({
     titulo: c ? 'Editar cita' : 'Nueva cita',
     html: `<div class="a-campos a-campos--2 a-campos--par">
       <div class="a-ancho">${lista('Con quién', 'prospecto_id', [['', 'Sin prospecto'], ...prospectos.map((p) => [p.id, p.negocio])], c?.prospecto_id || prospecto_id)}</div>
-      ${lista('Tipo', 'tipo', TIPOS_CITA, c?.tipo || 'seguimiento')}
+      ${lista('Tipo', 'tipo', TIPOS_CITA, c?.tipo || tipo)}
       ${lista('Estado', 'estado', [['pendiente', 'Pendiente'], ['confirmada', 'Confirmada'], ['hecha', 'Hecha'], ['cancelada', 'Cancelada']], c?.estado || 'pendiente')}
       ${campo('Día', 'dia', ini ? dia(ini) : para, 'type="date"')}
       ${campo('Hora', 'hora', ini ? `${String(ini.getHours()).padStart(2, '0')}:${String(ini.getMinutes()).padStart(2, '0')}` : '', 'type="time"')}
