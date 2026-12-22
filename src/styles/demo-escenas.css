@@ -888,8 +888,9 @@
   font-size: 1.16em;
 }
 
+/* en línea, para que el tachón siga cada renglón cuando el nombre no cabe en uno */
 .pz-lista b {
-  display: block;
+  display: inline;
   background: linear-gradient(currentcolor, currentcolor) 0 56% / 0 0.1em no-repeat;
   font-weight: 620;
   line-height: 1.14;
@@ -1257,7 +1258,6 @@
   --es-oscuro: #fff3e2;
   --es-pan: #fff5e8;
   --es-pan-tx: #3d0f27;
-  font-variant-numeric: lining-nums;
 }
 
 /* Al pie de cada pila, como grabado en el escalón: 288 × 140, lo que mide su lugar en Blender. */
@@ -1285,6 +1285,7 @@
 
 .mo-pie b {
   font: 400 60px/1 'Young Serif', serif;
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 0 rgb(255 247 234 / 0.75);
 }
@@ -1298,6 +1299,19 @@
 .mo-pie i:empty,
 .mo-pie b:empty {
   display: none;
+}
+
+/* Una pila junto a la otra: cada letrero cabe en lo suyo. */
+.es-juntas .mo-pie span {
+  padding-inline: 12px;
+}
+
+.es-juntas .mo-pie b {
+  font-size: 46px;
+}
+
+.es-juntas .mo-pie i {
+  font-size: 44px;
 }
 
 .mo-pie[data-aqui] span {
@@ -1325,6 +1339,7 @@
   background: #fff5e8;
   color: #3d0f27;
   font: 400 clamp(17px, 2.1cqw, 28px)/1 'Young Serif', serif;
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.02em;
   white-space: nowrap;
   pointer-events: none;
@@ -1336,6 +1351,11 @@
   flex-direction: column;
   height: 100%;
   padding: 2.3em 1.4em 1.4em;
+  overflow: hidden;
+}
+
+.mo-tel > * {
+  flex: none;
 }
 
 .mo-t {
@@ -1350,6 +1370,7 @@
 .mo-n {
   margin: 0.1em 0 0;
   font: 400 4.3em/1.02 'Young Serif', serif;
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.045em;
 }
 
@@ -1405,6 +1426,10 @@
   text-wrap: balance;
 }
 
+.mo-abajo {
+  margin-top: auto;
+}
+
 .mo-llega,
 .mo-lista {
   display: flex;
@@ -1429,6 +1454,7 @@
 
 .mo-llega b {
   font: 400 1.7em/1 'Young Serif', serif;
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
 }
 
@@ -1454,13 +1480,13 @@
 }
 
 .mo-lista button {
-  display: flex;
+  display: grid;
+  grid-template: 'nombre nombre' 'precio deja' / 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.8em;
+  gap: 0.35em 0.8em;
   width: 100%;
   min-height: 5.6em;
-  padding: 0.9em 1.1em;
+  padding: 0.95em 1.1em;
   border: 0;
   border-radius: 1.7em;
   background: #fff;
@@ -1489,9 +1515,20 @@
   color: #fff;
 }
 
+.mo-lista span {
+  grid-area: nombre;
+}
+
+.mo-lista small {
+  grid-area: precio;
+  margin: 0;
+  font-size: 1em;
+}
+
 .mo-lista b {
-  flex: none;
+  grid-area: deja;
   font: 400 1.9em/1 'Young Serif', serif;
+  font-variant-numeric: lining-nums;
   letter-spacing: -0.03em;
 }
 
@@ -1581,7 +1618,7 @@
     font-size: 1.06em;
   }
 
-  .mo-llega li:not(.mo-calma):nth-child(n + 3) {
+  .mo-llega li:not(.mo-calma):nth-child(n + 2) {
     display: none;
   }
 
@@ -1595,8 +1632,18 @@
   }
 
   .mo-lista button {
+    grid-template: 'nombre deja' 1fr 'precio deja' 1fr / 1fr auto;
+    gap: 0.15em 0.8em;
     min-height: 4.2em;
-    padding: 0.5em 1.1em;
+    padding: 0.6em 1.1em;
+  }
+
+  .mo-lista span {
+    align-self: end;
+  }
+
+  .mo-lista small {
+    align-self: start;
   }
 
   /* las siete pilas en un teléfono: el día se lee, el monto está abajo en el celular */

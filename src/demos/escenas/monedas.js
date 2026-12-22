@@ -36,21 +36,27 @@ export default {
   montar(raiz, { negocio, nicho, m, op, modo = 'semana', muestra = false }) {
     const PAN = {
       semana: `<p class="mo-t" data-t>Hoy lleva</p><p class="mo-n" data-n>$0</p><p class="mo-c" data-c></p><div data-filas></div><ul class="mo-llega" data-llega></ul>`,
-      precio: `<p class="mo-t">¿Cuánto le deja?</p><ul class="mo-lista" data-lista></ul>`,
+      precio: `<p class="mo-t">¿Cuánto le deja?</p><ul class="mo-lista" data-lista></ul><p class="mo-calma mo-abajo" data-sale></p>`,
       corte: `<p class="mo-t" data-t>Debe haber</p><p class="mo-n" data-n>$0</p><p class="mo-c" data-c></p><div data-filas></div><div class="mo-avisa" data-avisa></div>`,
       propinas: `<p class="mo-t" data-t>Propinas de hoy</p><p class="mo-n" data-n>$0</p><p class="mo-c" data-c></p><div data-filas></div><div class="mo-avisa" data-avisa></div>`,
     }
-    let par = false // con dos pilas la cámara se queda más cerca
+    let lejos = 'todo' // desde dónde se ve completa esta historia
     const T = tablado(raiz, {
       set: 'monedas',
       clase: `es--monedas es--${modo}`,
       encuadres: {
-        todo: (f) => (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : f > 1.15 ? [0, 0.17, 1, 0.9] : [X(0) - 0.066, 0.12, X(6) + 0.05, 0.94]),
-        par: (f) => (muestra ? [X(1), 0.26, X(5), 0.76] : f > 1.15 ? [X(3) - 0.48, 0.24, X(3) + 0.26, 0.84] : [X(3) - 0.29, 0.2, X(3) + 0.29, 0.9]),
+        todo: (f) => (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(6)),
+        par: (f) => (muestra ? [X(1), 0.26, X(5), 0.76] : f > 1.15 ? [X(3) - 0.48, 0.24, X(3) + 0.26, 0.84] : [X(3) - 0.19, 0.23, X(3) + 0.19, 0.91]),
+        cuatro: (f) => (muestra ? [X(0) - 0.07, 0.17, X(6) + 0.06, 0.8] : f > 1.15 ? [0, 0.17, 0.97, 0.9] : [(X(2) + X(3)) / 2 - 0.19, 0.23, (X(2) + X(3)) / 2 + 0.19, 0.91]),
       },
       frente: muestra ? '' : telefono(`<div class="mo-tel">${PAN[modo]}</div>`),
     })
     const { set, $ } = T
+    /** En el teléfono no caben las siete pilas: la cámara recorre el patio y se detiene cerca de la `i`. */
+    function hacia(i) {
+      const c = Math.min(Math.max(X(i), X(0) + 0.14), X(6) - 0.14)
+      return [c - 0.19, 0.13, c + 0.19, 1]
+    }
     /** El centro de la pila `i` en la foto. */
     function X(i) {
       const q = T.set.S.planos[`n${i}`]
@@ -114,7 +120,16 @@ export default {
       gsap.to(e, { y: -44, autoAlpha: 0, duration: 0.45, delay: 1.1, ease: 'power2.in', onComplete: () => e.remove() })
     }
     const acerca = (i, seg = 1.5) => set.encuadra((f) => (f > 1.15 ? [X(i) - 0.36, 0.3, X(i) + 0.26, 0.9] : [X(i) - 0.2, 0.28, X(i) + 0.2, 0.86]), seg)
-    const aleja = (seg = 1.4) => set.encuadra(par ? 'par' : 'todo', seg)
+    const aleja = (seg = 1.4) => set.encuadra(lejos, seg)
+    /** Cuatro pilas: separadas en lo ancho, y una junto a la otra en el teléfono, para verlas todas. */
+    const cuatro = () => {
+      const r = T.el.getBoundingClientRect()
+      const chico = !muestra && r.width < r.height * 1.15
+      lejos = 'cuatro'
+      set.encuadra(lejos, 0)
+      T.el.classList.toggle('es-juntas', chico)
+      return chico ? [1, 2, 3, 4] : [0, 2, 4, 6]
+    }
 
     // ── El teléfono ──
     const pon = (q, t) => {
@@ -138,11 +153,11 @@ export default {
     }
 
     /** Renglones de qué y cuánto. `titulo` va arriba de ellos. */
-    const filas = (lista, titulo = '') => {
+    const filas = (lista, titulo = '', entran = true) => {
       const e = $('[data-filas]')
       if (!e) return
       e.innerHTML = lista.length ? `${titulo ? `<p class="mo-sub">${esc(titulo)}</p>` : ''}<ul class="mo-filas">${lista.map(([t, n]) => `<li><span>${esc(t)}</span><b>${esc(n)}</b></li>`).join('')}</ul>` : ''
-      if (!quieto) gsap.from(e.querySelectorAll('li'), { y: 14, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.07 })
+      if (!quieto && entran) gsap.from(e.querySelectorAll('li'), { y: 14, autoAlpha: 0, duration: 0.45, ease: 'expo.out', stagger: 0.07 })
     }
 
     const HISTORIA = {
@@ -157,11 +172,13 @@ export default {
         let va = S.dias[6].venta
         let ventas = 0
         let termino = false
+        const salio = S.top(va)
         const enHoy = () => {
           const d = va / S.contra - 1
           pon('[data-t]', 'Hoy lleva')
           pon('[data-c]', `${d >= 0 ? '▲' : '▼'} ${Math.round(Math.abs(d) * 100)} % contra el ${S.dias[6].dia} pasado a esta hora`)
           cifra(va)
+          filas(salio, 'Lo que más ha salido', false)
         }
         const enDia = (i) => {
           const d = S.dias[i]
@@ -170,6 +187,10 @@ export default {
           pon('[data-c]', i === mejor ? 'Fue su mejor día' : `Vendió ${k} % menos que el ${S.dias[mejor].dia}`)
           filas(S.top(d.venta), 'Lo que más salió')
           cifra(d.venta)
+        }
+        if (!muestra) {
+          set.encuadra((f) => (f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(0)), 0)
+          T.despues(0.5, () => set.encuadra('todo', 1.9))
         }
         S.dias.forEach((d, i) => {
           pie(i, i === 6 ? 'hoy' : d.dia.slice(0, 3), dinero(0))
@@ -211,7 +232,7 @@ export default {
           $('[data-llega]').innerHTML = ''
           T.dice(`El ${S.dias[flojo].dia} es cuando menos vende, ahí conviene la promoción`)
           T.despues(5, () => {
-            aleja()
+            set.encuadra((f) => (f > 1.15 ? [0, 0.17, 0.97, 0.9] : hacia(flojo)), 1.4)
             T.acaba('Con esto decide qué día mover gente y qué día promover', empieza)
           })
         }
@@ -225,16 +246,16 @@ export default {
           }
           const s = S.venta()
           va += s.total
+          s.items.forEach((x) => salio.forEach((y) => y[0] === x.nombre && y[1]++))
           cae(6)
           vuela(6, `+${dinero(s.total)}`)
           monto(6, va)
-          filas([])
           enHoy()
           const l = $('[data-llega]')
           l.querySelector('.mo-calma')?.remove()
           l.insertAdjacentHTML('afterbegin', `<li><b>${dinero(s.total)}</b><span>${esc(s.items[0].nombre)}${s.items.length > 1 ? ` y ${s.items.length - 1} más` : ''}<small>Cobró ${esc(m.personal[ventas % m.personal.length])}</small></span></li>`)
           entra(l.firstElementChild)
-          ;[...l.children].slice(3).forEach((x) => x.remove())
+          ;[...l.children].slice(2).forEach((x) => x.remove())
           ventas++
           if (termino) return senala(6)
           if (ventas === 1) T.dice('Le llega en ese momento, aunque usted no esté ahí')
@@ -252,22 +273,23 @@ export default {
         })
         const orden = [...cosas].sort((a, b) => a.deja / a.precio - b.deja / b.precio)
         const son = [orden[0], orden.at(-1), orden[Math.floor(orden.length / 2)]]
-        // [al pie de la pila, cómo se dice en la frase, qué hacer si deja poco]
+        // [al pie de la pila, cómo se dice en la frase, lo mismo de lo segundo, qué hacer si deja poco, de dónde sale, cómo se cobra]
         const D = {
-          comida: ['Ingredientes', 'se van en ingredientes', 'Mano de obra', 'en mano de obra', 'cambiar la porción'],
-          tiendas: ['Proveedor', 'son del proveedor', 'Renta y luz', 'en renta, luz y personal', 'buscar otro proveedor'],
-        }[nicho?.familia] || ['Material', 'se van en material', 'Quien atiende', 'para quien atiende y el local', 'usar menos material']
+          comida: ['Ingredientes', 'se van en ingredientes', 'Mano de obra', 'en mano de obra', 'cambiar la porción', 'Sale de su receta y de lo que pagó la última vez', 'Se vende en'],
+          tiendas: ['Proveedor', 'son del proveedor', 'Renta y luz', 'en renta, luz y personal', 'buscar otro proveedor', 'Sale de lo último que le cobró el proveedor', 'Se vende en'],
+        }[nicho?.familia] || ['Material', 'se van en material', 'Quien atiende', 'para quien atiende y el local', 'usar menos material', 'Sale de lo último que pagó por el material', 'Se cobra en']
         let listo = false
         let vistos = 0
+        const [paga, va1, va2, queda] = cuatro()
         const total = (c) => {
-          pie(0, 'Se vende en', dinero(c.precio))
-          pie(2, D[0])
-          pie(4, D[2])
-          pie(6, 'Le queda')
+          pie(paga, D[6], dinero(c.precio))
+          pie(va1, D[0])
+          pie(va2, D[2])
+          pie(queda, 'Le queda')
         }
         /** De la pila del precio a otra, moneda por moneda. */
         const pasa = (i, n, cuanto, { en = 0, cada = 0.13 } = {}) => {
-          pila(0, hay[0] - n, { en, cada, vol: 0 })
+          pila(paga, hay[paga] - n, { en, cada, vol: 0 })
           pila(i, n, { en: en + 0.16, cada, vol: 0.6, alCaer: (j) => monto(i, (cuanto * j) / n) })
           if (quieto) monto(i, cuanto)
           return en + n * cada + 0.3
@@ -280,42 +302,43 @@ export default {
           const c = son[1]
           const r = reparte(c)
           total(c)
-          pila(0, N, { cada: 0.07, vol: 0 })
+          pila(paga, N, { cada: 0.07, vol: 0 })
           T.despues(2, () => {
-            const t1 = pasa(2, r.a, c.ing)
-            T.despues(t1, () => T.despues(pasa(4, r.b, c.mano), () => pasa(6, r.d, c.deja)))
+            const t1 = pasa(va1, r.a, c.ing)
+            T.despues(t1, () => T.despues(pasa(va2, r.b, c.mano), () => pasa(queda, r.d, c.deja)))
           })
           return 9.5
         }
         const lista = $('[data-lista]')
         const pinta = (sel) => {
           lista.innerHTML = son
-            .map((c) => `<li><button type="button" data-cosa="${cosas.indexOf(c)}" ${c === sel ? 'aria-pressed="true"' : ''} ${listo ? '' : 'disabled'}><span>${esc(c.nombre)}<small>Se vende en ${dinero(c.precio)}</small></span><b>${listo ? dinero(c.deja) : '¿?'}</b></button></li>`)
+            .map((c) => `<li><button type="button" data-cosa="${cosas.indexOf(c)}" ${c === sel ? 'aria-pressed="true"' : ''} ${listo ? '' : 'disabled'}><span>${esc(c.nombre)}</span><small>${D[6]} ${dinero(c.precio)}</small><b>${listo ? dinero(c.deja) : '¿?'}</b></button></li>`)
             .join('')
         }
         const c0 = son[0]
+        pon('[data-sale]', D[5])
         pinta(c0)
         total(c0)
-        pila(0, N, { cada: 0.08, en: 0.4, vol: 0.35 })
+        pila(paga, N, { cada: 0.08, en: 0.4, vol: 0.35 })
         abre([], () => '')
         T.dice(`El cliente paga ${dinero(c0.precio)} por ${c0.nombre}`)
         T.despues(2.6, () => {
-          abre([0], () => 'Repartir lo que paga el cliente')
-          senala(0)
+          abre([paga], () => 'Repartir lo que paga el cliente')
+          senala(paga)
           T.dice('Toque las monedas para ver a dónde se van')
         })
         tocaPila = () => {
-          if (hay[0] < N) return
+          if (hay[paga] < N) return
           senala(-1)
           abre([], () => '')
           vibra()
           const r = reparte(c0)
           T.dice(`${dinero(c0.ing)} ${D[1]}`)
-          T.despues(pasa(2, r.a, c0.ing) + 0.8, () => {
+          T.despues(pasa(va1, r.a, c0.ing) + 0.8, () => {
             T.dice(`Otros ${dinero(c0.mano)} ${D[3]}`)
-            T.despues(pasa(4, r.b, c0.mano, { cada: 0.2 }) + 0.9, () => {
-              const t = pasa(6, r.d, c0.deja, { cada: 0.2 })
-              senala(6)
+            T.despues(pasa(va2, r.b, c0.mano, { cada: 0.2 }) + 0.9, () => {
+              const t = pasa(queda, r.d, c0.deja, { cada: 0.2 })
+              senala(queda)
               T.dice(`De ${dinero(c0.precio)} le quedan ${dinero(c0.deja)}`)
               T.despues(t + 1.4, () => {
                 listo = true
@@ -335,13 +358,13 @@ export default {
           pinta(c)
           total(c)
           const r = reparte(c)
-          pila(0, 0, { cada: 0 })
+          pila(paga, 0, { cada: 0 })
           ;[
-            [2, r.a, c.ing],
-            [4, r.b, c.mano],
-            [6, r.d, c.deja],
-          ].forEach(([i, n, x]) => (pila(i, n, { cada: 0.1, vol: i === 6 ? 0.6 : 0.2 }), monto(i, x)))
-          senala(6)
+            [va1, r.a, c.ing],
+            [va2, r.b, c.mano],
+            [queda, r.d, c.deja],
+          ].forEach(([i, n, x]) => (pila(i, n, { cada: 0.1, vol: i === queda ? 0.6 : 0.2 }), monto(i, x)))
+          senala(queda)
           const k = Math.round((c.deja / c.precio) * 100)
           T.dice(`Le deja ${dinero(c.deja)}, ${k < 35 ? `conviene subirle o ${D[4]}` : 'conviene ofrecerlo primero'}`)
           if (c !== c0 && ++vistos === 1)
@@ -351,7 +374,7 @@ export default {
 
       // ─────────── Lo que debe haber contra lo que hay ───────────
       corte() {
-        par = true
+        lejos = 'par'
         const { debe, contado, fondo, efectivo, retiro } = CORTE
         const falta = debe - contado
         const quien = m.personal[SALIDA.de]
@@ -390,7 +413,7 @@ export default {
           abre([4], () => 'Contar lo que hay en la caja')
           senala(4)
           asoma(4)
-          T.dice('Toque el otro lugar para contar lo que hay')
+          T.dice('Toque «Hay» para contar lo de la caja')
         })
         tocaPila = () => {
           if (hay[4]) return
@@ -430,22 +453,23 @@ export default {
         const [uno, ...mas] = r.meseros
         const otros = mas.length > 1 ? { mesero: `Los otros ${mas.length}`, neto: mas.reduce((s, x) => s + x.neto, 0) } : mas[0]
         const total = r.meseros.reduce((s, x) => s + x.propinas, 0)
+        const [todas, ...L] = cuatro()
         const partes = [
-          { i: 2, t: uno.mesero, n: uno.neto, de: uno },
-          { i: 4, t: otros.mesero, n: otros.neto, de: mas.length === 1 ? mas[0] : null },
-          { i: 6, t: nicho?.id === 'bar' ? 'La barra' : 'Cocina y barra', n: r.fondo },
+          { i: L[0], t: uno.mesero, n: uno.neto, de: uno },
+          { i: L[1], t: otros.mesero, n: otros.neto, de: mas.length === 1 ? mas[0] : null },
+          { i: L[2], t: nicho?.id === 'bar' ? 'La barra' : 'Cocina y barra', n: r.fondo },
         ]
         const tocan = enMonedas(partes.map((x) => x.n))
-        pie(0, 'Propinas', dinero(0))
+        pie(todas, 'Propinas', dinero(0))
         partes.forEach((x) => pie(x.i, x.t))
-        pila(0, N, { en: 0.4, cada: 0.09, vol: 0.3, alCaer: (j) => monto(0, (total * j) / N) })
-        if (quieto) monto(0, total)
+        pila(todas, N, { en: 0.4, cada: 0.09, vol: 0.3, alCaer: (j) => monto(todas, (total * j) / N) })
+        if (quieto) monto(todas, total)
         const reparte = () => {
           let en = 0
           partes.forEach((x, k) => {
             const n = tocan[k]
             T.despues(en, () => {
-              pila(0, hay[0] - n, { cada: 0.12, vol: 0 })
+              pila(todas, hay[todas] - n, { cada: 0.12, vol: 0 })
               pila(x.i, n, { en: 0.15, cada: 0.12, vol: 0.6, alCaer: (j) => monto(x.i, (x.n * j) / n) })
               if (quieto) monto(x.i, x.n)
             })
@@ -461,14 +485,14 @@ export default {
         cifra(total, 1.6)
         pon('[data-c]', 'De todas las mesas del turno')
         avisa('<button type="button" class="mo-boton" data-reparte>Repartir</button>')
-        filas([])
+        filas(r.meseros.slice(0, 4).map((x) => [`${x.mesero}, ${x.mesas} ${x.mesas === 1 ? 'mesa' : 'mesas'}`, dinero(x.propinas)]), 'Lo que recibió cada quien')
         abre([], () => '')
         T.dice('Estas son las propinas de hoy, repártalas')
         const porque = (x) => {
           senala(x.i)
           pon('[data-t]', x.t)
           cifra(x.n)
-          pon('[data-c]', x.de ? `Recibió ${dinero(x.de.propinas)} y aportó ${dinero(x.de.aporte)} al fondo` : x.i === 6 ? 'Lo que aportaron los meseros' : 'Ya con su aporte al fondo descontado')
+          pon('[data-c]', x.de ? `Recibió ${dinero(x.de.propinas)} y aportó ${dinero(x.de.aporte)} al fondo` : x.i === L[2] ? 'Lo que aportaron los meseros' : 'Ya con su aporte al fondo descontado')
         }
         T.el.onclick = (e) => {
           if (!e.target.closest('[data-reparte]')) return
@@ -476,10 +500,10 @@ export default {
           sonido.toca('cambia')
           avisa('')
           T.dice('A cada quien lo suyo, con las reglas que usted puso')
-          filas(partes.map((x) => [x.t, dinero(x.n)]))
+          filas(partes.map((x) => [x.t, dinero(x.n)]), 'Lo que le toca a cada quien')
           T.despues(reparte() + 0.9, () => {
-            abre([2, 4, 6], (i) => `Ver lo que le toca a ${partes.find((x) => x.i === i).t}`)
-            senala(2)
+            abre(L, (i) => `Ver lo que le toca a ${partes.find((x) => x.i === i).t}`)
+            senala(L[0])
             T.dice(`Toque la pila de ${partes[0].t} para ver de dónde sale`)
             tocaPila = (i) => {
               vibra()

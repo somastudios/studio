@@ -43,7 +43,10 @@ const HISTORIAS = [
   { set: 'monedas', ruta: 'costos/producto', giro: 'abarrotes', pasos: [AQUI, '[data-cosa]:not(:disabled):not([aria-pressed])'] },
   { set: 'monedas', ruta: 'caja/corte', giro: 'ferreteria', pasos: [AQUI, '[data-autoriza]'] },
   { set: 'monedas', ruta: 'caja/propinas', pasos: ['[data-reparte]', AQUI] },
-].filter((h) => !solo || h.set === solo || h.ruta === solo)
+]
+  .filter((h) => !solo || h.set === solo || h.ruta === solo)
+  // con un giro escogido, cada ruta va una sola vez
+  .filter((h, i, L) => !giro || L.findIndex((x) => x.ruta === h.ruta) === i)
 
 const NEGOCIO = { restaurante: 'Fonda Doña Lupe', bar: 'La Casona', taqueria: 'Tacos El Güero', dentista: 'Dental Reforma', abarrotes: 'Abarrotes Mary', ferreteria: 'Ferretería El Tornillo' }
 
@@ -51,7 +54,9 @@ const NEGOCIO = { restaurante: 'Fonda Doña Lupe', bar: 'La Casona', taqueria: '
 const REVISA = () => {
   const mal = []
   const caja = (e) => e.getBoundingClientRect()
-  const ve = (e) => e && caja(e).width > 0 && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.05
+  // cuánto se nota de verdad: la pantalla que ya se fue sigue ahí, transparente
+  const tinta = (e) => (e && e !== document.body ? +getComputedStyle(e).opacity * tinta(e.parentElement) : 1)
+  const ve = (e) => e && caja(e).width > 0 && getComputedStyle(e).visibility !== 'hidden' && tinta(e) > 0.05
   if (document.documentElement.scrollWidth > innerWidth + 1) mal.push(`la página se sale ${document.documentElement.scrollWidth - innerWidth} px`)
   const frase = [...document.querySelectorAll('.es-frase')].at(-1)
   const pan = document.querySelector('.es-tel-pan')
@@ -69,13 +74,22 @@ const REVISA = () => {
       if (!ve(e) || !e.textContent.trim() || e.closest('[data-corta]')) continue
       const [a, b] = [caja(e), caja(pan)]
       if (a.bottom > b.bottom + 2 || a.right > b.right + 2 || a.left < b.left - 2) {
-        const op = (function f(x) { return x && x !== pan ? +getComputedStyle(x).opacity * f(x.parentElement) : 1 })(e)
-        if (op > 0.05) {
-          mal.push(`se corta «${e.textContent.trim().slice(0, 30)}»`)
-          break
-        }
+        mal.push(`se corta «${e.textContent.trim().slice(0, 30)}»`)
+        break
       }
     }
+  // que ningún texto le quede encima a otro
+  const hojas = (raiz, q) => [...raiz.querySelectorAll(q)].filter((e) => ve(e) && !e.closest('.es-frase + .es-frase') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()))
+  const encima = (a, b) => {
+    const [x, y] = [caja(a), caja(b)]
+    // el teléfono está inclinado: las cajas de dos renglones seguidos se tocan tantito sin que se toquen las letras
+    return Math.min(x.right, y.right) - Math.max(x.left, y.left) > 3 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > Math.max(3, Math.min(x.height, y.height) * 0.4)
+  }
+  if (pan) {
+    const T = hojas(pan, 'p, b, span, small').filter((e) => e.closest('button, li') && !e.closest('[data-corta]'))
+    for (const [i, a] of T.entries()) for (const b of T.slice(i + 1)) if (!a.contains(b) && !b.contains(a) && encima(a, b)) mal.push(`se enciman «${a.textContent.trim().slice(0, 22)}» y «${b.textContent.trim().slice(0, 22)}»`)
+  }
+  if (frase && ve(frase)) for (const e of hojas(document, '.mo-pie b, .mo-pie i')) if (encima(e, frase.querySelector('p'))) mal.push(`la frase tapa el letrero «${e.textContent}»`)
   // en un teléfono, lo que se toca mide al menos 44
   if (innerWidth < 700)
     for (const e of document.querySelectorAll('.es button:not([hidden])')) {

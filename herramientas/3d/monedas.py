@@ -10,7 +10,7 @@ import math
 
 from base import Set, azar
 
-S = Set('monedas', 1880, 1280, muestras=110, fondo=(0.42, 0.50, 0.62), luz_fondo=0.26)
+S = Set('monedas', 2000, 1280, muestras=110, fondo=(0.42, 0.50, 0.62), luz_fondo=0.26)
 r = azar(5)
 
 # ── El patio: muro rosa, muro naranja y el piso de barro ──
@@ -122,8 +122,9 @@ for nombre, tam, pos in (
     o.visible_camera = o.visible_glossy = o.visible_diffuse = False
 S.luz('ventana', (LX, LY, LZ), (HX, FY, HZ), 0.045, 1900, (1, 0.70, 0.40), abre=40)
 
-# el cuadro va corrido a la derecha sin girar la cámara: las pilas siguen derechas y cabe la de «hoy»
-S.camara((2.35, -18.2, 5.6), (2.35, 0, 1.45), lente=44 * 1720 / 1880, enfoque=(4.4, -0.4, 1.0), f=6.5).data.shift_x = 80 / 1880
+# el cuadro es más ancho que lo que mira la cámara, sin girarla: las pilas siguen derechas, cabe la de
+# «hoy» a la derecha y a la izquierda queda pared para que el teléfono no tape la primera
+S.camara((2.35, -18.2, 5.6), (2.35, 0, 1.45), lente=44 * 1720 / 2000, enfoque=(4.4, -0.4, 1.0), f=6.5).data.shift_x = 20 / 2000
 
 S.foto()
 for i, P in enumerate(pilas):
