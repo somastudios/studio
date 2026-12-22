@@ -39,7 +39,7 @@ export const pideFotos = ({ camara = false, varias = false } = {}) =>
 
 export async function guardaFoto(prospecto_id, archivo, { tipo = 'fachada', visita_id = null, nota = null } = {}) {
   const f = archivo.blob ? archivo : await achica(archivo)
-  const ruta = `${prospecto_id}/${uid()}.jpg`
+  const ruta = `${prospecto_id}/${uid()}.${f.ext || 'jpg'}`
   await archivos.guardar('fotos', ruta, f.blob)
   return store.guardar('fotos', { prospecto_id, visita_id, tipo, ruta, nota, ancho: f.ancho, alto: f.alto })
 }

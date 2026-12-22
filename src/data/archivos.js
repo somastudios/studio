@@ -58,6 +58,13 @@ export const archivos = {
     return data?.signedUrl || null
   },
 
+  /** Un enlace de la nube que dura `seg` segundos, para dárselo a alguien. Null si todavía no sube. */
+  async enlace(bucket, ruta, seg) {
+    if (!nube?.activo?.()) return null
+    const { data } = await nube.sb.storage.from(bucket).createSignedUrl(ruta, seg)
+    return data?.signedUrl || null
+  },
+
   /** Sube lo que falte. Se llama al guardar un archivo y después de cada sincronización: lo que se
    *  tomó sin señal sube en cuanto hay. */
   async subirPendientes() {

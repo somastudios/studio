@@ -225,7 +225,7 @@ export const V2 = {
     intro: 'Puede probarlo {dias} sin costo.',
     sinPrueba: 'El sistema es el mismo en las dos.',
     contadoT: 'Comprarlo',
-    contadoD: 'Un solo pago y queda a su nombre, con {meses} meses de hospedaje y soporte.',
+    contadoD: 'Un solo pago y queda a su nombre, con {meses} meses de dominio, hospedaje y soporte.',
     membT: 'Membresía',
     membD: 'Incluye soporte y mejoras.',
     suyo: 'Al año podría comprarlo en {monto}.',

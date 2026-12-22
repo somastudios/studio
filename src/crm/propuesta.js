@@ -3,10 +3,11 @@ import { sesion } from '../app/sesion.js'
 import { aviso, dialogo, leerCampos } from '../app/capas.js'
 import { ahora, dia, dinero, esc, fecha, relativo, sumaDias } from '../app/util.js'
 import { SOL } from '../content/soluciones.js'
-import { activarMembresia, base, mensaje, montoModalidad, precioPlazo, quedarse } from './cobranza.js'
+import { activarMembresia, base, mensaje, montoModalidad, precioPlazo, quedarse, reglasCompra } from './cobranza.js'
 import { area, avisar, campo, dlgPago, editarMembresia, GUARDAR } from './dialogos.js'
 import { creaEntrega } from './tareas.js'
 import { menu } from './menu.js'
+import { cuestaMantener } from './servicios.js'
 
 // La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué
 // contestó y, si dijo que sí, dejar andando su cobro y su lista de entrega.
@@ -29,6 +30,9 @@ export const modulosDe = (prospecto_id) => interesDe(prospecto_id).slice(0, 3)
 export async function editarPropuesta(p, prospecto) {
   const dichas = [...new Set([...(p?.modulos || []), ...interesDe(prospecto.id)])].filter((s) => SOL[s]?.demo)
   const prueba = p?.modulos?.length ? p.modulos : modulosDe(prospecto.id)
+  // desde aquí queda dicho qué se paga después de comprarlo: enterarse al año es perder al cliente
+  const { meses, renovacion } = reglasCompra()
+  const despues = meses ? `Incluye ${meses} meses de dominio, hospedaje y soporte.${renovacion ? ` Después son ${dinero(renovacion)} al año.` : ''}` : ''
   const r = await dialogo({
     titulo: 'Propuesta para la segunda visita',
     ancho: 640,
@@ -44,14 +48,17 @@ export async function editarPropuesta(p, prospecto) {
       ${campo('Descuento a 12 meses (%)', 'desc_12', p?.desc_12 ?? '', 'type="number" min="0" max="90" step="1"')}
       ${campo('Días de prueba', 'prueba_dias', p?.prueba_dias ?? '', 'type="number" min="0" step="1" placeholder="0 = no ofrecer prueba"')}
       ${campo('Precio vigente hasta', 'vigencia', p ? p.vigencia || '' : dia(sumaDias(dia(), 15)), 'type="date"')}
-      <div class="a-ancho">${campo('Soporte y mantenimiento', 'mantenimiento', p?.mantenimiento, 'placeholder="Qué pasa después del pago único"')}</div>
+      <div class="a-ancho">${campo('Soporte y mantenimiento', 'mantenimiento', p ? p.mantenimiento : despues, 'placeholder="Qué pasa después del pago único"')}</div>
       ${area('Notas internas', 'notas', p?.notas, 2, 'No se muestran al cliente.')}
     </div>
-    <p class="a-ayuda" data-calculo style="margin-top:12px"></p>`,
+    <p class="a-ayuda" data-calculo style="margin-top:12px"></p><p class="a-ayuda" data-queda style="margin-top:6px"></p>`,
     acciones: GUARDAR,
     alAbrir(dlg) {
+      const cuesta = Math.round(cuestaMantener(prospecto.id).total)
       const calc = () => {
         const f = leerCampos(dlg)
+        const queda = Math.round((f.precio_mensual || 0) - cuesta)
+        dlg.querySelector('[data-queda]').textContent = !f.precio_mensual ? `A ustedes les cuesta unos ${dinero(cuesta)} al mes mantenerlo, con dominio, hospedaje y base de datos.` : `A ustedes les cuesta unos ${dinero(cuesta)} al mes mantenerlo, ${queda > 0 ? `así que les quedan ${dinero(queda)}` : 'con ese precio pierden dinero'}.`
         if (!f.precio_mensual) return (dlg.querySelector('[data-calculo]').textContent = 'Aquí se calcula lo que verá el cliente con los precios que pongas.')
         const a = precioPlazo(f, 6)
         const b = precioPlazo(f, 12)

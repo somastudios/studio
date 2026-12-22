@@ -692,6 +692,286 @@ button.pend-tx:hover b {
   margin-top: 0;
 }
 
+/* ───────────────────────── Lo que pagamos ───────────────────────── */
+
+.gas-n {
+  display: grid;
+  justify-items: end;
+  line-height: 1.05;
+}
+
+.gas-n small {
+  font-size: 13px;
+  font-stretch: 100%;
+  font-weight: 500;
+  color: var(--fg-2);
+}
+
+.crm-cifras + .gas-g {
+  margin-top: 34px;
+}
+
+.gas-g .a-h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.gas-deja {
+  margin: 0 0 12px;
+  max-width: 62ch;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+
+.pends + .gas-deja {
+  margin: 12px 0 0;
+}
+
+.gas-primeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+
+.pends + .gas-primeros {
+  margin-top: 14px;
+}
+
+.gas-p {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 10px;
+}
+
+.gas-p .a-btn {
+  margin-top: 6px;
+}
+
+.gas-dice {
+  min-height: 2.8em;
+  margin-top: 12px;
+}
+
+.gas-dice.es-alerta {
+  color: #b3261c;
+  font-weight: 600;
+}
+
+/* ───────────────────────── Construir lo suyo ───────────────────────── */
+
+.con {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.con-tipos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.con-tipo {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px 18px 17px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  color: var(--fg);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--sombra-suave);
+  transition: transform 0.16s;
+}
+
+.con-tipo:active {
+  transform: translateY(2px);
+}
+
+.con-tipo b {
+  font-size: 20px;
+  font-stretch: 88%;
+  font-weight: 820;
+}
+
+.con-tipo span {
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--fg-2);
+}
+
+.con-tipo[aria-pressed='true'] {
+  border-color: #2c2d36;
+  background: linear-gradient(180deg, #2f303a, #121217);
+  color: #fff;
+}
+
+.con-tipo[aria-pressed='true'] span {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.con-listo,
+.con-enlace {
+  display: grid;
+  gap: 12px;
+}
+
+.con-ojo {
+  margin: 0;
+}
+
+.con-ver summary {
+  width: fit-content;
+  padding: 6px 0;
+  font-size: 15px;
+  font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.con-ver summary::-webkit-details-marker {
+  display: none;
+}
+
+.con-ver .a-btn {
+  margin-top: 12px;
+}
+
+.con-enlace .a-btn {
+  justify-self: start;
+}
+
+.mats {
+  display: grid;
+  margin-top: 8px;
+}
+
+.mat {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.mat + .mat {
+  border-top: 1px solid var(--fg-4);
+}
+
+.mat-ico {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgb(22 22 26 / 0.34);
+  border-radius: 50%;
+}
+
+.mat.es-listo .mat-ico {
+  border-color: #17a355;
+  background: #24cf72;
+}
+
+.mat.es-listo .mat-ico::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 7px;
+  width: 6px;
+  height: 11px;
+  border: solid #0d2a18;
+  border-width: 0 2.4px 2.4px 0;
+  transform: rotate(42deg);
+}
+
+.mat-tx {
+  display: grid;
+  gap: 2px;
+}
+
+.mat-tx b {
+  font-size: 15.5px;
+  font-weight: 660;
+  line-height: 1.22;
+}
+
+.mat-tx > span {
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--fg-2);
+}
+
+.mat-muestras {
+  display: flex;
+  gap: 6px;
+  padding-top: 3px;
+}
+
+.mat-muestras i {
+  width: 34px;
+  height: 18px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.16);
+}
+
+.mat-pide {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.mat-logo {
+  display: block;
+  max-width: 60%;
+  max-height: 130px;
+  margin: 2px auto 16px;
+  object-fit: contain;
+}
+
+.mat-colores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mat-color {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--fg-2);
+}
+
+.mat-color input {
+  width: 100%;
+  height: 74px;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 18px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.mat-color input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.mat-color input::-webkit-color-swatch {
+  border: 0;
+}
+
+@media (max-width: 560px) {
+  .con-tipos {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ───────────────────────── Ajustes y mensajes ───────────────────────── */
 
 .aju-rejilla {

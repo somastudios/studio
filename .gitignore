@@ -6,3 +6,4 @@ dist/recibo/
 dist/propuesta/
 dist/app/
 dist/sw.js
+__pycache__/

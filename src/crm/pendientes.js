@@ -4,11 +4,12 @@ import { dia, diasPara, dinero, fecha, mayus, relativo, sumaDias } from '../app/
 import { comoLlegar, distancia, metros } from '../app/mapa.js'
 import { EN_PROCESO } from '../data/esquema.js'
 import { TIPOS_CITA } from './dialogos.js'
-import { DE_COBRO, estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
+import { DE_COBRO, debePagar, estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
 import { faltaRecibo } from './recibo.js'
 import { enlacePagina, mandada } from './pagina.js'
 import { faltaEnPropuesta, propuestaDe } from './propuesta.js'
 import { nombreDe, porHacer } from './tareas.js'
+import { porRenovar, proxima, yaNoPaga } from './servicios.js'
 
 // Qué toca hoy. Nadie lo apunta: sale de lo que ya está en el CRM (citas, membresías, propuestas,
 // visitas, pagos, sistemas y tareas), siempre con lo que hay que hacer a un toque.
@@ -20,7 +21,7 @@ import { nombreDe, porHacer } from './tareas.js'
 //   acc     la acción: { t, hace } la resuelve hoy.js, { t, ir } lleva a una pantalla, { t, url } sale
 //   de      de quién es: ids de los presentadores; vacío, de los dos
 
-const PESO = { visita: 0, cobro: 1, prueba: 1.5, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8, ruta: 9 }
+const PESO = { visita: 0, cobro: 1, prueba: 1.5, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, renovar: 5.5, sistema: 6, tarea: 7, sigue: 8, ruta: 9 }
 const SI = ['mensual', 'semestral', 'anual', 'contado', 'prueba']
 const hace = (iso) => (iso ? (Date.now() - new Date(iso)) / 864e5 : Infinity) // en días, con decimales
 const minuscula = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '')
@@ -100,7 +101,7 @@ export function pendientes() {
                 : { t: 'Ya se hizo', hace: 'cita-hecha' }
       const suya = c.tipo === 'cobro' && porCobrar.find((m) => m.prospecto_id === c.prospecto_id)
       if (suya) conCobro.add(suya.id)
-      pon({ ...base, id: `cita:${c.id}`, que: 'visita', nivel: paso ? 0 : 1, hora: c.inicio, membresia: suya || null, d: `${tipoDe(c)}${paso ? `, era a las ${hora}` : ` a las ${hora}`}${suya ? `. ${debe(suya)}${suya.monto ? `, son ${dinero(suya.monto)}` : ''}` : ''}`, acc, otra: paso ? { t: 'Mover', hace: 'cita' } : mapa ? { t: 'Cómo llegar', url: mapa } : null })
+      pon({ ...base, id: `cita:${c.id}`, que: 'visita', nivel: paso ? 0 : 1, hora: c.inicio, membresia: suya || null, d: `${tipoDe(c)}${paso ? `, era a las ${hora}` : ` a las ${hora}`}${suya ? `. ${debe(suya)}${debePagar(suya) ? `, son ${dinero(debePagar(suya))}` : ''}` : ''}`, acc, otra: paso ? { t: 'Mover', hace: 'cita' } : mapa ? { t: 'Cómo llegar', url: mapa } : null })
     } else if (falta <= 36 && c.estado === 'pendiente' && p) {
       const a = avisado(p.id, ['cita'], 2)
       pon({ ...base, id: `confirmar:${c.id}`, que: 'confirmar', nivel: a ? 2 : 1, d: a ? `Le preguntaste ${relativo(a.enviado)}, falta que conteste` : `Su cita es ${relativo(c.inicio)} a las ${hora}, falta confirmarla`, acc: a ? { t: 'Ya confirmó', hace: 'cita-confirmada' } : { t: 'Confirmarle', hace: 'confirmar' }, otra: a ? null : { t: 'Ya confirmó', hace: 'cita-confirmada' } })
@@ -121,12 +122,13 @@ export function pendientes() {
       pon({ id: `prueba:${m.id}`, que: 'prueba', p, membresia: m, nivel: a ? 2 : e.dias < 0 ? 0 : 1, d: a ? `${e.texto}, le preguntaste ${relativo(a.enviado)}` : `${e.texto}, falta saber si se queda`, acc: a ? queda : pregunta, otra: a ? pregunta : queda })
       continue
     }
-    const vencida = e.id === 'vencida' || (e.id === 'por_cobrar' && e.dias <= -3)
+    const vencida = e.id === 'vencida' || (e.id === 'por_cobrar' && e.dias <= -3) || (e.id === 'por_renovar' && e.dias < 0)
+    const son = debePagar(m)
     const a = avisado(p.id, DE_COBRO, 3, suyo)
     pon({
       id: `cobro:${m.id}`, que: 'cobro', p, membresia: m,
       nivel: a ? 2 : vencida ? 0 : 1,
-      d: `${debe(m)}${a ? `, le avisaste ${relativo(a.enviado)}` : m.monto ? `, son ${dinero(m.monto)}` : ''}`,
+      d: `${debe(m)}${a ? `, le avisaste ${relativo(a.enviado)}` : son ? `, son ${dinero(son)}` : ''}`,
       acc: a ? { t: 'Ya pagó', hace: 'pagar' } : { t: 'Avisarle', hace: 'avisar' },
       otra: a ? { t: 'Avisarle', hace: 'avisar' } : { t: 'Ya pagó', hace: 'pagar' },
     })
@@ -160,6 +162,20 @@ export function pendientes() {
       const a = avisado(p.id, ['sin_respuesta', 'seguimiento'], 3)
       pon({ id: `respuesta:${q.id}`, que: 'propuesta', nivel: a ? 2 : 1, p, propuesta: q, d: a ? `Le preguntaste ${relativo(a.enviado)} por la propuesta` : `Tiene la propuesta desde ${relativo(q.enviada || q.actualizado)}`, acc: a ? { t: '¿Qué contestó?', hace: 'respuesta' } : { t: 'Preguntarle', hace: 'preguntar' }, otra: a ? null : { t: '¿Qué contestó?', hace: 'respuesta' } })
     }
+  }
+
+  // ── Dominios, hospedaje y lo demás que hay que renovar ──
+  for (const { s, dias } of porRenovar()) {
+    if (yaNoPaga(s)) continue
+    const cuesta = s.moneda === 'USD' ? `US$${s.costo}` : dinero(s.costo || 0)
+    const cuando = dias < 0 ? `venció ${relativo(s.vence)}` : dias === 0 ? 'vence hoy' : `vence en ${dias} ${dias === 1 ? 'día' : 'días'}`
+    pon({
+      id: `renovar:${s.id}:${proxima(s)}`, que: 'renovar', p: P.get(s.prospecto_id), servicio: s, t: s.nombre,
+      nivel: s.auto ? 2 : dias < 0 ? 0 : dias <= 10 ? 1 : 2,
+      d: s.auto ? `Se cobrará solo ${relativo(proxima(s))}, son ${cuesta}` : `Hay que renovarlo, ${cuando} y cuesta ${cuesta}`,
+      acc: s.auto ? { t: 'Verlo', ir: '/crm/gastos' } : { t: 'Ya lo renové', hace: 'renovado' },
+      otra: s.auto ? null : { t: 'Verlo', ir: '/crm/gastos' },
+    })
   }
 
   // ── Sistemas entregados que se quedaron callados ──

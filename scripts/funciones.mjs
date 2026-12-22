@@ -286,6 +286,19 @@ const casos = {
     await avisa('customer.subscription.deleted', { id: 'sub_1' })
     cierto((await membresia()).auto === false && (await membresia()).estado === 'activa', 'si cancela, la membresía sigue hasta su fecha')
 
+    // quien compra su sistema: el año que incluye cuenta desde que paga, y después cada año se renueva
+    await sql(`insert into public.ajustes (id, valor) values ('compra', '{"meses": 12, "renovacion": 1800}') on conflict (id) do update set valor = excluded.valor`)
+    const hoyEs = dia(0)
+    const compra = (await sql(`insert into public.membresias (prospecto_id, modalidad, monto, estado) values ($1, 'contado', 18000, 'activa') returning *`, [m.prospecto_id]))[0]
+    const suya = () => uno('select * from public.membresias where id = $1', [compra.id])
+    const paga = async (id) => avisa('checkout.session.completed', { ...pagada, client_reference_id: id, metadata: { pago_id: id }, customer: null })
+    const g1 = await pago({ membresia_id: compra.id, monto: 18000 })
+    await paga(g1.id)
+    cierto((await suya()).estado === 'liquidada' && fecha((await suya()).vence) === meses(hoyEs, 12) && !(await lee(g1.id)).cubre_hasta, 'al comprar su sistema queda suyo, con un año de dominio y hospedaje')
+    const g2 = await pago({ membresia_id: compra.id, monto: 1800 })
+    await paga(g2.id)
+    cierto((await suya()).estado === 'liquidada' && fecha((await suya()).vence) === meses(meses(hoyEs, 12), 12) && fecha((await lee(g2.id)).cubre_hasta) === fecha((await suya()).vence), 'cada renovación le suma otro año y sigue siendo suyo')
+
     const de = (await llama('stripe-webhook?cancelado=1', null, {}, 'GET')).donde
     cierto(de?.endsWith('/recibo/#cancelado'), 'los enlaces viejos llegan a la página del recibo')
     await conecta({ accion: 'quitar' })

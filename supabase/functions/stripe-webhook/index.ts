@@ -54,8 +54,19 @@ Deno.serve(async (req) => {
     if (!m) return null
     const cambio: Record<string, unknown> = { ...extra, actualizado: ahora }
     let hasta: string | null = null
-    if (m.modalidad === 'contado') cambio.estado = 'liquidada'
-    else if (MESES[m.modalidad]) {
+    if (m.modalidad === 'contado') {
+      cambio.estado = 'liquidada'
+      if (m.estado === 'liquidada') {
+        // ya era suyo: lo que paga es otro año de dominio, hospedaje y soporte
+        hasta = sumaMeses(m.vence && m.vence > hoy ? m.vence : hoy, 12)
+        cambio.vence = hasta
+      } else if (!m.vence) {
+        // recién comprado: desde hoy cuenta lo que incluye la compra
+        const { data: regla } = await sb.from('ajustes').select('valor').eq('id', 'compra').maybeSingle()
+        const meses = Number(regla?.valor?.meses ?? 12)
+        if (meses > 0) cambio.vence = sumaMeses(hoy, meses)
+      }
+    } else if (MESES[m.modalidad]) {
       hasta = sumaMeses(m.vence && m.vence > hoy ? m.vence : hoy, MESES[m.modalidad])
       cambio.vence = hasta
       cambio.estado = 'activa'

@@ -1,7 +1,7 @@
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { dia, deDia, sumaDias, sumaMeses, diasPara, fecha, dinero, plantilla, telBonito } from '../app/util.js'
-import { MODALIDADES } from '../data/esquema.js'
+import { AJUSTES_BASE, MODALIDADES } from '../data/esquema.js'
 import { PUBLICO } from '../config.js'
 import { MESES, precioPlazo } from '../app/precios.js'
 
@@ -10,13 +10,23 @@ import { MESES, precioPlazo } from '../app/precios.js'
 
 export const nombreModalidad = (id) => MODALIDADES.find((m) => m.id === id)?.nombre || '—'
 
+/** Qué está pagando: su plan o, si ya compró su sistema, otro año de dominio, hospedaje y soporte. */
+export const yaEsSuyo = (m) => m?.modalidad === 'contado' && m.estado === 'liquidada'
+export const queVaAPagar = (m) => (yaEsSuyo(m) ? 'Renovación anual' : nombreModalidad(m.modalidad))
+
 /** Estado real de una membresía hoy: { id, texto, chip, dias }. */
 export function estadoMembresia(m) {
   const aviso = Number(store.ajuste('dias_aviso')) || 7
   if (!m) return { id: 'ninguna', texto: 'Sin membresía', chip: 'mudo' }
   if (m.estado === 'cancelada') return { id: 'cancelada', texto: 'Cancelada', chip: 'mudo' }
   if (m.estado === 'pausada') return { id: 'pausada', texto: 'En pausa', chip: 'mudo' }
-  if (m.modalidad === 'contado') return m.estado === 'liquidada' ? { id: 'liquidada', texto: 'Pagado, es suyo', chip: 'ok' } : { id: 'por_cobrar', texto: 'Pago único pendiente', chip: 'alerta' }
+  if (m.modalidad === 'contado') {
+    if (m.estado !== 'liquidada') return { id: 'por_cobrar', texto: 'Pago único pendiente', chip: 'alerta' }
+    // el sistema es suyo, pero el dominio, el hospedaje y el soporte se pagan cada año
+    const d = m.vence ? diasPara(m.vence) : null
+    if (d === null || d > 30) return { id: 'liquidada', texto: 'Pagado, es suyo', chip: 'ok' }
+    return { id: 'por_renovar', texto: d < 0 ? `Su año terminó ${rel(d)}` : d === 0 ? 'Su año termina hoy' : `Su año termina en ${d} ${d === 1 ? 'día' : 'días'}`, chip: d < 0 ? 'mal' : 'alerta', dias: d }
+  }
   if (!m.vence) return { id: 'sin_fecha', texto: 'Sin fecha de vencimiento', chip: 'alerta' }
   const d = diasPara(m.vence)
   if (m.modalidad === 'prueba')
@@ -38,11 +48,14 @@ export const porDecidir = (m) => {
 }
 
 /** ¿Hay que cobrarle, avisarle o preguntarle? */
-export const requiereAtencion = (m) => porDecidir(m) || ['por_vencer', 'vencida', 'por_cobrar', 'sin_fecha'].includes(estadoMembresia(m).id)
+export const requiereAtencion = (m) => porDecidir(m) || ['por_vencer', 'vencida', 'por_cobrar', 'por_renovar', 'sin_fecha'].includes(estadoMembresia(m).id)
+
+/** Lo que le toca pagar: su periodo, su compra o, si ya es suyo, otro año de dominio, hospedaje y soporte. */
+export const debePagar = (m) => (yaEsSuyo(m) ? reglasCompra().renovacion : Number(m.monto) || 0)
 
 /** Hasta cuándo queda cubierta una membresía si paga hoy. */
 export function siguienteVencimiento(m, desde = dia()) {
-  const n = MESES[m.modalidad]
+  const n = yaEsSuyo(m) ? 12 : MESES[m.modalidad]
   if (!n) return null
   const base = m.vence && m.vence > desde ? m.vence : desde
   return dia(sumaMeses(base, n))
@@ -60,11 +73,12 @@ export function montoModalidad(p, modalidad) {
  */
 export function registrarPago({ membresia, prospecto_id, monto, metodo, fecha: f = dia(), referencia = null, notas = null, concepto = null, estado = 'confirmado' }) {
   let cubre = null
+  const que = membresia ? queVaAPagar(membresia) : 'Pago'
   if (membresia && estado === 'confirmado') cubre = aplicarPago(membresia, f)
   const pago = store.guardar('pagos', {
     prospecto_id: prospecto_id || membresia?.prospecto_id || null,
     membresia_id: membresia?.id || null,
-    concepto: concepto || (membresia ? nombreModalidad(membresia.modalidad) : 'Pago'),
+    concepto: concepto || que,
     monto: Number(monto) || 0,
     moneda: 'MXN',
     metodo,
@@ -88,12 +102,14 @@ export function confirmarPago(pago, extra = {}) {
 }
 
 function aplicarPago(m, f) {
-  if (m.modalidad === 'contado') {
-    store.guardar('membresias', { id: m.id, estado: 'liquidada' })
+  if (m.modalidad === 'contado' && !yaEsSuyo(m)) {
+    // al pagarlo ya es suyo, y desde ese día cuenta su año de dominio, hospedaje y soporte
+    const { meses } = reglasCompra()
+    store.guardar('membresias', { id: m.id, estado: 'liquidada', vence: m.vence || (meses ? dia(sumaMeses(f, meses)) : null) })
     return null
   }
   const vence = siguienteVencimiento(m, f)
-  if (vence) store.guardar('membresias', { id: m.id, vence, estado: 'activa' })
+  if (vence) store.guardar('membresias', { id: m.id, vence, estado: m.modalidad === 'contado' ? 'liquidada' : 'activa' })
   return vence
 }
 
@@ -145,7 +161,7 @@ export function quedarse(m, propuesta, modalidad) {
 export function reglasCompra() {
   const r = store.ajuste('compra') || {}
   const num = (v, base) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : base)
-  return { abono: num(r.abono, 50), tope: num(r.tope, 40), meses: num(r.meses, 12) }
+  return { abono: num(r.abono, 50), tope: num(r.tope, 40), meses: num(r.meses, 12), renovacion: num(r.renovacion, 0) }
 }
 
 /** La cuenta de una compra: { contado, pagado, abono, total, topado, reglas }. */
@@ -194,14 +210,14 @@ export function cuentaParaDepositar() {
 }
 
 /** Mensaje listo para enviar, a partir de las plantillas de Ajustes. */
-export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace, demo } = {}) {
-  const t = store.ajuste('plantillas')?.[tipo] || ''
+export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace, demo, faltan } = {}) {
+  const t = store.ajuste('plantillas')?.[tipo] ?? AJUSTES_BASE.plantillas[tipo] ?? ''
   return plantilla(t, {
     contacto: (prospecto?.contacto || '').split(' ')[0] || 'buen día',
     negocio: prospecto?.negocio || '',
     quien: sesion.nombre || 'el equipo',
     vence: membresia?.vence ? fecha(membresia.vence, 'larga') : '',
-    monto: dinero(pago?.monto ?? membresia?.monto ?? 0),
+    monto: dinero(pago?.monto ?? (membresia ? debePagar(membresia) : 0)),
     fecha: cita?.inicio ? fecha(cita.inicio, 'larga') : '',
     hora: cita?.inicio ? fecha(cita.inicio, 'hora') : '',
     meses: reglasCompra().meses,
@@ -210,17 +226,18 @@ export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace, demo }
     cuenta: cuentaParaDepositar(),
     enlace: enlace || '',
     demo: demo || '',
+    faltan: faltan || '',
   })
 }
 
 /** Los mensajes que cobran: con cualquiera de ellos ya se le avisó de ese pago. */
-export const DE_COBRO = ['cobro', 'por_vencer', 'vencida', 'transferencia']
+export const DE_COBRO = ['cobro', 'por_vencer', 'vencida', 'renovacion', 'transferencia']
 
 /** El mensaje que le toca a una membresía. El primer pago y el pago único no «vencen», se cobran. */
 export const tipoAviso = (m) => {
   const e = estadoMembresia(m).id
   if (m.modalidad === 'prueba') return 'prueba'
-  return e === 'por_cobrar' || e === 'sin_fecha' ? 'cobro' : e === 'vencida' ? 'vencida' : 'por_vencer'
+  return e === 'por_renovar' ? 'renovacion' : e === 'por_cobrar' || e === 'sin_fecha' ? 'cobro' : e === 'vencida' ? 'vencida' : 'por_vencer'
 }
 
 /** Resumen de cobranza para tableros. */
@@ -232,7 +249,7 @@ export function resumenCobranza() {
   const suma = (l) => l.reduce((s, x) => s + (Number(x.monto) || 0), 0)
   return {
     cobradoMes: suma(pagos.filter((p) => (p.fecha || '').startsWith(mes))),
-    porVencer: con(['por_vencer']),
+    porVencer: con(['por_vencer', 'por_renovar']),
     vencidas: con(['vencida', 'por_cobrar']),
     porDecidir: store.lista('membresias').filter(porDecidir),
     alCorriente: con(['al_corriente', 'liquidada']),

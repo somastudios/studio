@@ -7,7 +7,7 @@ import { METODOS } from '../data/esquema.js'
 import { marco } from './marco.js'
 import { vineta } from './vinetas.js'
 import { cab, cifra, negocio, vacio } from './vistas.js'
-import { confirmarPago, estadoMembresia, nombreModalidad, puedeComprar, requiereAtencion, resumenCobranza } from './cobranza.js'
+import { confirmarPago, debePagar, estadoMembresia, nombreModalidad, puedeComprar, requiereAtencion, resumenCobranza } from './cobranza.js'
 import { avisar, dlgHacerloSuyo, dlgPago, editarMembresia } from './dialogos.js'
 import { botonRecibo, dlgRecibo } from './recibo.js'
 import { conVuelta } from './hacer.js'
@@ -16,8 +16,8 @@ import { botonMas, menu } from './menu.js'
 
 // Cobranza: arriba lo que hay que cobrar, con el botón para cobrarlo; después, quién va al corriente.
 
-const ORDEN = { vencida: 0, prueba_vencida: 0, por_cobrar: 1, por_vencer: 2, sin_fecha: 2, prueba: 3, al_corriente: 4, liquidada: 5, pausada: 6, cancelada: 7 }
-const COLOR = { vencida: 'rojo', prueba_vencida: 'rojo', por_cobrar: 'rojo', por_vencer: 'amarillo', sin_fecha: 'amarillo', prueba: 'azul', al_corriente: 'verde', liquidada: 'verde' }
+const ORDEN = { vencida: 0, prueba_vencida: 0, por_cobrar: 1, por_renovar: 2, por_vencer: 2, sin_fecha: 2, prueba: 3, al_corriente: 4, liquidada: 5, pausada: 6, cancelada: 7 }
+const COLOR = { vencida: 'rojo', prueba_vencida: 'rojo', por_cobrar: 'rojo', por_vencer: 'amarillo', por_renovar: 'amarillo', sin_fecha: 'amarillo', prueba: 'azul', al_corriente: 'verde', liquidada: 'verde' }
 
 /** Una membresía. Con `suya`, dentro del expediente: el título es la membresía, no el negocio. */
 export const filaCuenta = (m, suya = false) => {
@@ -25,11 +25,13 @@ export const filaCuenta = (m, suya = false) => {
   const urge = requiereAtencion(m)
   const tarde = ['vencida', 'prueba_vencida'].includes(e.id)
   const prueba = m.modalidad === 'prueba'
-  const que = suya || prueba ? '' : `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}`
-  const hasta = m.vence && !urge && m.estado !== 'cancelada' ? `${m.modalidad === 'contado' ? 'soporte hasta el' : 'cubre hasta el'} ${fecha(m.vence, 'media')}` : ''
+  const renueva = e.id === 'por_renovar'
+  const son = debePagar(m)
+  const que = suya || prueba ? '' : renueva ? `Renovación anual${son ? `, ${dinero(son)}` : ''}` : `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}`
+  const hasta = m.vence && !urge && m.estado !== 'cancelada' ? `${m.modalidad === 'contado' ? 'dominio, hospedaje y soporte hasta el' : 'cubre hasta el'} ${fecha(m.vence, 'media')}` : ''
   return `<li class="pend" data-membresia="${m.id}">
     <span class="pend-ico pend-ico--${COLOR[e.id] || 'tinta'}">${ico(e.id === 'pausada' ? 'reloj' : e.id === 'cancelada' ? 'cerrar' : 'dinero')}</span>
-    ${suya ? '<div class="pend-tx">' : `<a class="pend-tx" href="#/crm/prospecto/${m.prospecto_id}?t=cuenta">`}<b>${esc(suya ? `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}` : negocio(m.prospecto_id))}</b><span class="${tarde ? 'es-tarde' : ''}">${esc([urge || suya || ['pausada', 'cancelada', 'prueba', 'liquidada'].includes(e.id) ? e.texto : '', que, hasta].filter(Boolean).join('. ').replace(/\. (cubre|soporte)/, ', $1'))}</span>${suya && m.inicio ? `<span>Desde el ${esc(fecha(m.inicio, 'completa'))}</span>` : ''}${suya ? '</div>' : '</a>'}
+    ${suya ? '<div class="pend-tx">' : `<a class="pend-tx" href="#/crm/prospecto/${m.prospecto_id}?t=cuenta">`}<b>${esc(suya ? `${nombreModalidad(m.modalidad)}${m.monto ? `, ${dinero(m.monto)}` : ''}` : negocio(m.prospecto_id))}</b><span class="${tarde ? 'es-tarde' : ''}">${esc([urge || suya || ['pausada', 'cancelada', 'prueba', 'liquidada'].includes(e.id) ? e.texto : '', que, hasta].filter(Boolean).join('. ').replace(/\. (cubre|dominio)/, ', $1'))}</span>${suya && m.inicio ? `<span>Desde el ${esc(fecha(m.inicio, 'completa'))}</span>` : ''}${suya ? '</div>' : '</a>'}
     <div class="pend-acc">${urge ? `<button type="button" class="a-btn" data-avisar>${prueba ? 'Preguntarle' : 'Avisarle'}</button><button type="button" class="a-btn a-btn--fantasma" data-pagar>${prueba ? '¿Se queda?' : 'Ya pagó'}</button>` : ''}</div>
     ${botonMas(negocio(m.prospecto_id))}
   </li>`
@@ -65,7 +67,7 @@ export function vistaCobranza() {
         k: 'Membresía Soma y pagos únicos',
         t: 'Cobranza',
         emblema: vineta('cobranza'),
-        acc: `<button type="button" class="a-btn a-btn--pri a-btn--g" data-registrar>${ico('mas')}Registrar un pago</button>${st.conectado ? `<span class="a-chip a-chip--${st.modo === 'real' ? 'ok' : 'azul'}">Tarjeta ${st.modo === 'real' ? 'conectada' : 'en modo de prueba'}</span>` : '<a class="a-btn a-btn--fantasma" href="#/crm/ajustes?abre=tarjeta">Conectar pagos con tarjeta</a>'}`,
+        acc: `<button type="button" class="a-btn a-btn--pri a-btn--g" data-registrar>${ico('mas')}Registrar un pago</button><a class="a-btn a-btn--g" href="#/crm/gastos">Lo que pagamos</a>${st.conectado ? `<span class="a-chip a-chip--${st.modo === 'real' ? 'ok' : 'azul'}">Tarjeta ${st.modo === 'real' ? 'conectada' : 'en modo de prueba'}</span>` : '<a class="a-btn a-btn--fantasma" href="#/crm/ajustes?abre=tarjeta">Conectar pagos con tarjeta</a>'}`,
       })}
       <div class="a-rejilla crm-cifras">
         ${cifra(r.cobradoMes, 'Cobrado este mes', 'dinero')}

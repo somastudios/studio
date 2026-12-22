@@ -44,6 +44,7 @@ const HACE = {
     cambiaTarea(t)
     aviso('Hecho.', { tipo: 'ok', boton: { texto: 'Deshacer', hace: () => store.guardar('tareas', { id: t.id, hecha: null, hecha_por: null }) } })
   },
+  renovado: (x) => import('./gastos.js').then((m) => m.renovado(x.servicio)),
   ruta: () => import('./ruta.js').then((m) => m.dlgRuta()),
   anotar: () => import('./captura.js').then((m) => m.anotarNegocio()),
 }

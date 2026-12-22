@@ -13,6 +13,7 @@ export const ASPECTO = {
   confirmar: ['mensaje', 'azul'],
   pagina: ['pagina', 'azul'],
   sistema: ['sistema', 'rojo'],
+  renovar: ['dominio', 'amarillo'],
   tarea: ['tarea', 'tinta'],
   sigue: ['sigue', 'amarillo'],
   ruta: ['ruta', 'verde'],

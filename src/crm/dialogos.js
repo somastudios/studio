@@ -8,7 +8,7 @@ import { MODALIDADES, ORIGENES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
 import { dlgRecibo } from './recibo.js'
-import { cuentaParaDepositar, DE_COBRO, estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
+import { cuentaParaDepositar, DE_COBRO, debePagar, estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, queVaAPagar, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
 import { nombreMensaje } from './mensajes.js'
 import { archivos } from '../data/archivos.js'
 
@@ -149,12 +149,12 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
   let t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : (prospecto.etapa || 'nuevo') === 'nuevo' ? 'primer_mensaje' : 'seguimiento')
   const otros = otrosMensajes(prospecto, t, membresia)
   // los que llevan un enlace se arman en su propio lugar; aquí solo se cambia entre los demás
-  const elegibles = ['pagina', 'propuesta', 'pago_recibido', 'compra', 'demo'].includes(t) ? [] : otros.ids
+  const elegibles = ['pagina', 'propuesta', 'pago_recibido', 'compra', 'demo', 'material'].includes(t) ? [] : otros.ids
   const escribe = (cual) => {
     if (cual === t && textoPropio) return textoPropio
     const m = membresia || otros.suya
     // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
-    const enlace = m && ['cobro', 'por_vencer', 'vencida'].includes(cual) ? store.lista('pagos', (g) => g.membresia_id === m.id && g.estado === 'pendiente' && g.enlace)[0]?.enlace : null
+    const enlace = m && ['cobro', 'por_vencer', 'vencida', 'renovacion'].includes(cual) ? store.lista('pagos', (g) => g.membresia_id === m.id && g.estado === 'pendiente' && g.enlace)[0]?.enlace : null
     return mensaje(cual, { prospecto, membresia: m, cita: cita || otros.cita }) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
   }
   const original = t
@@ -223,7 +223,7 @@ export async function dlgHacerloSuyo({ prospecto, membresia }) {
     titulo: 'Hacerlo suyo',
     ancho: 560,
     html: `
-      <p class="dlg-texto">${esc(prospecto.negocio)} deja la membresía y compra su sistema. Incluye ${r.meses} meses de hospedaje y soporte.</p>
+      <p class="dlg-texto">${esc(prospecto.negocio)} deja la membresía y compra su sistema. Incluye ${r.meses} meses de dominio, hospedaje y soporte.</p>
       <div class="a-campos" style="margin-top:14px">${campo('Precio de contado', 'contado', cuenta.contado || '', 'type="number" min="0" step="1" required')}</div>
       <div class="crm-suma" data-cuenta>${filas()}</div>
       <p class="a-ayuda" style="margin-top:10px">Al aceptar, la membresía queda como pago único pendiente por ese monto, después podrás registrar el pago.</p>`,
@@ -257,13 +257,13 @@ export async function dlgHacerloSuyo({ prospecto, membresia }) {
 export async function dlgPago({ prospecto, membresia = null }) {
   // quien está a prueba todavía no tiene plan: primero se elige, y de ahí sale cuánto paga
   if (membresia?.modalidad === 'prueba') return (await import('./propuesta.js')).dlgQueda(prospecto, membresia)
-  const sugerido = membresia?.monto || ''
+  const sugerido = (membresia && debePagar(membresia)) || ''
   const hasta = membresia ? siguienteVencimiento(membresia) : null
   const hecho = await dialogo({
     titulo: 'Registrar pago',
     ancho: 560,
     html: `
-      <p class="dlg-texto">${esc(prospecto.negocio)}${membresia ? ` · ${esc(nombreModalidad(membresia.modalidad))}` : ''}${hasta ? `. Con este pago queda cubierto hasta el ${esc(fecha(hasta, 'completa'))}.` : ''}</p>
+      <p class="dlg-texto">${esc(prospecto.negocio)}${membresia ? ` · ${esc(queVaAPagar(membresia))}` : ''}${hasta ? `. Con este pago queda cubierto hasta el ${esc(fecha(hasta, 'completa'))}.` : ''}</p>
       <div class="a-campos a-campos--2 a-campos--par" style="margin-top:14px">
         ${campo('Monto', 'monto', sugerido, 'type="number" min="0" step="0.01" required')}
         ${campo('Fecha', 'fecha', dia(), 'type="date"')}
@@ -350,7 +350,7 @@ export async function editarMembresia(m, prospecto) {
       ${lista('Modalidad', 'modalidad', MODALIDADES.map((x) => [x.id, x.nombre]), m?.modalidad || 'mensual')}
       ${campo('Monto por periodo', 'monto', m?.monto ?? '', 'type="number" min="0" step="0.01"')}
       ${campo('Inicio', 'inicio', m?.inicio || dia(), 'type="date"')}
-      ${campo('Vence', 'vence', m?.vence || '', 'type="date"')}
+      ${campo(m?.modalidad === 'contado' ? 'Dominio y hospedaje hasta' : 'Vence', 'vence', m?.vence || '', 'type="date"')}
       ${lista('Estado', 'estado', [['activa', 'Activa'], ['prueba', 'En prueba'], ['pausada', 'En pausa'], ['liquidada', 'Pagada (pago único)'], ['cancelada', 'Cancelada']], m?.estado || 'activa')}
       ${lista('Sistema', 'sistema_id', [['', 'Sin sistema enlazado'], ...sistemas.map((s) => [s.id, s.nombre])], m?.sistema_id)}
       ${area('Notas', 'notas', m?.notas, 2)}
@@ -360,7 +360,7 @@ export async function editarMembresia(m, prospecto) {
     antesDeCerrar(id, dlg) {
       if (id !== 'ok') return
       const f = leerCampos(dlg)
-      const fila = store.guardar('membresias', { ...(m ? { id: m.id } : { prospecto_id: prospecto.id, moneda: 'MXN', auto: false }), modalidad: f.modalidad, monto: f.monto || 0, inicio: f.inicio || null, vence: f.modalidad === 'contado' ? null : f.vence || null, estado: f.estado, sistema_id: f.sistema_id || null, notas: f.notas || null })
+      const fila = store.guardar('membresias', { ...(m ? { id: m.id } : { prospecto_id: prospecto.id, moneda: 'MXN', auto: false }), modalidad: f.modalidad, monto: f.monto || 0, inicio: f.inicio || null, vence: f.vence || null, estado: f.estado, sistema_id: f.sistema_id || null, notas: f.notas || null })
       if (!m) {
         store.guardar('prospectos', { id: prospecto.id, etapa: 'cliente' })
         store.anotar(prospecto.id, 'membresia', `Membresía creada: ${nombreModalidad(f.modalidad)}.`, null, sesion.nombre)

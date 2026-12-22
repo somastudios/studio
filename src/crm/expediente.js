@@ -16,9 +16,10 @@ import { nombreModalidad, precioPlazo, requiereAtencion } from './cobranza.js'
 import { avisar, dlgPago, editarCita, editarMembresia, editarProspecto, editarSistema } from './dialogos.js'
 import { cab, giro, vacio } from './vistas.js'
 import { ANIMOS, RESULTADOS } from '../interno/cierre.js'
-import { promptDe, decisorDe } from './prompt.js'
+import { ENCARGOS, promptDe, decisorDe } from './prompt.js'
+import { archivosDe, bajaMaterial, enlacesDe, HAZ as CONSIGUE, marcaDe, materialDe, pedirMaterial, tarjetaMaterial } from './material.js'
 import { enlacePagina, mandada, mandarPagina } from './pagina.js'
-import { activa, dlgRespuesta, editarPropuesta, enlacePropuesta, estadoPropuesta, faltaEnPropuesta, mandarPropuesta } from './propuesta.js'
+import { activa, dlgRespuesta, editarPropuesta, enlacePropuesta, estadoPropuesta, faltaEnPropuesta, mandarPropuesta, propuestaDe } from './propuesta.js'
 import { ponFotos, tarjetaFotos, tomarFoto, verFoto } from './fotos.js'
 import { cambiaEtapa, camino, mueveCamino, retoma } from './camino.js'
 import { siguientePaso } from './pendientes.js'
@@ -29,6 +30,8 @@ import { comoLlegar } from '../app/mapa.js'
 import { haz } from './hacer.js'
 import { accionesSistema, filaSistema } from './sistemas.js'
 import { accionesCuenta, filaCuenta, filaPago } from './cuentas.js'
+import { accionesServicio, agregaA, deja, filaServicio } from './gastos.js'
+import { vigentes } from './servicios.js'
 import { menu } from './menu.js'
 import { antesDeEntrar } from '../interno/antes.js'
 
@@ -44,8 +47,25 @@ const PESTANAS = [
   ['bitacora', 'Bitácora'],
 ]
 
+/** El encargo con lo que hay ahora mismo en el expediente. `fotos` trae los enlaces, si ya se pidieron. */
+function encargoDe(p, tipo, fotos = archivosDe(p.id)) {
+  const gastos = vigentes(p.id)
+  return promptDe({
+    p,
+    tipo,
+    fotos,
+    hallazgos: store.lista('hallazgos', { prospecto_id: p.id }).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0)),
+    propuesta: propuestaDe(p.id),
+    visitas: store.lista('visitas', { prospecto_id: p.id }).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || '')),
+    marca: marcaDe(p),
+    dominio: gastos.find((s) => s.tipo === 'dominio')?.nombre || '',
+    correos: gastos.filter((s) => s.tipo === 'correo').map((s) => s.nombre),
+  })
+}
+
 export function vistaExpediente({ id, consulta }) {
   let pestana = consulta.t || 'resumen'
+  let encargo = null // demo o sistema; mientras nadie elija, lo decide en qué va
   let sigue = [] // lo que sigue con él, para saber qué hace cada botón
   let paso = null // en qué paso del camino estaba antes de repintar
   if (!store.uno('prospectos', id)) return void ir('/crm/prospectos')
@@ -66,6 +86,7 @@ export function vistaExpediente({ id, consulta }) {
     const propuesta = store.lista('propuestas', { prospecto_id: id }).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))[0] || null
     const sistemas = store.lista('sistemas', { prospecto_id: id })
     const membresias = store.lista('membresias', { prospecto_id: id })
+    const gastos = vigentes(id)
     const pagos = store.lista('pagos', { prospecto_id: id }).sort((a, b) => (b.fecha || '').localeCompare(a.fecha || ''))
     const bitacora = store.lista('bitacora', { prospecto_id: id }).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))
     const forma = V1.alcance.formas.find((f) => f.id === p.modalidad_interes)?.t
@@ -251,26 +272,48 @@ export function vistaExpediente({ id, consulta }) {
       <section class="a-seccion"><div class="hoy-lista-cab"><h2 class="a-h2">Su membresía</h2>${membresias.length ? '' : '<button type="button" class="a-btn a-btn--ch hoy-quien" data-nueva-membresia>Agregar</button>'}</div>
         ${membresias.length ? `<ol class="pends">${membresias.map((x) => filaCuenta(x, true)).join('')}</ol>` : '<p class="a-p">Todavía no tiene membresía, aparecerá cuando acepte su propuesta.</p>'}
       </section>
+      <section class="a-seccion"><div class="hoy-lista-cab"><h2 class="a-h2">Su dominio y su correo</h2><button type="button" class="a-btn a-btn--ch hoy-quien" data-agrega-gasto>Agregar</button></div>
+        ${gastos.length ? `<ol class="pends">${gastos.map(filaServicio).join('')}</ol>` : '<p class="a-p">Anota su dominio en cuanto lo compres, te avisaré antes de que venza.</p>'}
+        ${membresias.length ? `<p class="gas-deja">${esc(deja(id))}. <a class="a-enlace" href="#/crm/gastos">Ver lo que pagamos</a></p>` : ''}
+      </section>
       <section class="a-seccion"><div class="hoy-lista-cab"><h2 class="a-h2">Sus pagos</h2><button type="button" class="a-btn a-btn--ch hoy-quien" data-pago-suelto>Registrar un pago</button></div>
         ${pagos.length ? `<ol class="pends">${pagos.map((x) => filaPago(x, true)).join('')}</ol>` : '<p class="a-p">Todavía no ha pagado nada, cada pago quedará aquí con su recibo.</p>'}
       </section>`
 
-    // El encargo para Claude: sale de lo que dijo el cliente y de su propuesta.
+    // El encargo para Claude: qué falta conseguir, el texto ya armado y dónde queda lo que construya.
     const elPrompt = () => {
-      const { texto, faltan } = promptDe({ p, hallazgos, propuesta, visitas })
+      const tipo = encargo || (p.etapa === 'cliente' || propuesta?.estado === 'aceptada' ? 'sistema' : 'demo')
+      const { texto, faltan } = encargoDe(p, tipo)
+      const L = materialDe(p, propuesta)
+      const suyo = sistemas[0]
       return `
         <div class="crm-dos">
-          <section>
-            <div class="a-seccion-cab"><h2 class="a-h2">Prompt para construir</h2><button type="button" class="a-btn a-btn--pri" data-copiar-prompt>Copiar prompt</button></div>
-            <p class="a-p" style="margin-top:10px">Este es el encargo para Claude, se arma solo con lo que dijo el cliente y con su propuesta.</p>
-            <textarea class="a-in crm-prompt selectable" data-prompt readonly spellcheck="false" aria-label="Prompt para construir el sistema">${esc(texto)}</textarea>
-          </section>
-          <aside class="a-pila">
-            <div class="a-tarjeta"><p class="a-k">Antes de construir</p>
-              ${faltan.length ? `<ul class="crm-puntos" style="margin-top:8px">${faltan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="a-p" style="margin-top:6px">No falta nada, el prompt ya está completo.</p>'}
+          <section class="con">
+            <div class="con-tipos" role="group" aria-label="Qué se construye">${ENCARGOS.map((x) => `<button type="button" class="con-tipo" data-encargo="${x.id}" aria-pressed="${x.id === tipo}"><b>${x.t}</b><span>${x.d}</span></button>`).join('')}</div>
+            <div class="a-tarjeta con-listo">
+              <h2 class="a-h2">El encargo para Claude</h2>
+              <p class="a-p">Se armó solo con lo que dijo, su operación y su marca. Ábrelo en Claude Code, pégalo y te contestará con un plan.</p>
+              ${faltan.length ? `<ul class="crm-puntos con-ojo">${faltan.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+              <div class="a-fila"><button type="button" class="a-btn a-btn--pri a-btn--g" data-copiar-prompt>Copiar el encargo</button><a class="a-btn a-btn--g" target="_blank" rel="noopener" href="https://claude.ai/code">Abrir Claude Code</a></div>
+              <details class="con-ver"><summary>Leerlo antes</summary>
+                <textarea class="a-in crm-prompt selectable" data-prompt readonly spellcheck="false" aria-label="El encargo para Claude">${esc(texto)}</textarea>
+                <button type="button" class="a-btn a-btn--ch" data-bajar-material>Descargarlo con sus fotos</button>
+              </details>
             </div>
-            <div class="a-tarjeta"><p class="a-k">Cómo usarlo</p><p class="a-p" style="margin-top:6px">Abre una sesión nueva de Claude Code en una carpeta vacía y pega el prompt, Claude te devolverá primero un plan.</p></div>
-          </aside>
+            <div class="a-tarjeta con-enlace">
+              <h3 class="a-h3">${tipo === 'demo' ? 'Cuando esté su demo' : 'Cuando esté su sistema'}</h3>
+              ${
+                tipo === 'demo'
+                  ? propuesta?.demo_url
+                    ? `<p class="a-p">Es la que se abrirá en la segunda visita y en su propuesta: <a class="a-enlace" target="_blank" rel="noopener" href="${esc(propuesta.demo_url)}">${esc(propuesta.demo_url.replace(/^https?:\/\//, ''))}</a></p><button type="button" class="a-btn" data-pon-demo>Cambiar el enlace</button>`
+                    : '<p class="a-p">Claude te dará un enlace. Con pegarlo aquí se abrirá en la segunda visita y en su propuesta.</p><button type="button" class="a-btn" data-pon-demo>Pegar el enlace</button>'
+                  : suyo
+                    ? `<p class="a-p">«${esc(suyo.nombre)}» ya está registrado, en Sistemas verás si se calla.</p><button type="button" class="a-btn" data-tab="cuenta">Ver su sistema</button>`
+                    : '<p class="a-p">Regístralo con su dirección web, así sabrás si deja de funcionar y se le cobrará solo.</p><button type="button" class="a-btn" data-nuevo-sistema>Registrarlo</button>'
+              }
+            </div>
+          </section>
+          <aside class="a-pila">${tarjetaMaterial(L)}</aside>
         </div>`
     }
 
@@ -332,7 +375,7 @@ export function vistaExpediente({ id, consulta }) {
     ir('/crm/prospectos')
     aviso('Negocio eliminado.')
   }
-  const propuestaActual = () => store.lista('propuestas', { prospecto_id: id }).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))[0] || null
+  const propuestaActual = () => propuestaDe(id)
   const envio = (e) => {
     if (!e.target.matches('[data-nota]')) return
     e.preventDefault()
@@ -349,12 +392,30 @@ export function vistaExpediente({ id, consulta }) {
       if (b.dataset.tab === 'operacion') return void ir(`/crm/prospecto/${id}/operacion`)
       aPestana(b.dataset.tab)
     }),
-    alTocar(m.main, '[data-copiar-prompt]', async () => {
-      const area = m.main.querySelector('[data-prompt]')
-      const ok = await copiar(area.value)
-      if (!ok) area.select()
-      aviso(ok ? 'Prompt copiado.' : 'No se pudo copiar solo, el texto ya está seleccionado.')
+    alTocar(m.main, '[data-encargo]', (b) => {
+      encargo = b.dataset.encargo
+      m.repinta({ tab: true })
     }),
+    alTocar(m.main, '[data-copiar-prompt]', async (b) => {
+      const tipo = m.main.querySelector('[data-encargo][aria-pressed="true"]').dataset.encargo
+      b.disabled = true
+      // con conexión, las fotos van con su enlace y Claude las baja solo
+      const fotos = await enlacesDe(id).catch(() => [])
+      b.disabled = false
+      const todas = archivosDe(id).map((x) => fotos.find((y) => y.f.id === x.f.id) || x)
+      const { texto } = encargoDe(P(), tipo, todas)
+      const sin = todas.filter((x) => !x.url).length
+      if (!(await copiar(texto))) {
+        m.main.querySelector('.con-ver').open = true
+        m.main.querySelector('[data-prompt]').select()
+        return aviso('No se pudo copiar solo, el texto ya está seleccionado.')
+      }
+      aviso(sin ? `Encargo copiado, adjunta también ${sin === 1 ? 'su foto' : `sus ${sin} fotos`}.` : 'Encargo copiado, ya puedes pegarlo en Claude Code.', { tipo: 'ok' })
+    }),
+    alTocar(m.main, '[data-bajar-material]', () => bajaMaterial(P(), m.main.querySelector('[data-prompt]').value)),
+    alTocar(m.main, '[data-consigue]', (b) => (b.dataset.consigue === 'propuesta' ? editarPropuesta(propuestaActual(), P()) : CONSIGUE[b.dataset.consigue](P()))),
+    alTocar(m.main, '[data-pide-material]', () => pedirMaterial(P(), materialDe(P(), propuestaActual()).filter((x) => x.pide && !x.listo))),
+    alTocar(m.main, '[data-pon-demo]', () => pegarDemo(P(), propuestaActual())),
     alTocar(m.main, '[data-editar]', () => editarProspecto(P())),
     alTocar(m.main, '[data-cita-nueva]', () => editarCita(null, id)),
     alTocar(m.main, '[data-cita]', (b) => editarCita(store.uno('citas', b.dataset.cita))),
@@ -385,6 +446,8 @@ export function vistaExpediente({ id, consulta }) {
     ...accionesSistema(m.main),
     alTocar(m.main, '[data-nueva-membresia]', () => editarMembresia(null, P())),
     ...accionesCuenta(m.main),
+    ...accionesServicio(m.main),
+    alTocar(m.main, '[data-agrega-gasto]', () => agregaA(store.uno('prospectos', id))),
     alTocar(m.main, '[data-pago-suelto]', () => {
       const suyas = store.lista('membresias', (x) => x.prospecto_id === id && x.estado !== 'cancelada')
       dlgPago({ prospecto: P(), membresia: suyas.find(requiereAtencion) || suyas[0] || null })
@@ -404,3 +467,25 @@ export function vistaExpediente({ id, consulta }) {
 }
 
 export { dia }
+
+/** El enlace de su demo: queda en la propuesta, que es de donde lo abren la segunda visita y su página. */
+async function pegarDemo(p, q) {
+  await dialogo({
+    titulo: 'El enlace de su demo',
+    ancho: 480,
+    html: `<label class="a-campo"><span>Pégalo aquí</span><input class="a-in" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(q?.demo_url || '')}" autofocus /></label>`,
+    acciones: [
+      { id: 'no', texto: 'Cancelar' },
+      { id: 'ok', texto: 'Guardar', pri: true },
+    ],
+    antesDeCerrar(id, dlg) {
+      if (id !== 'ok') return
+      const url = dlg.querySelector('[name="url"]').value.trim()
+      if (url && !/^https:\/\/\S+\.\S+/.test(url)) return aviso('Ese enlace no está completo, debe empezar con https://'), false
+      store.guardar('propuestas', { ...(q ? { id: q.id } : { prospecto_id: p.id, estado: 'borrador', titulo: `Sistema para ${p.negocio}` }), demo_url: url || null })
+      if (url) store.anotar(p.id, 'propuesta', 'Ya está su demo.', null, sesion.nombre)
+      aviso(url ? 'Guardado, se abrirá en la segunda visita.' : 'Se quitó el enlace.', { tipo: 'ok' })
+      return 'ok'
+    },
+  })
+}

@@ -10,6 +10,7 @@ import { cab } from './vistas.js'
 import { vineta } from './vinetas.js'
 import { firma, montarFirma } from './firma.js'
 import { reglasCompra } from './cobranza.js'
+import { cuestaMantener } from './servicios.js'
 import { MENSAJES, dlgMensajes } from './mensajes.js'
 import { dlgClaude, dlgCodigo, dlgTarjeta } from './conexiones.js'
 import { dlgRespaldo, ultimoRespaldo } from './respaldo.js'
@@ -139,10 +140,11 @@ const AJUSTES = {
         `${campo('Avisarte cuántos días antes de que venza', 'dias_aviso', store.ajuste('dias_aviso'), 'type="number" min="1" max="30"')}
          ${campo('Lo pagado que se toma a cuenta (%)', 'abono', c.abono, 'type="number" min="0" max="100"')}
          ${campo('Sin pasar de este % del precio', 'tope', c.tope, 'type="number" min="0" max="100"')}
-         ${campo('Meses de hospedaje y soporte al comprar', 'meses', c.meses, 'type="number" min="0" max="60"')}`,
+         ${campo('Meses de dominio, hospedaje y soporte al comprar', 'meses', c.meses, 'type="number" min="0" max="60"')}
+         <div class="a-ancho">${campo('Cada año después, a quien ya lo compró', 'renovacion', c.renovacion || '', 'type="number" min="0" step="1" placeholder="0 = no se cobra"')}<small class="a-ayuda">Paga su dominio, su hospedaje y tu soporte. Mantener a un cliente les cuesta unos ${dinero(Math.round(cuestaMantener().total * 12))} al año.</small></div>`,
         (f) => {
           store.ponAjuste('dias_aviso', num(f.dias_aviso, 7) || 7)
-          store.ponAjuste('compra', { abono: num(f.abono, 50), tope: num(f.tope, 40), meses: num(f.meses, 12) })
+          store.ponAjuste('compra', { abono: num(f.abono, 50), tope: num(f.tope, 40), meses: num(f.meses, 12), renovacion: num(f.renovacion, 0) })
         },
       )
     },
