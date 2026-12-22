@@ -61,7 +61,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 `abarrotes.js` · `bar.js` · `barberia.js` · `cafeteria.js` · `carniceria.js` · `consultorio.js` · `dentista.js` · `escuela.js` · `eventos.js` · `farmacia.js` · `ferreteria.js` · `general.js` · `gimnasio.js` · `hotel.js` · `index.js` · `optica.js` · `papeleria.js` · `restaurante.js` · `ropa.js` · `salon.js` · `spa.js` · `taqueria.js` · `veterinaria.js`
 
-### src/core · 11 archivos, 2080 líneas
+### src/core · 11 archivos, 2083 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `deck.js` | 190 | En desarrollo, el reloj de las animaciones queda a la mano para revisarlas a cámara lenta (scripts/portada.cjs) | createDeck |
 | `dot.js` | 94 | El punto: un solo elemento que nunca desaparece | createDot |
 | `flujo.js` | 37 | El dibujo de una solución: tres momentos unidos por un trazo que hierve | flujo, animaFlujo |
-| `fx.js` | 67 |  | $, $$, pad, words, wordsDot, rise, fade, pop, draw, swap, put |
+| `fx.js` | 70 |  | $, $$, pad, words, wordsDot, rise, fade, pop, draw, swap, put |
 | `hud.js` | 209 | HUD e índice | createHud |
 | `sonido-archivos.js` | 134 | Archivos de audio y de música hechos a mano, sin librerías: WAV de 24 bits, MIDI con una pista por voz, y un ZIP sin comprimir pa… | wav, midi, pistas, zip |
 | `sonido-recetas.js` | 412 | Los sonidos de Soma, hechos con cuentas: aquí no hay ni un archivo de audio | JUEGOS, hz, MELODIAS, SONIDOS, fuerza, hace |
@@ -273,13 +273,13 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `crm.css` | 1337 | El CRM | `crm-` `a-` `emb-` `es-` |
 | `demo-piso.css` | 176 | Las demos de piso (cocina, salón, cuentas, propinas, cierre) | `pi-` `dk-` |
 | `demo-soma.css` | 799 | UI Soma en las demos · una sola hoja para las 52 pantallas | `dk-` |
-| `demo.css` | 1052 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `cd-` `es-` |
+| `demo.css` | 1032 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `cd-` `es-` |
 | `hoy.css` | 639 | «Hoy»: la pantalla que se ve primero | `hoy-` `ficha-` `sd-` `rj-` `crm-` `a-` `emb-` |
 | `interno.css` | 258 | Acceso, presala y cierre de visita | `ps-` `en-` |
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4145 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `va-` `hud-` `wp-` `vg-` `wx-` `vr-` `wd-` |
+| `visita.css` | 4152 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `va-` `hud-` `wp-` `vg-` `wx-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 
