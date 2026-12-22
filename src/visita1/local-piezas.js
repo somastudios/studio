@@ -294,6 +294,25 @@ export function llena(q, n, v) {
 /** Gotas sueltas: `n0`, `n1`… */
 export const chispas = (n, k) => Array.from({ length: k }, (_, i) => G(n + i, T(P.suave([[0, -3.6], [2.1, 0.4], [0, 2.7], [-2.1, 0.4]], true), { cls: 'lleno', amp: 0.1 }))).join('')
 
+/** El gato de Soma: no hace nada, pero voltea cuando algo pasa. Sale en la intro, en la banqueta y en
+ *  la despedida. Mide unos 45 de alto; el origen es donde se sienta. */
+export const gato = (n = 'gato') =>
+  G(
+    n,
+    T(D([[14, -2], [22, -4], [26, -12], [21, -18], [24, -23]], false), { cls: 'ln', amp: 0.3, n: n + 'Cola' }) +
+      T(P.suave([[-9, 0], [-10, -12], [-6, -21], [3, -22], [11, -14], [14, -3], [12, 0]], true), { cls: 'ln tapa', amp: 0.3 }) +
+      G(n + 'Cab', T(P.suave([[-9, -4], [-10.5, -13], [-7.5, -9.5], [-1, -10.5], [4.5, -9.5], [7.5, -13], [6.5, -4], [3, 1], [-5, 1]], true), { cls: 'ln tapa', amp: 0.25 }) + `<ellipse class="lleno" data-n="${n}Oi" cx="-5" cy="-4.4" rx="1.2" ry="1.5"/><ellipse class="lleno" data-n="${n}Od" cx="2" cy="-4.4" rx="1.2" ry="1.5"/>` + T([L(-12, -2, -7, -2.6, 2), L(9, -2, 4, -2.6, 2)], { cls: 'ln fino tenue', amp: 0.1 })),
+  )
+/** `susto` (0 a 1) le abre los ojos y `voltea` lo hace mirar de un lado a otro. */
+export function mueveGato(q, t, { n = 'gato', x = 0, y = 0, s = 1, susto = 0, voltea = 0 } = {}) {
+  const c = 0.5 + 0.5 * Math.sin(t * 1.3)
+  pon(q(n), { x, y, sx: s })
+  forma(q(n + 'Cola'), [[13, -2], [21, -3 - 2 * c], [26, -10 - 4 * c], [21 + 4 * c, -17 - 3 * c], [25 + 5 * Math.sin(t * 1.3 + 1), -23]])
+  pon(q(n + 'Cab'), { x: -2 - 1.6 * susto + 1.4 * voltea * Math.sin(t * 0.5), y: -19 - 3 * susto, r: -5 + 4 * Math.sin(t * 0.6) - 6 * susto })
+  const ojo = t % 3.7 < 0.14 ? 0.15 : 1 + 0.5 * susto
+  for (const o of ['Oi', 'Od']) q(n + o).setAttribute('ry', (1.5 * ojo).toFixed(2))
+}
+
 // ═══════════════ Atajos para escribir escenas ═══════════════
 
 /** Algo que empieza entre `a` y `b` y termina entre `c` y `d`: 0 → 1 → 0. */

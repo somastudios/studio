@@ -1,17 +1,23 @@
-// La intro de la portada («Lo que lo detiene»), cuadro por cuadro. Detiene el reloj del motor
-// de trazo en los instantes que se piden, así que cada foto es exactamente ese instante.
-//   node scripts/intro.cjs <puerto> <carpeta-de-salida> [ancho] [alto] [negocio]
-// Deja espera.png, detalle.png y libre.png (tiras de cuadros), cartel.png (el paso al logo, en
-// tiempo real) y salta.png. Al final dice cuánto tarda un cuadro con el procesador frenado.
+// La intro de la portada («Cuesta arriba»), cuadro por cuadro. Detiene el reloj del motor de
+// trazo en los instantes que se piden, así que cada foto es exactamente ese instante.
+//   node scripts/intro.cjs <puerto> <carpeta-de-salida> [ancho] [alto] [--solo espera,corto,cartel,salta,fps] [--grande 0.62,1.3]
+// Deja espera.png y corto.png (tiras de cuadros), cartel.png (del azul al logo, en tiempo real) y
+// salta.png. Con --grande guarda además esos segundos del corto a tamaño completo. Al final dice
+// cuánto tarda un cuadro con el procesador frenado.
 const { chromium } = require('playwright')
 const { avanza } = require('./lib/soma.cjs')
 const fs = require('fs')
 const path = require('path')
-const [, , puerto, salida, ancho = '1440', alto = '810', negocio = 'La Casona'] = process.argv
+const args = process.argv.slice(2)
+const opcion = (n) => { const i = args.indexOf(n); return i < 0 ? '' : args.splice(i, 2)[1] }
+const solo = opcion('--solo').split(',').filter(Boolean)
+const grande = opcion('--grande').split(',').filter(Boolean).map(Number)
+const toca = (que) => !solo.length || solo.includes(que)
+const [puerto, salida, ancho = '1440', alto = '810'] = args
+const negocio = 'La Casona'
 
-const ESPERA = [0.0, 0.55, 0.84, 0.95, 1.3, 1.97, 2.1, 2.92, 3.3, 3.55, 3.8, 4.2, 4.7, 5.3, 5.8, 6.3]
-const DETALLE = [0.0, 0.2, 0.34, 0.4, 0.44, 0.53, 0.66, 0.74, 0.9, 1.02, 1.08, 1.12, 1.2, 1.3, 1.45, 1.85]
-const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 3.45, 3.56, 3.75, 3.95]
+const ESPERA = [0.0, 0.34, 0.62, 1.0, 1.45, 1.8, 2.2, 2.6, 2.95, 3.3, 3.62, 3.85, 4.2, 4.5, 4.95, 5.2, 5.6, 6.0, 6.8, 7.2]
+const CORTO = [0.04, 0.16, 0.3, 0.42, 0.52, 0.58, 0.625, 0.66, 0.74, 0.84, 0.94, 1.04, 1.14, 1.22, 1.3, 1.46, 1.6, 1.7, 1.76, 1.88, 2.0, 2.12, 2.24, 2.4, 2.55, 2.7, 2.9, 3.1, 3.3, 3.5, 3.7, 3.85]
 
 ;(async () => {
   const dir = path.resolve(salida)
@@ -22,7 +28,12 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
   const abre = async ({ reloj = true, ...opciones } = {}) => {
     const p = await b.newPage({ viewport: { width: +ancho, height: +alto }, deviceScaleFactor: 1, ...opciones })
     p.conReloj = reloj
-    if (reloj) await p.clock.install()
+    if (reloj) {
+      // detenido: solo corre cuando se le pide, así cada foto es exactamente ese instante
+      const dia = new Date('2026-12-16T21:00:00').getTime()
+      await p.clock.install({ time: dia })
+      await p.clock.pauseAt(dia + 1000)
+    }
     p.on('pageerror', (e) => errores.push(e.message))
     p.on('console', (m) => m.type() === 'error' && !/supabase|Failed to load|ERR_|net::/i.test(m.text()) && errores.push('consola: ' + m.text()))
     await p.addInitScript(() => {
@@ -30,6 +41,7 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
         localStorage.setItem('soma.local', '1')
         localStorage.setItem('soma.nombre', 'Dalí')
       } catch {}
+      Element.prototype.requestFullscreen = () => Promise.resolve() // en pantalla completa no deja cambiar de tamaño
     })
     await p.goto(`http://localhost:${puerto}/#/presala`)
     await avanza(p, 1000)
@@ -63,78 +75,116 @@ const LIBRE = [1.9, 2.0, 2.12, 2.3, 2.5, 2.66, 2.78, 2.82, 2.9, 3.0, 3.12, 3.3, 
     for (const [f] of fotos) fs.rmSync(f, { force: true })
   }
 
-  // 1. La espera, detenida en sus instantes.
-  let p = await abre()
-  await tira(p, 'espera', ESPERA)
-  // 2. El corto, con su reloj en cero: el detalle y el dueño libre.
-  await p.evaluate(() => window.__intro.pelicula())
-  await avanza(p, 200)
-  await tira(p, 'detalle', DETALLE)
-  await tira(p, 'libre', LIBRE)
-  await p.close()
-
-  // 3. El toque de verdad: el paso del corto al logo y el cartel, con el reloj adelantado a mano.
-  p = await abre()
-  const fotos = []
-  await p.mouse.click(+ancho * 0.6, +alto * 0.5)
-  let va = 0
-  for (const ms of [60, 500, 1200, 1700, 2100, 2500, 2900, 3250, 3600, 3800, 4000, 4250, 4500, 4900, 5400, 6200]) {
-    await avanza(p, ms - va, { fino: true }) // cuadro por cuadro: cada foto es exactamente ese instante
-    va = ms
-    const f = `${dir}/_cartel-${ms}.png`
-    await p.screenshot({ path: f })
-    fotos.push([f, `${ms} ms`])
+  const cols = +ancho < +alto ? 8 : 4
+  let p
+  const dicho = {}
+  // 1. La espera y el corto, detenidos en sus instantes.
+  if (toca('espera') || toca('corto')) {
+    p = await abre()
+    if (toca('espera')) {
+      await p.evaluate(() => window.__intro.espera())
+      await tira(p, 'espera', ESPERA, cols)
+    }
+    if (toca('corto')) {
+      await p.evaluate(() => { document.body.dataset.intro = 'corre'; document.querySelector('.s0-toca').style.visibility = 'hidden'; window.__intro.pelicula(3.35) })
+      await avanza(p, 400)
+      await tira(p, 'corto', CORTO, cols)
+    }
+    for (const t of grande) {
+      await p.evaluate((x) => window.Trazo.fija(x), t)
+      await p.screenshot({ path: `${dir}/a-${t.toFixed(2)}.png` })
+    }
+    await p.close()
   }
-  await hoja('cartel', fotos)
-  const final = await p.evaluate(() => ({ paso: window.__intro.paso, cta: !!document.querySelector('.is-on .s0-cta') && getComputedStyle(document.querySelector('.is-on .s0-cta')).visibility, lienzos: document.querySelectorAll('.s0-intro').length }))
-  await p.close()
 
-  // 4. Saltar a medio corto: queda el cartel completo.
-  p = await abre()
-  await p.mouse.click(+ancho * 0.5, +alto * 0.5)
-  await avanza(p, 900)
-  await p.mouse.click(+ancho * 0.5, +alto * 0.5)
-  await avanza(p, 500)
-  const f = `${dir}/_salta.png`
-  await p.screenshot({ path: f })
-  const saltado = await p.evaluate(() => ({ paso: window.__intro.paso, lienzos: document.querySelectorAll('.s0-intro').length }))
-  await hoja('salta', [[f, 'saltada a los 0.9 s']], 1)
-  await p.close()
+  // 2. El toque de verdad: del azul al logo y el cartel, con el reloj adelantado a mano.
+  if (toca('cartel')) {
+    p = await abre()
+    const fotos = []
+    await p.mouse.click(+ancho * 0.6, +alto * 0.3)
+    let va = 0
+    for (const ms of [60, 640, 3300, 3700, 3860, 3930, 3970, 4040, 4120, 4200, 4260, 4320, 4380, 4440, 4500, 4600, 4700, 4850, 5100, 5600]) {
+      await avanza(p, ms - va, { fino: true }) // cuadro por cuadro: cada foto es exactamente ese instante
+      va = ms
+      const f = `${dir}/_cartel-${ms}.png`
+      await p.screenshot({ path: f })
+      fotos.push([f, `${ms} ms`])
+    }
+    await hoja('cartel', fotos, cols)
+    dicho.final = await p.evaluate(() => ({ paso: window.__intro.paso, cta: !!document.querySelector('.is-on .s0-cta') && getComputedStyle(document.querySelector('.is-on .s0-cta')).visibility, lienzos: document.querySelectorAll('.s0-intro').length, azul: getComputedStyle(document.querySelector('.s0-azul')).visibility, intro: document.body.dataset.intro || 'no' }))
+    await p.close()
+  }
 
-  // 5. Con movimiento reducido no hay espera: sale el cartel.
+  // 3. Saltar a medio corto: queda el cartel completo.
+  if (toca('salta')) {
+    p = await abre()
+    await p.mouse.click(+ancho * 0.5, +alto * 0.5)
+    await avanza(p, 900)
+    await p.mouse.click(+ancho * 0.5, +alto * 0.5)
+    await avanza(p, 500)
+    const f = `${dir}/_salta.png`
+    await p.screenshot({ path: f })
+    dicho.saltado = await p.evaluate(() => ({ paso: window.__intro.paso, lienzos: document.querySelectorAll('.s0-intro').length, azul: getComputedStyle(document.querySelector('.s0-azul')).visibility }))
+    await hoja('salta', [[f, 'saltada a los 0.9 s']], 1)
+    await p.close()
+    // girar la tableta a media espera: se vuelve a dibujar para la otra forma, sin dejar dos lienzos
+    p = await abre()
+    await p.setViewportSize({ width: +alto, height: +ancho })
+    await avanza(p, 600)
+    dicho.girada = await p.evaluate(() => ({ lienzos: document.querySelectorAll('.s0-intro').length, caja: document.querySelector('.s0-intro .s0i-todo').getAttribute('viewBox') }))
+    await p.mouse.click(60, 60)
+    await avanza(p, 6500)
+    dicho.girada.paso = await p.evaluate(() => window.__intro.paso)
+    await p.close()
+  }
+
+  // 4. Con movimiento reducido no hay espera: sale el cartel.
+  if (toca('salta')) {
   p = await abre({ reducedMotion: 'reduce' })
-  const reducido = await p.evaluate(() => ({ paso: window.__intro?.paso, lienzos: document.querySelectorAll('.s0-intro').length, aviso: !!document.querySelector('.s0-toca') }))
+  dicho.reducido = await p.evaluate(() => ({ paso: window.__intro?.paso, lienzos: document.querySelectorAll('.s0-intro').length, aviso: !!document.querySelector('.s0-toca') }))
   await p.close()
+  }
 
-  // 6. Cuánto tarda un cuadro con el procesador frenado 4 veces (con el tiempo de verdad).
+  // 5. Cuánto tarda un cuadro con el procesador frenado 4 veces (con el tiempo de verdad).
+  if (toca('fps')) {
   p = await abre({ reloj: false })
   const cdp = await p.context().newCDPSession(p)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
-  const medir = () =>
+  const medir = (segundos) =>
     p.evaluate(
-      () =>
+      (seg) =>
         new Promise((listo) => {
           const t = []
           let antes = performance.now()
+          const inicio = antes
           const paso = (ahora) => {
             t.push(ahora - antes)
             antes = ahora
-            t.length < 150 ? requestAnimationFrame(paso) : listo(t.slice(10))
+            ahora - inicio < seg * 1000 ? requestAnimationFrame(paso) : listo(t.slice(4))
           }
           requestAnimationFrame(paso)
         }),
+      segundos,
     )
-  const resumen = (t) => {
-    const o = [...t].sort((a, b) => a - b)
-    return `mediana ${o[Math.floor(o.length / 2)].toFixed(1)} ms, peor ${o[o.length - 1].toFixed(1)} ms, ${Math.round(1000 / (t.reduce((s, x) => s + x, 0) / t.length))} cuadros por segundo`
+  // Aquí no hay tarjeta de video: juntar las capas lo hace el procesador y eso limita los cuadros
+  // por segundo más que en una tableta. Lo que sí se compara es el trabajo del hilo principal por
+  // cuadro: tiene que caber en 16.7 ms.
+  await cdp.send('Performance.enable')
+  const trabajo = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m) => [m.name, m.value]))
+  const resumen = async (seg) => {
+    const a = await trabajo()
+    const t = await medir(seg)
+    const d = await trabajo()
+    const ms = (n) => ((d[n] - a[n]) * 1000) / t.length
+    return `${ms('TaskDuration').toFixed(1)} ms de trabajo por cuadro (código ${ms('ScriptDuration').toFixed(1)}) · ${Math.round(1000 / (t.reduce((s, x) => s + x, 0) / t.length))} cuadros por segundo`
   }
-  const enEspera = resumen(await medir())
+  dicho.frenado4x = { espera: await resumen(4) }
   await p.mouse.click(+ancho * 0.5, +alto * 0.5)
-  await p.waitForTimeout(150)
-  const enCorto = resumen(await medir())
+  for (const [que, seg] of [['vuela', 0.6], ['devana', 1.1], ['carrito', 0.9], ['avanza', 0.9], ['azul', 1.2]]) dicho.frenado4x[que] = await resumen(seg)
   await p.close()
+  }
 
-  console.log(JSON.stringify({ final, saltado, reducido, frenado4x: { espera: enEspera, corto: enCorto } }, null, 1))
+  if (Object.keys(dicho).length) console.log(JSON.stringify(dicho, null, 1))
   console.log(errores.length ? errores.join('\n') : 'sin errores')
   await b.close()
 })()

@@ -7,22 +7,22 @@ import { C } from '../content/es.js'
 import { V1 } from '../content/visita.js'
 import { esc, fecha, mayus } from '../app/util.js'
 import { cortoGiro, hayCorto } from './cortos-giro.js'
-import { montaEspera, montaCorto, encuadra, ANCHO, ALTO, SUENA } from './intro.js'
+import { montaIntro, SUENA } from './intro.js'
 import { sonido } from '../core/sonido.js'
 import { escena, tx, linea } from './base.js'
 
 // La portada de una visita. El protagonista es el punto azul de la presentación (el mismo que
 // luego abre cada escena), así que todo lo que pasa aquí lo provoca él.
 //
-// Espera · «Lo que lo detiene» (hasta que alguien toque)
-//   La pantalla no arranca sola: se queda con un dueño atorado por cuatro hilos, en bucle, y
-//   abajo dice «Toque la pantalla». El corto vive en intro.js.
+// Espera · «Cuesta arriba» (hasta que alguien toque)
+//   La pantalla no arranca sola: se queda con un dueño que sube la calle jalando una maraña más
+//   grande que él, en bucle, y avisa «Toque la pantalla». Todo eso vive en intro.js.
 //
-// Tiempo 0 · La intro (al toque, 5.5 s)
-//   El toque trae al punto: cae sobre el nudo, lo suelta y el nudo se vuelve el aro de Soma.
-//   El dueño queda libre y se va. La portada toma el aro y el punto donde quedaron, los lleva
-//   a su sitio y, al llegar, empujan las letras: SOMA, Studio y el lema. Otro toque a medio
-//   corto lo salta y deja el cartel completo.
+// Tiempo 0 · La intro (al toque, 5 s)
+//   El toque trae al punto: pega en la maraña, la devana y la vuelve el aro de Soma, que resulta
+//   ser la rueda de un carrito. La cámara se clava en la rueda hasta que todo es azul, y de ese
+//   azul sale el cartel: la cámara se aleja del punto, aparece el aro y, al llegar a su sitio,
+//   empuja las letras: SOMA, Studio y el lema. Otro toque a medio corto lo salta.
 //
 // Tiempo 1 · Escribe su nombre (→, 1.95 s)
 //   0.00  El punto se agacha para tomar vuelo; el aro recula.
@@ -141,14 +141,13 @@ export const portada = (E, T = V1.portada) =>
       const llega = dir > 0 // la primera vez
       // -1 espera la intro · 0 el cartel de Soma · 1 el nombre del negocio
       let paso = dir < 0 ? 1 : llega && !reduced ? -1 : 0
-      const lienzo = (cual) => `<svg class="tv cine s0-intro s0-intro--${cual}" viewBox="0 0 ${ANCHO} ${ALTO}" aria-hidden="true"></svg>`
       const giro = E.prospecto.nicho_otro || E.nicho.nombre
       const conCorto = hayCorto(E.nicho.familia)
       el.innerHTML = `
-        ${paso < 0 ? lienzo('espera') + lienzo('corto') : ''}
+        ${paso < 0 ? '<div class="tv cine s0-intro" aria-hidden="true"></div><i class="s0-velo" aria-hidden="true"></i>' : ''}
         <div class="scene-inner s0">
           <i class="s0-ancla0"></i>
-          ${paso < 0 ? `<p class="t-ceja s0-toca">${esc(T.toca || V1.portada.toca)}</p>` : ''}
+          ${paso < 0 ? `<p class="t-ceja s0-toca"><span>${esc(T.toca || V1.portada.toca)}</span></p>` : ''}
           <p class="t-label s0-kicker">${tx(T.kicker, { negocio: E.negocio })}</p>
           <div class="s0-logo" aria-hidden="true">
             <svg class="s0-aro" viewBox="-100 -100 200 200">${boil(P.circle(0, 0, 89.75, 44), { amp: 0.42, cls: 'draw s0-ring' })}</svg>
@@ -167,7 +166,8 @@ export const portada = (E, T = V1.portada) =>
             <h2 class="t-display s0p-nombre">${letras(E.negocio, true)}</h2>
             <ul class="s0p-meta"><li class="s0p-chip">${esc(giro)}</li><li class="s0p-chip">${esc(mayus(fecha(new Date(), 'larga')))}</li></ul>
           </div>
-        </div>`
+        </div>
+        ${paso < 0 ? '<i class="s0-azul" aria-hidden="true"></i>' : ''}`
 
       const inner = $(el, '.s0')
       const soma = $$(el, '.s0-word .wi') // S O M A Studio
@@ -215,6 +215,7 @@ export const portada = (E, T = V1.portada) =>
         gsap.set(letrasN, { yPercent: k ? 0 : 118 })
         gsap.set([rotulo, meta], { autoAlpha: k ? 1 : 0, y: 0 })
         gsap.set(verGiro, { autoAlpha: k ? 1 : 0, scale: 1 })
+        if (cine) cine.style.display = k ? '' : 'none' // guardado no se calcula: el motor solo mueve lo que está en pantalla
         gsap.set(trazos, { '--draw': k ? 0 : 1.06 })
         gsap.set(aro, { autoAlpha: 1, scale: 1, x: 0, y: 0 })
         icono.classList.toggle('vivo', !!k)
@@ -251,25 +252,28 @@ export const portada = (E, T = V1.portada) =>
       const sitio = (e) => centro(e.getBoundingClientRect())
 
       // ── La intro ──
-      const [lEspera, lCorto] = [$(el, '.s0-intro--espera'), $(el, '.s0-intro--corto')]
-      let espera = null
-      let peli = null
+      const azul = $(el, '.s0-azul')
+      let intro = null
       let cartel = null
       let corriendo = false
       let arranco = 0
-      // mientras corre la intro, el aviso de las flechas se esconde (lo pide el CSS con data-intro)
-      const enIntro = (si) => (si ? (document.body.dataset.intro = '') : delete document.body.dataset.intro)
-      if (paso < 0) {
-        encuadra(lEspera)
-        encuadra(lCorto)
-        espera = montaEspera(lEspera)
-        enIntro(true)
+      // en la espera se esconde el aviso de las flechas y, mientras corre el corto, toda la barra (lo pide el CSS)
+      const enIntro = (v) => (v ? (document.body.dataset.intro = v) : delete document.body.dataset.intro)
+      /** El círculo azul que llena la pantalla: encima de la escena, con la orilla siempre nítida. */
+      const inunda = ({ x, y, r }) => {
+        azul.style.visibility = r > 0 ? 'visible' : ''
+        azul.style.clipPath = `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`
       }
-      /** El toque: el corto empieza un instante después, para que se vea dónde tocó. */
+      if (paso < 0) {
+        intro = montaIntro($(el, '.s0-intro'), { mueve, inunda, alCubrir: cubre })
+        enIntro('espera')
+      }
+      /** El toque: el punto nace en el dedo de quien tocó. */
       function arranca(e) {
-        if (paso !== -1 || corriendo) return
+        if (paso !== -1 || corriendo || !intro) return
         corriendo = true
         arranco = performance.now()
+        enIntro('corre')
         if (aviso) gsap.to(aviso, { autoAlpha: 0, duration: 0.2, overwrite: true })
         if (e?.clientX != null) {
           const onda = document.createElement('i')
@@ -279,48 +283,52 @@ export const portada = (E, T = V1.portada) =>
           el.appendChild(onda)
           gsap.fromTo(onda, { scale: 0.3, autoAlpha: 0.7 }, { scale: 1.5, autoAlpha: 0, duration: 0.34, ease: 'power2.out', onComplete: () => onda.remove() })
         }
-        gsap.delayedCall(0.1, () => {
-          if (!corriendo || peli) return
-          espera?.destruir()
-          espera = null
-          // se monta dentro de un cuadro y con la hora de ese cuadro: es el reloj del motor de trazo
-          requestAnimationFrame((ms) => {
-            if (!corriendo || peli) return
-            peli = montaCorto(lCorto, { mueve, t0: ms / 1000, alEntregar: entrega, alAcabar: () => (peli?.destruir(), (peli = null)) })
-            SUENA.forEach(([id, en, x]) => sonido.toca(id, { en, ...x }))
-            // se enseña en el cuadro siguiente, ya con sus trazos en su sitio: ese cuadro negro es el corte
-            requestAnimationFrame(() => lCorto.classList.add('se-ve'))
-          })
-        })
+        if (e?.clientX != null) intro.toca(e.clientX, e.clientY)
+        else intro.toca()
+        SUENA.forEach(([id, en, x]) => sonido.toca(id, { en, ...x }))
       }
-      /** El corto suelta su aro: el de la portada se pone encima, viaja a su sitio y empuja las letras. */
-      function entrega({ x, y, r }) {
+      /** Todo es azul. Se quita el corto y la cámara se aleja del punto: era el centro del logo. */
+      function cubre() {
         if (!corriendo) return
-        gsap.set(aro, { x: 0, y: 0, scale: 1 })
-        const caja = aro.getBoundingClientRect()
-        const k = r / (caja.width * (89.75 / 200))
-        gsap.set(aro, { autoAlpha: 1, x: x - (caja.left + caja.width / 2), y: y - (caja.top + caja.height / 2), scale: k, transformOrigin: '50% 50%' })
+        intro?.destruir()
+        intro = null
         paso = 0
-        enIntro(false)
-        const VIAJE = 0.85
+        const VIAJE = 0.74
+        const lleno = Math.hypot(innerWidth, innerHeight) * 0.56
+        const pr = { p: 0 }
+        const aleja = () => {
+          const [x1, y1] = sitio(centroAro)
+          const r1 = centroAro.getBoundingClientRect().width / 2
+          const k = (lleno / r1) ** (1 - pr.p)
+          const [x, y] = [mezcla(innerWidth / 2, x1, pr.p), mezcla(innerHeight / 2, y1, pr.p)]
+          // el aro va con el punto, a la misma escala; mientras no quepa ni su orilla, no se pinta
+          gsap.set(aro, { x: x - x1, y: y - y1, scale: k, autoAlpha: k * r1 < lleno * 0.5 ? 1 : 0, transformOrigin: '50% 50%' })
+          // de cerca lo pinta el azul de la pantalla; ya chico, el punto de siempre
+          const cerca = k * r1 > 130
+          inunda({ x, y, r: cerca ? k * r1 : 0 })
+          mueve({ x, y, d: cerca ? 0 : 2 * k * r1, r: 0, sx: 1, sy: 1 })
+        }
+        aleja()
         cartel = gsap.timeline({ onComplete: () => (corriendo = false) })
-        sonido.toca('logo', { cae: VIAJE - 0.04 }) // la nota fuerte cae cuando el aro llega y empuja las letras
-        cartel.to(aro, { x: 0, y: 0, scale: 1, duration: VIAJE, ease: 'expo.inOut' }, 0)
-        dot.to(centroAro, { duration: VIAJE, ease: 'expo.inOut' })
+        sonido.toca('logo', { cae: VIAJE - 0.02 }) // la nota fuerte cae cuando el aro llega y empuja las letras
+        cartel.fromTo(pr, { p: 0 }, { p: 1, duration: VIAJE, ease: 'power3.inOut', onUpdate: aleja, onComplete: () => dot.snap(centroAro) }, 0)
+        cartel.call(() => enIntro(false), null, VIAJE * 0.6)
         // al llegar se asienta, y ese golpe empuja las letras desde el aro hacia afuera
-        cartel.to(aro, { keyframes: [{ scale: 1.045, duration: 0.1, ease: 'power2.out' }, { scale: 1, duration: 0.8, ease: 'elastic.out(1, 0.45)' }] }, VIAJE - 0.04)
-        cartel.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: { each: 0.06, from: 'end' } }, VIAJE - 0.22)
-        cartel.fromTo(lema, { yPercent: 118 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.045 }, VIAJE + 0.2)
-        cartel.fromTo(sueltos, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.08 }, VIAJE + 0.55)
+        const LLEGA = VIAJE - 0.06
+        cartel.fromTo(aro, { rotate: 0 }, { keyframes: [{ scale: 0.93, duration: 0.09, ease: 'power2.out' }, { scale: 1, duration: 0.85, ease: 'elastic.out(1, 0.42)' }], immediateRender: false }, VIAJE + 0.01)
+        cartel.call(() => dot.pulse(1.16), null, VIAJE + 0.02)
+        cartel.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.85, ease: 'expo.out', stagger: { each: 0.055, from: 'end' } }, LLEGA - 0.16)
+        cartel.fromTo(lema, { yPercent: 118 }, { yPercent: 0, duration: 0.8, ease: 'expo.out', stagger: 0.04 }, LLEGA + 0.2)
+        cartel.fromTo(sueltos, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.07 }, LLEGA + 0.48)
       }
       /** Otro toque a medio corto: se salta y queda el cartel completo. */
       function salta() {
         corriendo = false
         sonido.calla()
         cartel?.kill()
-        espera?.destruir()
-        peli?.destruir()
-        espera = peli = cartel = null
+        intro?.destruir()
+        intro = cartel = null
+        inunda({ x: 0, y: 0, r: 0 })
         if (aviso) gsap.set(aviso, { autoAlpha: 0 })
         enIntro(false)
         paso = 0
@@ -379,6 +387,7 @@ export const portada = (E, T = V1.portada) =>
         tl.fromTo(meta, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 1.6)
         // en el aro vacío se dibuja el giro, trazo por trazo, y luego cobra vida
         if (corto) {
+          tl.set(cine, { display: 'block' }, 0.25)
           tl.call(() => corto.desde(performance.now() / 1000 - (T.cortoDesde || 0)), null, 0.3)
           tl.fromTo(cine, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(1.6)' }, 0.3)
         } else {
@@ -418,7 +427,7 @@ export const portada = (E, T = V1.portada) =>
         // el icono se desdibuja y el nombre se borra a su paso
         tl.call(() => icono.classList.remove('vivo'), null, 0)
         tl.to(trazos, { '--draw': 1.06, duration: 0.4, ease: 'power2.in', stagger: { each: 0.06, from: 'end' } }, 0)
-        if (cine) tl.to(cine, { autoAlpha: 0, scale: 0.6, duration: 0.45, ease: 'back.in(1.6)' }, 0)
+        if (cine) tl.to(cine, { autoAlpha: 0, scale: 0.6, duration: 0.45, ease: 'back.in(1.6)' }, 0).set(cine, { display: 'none' }, 0.5)
         tl.set(icono, { autoAlpha: 0 }, 0.75)
         tl.to(meta, { autoAlpha: 0, y: 10, duration: 0.3, ease: 'power2.in' }, 0)
         letrasN.forEach((w) => tl.to(w, { keyframes: [{ yPercent: -14, duration: 0.07, ease: 'power1.out' }, { yPercent: 125, duration: 0.3, ease: 'power2.in' }] }, rec.cuando(sitio(w.parentNode)[0], 0.14, 0.74) - 0.04))
@@ -433,8 +442,8 @@ export const portada = (E, T = V1.portada) =>
       // ── La entrada a la escena ──
       const tl = linea()
       if (paso < 0) {
-        // en espera: el corto aparece y, si nadie toca, a los tres segundos sale el aviso
-        tl.fromTo(lEspera, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0.1)
+        // en espera: aparece la calle y, si nadie toca, a los tres segundos sale el aviso
+        tl.fromTo($(el, '.s0-intro'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0.1)
         if (aviso) tl.fromTo(aviso, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out' }, 3)
       } else if (paso === 0) {
         tl.fromTo(soma, { yPercent: 118 }, { yPercent: 0, duration: 0.9, ease: 'back.out(1.7)', stagger: { each: 0.06, from: 'end' } }, 0.2)
@@ -445,6 +454,7 @@ export const portada = (E, T = V1.portada) =>
         tl.fromTo(letrasN, { yPercent: 118 }, { yPercent: 0, duration: 1, ease: 'expo.out', stagger: 0.035 }, 0.3)
         tl.fromTo([rotulo, meta], { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.2 }, 0.5)
         if (corto) {
+          tl.set(cine, { display: 'block' }, 0.25)
           tl.call(() => corto.desde(performance.now() / 1000 - (T.cortoDesde || 0)), null, 0.3)
           tl.fromTo(cine, { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.9, ease: 'back.out(1.6)' }, 0.3)
         } else tl.fromTo(trazos, { '--draw': 1.06 }, { '--draw': 0, duration: 0.6, ease: 'power2.inOut', stagger: 0.1 }, 0.5)
@@ -481,15 +491,9 @@ export const portada = (E, T = V1.portada) =>
           get paso() {
             return paso
           },
-          /** Monta el corto con el reloj en cero y sin entregar: para detenerlo con Trazo.fija(s). */
-          pelicula() {
-            espera?.destruir()
-            peli?.destruir()
-            espera = null
-            lCorto.classList.add('se-ve')
-            peli = montaCorto(lCorto, { mueve, t0: 0 })
-            return peli
-          },
+          /** La espera o el corto con el reloj en cero, para detenerlos con Trazo.fija(s). */
+          espera: () => intro?.revisa(),
+          pelicula: (en, x, y) => intro?.revisa({ en, x, y }),
         }
       }
 
@@ -505,15 +509,13 @@ export const portada = (E, T = V1.portada) =>
         prev: () => (paso === 1 && !deck.busy && !corriendo ? (cambia(0), true) : termina()),
         resize() {
           ajusta()
-          if (lEspera?.isConnected) encuadra(lEspera)
-          if (lCorto?.isConnected) encuadra(lCorto)
+          intro?.encuadra()
         },
         leave() {
           cambio?.kill()
           cartel?.kill()
-          espera?.destruir()
-          peli?.destruir()
-          espera = peli = null
+          intro?.destruir()
+          intro = null
           corriendo = false
           enIntro(false)
           gsap.set(inner, { clearProps: 'transform' })

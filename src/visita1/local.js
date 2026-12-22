@@ -3,7 +3,7 @@ import Trazo from '../core/trazo-vivo.js'
 import { esc } from '../app/util.js'
 import { sonido } from '../core/sonido.js'
 import { LOCALES } from './local-giros.js'
-import { TABLETA, destello, recuerdaPoses, sala } from './local-piezas.js'
+import { TABLETA, destello, gato, mueveGato, recuerdaPoses, sala } from './local-piezas.js'
 
 // «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas. Va detrás de
 // las cartas de la primera visita. El punto toca la puerta, la fachada se abre, todos voltean a
@@ -50,23 +50,6 @@ function letrero(negocio) {
     G('focosB', focos(false)) +
     `<text class="lo-nombre" x="300" y="${(-53 + cuerpo * 0.345).toFixed(1)}" font-size="${cuerpo.toFixed(1)}">${esc(n)}</text>`
   )
-}
-
-/** El gato de la banqueta: no hace nada, pero voltea cuando tocan. */
-const gato = () =>
-  G(
-    'gato',
-    T(D([[14, -2], [22, -4], [26, -12], [21, -18], [24, -23]], false), { cls: 'ln', amp: 0.3, n: 'gaCola' }) +
-      T(P.suave([[-9, 0], [-10, -12], [-6, -21], [3, -22], [11, -14], [14, -3], [12, 0]], true), { cls: 'ln tapa', amp: 0.3 }) +
-      G('gaCab', T(P.suave([[-9, -4], [-10.5, -13], [-7.5, -9.5], [-1, -10.5], [4.5, -9.5], [7.5, -13], [6.5, -4], [3, 1], [-5, 1]], true), { cls: 'ln tapa', amp: 0.25 }) + '<ellipse class="lleno" data-n="gaOi" cx="-5" cy="-4.4" rx="1.2" ry="1.5"/><ellipse class="lleno" data-n="gaOd" cx="2" cy="-4.4" rx="1.2" ry="1.5"/>' + T([L(-12, -2, -7, -2.6, 2), L(9, -2, 4, -2.6, 2)], { cls: 'ln fino tenue', amp: 0.1 })),
-  )
-function mueveGato(q, t, susto) {
-  const c = 0.5 + 0.5 * Math.sin(t * 1.3)
-  pon(q('gato'), { x: 636, y: 388 })
-  forma(q('gaCola'), [[13, -2], [21, -3 - 2 * c], [26, -10 - 4 * c], [21 + 4 * c, -17 - 3 * c], [25 + 5 * Math.sin(t * 1.3 + 1), -23]])
-  pon(q('gaCab'), { x: -2 - 1.6 * susto, y: -19 - 3 * susto, r: -5 + 4 * Math.sin(t * 0.6) - 6 * susto })
-  const ojo = t % 3.7 < 0.14 ? 0.15 : 1 + 0.5 * susto
-  for (const n of ['gaOi', 'gaOd']) q(n).setAttribute('ry', (1.5 * ojo).toFixed(2))
 }
 
 const armazon = () =>
@@ -303,7 +286,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     ve(q('muroB'), doble ? 0 : 1)
     duerme(q('letrero'), quieta)
     duerme(q('gato'), quieta)
-    if (!quieta) mueveGato(q, t, reduced ? 0 : Math.max(sala.susto, golpe(t, tocan, 0.5)))
+    if (!quieta) mueveGato(q, t, { x: 636, y: 388, susto: reduced ? 0 : Math.max(sala.susto, golpe(t, tocan, 0.5)) })
     ve(q('focosA'), 0.35 + 0.65 * (Math.sin(t * 5) > 0 ? 1 : 0))
     ve(q('focosB'), 0.35 + 0.65 * (Math.sin(t * 5) > 0 ? 0 : 1))
 

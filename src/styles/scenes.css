@@ -175,39 +175,189 @@
   stroke-width: 1.9;
 }
 
-/* ───────── La intro: «Lo que lo detiene» ─────────
-   El corto ocupa toda la escena, detrás del cartel. La línea mide lo mismo en todo el cuadro:
-   los grupos que van agrandados llevan --z y su línea se adelgaza lo mismo. */
+/* ───────── La intro: «Cuesta arriba» ─────────
+   Una caja del tamaño de la pantalla, detrás del cartel, con sus capas: cada una es un dibujo
+   que se desliza entero. La línea se mide en unidades del mundo: la cámara la engorda al acercarse. La gente va a 0.42 de su tamaño, por eso la suya es
+   más gruesa. Lo que está más lejos lleva la línea más oscura; lo más cercano es casi una sombra. */
 .tv.cine.s0-intro {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  --w: 3px;
-  --wf: 2.1px;
-  /* el pelo, como en la galería en negro: gris, con su contorno claro */
   --pelo: #41434f;
+  --problema: #ff4b3a;
+  background: linear-gradient(180deg, #09090d 0%, #14141b 58%);
+  overflow: hidden;
+  contain: strict;
   pointer-events: none;
 }
 
+.s0-intro .s0i-todo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.s0-intro .s0i-capa {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* Estas sí se vuelven a dibujar, y de cerca tienen que verse nítidas. */
+.s0-intro .s0i-noche {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #101016;
+}
+
+.s0-intro .s0i-viva {
+  z-index: 2;
+  will-change: auto;
+}
+
+.s0-intro [data-n='escena'] {
+  z-index: 4;
+}
+
+.s0-intro .s0i-frente {
+  z-index: 5;
+}
+
 .tv.cine.s0-intro .ln {
-  stroke-width: calc(var(--w) / var(--z, 1));
+  stroke-width: 1.4;
 }
 
 .tv.cine.s0-intro .fino {
-  stroke-width: calc(var(--wf) / var(--z, 1));
+  stroke-width: 1;
 }
 
-.tv.cine.s0-intro.en-franja {
-  overflow: hidden;
+.tv.cine.s0-intro .ps .ln {
+  stroke-width: 3.4;
 }
 
-.s0-intro--corto {
+.tv.cine.s0-intro .ps .fino {
+  stroke-width: 2.4;
+}
+
+.tv.cine.s0-intro .luz {
+  fill: var(--lamina);
+}
+
+.tv.cine.s0-intro .papel {
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 0.9;
+}
+
+.tv.cine.s0-intro .tintero {
+  stroke: var(--bg);
+  stroke-width: 1;
+}
+
+.s0-intro .cono {
+  fill: rgb(239 236 228 / 0.045);
+}
+
+.s0-intro .s0i-lejos {
+  --tinta: #3e3f4c;
+  --lamina: #15151c;
+}
+
+.s0-intro .s0i-cerro {
+  fill: #101016;
+}
+
+.s0-intro .s0i-casas {
+  --tinta: #6f717f;
+  --lamina: #191920;
+}
+
+.tv.cine.s0-intro .s0i-luz {
+  fill: color-mix(in srgb, var(--fg) 26%, var(--bg));
+}
+
+.tv.cine.s0-intro .s0i-lejos .s0i-luz {
+  fill: color-mix(in srgb, var(--fg) 34%, var(--bg));
+}
+
+.s0-intro .s0i-suelo {
+  fill: #1c1c23;
+}
+
+.s0-intro .s0i-piedras {
+  --tinta: #454753;
+}
+
+.s0-intro .s0i-frente {
+  --tinta: #2c2d36;
+  --lamina: #060608;
+}
+
+.tv.cine.s0-intro .s0i-luna {
+  fill: #d9d6cd;
+  stroke: none;
+}
+
+.s0-intro .s0i-halo {
+  fill: rgb(239 236 228 / 0.045);
+}
+
+/* El hilo: rojo mientras es un problema; al devanarse se vuelve blanco (lo cambia intro.js). */
+.tv.cine.s0-intro .s0i-hilo {
+  fill: none;
+  stroke: var(--problema);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tv.cine.s0-intro .s0i-hilo--atras {
+  opacity: 0.5;
+}
+
+.tv.cine.s0-intro .s0i-hilo--cuerda {
+  stroke-width: 2.1;
+}
+
+.tv.cine.s0-intro .s0i-asa {
+  stroke-width: 2.4;
+}
+
+/* El golpe del punto: tres cuadros en negativo. */
+.s0-intro.negativo {
+  filter: invert(1);
+}
+
+/* La esquina de la barra se oscurece, para que se lea aunque pasen casas y papel picado. */
+.s0-velo {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse max(34vw, 330px) 15vh at 100% 0, #09090d 45%, rgb(9 9 13 / 0) 100%);
   visibility: hidden;
+  pointer-events: none;
 }
 
-.s0-intro--corto.se-ve {
+body[data-intro='espera'] .s0-velo {
   visibility: visible;
+}
+
+/* La pantalla que se vuelve azul al final: el recorte lo mueve la escena. */
+.s0-azul {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  background: var(--color-blue);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* Mientras espera, el punto descansa aquí: arriba del cuadro y sin tamaño. */
@@ -219,19 +369,41 @@
   height: 0;
 }
 
-/* El aviso va arriba a la izquierda: abajo lo cruzan los hilos. */
-.s0-toca {
+/* El aviso, sobre la calle. La sombra apaga las piedras que le quedan atrás. */
+.s0 .s0-toca {
   position: absolute;
   left: 0;
-  top: 0;
-  font-size: max(17px, calc(var(--u) * 1.6));
+  right: 0;
+  bottom: calc(var(--u) * 1.5);
+  font-size: max(20px, calc(var(--u) * 2));
+  font-weight: 500;
+  text-align: center;
+  text-shadow: 0 0 14px #1f1f26, 0 0 14px #1f1f26, 0 0 6px #1f1f26, 0 0 6px #1f1f26;
   color: var(--fg);
   visibility: hidden;
 }
 
-/* Mientras corre la intro, el aviso de las flechas no estorba la imagen. */
+.s0-toca span {
+  animation: s0-respira 2.4s ease-in-out infinite;
+}
+
+@keyframes s0-respira {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* En la espera el aviso de las flechas no estorba; mientras corre el corto, nada de la barra. */
 body[data-intro] .hud-hint {
   visibility: hidden;
+}
+
+#hud {
+  transition: opacity 0.25s ease;
+}
+
+body[data-intro='corre'] #hud {
+  opacity: 0;
 }
 
 /* La onda que deja el toque. */

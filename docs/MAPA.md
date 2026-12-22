@@ -197,7 +197,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 30 archivos, 12563 líneas
+### src/visita1 · 30 archivos, 13023 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -213,7 +213,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `grabadora.js` | 112 | Graba el audio de la visita | grabadora, rescatarGrabacion |
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 101 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
-| `intro.js` | 426 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, SUENA, montaCorto, encuadra |
+| `intro.js` | 882 | La intro de Soma: «Cuesta arriba» | SUENA, DURA, montaIntro |
 | `local-bar-resuelto.js` | 444 | Las escenas del bar, ya resueltas | RESUELTAS |
 | `local-bar.js` | 839 | El bar por dentro | botella, ponBotella, coctelera, tapon, sombrillita, copon, disco, bandeja, gorrito, globo, espanta, sopla, … (23) |
 | `local-cafeteria-resuelto.js` | 404 | La cafetería, ya resuelta | RESUELTAS |
@@ -221,12 +221,12 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `local-comida.js` | 855 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, CABEZAS, DOBLE, fachada |
 | `local-gente.js` | 112 | La gente de los locales que no es del restaurante (esa está en local-piezas.js) | cantinero, chinos, galan, jefa, barista, coletas, godin, audifonos, taquero, dona, nuca |
 | `local-giros.js` | 27 | Los locales de «Por dentro», uno por giro | LOCALES |
-| `local-piezas.js` | 371 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (73) |
+| `local-piezas.js` | 390 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (75) |
 | `local-resuelto.js` | 378 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
 | `local-taqueria-resuelto.js` | 408 | La taquería, ya resuelta | RESUELTAS |
 | `local-taqueria.js` | 940 | La taquería por dentro | olor, ponOlor, VEN, silueta, TROMPO, rebanada, pina, cuchillo, espatula, telefono, captura, platito, … (34) |
-| `local.js` | 591 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
-| `portada.js` | 524 | La portada de una visita | portada |
+| `local.js` | 574 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `portada.js` | 526 | La portada de una visita | portada |
 | `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
 | `trazos-escenas.js` | 2043 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
@@ -254,7 +254,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `interno.css` | 258 | Acceso, presala y cierre de visita | `ps-` `en-` |
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
-| `scenes.css` | 2121 | Composición de cada escena | `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s0-` `s6-` `s7-` `s1-` `t-` `is-` `s0p-` |
+| `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
 | `visita.css` | 4094 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
@@ -280,7 +280,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `hoy.cjs` | node scripts/hoy.cjs <puerto> <carpeta> [ancho] [alto] [hora 0-23] Fotos de «Hoy» para revisar el sello del día y las fichas: la… | suelto |
 | `humo.cjs` | Prueba de humo: abre todas las demos y arranca una visita en cada giro, buscando errores | de planta |
 | `importa.mjs` | Deja al día los `import` de las escenas: agrega lo que se usa y falta, quita lo que ya no y avisa de los nombres que nadie declara | de planta |
-| `intro.cjs` | La intro de la portada («Lo que lo detiene»), cuadro por cuadro | de planta |
+| `intro.cjs` | La intro de la portada («Cuesta arriba»), cuadro por cuadro | de planta |
 | `lib/grupos.cjs` | Qué toca revisar según qué archivos cambiaron | biblioteca |
 | `lib/mezcla.mjs` | De la bitácora de la app (qué sonido tocó y en qué segundo) a una pista de audio | biblioteca |
 | `lib/png.cjs` | Leer una foto PNG y comparar dos, sin librerías | biblioteca |
