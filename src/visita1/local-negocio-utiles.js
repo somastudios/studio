@@ -5,7 +5,7 @@ import { ASIENTO, cosa } from './local-negocio-cosas.js'
 import { QUIEN } from './local-negocio-gente.js'
 import { gente } from './reparto-trazo.js'
 
-// Las piezas chicas que usan las escenas de `local-negocio.js` y `local-negocio-mas.js`, y cómo se
+// Las piezas chicas que usan las escenas de `local-negocio.js`, y cómo se
 // viste cada giro: quién atiende, quién se sienta y quién llega.
 
 const { P, D, T, G, mezcla, pon, madeja, salto } = Trazo

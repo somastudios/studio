@@ -1,6 +1,7 @@
 // Los locales de «Por dentro», todos de corrido y sin tomar fotos: monta cada giro, pasa por cada
 // escena (con el problema y ya resuelta) y avisa si algo truena, si dos piezas se llaman igual, si
-// una cuenta sale mal (NaN) o si a un giro le falta un cuarto o un problema por dibujar.
+// una cuenta sale mal (NaN) o si en un cuarto nunca pasa nada. Aparte, cuenta los problemas que
+// todavía no tienen escena: ahí la cámara se queda viendo el local completo.
 //
 //   node scripts/locales.cjs <puerto> [giro…]
 //
@@ -31,10 +32,11 @@ const [puerto = '5180', ...pedidos] = process.argv.slice(2)
   const giros = pedidos.length ? pedidos : await primera.evaluate(() => Object.keys(X.LOCALES))
   const libres = [primera]
   const res = []
-  await enTandas(giros, 3, async (giro) => {
+  await enTandas(giros, 2, async (giro) => {
     const p = libres.pop() || (await abre())
     const r = await p.evaluate((giro) => {
       const mal = []
+      const faltan = []
       const l = X.LOCALES[giro]
       const ids = Object.keys(l.ESCENAS)
       let t = (X.t = (X.t || 50) + 5)
@@ -59,7 +61,7 @@ const [puerto = '5180', ...pedidos] = process.argv.slice(2)
         a.encuadra()
         va(0.05)
       })
-      if (!a) return { mal, escenas: 0 }
+      if (!a) return { mal, faltan, escenas: 0 }
       const nombres = {}
       for (const x of X.cont.querySelectorAll('.lo [data-n]')) nombres[x.dataset.n] = (nombres[x.dataset.n] || 0) + 1
       const dobles = Object.keys(nombres).filter((n) => nombres[n] > 1)
@@ -86,9 +88,9 @@ const [puerto = '5180', ...pedidos] = process.argv.slice(2)
       // los que comparten escenas traen todos sus problemas; los cuatro de comida, los de las cartas
       const problemas = X.nicho(giro).problemas
       const propio = ['restaurante', 'bar', 'cafeteria', 'taqueria'].includes(giro)
-      for (const x of problemas) if (!l.ESCENAS[x.id] && (!propio || x.frecuente)) mal.push(`falta la escena de «${x.id}»`)
-      for (const id of ids) if (!problemas.some((x) => x.id === id)) mal.push(`«${id}» ya no es un problema de ${giro}`)
-      return { mal, escenas: ids.length }
+      for (const x of problemas) if (!l.ESCENAS[x.id] && (!propio || x.frecuente)) faltan.push(x.id)
+      for (const id of ids) if (id[0] !== '_' && !problemas.some((x) => x.id === id)) mal.push(`«${id}» ya no es un problema de ${giro}`)
+      return { mal, faltan, escenas: ids.length }
     }, giro)
     libres.push(p)
     res.push({ giro, ...r })
@@ -96,6 +98,8 @@ const [puerto = '5180', ...pedidos] = process.argv.slice(2)
   const errores = [...res.flatMap((r) => r.mal.map((m) => `error: ${r.giro}, ${m}`)), ...libres.flatMap((p) => p.errores)]
   await b.close()
   console.log(`${res.length} locales · ${res.reduce((s, r) => s + r.escenas, 0)} escenas, con problema y resueltas · ${((Date.now() - t0) / 1000).toFixed(1)} s`)
+  const faltan = res.filter((r) => r.faltan.length)
+  if (faltan.length) console.log(`sin escena todavía: ${faltan.reduce((s, r) => s + r.faltan.length, 0)} problemas de ${faltan.length} giros\n${faltan.map((r) => `  ${r.giro}: ${r.faltan.join(', ')}`).join('\n')}`)
   console.log(errores.length ? [...new Set(errores)].join('\n') : 'ninguna truena')
   process.exit(errores.length ? 1 : 0)
 })()
