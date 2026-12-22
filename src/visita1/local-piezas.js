@@ -6,7 +6,7 @@ import { cocinero, dueno, recepcionista, tendera } from './cortos-giro.js'
 // brazos y sus manos, y las cosas que se repiten (mesas, copas, comandas, el celular). Las usan
 // las escenas de cada giro (local-comida.js, local-resuelto.js…).
 
-const { P, D, T, G, dedo, corre, capsula, manoSvg, dedos, mezcla, suave, rebota, salto, tramo, golpe, campana, pon, ve, forma } = Trazo
+const { P, D, T, G, dedo, corre, capsula, manoSvg, dedos, mezcla, suave, rebota, salto, tramo, campana, pon, ve, forma } = Trazo
 
 // Lo que comparten todas las escenas y decide `local.js`: 1 cuando algo los sorprende (se abre
 // la fachada, los jala un hilo) y todos voltean con los ojos abiertos. `funde` va de 0 a 1 cuando
@@ -79,6 +79,9 @@ export const parado = (cuerpo) => (k) =>
   fino([P.linea(136, 220, 164, 220, 3), P.linea(136, 220, 138, 238, 3), P.linea(164, 220, 162, 238, 3), P.linea(138, 238, 162, 238, 3)], 'ln fino tenue')
 /** De pie, pero de cliente: camisa por fuera en vez de mandil. */
 export const deCalle = (cuerpo) => (k) => piernas(k) + cuerpo(k) + T(P.suave([[107, 196], [107, 200], [106, 226], [150, 231], [194, 226], [193, 200], [193, 196]]), { cls: 'ln tapa', amp: 0.4 })
+/** De pie y con las manos en las bolsas: para quien nomás espera. Trae sus brazos puestos, no hay que moverlos. */
+export const enFila = (cuerpo) => (k) =>
+  deCalle(cuerpo)(k) + [-1, 1].map((l) => T(D(tubo([[36, 162], [44, 170], [49, 184], [49, 200], [41, 220]].map(([x, y]) => [150 + l * x, y]), 17)), { cls: 'ln tapa', amp: 0.3 })).join('')
 /** De pie y de vestido. */
 export const deVestido = (cuerpo) => (k) => piernas(k) + cuerpo(k) + ['ln tapa', 'blq'].map((cls) => T(P.poli([[108, 196], [192, 196], [207, 272], [93, 272]], true), { cls, amp: 0.4 })).join('')
 // El torso de siempre es un busto, ancho de abajo. De pie necesita talle.
@@ -291,6 +294,21 @@ export const chispas = (n, k) => Array.from({ length: k }, (_, i) => G(n + i, T(
 
 // ═══════════════ Atajos para escribir escenas ═══════════════
 
+/** Algo que empieza entre `a` y `b` y termina entre `c` y `d`: 0 → 1 → 0. */
+export const entre = (t, a, b, c, d) => suave(tramo(t, a, b)) * (1 - suave(tramo(t, c, d)))
+/** Un valor (o varios) que pasa por sus claves: [[segundo, valor, curva?], …]. La curva es la de llegada a esa clave. */
+export function ruta(t, claves, curva = suave) {
+  let i = 0
+  while (i < claves.length - 1 && t >= claves[i + 1][0]) i++
+  const [t0, a] = claves[i]
+  const sigue = claves[i + 1]
+  if (!sigue || t <= t0) return a
+  const p = (sigue[2] || curva)(tramo(t, t0, sigue[0]))
+  return Array.isArray(a) ? a.map((v, j) => mezcla(v, sigue[1][j], p)) : mezcla(a, sigue[1], p)
+}
+/** Una sacudida: `veces` por segundo, entre `a` y `b`. */
+export const tiembla = (t, a, b, veces = 8) => Math.sin(t * veces * 6.283) * tramo(t, a, a + 0.08) * (1 - tramo(t, b - 0.08, b))
+
 /** Una cara, sumando ánimos de 0 a 1: `g` gusto, `e` hartazgo, `p` pena, `s` susto. `abre` es la boca. */
 export const cara = ({ g = 0, e = 0, p = 0, s = 0, abre = 0 }) => {
   const sube = -3 * g + 3 * e - 2.5 * p - 6 * s
@@ -315,10 +333,14 @@ export function busto(q, n, { x, y, s = 0.42, lado = 1, r = 0, o = 1 }, pose, su
   act(q, n, pose)
   return { x, y, s, r, o }
 }
+/** Con este largo el brazo mide lo que haga falta: se estira hasta donde vaya la mano y el codo nunca cuelga. */
+export const JUSTO = -1
 /** Su mano va a `a`. `lado` es el hombro (−1 el de la izquierda, 1 el de la derecha) y `codo`, para dónde se dobla. */
 export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo = 47 * de.s) {
   verBrazo(q, n, de.o)
-  return dobla(q, n, hombro(de.x, de.y, de.s, de.r, lado), a, codo, largo, 18 * de.s, pose)
+  const h = hombro(de.x, de.y, de.s, de.r, lado)
+  const mide = largo === JUSTO ? Math.max(14 * de.s, Math.hypot(a[0] - h[0], a[1] - h[1]) * 0.53 + 2) : largo
+  return dobla(q, n, h, a, codo, mide, 18 * de.s, pose)
 }
 /** El final de todas las resueltas: el celular pasa de la mano a la cámara, dándose la vuelta.
  *  `de` y `a` son [x, y, tamaño]; devuelve dónde va y qué tan adelante. */

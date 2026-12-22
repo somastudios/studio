@@ -324,6 +324,9 @@ Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un r
 
 - **Una escena es una función del tiempo** con su encuadre: `{ cuartos, foco: [x, y, ancho], dur, nudo, svg(k), paso(q, t, k) }`. Se revisa congelándola en cada segundo, sin correrla (`node scripts/local.cjs 5180 <carpeta> <escena>`).
 - **El chiste va al final y cuenta cuánto lleva pasando**: la telaraña en el dedo de quien levantó la mano, la vela que se acaba esperando la cuenta, el sol que sale antes de terminar de barrer.
+- **Un giro, un local.** Cada giro trae sus cuartos, su fachada, su gente y su remate (`local-bar.js`, `local-cafeteria.js`), y se registra en `local-giros.js`. El chiste sale de exagerar una sola cosa hasta que se cae: la torre de espuma, el cartón que acaba de acordeón, la señora que se clava en su bolsa buscando la tarjeta.
+- **La resuelta usa a la misma gente en el mismo lugar**, dura tres segundos, quita el objeto del problema y mete el que lo resuelve (la receta a la vista, el contador de litros, el sobre con el nombre). Al final alguien enseña el celular.
+- **Un brazo en reposo mide lo que tiene que medir** (`mano(…, JUSTO)`): si el largo es fijo y la mano está cerca del hombro, el codo cuelga y parece manguera.
 - **La cámara** mezcla el acercamiento en razón (`z0 * (z1 / z0) ** u`), se echa tantito atrás a medio viaje y, ya parada, empuja despacio. El cuarto de donde sale se queda prendido hasta la mitad del camino: si se apaga antes, hay un instante negro.
 - **La luz es información**: prendido donde pasa algo, apagado donde contestó que no.
 - **Lo que es papel va claro** (comandas, la carta, la tira de la sumadora). En un dibujo de línea sobre negro, es lo que se sigue con la vista.
@@ -331,7 +334,7 @@ Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un r
 - **De lejos no se ven los ojos.** Si todos voltean y el plano es abierto, la reacción necesita algo más grande: un «!» sobre cada cabeza y un brinquito.
 - **Un brazo es un tubo con codo**, no dos cápsulas con una bolita (parecen de robot): `tubo(puntos, ancho)` y el puño de `manoSvg` girado hacia donde apunta el antebrazo. Y quien está de pie necesita talle: el torso de `gente` es un busto, ancho de abajo.
 
-**Para que corra fluido** con 700 trazos: `Trazo.duerme(grupo, true)` esconde un grupo y deja de calcularlo; `lienzo.cada = 3` reparte el hervor en tres cuadros (lo que se mueve se dibuja siempre); `pon`, `ve`, `traza` y `forma` ya no tocan el DOM si el valor no cambió. Se mide con `node scripts/local.cjs 5180 <carpeta> fps`.
+**Para que corra fluido** con 700 trazos: `Trazo.duerme(grupo, true)` esconde un grupo y deja de calcularlo; `lienzo.cada = 3` reparte el hervor en tres cuadros (lo que se mueve se dibuja siempre); `pon`, `ve`, `traza` y `forma` ya no tocan el DOM si el valor no cambió. Se mide con `node scripts/local.cjs 5180 <carpeta> fps`. Lo que está en opacidad 0 tampoco se calcula, y `Trazo.lento(svg, 4)` hace que un fondo (muros, muebles, el pizarrón) hierva cuatro veces más despacio que la gente: no se nota y ahorra la mitad del trabajo.
 
 ### Dos colores, cada uno con un solo sentido
 

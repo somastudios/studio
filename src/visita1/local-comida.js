@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, alguien, aMedias, bola, brazo, caja, calvo, camina, charola, clienta, cocinero, comanda, copa, deSalida, destello, dobla, duda, dueno, duermeZ, fino, hombro, joven, L, lim, manco, mesa, mesera, mesero, PALMA, parado, pelo, PIE, plato, prisa, PUNO, raya, sala, SENALA, tubo, VA, verBrazo, VISERA, zeta } from './local-piezas.js'
+import { act, alguien, aMedias, bola, brazo, caja, calvo, camina, charola, clienta, cocinero, comanda, copa, deSalida, destello, dobla, duda, dueno, duermeZ, hombro, joven, L, lim, manco, mesa, mesera, mesero, PALMA, parado, PIE, plato, prisa, PUNO, raya, sala, SENALA, tubo, VA, verBrazo, VISERA, zeta } from './local-piezas.js'
 
 // El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas,
 // una por cada problema frecuente del giro. Quien las monta, mueve la cámara y amarra los hilos
