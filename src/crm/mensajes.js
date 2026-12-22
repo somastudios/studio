@@ -11,6 +11,7 @@ import { ico } from './iconos.js'
 export const MENSAJES = [
   { id: 'primer_mensaje', t: 'El primer mensaje', d: 'Para presentarte con un negocio que no te conoce' },
   { id: 'pagina', t: 'Su página', d: 'Después de la primera visita', usa: ['enlace'] },
+  { id: 'demo', t: 'Una demo', d: 'Para que la pruebe en su teléfono', usa: ['demo', 'enlace'] },
   { id: 'seguimiento', t: 'Seguimiento', d: 'Mientras preparas lo suyo' },
   { id: 'cita', t: 'Confirmar la cita', d: 'Un día antes de verlo', usa: ['fecha', 'hora'] },
   { id: 'propuesta', t: 'Su propuesta', d: 'Con el enlace para verla y contestar', usa: ['enlace'] },
@@ -33,6 +34,7 @@ const DATOS = {
   monto: 'Cuánto es',
   cobertura: 'Hasta cuándo cubre',
   meses: 'Meses incluidos',
+  demo: 'Cuál demo',
   enlace: 'El enlace',
 }
 const muestra = () => ({
@@ -45,6 +47,7 @@ const muestra = () => ({
   monto: dinero(1500),
   cobertura: `Queda cubierto hasta el ${fecha(sumaMeses(new Date(), 1), 'completa')}. `,
   meses: store.ajuste('compra')?.meses ?? 12,
+  demo: 'Comandas en el celular',
   enlace: 'somastudios.github.io/…',
 })
 

@@ -6,6 +6,7 @@ import { SOL } from '../content/soluciones.js'
 import { activarMembresia, base, mensaje, precioPlazo } from './cobranza.js'
 import { area, avisar, campo, GUARDAR } from './dialogos.js'
 import { creaEntrega } from './tareas.js'
+import { menu } from './menu.js'
 
 // La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué
 // contestó y, si dijo que sí, dejar andando su cobro y su lista de entrega.
@@ -105,26 +106,19 @@ export async function mandarPropuesta(p, q) {
 }
 
 const RESPUESTAS = [
-  ['mensual', 'Sí, mes a mes'],
-  ['semestral', 'Sí, 6 meses'],
-  ['anual', 'Sí, 12 meses'],
-  ['contado', 'Sí, en un solo pago'],
-  ['prueba', 'Quiere probarlo'],
-  ['pensar', 'Lo va a pensar'],
-  ['no', 'Dijo que no'],
+  ['mensual', 'Sí, mes a mes', 'listo'],
+  ['semestral', 'Sí, 6 meses', 'listo'],
+  ['anual', 'Sí, 12 meses', 'listo'],
+  ['contado', 'Sí, en un solo pago', 'dinero'],
+  ['prueba', 'Quiere probarlo', 'sistema'],
+  ['pensar', 'Lo va a pensar', 'reloj'],
+  ['no', 'Dijo que no', 'cerrar'],
 ]
 
 /** «¿Qué contestó?»: un toque y queda anotado. Si dijo que sí, se activa y arranca su entrega. */
 export async function dlgRespuesta(p, q) {
   const puede = { mensual: q.precio_mensual, semestral: q.precio_mensual, anual: q.precio_mensual, contado: q.precio_contado }
-  const que = await dialogo({
-    titulo: '¿Qué contestó?',
-    ancho: 420,
-    html: `<div class="crm-opciones">${RESPUESTAS.filter(([k]) => !(k in puede) || Number(puede[k]) > 0)
-      .map(([k, t]) => `<button type="button" class="a-btn a-btn--g" data-r="${k}">${t}</button>`)
-      .join('')}</div>`,
-    alAbrir: (dlg, cerrar) => dlg.addEventListener('click', (e) => e.target.closest('[data-r]') && cerrar(e.target.closest('[data-r]').dataset.r)),
-  })
+  const que = await menu('¿Qué contestó?', RESPUESTAS.filter(([k]) => !(k in puede) || Number(puede[k]) > 0).map(([k, t, i]) => ({ id: k, t, ico: i, hace: () => k })))
   const r = RESPUESTAS.find(([k]) => k === que)
   if (!r) return null
   store.anotar(p.id, 'propuesta', `Contestó la propuesta: ${r[1].toLowerCase()}.`, { propuesta_id: q.id }, sesion.nombre)

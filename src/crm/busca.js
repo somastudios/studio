@@ -31,6 +31,7 @@ function cosas() {
   pon('hacer', 'Nueva cita', 'Aparta el día y la hora', 'cita', 'verde', () => editarCita(), 'agendar')
   pon('hacer', 'Nuevo pendiente', 'Algo que uno de los dos tiene que hacer', 'tarea', 'tinta', () => dlgTarea(), 'tarea')
   pon('hacer', 'Registrar un pago', 'Y mandar su recibo', 'dinero', 'verde', () => registraPago(), 'cobrar recibo')
+  pon('hacer', 'Enseñar una demo', 'Con el giro y el nombre del negocio', 'pagina', 'azul', () => ir('/demos'), 'demos galeria catalogo mandar')
   pon('hacer', 'Salir a visitar', 'Los que faltan, del más cercano al más lejano', 'ruta', 'verde', () => dlgRuta(), 'mapa')
   store
     .lista('citas', (c) => c.inicio && dia(c.inicio) >= dia() && !['hecha', 'cancelada'].includes(c.estado))

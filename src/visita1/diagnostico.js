@@ -356,7 +356,7 @@ export const diagnostico = (E) =>
           negocio: E.negocio,
           nicho: E.nicho,
           operacion: E.prospecto?.operacion,
-          pie: `<button type="button" class="cd-x t-label" data-cerrar-demo="interesa">${esc(T.interesa)}</button><button type="button" class="cd-x t-label" data-cerrar-demo="no">${esc(T.no)}</button>`,
+          pie: `<button type="button" class="cd-b cd-b--pri" data-cerrar-demo="interesa">${esc(T.interesa)}</button><button type="button" class="cd-b" data-cerrar-demo="no">${esc(T.no)}</button>`,
           alCerrar: (v) => v && votar(v, true),
         })
       }

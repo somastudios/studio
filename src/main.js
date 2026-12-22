@@ -16,7 +16,8 @@ import { ruta, iniciarRutas, conGuardia } from './app/router.js'
 import { preparaInstalacion } from './app/instala.js'
 import { iniciarSesion, sesion } from './app/sesion.js'
 import { vistaGeneral } from './deck/general.js'
-import { vistaDemos, vistaDemoSuelta, vistaIconos, vistaCreditos } from './app/galerias.js'
+import { vistaDemoSuelta, vistaIconos, vistaCreditos } from './app/galerias.js'
+import { vistaDemos } from './crm/demos.js'
 import { registrarInterno } from './interno/rutas.js'
 
 // Arranque. Una sola página con varias caras:

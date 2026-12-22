@@ -20,10 +20,10 @@ export const DISPOSITIVOS = {
 }
 
 /** Lo que mide un aparato, con todo y marco, en un hueco de `cw` × `ch`; `k` es su escala. */
-export function medidaDe(disp, cw, ch) {
+export function medidaDe(disp, cw, ch, mini = false) {
   const { w, h } = DISPOSITIVOS[disp]
-  const borde = disp === 'telefono' ? 11 : disp === 'tableta' ? 14 : 0
-  const barra = disp === 'escritorio' ? 34 : 0
+  const borde = disp === 'escritorio' ? 0 : mini ? 5 : disp === 'telefono' ? 11 : 14
+  const barra = disp !== 'escritorio' ? 0 : mini ? 14 : 34
   const k = Math.min((cw - borde * 2) / w, (ch - borde * 2 - barra) / h, 1.6)
   return { k, w: w * k + borde * 2, h: h * k + borde * 2 + barra }
 }
@@ -33,11 +33,12 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 /**
  * Monta una demo dentro de `contenedor` (que debe tener tamaño propio).
  * `plena`: sin marco, a todo el contenedor (para teléfonos reales).
+ * `mini`: en una tarjeta, con el marco delgado para que no se coma la pantalla.
  * `operacion`: la plantilla guardada de ese negocio (prospecto.operacion). Con ella la demo
  * enseña su carta, su gente y sus mesas; sin ella, la muestra del giro.
  * `url`: en lugar de una demo, el sitio de esa dirección en una tableta.
  */
-export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, operacion = null, url = '' }) {
+export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, mini = false, operacion = null, url = '' }) {
   const mod = MODS[modulo]
   const meta = mod?.vistas?.[vista]
   const disp = url ? 'tableta' : meta?.dispositivo || 'telefono'
@@ -57,11 +58,12 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
     .slice(0, 22)
 
   contenedor.innerHTML = `
-    <div class="dv dv--${disp} ${plena ? 'dv--plena' : ''}">
+    <div class="dv dv--${disp} ${plena ? 'dv--plena' : ''} ${mini ? 'dv--mini' : ''}">
       <div class="dv-marco">
         ${disp === 'escritorio' ? `<div class="dv-nav"><i></i><i></i><i></i><span class="dv-url">${esc(dominio || 'sunegocio')}.soma.app</span></div>` : ''}
         <div class="dv-pantalla"><div class="dk" style="--dk-acento:${esc(acento)};--dk-acento-rgb:${rgb.join(' ')};--dk-acento-tx:${sobre}"></div></div>
       </div>
+      ${disp === 'telefono' || mini ? '' : '<p class="dv-gira"><i aria-hidden="true"></i>Con el teléfono acostado se ve en grande</p>'}
     </div>`
 
   const dv = contenedor.firstElementChild
@@ -86,7 +88,7 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
       marco.style.height = `${ch}px`
       return
     }
-    const m = medidaDe(disp, cw, ch)
+    const m = medidaDe(disp, cw, ch, mini)
     const k = m.k
     pantalla.style.width = `${w}px`
     pantalla.style.height = `${h}px`
@@ -194,8 +196,8 @@ export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie
     clase: 'capa-demo',
     html: `
       <header class="cd-cab">
-        <div><p class="t-label cd-k">Demostración · datos de ejemplo${llevaFotos(modulo, vista, nicho, operacion) ? ' · <a class="cd-cred" href="#/creditos" target="_blank" rel="noopener">créditos de las fotos</a>' : ''}</p><h2 class="t-display cd-t">${esc(titulo || tituloDemo(modulo, vista) || 'Demostración')}</h2>${sub ? `<p class="cd-sub">${esc(sub)}</p>` : ''}</div>
-        <button type="button" class="cd-x t-label" data-cerrar-demo>Cerrar <span aria-hidden="true">×</span></button>
+        <div><p class="cd-k">Demostración con datos de ejemplo${llevaFotos(modulo, vista, nicho, operacion) ? ', <a class="cd-cred" href="#/creditos" target="_blank" rel="noopener">créditos de las fotos</a>' : ''}</p><h2 class="t-display cd-t">${esc(titulo || tituloDemo(modulo, vista) || 'Demostración')}</h2>${sub ? `<p class="cd-sub">${esc(sub)}</p>` : ''}</div>
+        <button type="button" class="cd-b cd-cierra" data-cerrar-demo>Cerrar</button>
       </header>
       <div class="cd-zona"></div>
       ${pie ? `<footer class="cd-pie">${pie}</footer>` : ''}`,

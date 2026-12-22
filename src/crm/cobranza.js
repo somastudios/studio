@@ -157,7 +157,7 @@ export function hacerloSuyo(m, cuenta) {
 export const base = () => (store.ajuste('url_publica') || PUBLICO).replace(/\/*$/, '/')
 
 /** Mensaje listo para enviar, a partir de las plantillas de Ajustes. */
-export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace } = {}) {
+export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace, demo } = {}) {
   const t = store.ajuste('plantillas')?.[tipo] || ''
   return plantilla(t, {
     contacto: (prospecto?.contacto || '').split(' ')[0] || 'buen día',
@@ -171,6 +171,7 @@ export function mensaje(tipo, { prospecto, membresia, pago, cita, enlace } = {})
     // lo que gana con el pago: solo si de verdad cubre un periodo
     cobertura: pago?.cubre_hasta ? `Queda cubierto hasta el ${fecha(pago.cubre_hasta, 'completa')}. ` : '',
     enlace: enlace || '',
+    demo: demo || '',
   })
 }
 

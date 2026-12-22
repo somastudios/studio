@@ -134,7 +134,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
   let t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : (prospecto.etapa || 'nuevo') === 'nuevo' ? 'primer_mensaje' : 'seguimiento')
   const otros = otrosMensajes(prospecto, t, membresia)
   // los que llevan un enlace se arman en su propio lugar; aquí solo se cambia entre los demás
-  const elegibles = ['pagina', 'propuesta', 'pago_recibido', 'compra'].includes(t) ? [] : otros.ids
+  const elegibles = ['pagina', 'propuesta', 'pago_recibido', 'compra', 'demo'].includes(t) ? [] : otros.ids
   const escribe = (cual) => {
     if (cual === t && textoPropio) return textoPropio
     const m = membresia || otros.suya
@@ -245,14 +245,14 @@ export async function dlgPago({ prospecto, membresia = null }) {
     ancho: 560,
     html: `
       <p class="dlg-texto">${esc(prospecto.negocio)}${membresia ? ` · ${esc(nombreModalidad(membresia.modalidad))}` : ''}${hasta ? `. Con este pago queda cubierto hasta el ${esc(fecha(hasta, 'completa'))}.` : ''}</p>
-      <div class="a-campos a-campos--2" style="margin-top:14px">
+      <div class="a-campos a-campos--2 a-campos--par" style="margin-top:14px">
         ${campo('Monto', 'monto', sugerido, 'type="number" min="0" step="0.01" required')}
         ${campo('Fecha', 'fecha', dia(), 'type="date"')}
         <div class="a-ancho a-campo"><span>Cómo pagó</span>
           <div class="a-seg" data-metodo>
             <button type="button" data-m="transferencia" aria-pressed="true">Transferencia</button>
             <button type="button" data-m="efectivo" aria-pressed="false">Efectivo</button>
-            <button type="button" data-m="stripe" aria-pressed="false">Tarjeta, con enlace</button>
+            <button type="button" data-m="stripe" aria-pressed="false">Tarjeta</button>
           </div>
         </div>
         <div class="a-ancho" data-zona-ref>${campo('Referencia', 'referencia', '', 'placeholder="Folio o clave de rastreo (opcional)"')}</div>
@@ -272,7 +272,7 @@ export async function dlgPago({ prospecto, membresia = null }) {
         dlg.querySelectorAll('[data-m]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === m)))
         dlg.querySelector('[data-zona-ref]').hidden = m === 'stripe'
         pri.textContent = m === 'stripe' ? 'Crear enlace de pago' : 'Registrar pago'
-        ayuda.textContent = m === 'stripe' ? 'Se creará un enlace para que pague con tarjeta, el pago se marcará solo cuando Stripe lo confirme.' : m === 'efectivo' ? 'Queda registrado a tu nombre, con la fecha de hoy.' : ''
+        ayuda.textContent = m === 'stripe' ? 'Se creará un enlace para que pague con tarjeta, el pago se marcará solo cuando Stripe lo confirme.' : m === 'efectivo' ? 'Quedará a tu nombre, para saber quién trae el efectivo.' : ''
       }
       pon('transferencia')
       dlg.addEventListener('click', (e) => {

@@ -346,7 +346,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         const p = pasos[i]
         if (!p || p.todo) return
         if (!p.url) return abrirDemo({ titulo: p.nombre, sub: p.para, modulo: p.s.demo.modulo, vista: p.s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
-        const c = abrirCapa({ clase: 'capa-demo wd-plena', html: `<header class="cd-cab"><div><p class="t-label cd-k">${esc(E.negocio)}</p></div><button type="button" class="cd-x t-label" data-x>Cerrar <span aria-hidden="true">×</span></button></header><iframe src="${esc(p.url)}" title="${esc(p.nombre)}" allow="clipboard-write; fullscreen"></iframe>` })
+        const c = abrirCapa({ clase: 'capa-demo wd-plena', html: `<header class="cd-cab"><div><p class="cd-k">${esc(E.negocio)}</p></div><button type="button" class="cd-b cd-cierra" data-x>Cerrar</button></header><iframe src="${esc(p.url)}" title="${esc(p.nombre)}" allow="clipboard-write; fullscreen"></iframe>` })
         c.el.querySelector('[data-x]').addEventListener('click', () => c.cerrar())
       }
       on('[data-grande]', abre)

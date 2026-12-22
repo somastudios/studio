@@ -29,6 +29,7 @@ import { comoLlegar } from '../app/mapa.js'
 import { haz } from './hacer.js'
 import { accionesSistema, filaSistema } from './sistemas.js'
 import { accionesCuenta, filaCuenta, filaPago } from './cuentas.js'
+import { menu } from './menu.js'
 
 // El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe.
 
@@ -301,26 +302,18 @@ export function vistaExpediente({ id, consulta }) {
     m.repinta({ tab: true })
   }
   /** Lo que se usa de vez en cuando: vive en «Más» para no estorbar. */
-  async function masOpciones() {
+  function masOpciones() {
     const p = P()
-    const va = p.etapa || 'nuevo'
-    const op = [
-      ['editar', 'Editar sus datos'],
-      ['cita', 'Agendar una cita'],
-      ['tarea', 'Anotar un pendiente'],
-      ...(va === 'pausa' || va === 'perdido' ? [] : [['pausa', 'Ponerlo en pausa'], ['perdido', 'No avanzó']]),
-    ]
-    const que = await dialogo({
-      titulo: p.negocio,
-      ancho: 400,
-      html: `<div class="crm-opciones">${op.map(([k, t]) => `<button type="button" class="a-btn a-btn--g" data-op="${k}">${t}</button>`).join('')}<button type="button" class="a-btn a-btn--g a-btn--fantasma exp-borrar" data-op="borrar">Eliminar este negocio</button></div>`,
-      alAbrir: (dlg, cerrar) => dlg.addEventListener('click', (e) => e.target.closest('[data-op]') && cerrar(e.target.closest('[data-op]').dataset.op)),
-    })
-    if (que === 'editar') editarProspecto(p)
-    else if (que === 'cita') editarCita(null, id)
-    else if (que === 'tarea') dlgTarea(null, id)
-    else if (que === 'pausa' || que === 'perdido') cambiaEtapa(p, que)
-    else if (que === 'borrar') elimina(p)
+    const fuera = p.etapa === 'pausa' || p.etapa === 'perdido'
+    return menu(p.negocio, [
+      { id: 'editar', t: 'Editar sus datos', ico: 'lapiz', hace: () => editarProspecto(p) },
+      { id: 'cita', t: 'Agendar una cita', ico: 'cita', hace: () => editarCita(null, id) },
+      { id: 'demos', t: 'Ver sus demos', ico: 'pagina', hace: () => ir(`/demos?p=${id}`) },
+      { id: 'tarea', t: 'Anotar un pendiente', ico: 'tarea', hace: () => dlgTarea(null, id) },
+      !fuera && { id: 'pausa', t: 'Ponerlo en pausa', ico: 'reloj', hace: () => cambiaEtapa(p, 'pausa') },
+      !fuera && { id: 'perdido', t: 'No avanzó', ico: 'cerrar', hace: () => cambiaEtapa(p, 'perdido') },
+      { id: 'borrar', t: 'Eliminar este negocio', ico: 'borrar', peligro: true, hace: () => elimina(p) },
+    ])
   }
   async function elimina(p) {
     // el dinero que ya entró no se borra con el negocio

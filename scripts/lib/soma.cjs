@@ -327,6 +327,7 @@ const ESTADOS = {
   general: { ruta: '/general' },
   demos: { ruta: '/demos' },
   crm: { ruta: '/crm', con: 'negocio' },
+  'crm:demos': { ruta: (x) => `/demos?p=${x.prospecto}`, con: 'negocio' },
   'crm:prospectos': { ruta: '/crm/prospectos', con: 'negocio' },
   'crm:expediente': { ruta: (x) => `/crm/prospecto/${x.prospecto}`, con: 'negocio' },
   'crm:operacion': { ruta: (x) => `/crm/prospecto/${x.prospecto}/operacion`, con: 'negocio' },

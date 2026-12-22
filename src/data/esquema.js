@@ -159,6 +159,7 @@ export const AJUSTES_BASE = {
       'Hola, {contacto}. Le escribe {quien} de Soma. Si quiere hacer suyo el sistema de {negocio}, hoy le quedaría en {monto}, porque tomamos a cuenta parte de lo que ya pagó en membresía. Incluye {meses} meses de hospedaje y soporte. ¿Le comparto el enlace de pago o prefiere transferencia?',
     pagina:
       'Hola, {contacto}. Le escribe {quien} de Soma. Preparamos esta página con lo que vimos en {negocio} y cómo se resuelve, puede compartirla con quien guste.\n\n{enlace}',
+    demo: 'Hola, {contacto}. Le escribe {quien} de Soma. Así se vería «{demo}» en {negocio}. Es de prueba, puede tocar todo desde su teléfono:\n\n{enlace}',
     seguimiento: 'Hola, {contacto}. Le escribe {quien} de Soma. Seguimos trabajando en lo que platicamos para {negocio}. ¿Qué día le queda bien para mostrarle el avance?',
     propuesta: 'Hola, {contacto}. Le escribe {quien} de Soma. Aquí está la propuesta de {negocio}, con lo que incluye y cómo se paga:\n\n{enlace}',
     sin_respuesta: 'Hola, {contacto}. Le escribe {quien} de Soma. ¿Pudo ver la propuesta de {negocio}? Si algo no le convence, la ajustamos.',

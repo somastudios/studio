@@ -73,6 +73,21 @@ const path = require('path')
   revisa(vip?.forma === 'redonda' && vip?.sillas === 6, 'la forma o las sillas no se guardaron')
   revisa(new Set(op.mesas.map((m) => m.id)).size === 12, 'hay mesas con el mismo id')
 
+  // ── de quién es cada mesa: se elige a alguien y se tocan sus mesas ──
+  await p.locator('[data-suelta]').click().catch(() => {})
+  await p.waitForTimeout(150)
+  await p.locator('[data-pincel="Chuy"]').click()
+  await p.waitForTimeout(150)
+  for (const k of [0, 1, 3]) await p.locator('.mp-mesa').nth(k).click()
+  await p.waitForTimeout(500)
+  await p.screenshot({ path: `${dir}/quien.png` })
+  op = await guardada()
+  revisa([0, 1, 3].every((k) => op.mesas[k].mesero === 'Chuy'), `tocar las mesas no se las dio a Chuy: ${op.mesas.map((m) => m.mesero).join(', ')}`)
+  await p.locator('.mp-mesa').nth(0).click()
+  await p.waitForTimeout(500)
+  op = await guardada()
+  revisa(!op.mesas[0].mesero, 'tocarla otra vez debía quitársela')
+
   // ── equipo ──
   await p.locator('[data-paso="equipo"]').click()
   await p.waitForTimeout(200)

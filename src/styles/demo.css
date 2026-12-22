@@ -83,6 +83,90 @@
   color: rgb(0 0 0 / 0.55);
 }
 
+/* Una demo de tableta en un teléfono parado se ve chiquita: se le avisa cómo verla en grande. */
+.dv-gira {
+  display: none;
+}
+
+@media (max-width: 560px) and (orientation: portrait) {
+  .capa-demo .dv,
+  .demo-suelta .dv {
+    align-content: center;
+    gap: 26px;
+  }
+
+  .capa-demo .dv-gira,
+  .demo-suelta .dv-gira {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: rgb(239 236 228 / 0.78);
+    font-size: 16px;
+  }
+}
+
+.dv-gira i {
+  flex: none;
+  width: 17px;
+  height: 29px;
+  border: 2px solid currentColor;
+  border-radius: 5px;
+  animation: dv-acuesta 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes dv-acuesta {
+  0%,
+  22% {
+    rotate: 0deg;
+  }
+
+  46%,
+  82% {
+    rotate: -90deg;
+  }
+
+  100% {
+    rotate: 0deg;
+  }
+}
+
+/* En una tarjeta: el marco delgado y las esquinas concéntricas con las de la pantalla. */
+.dv--mini.dv--telefono .dv-marco,
+.dv--mini.dv--tableta .dv-marco {
+  padding: 5px;
+}
+
+.dv--mini.dv--telefono .dv-marco {
+  border-radius: calc(54px * var(--k, 1) + 5px);
+}
+
+.dv--mini.dv--telefono .dv-pantalla {
+  border-radius: 54px;
+}
+
+.dv--mini.dv--tableta .dv-marco {
+  border-radius: calc(46px * var(--k, 1) + 5px);
+}
+
+.dv--mini.dv--tableta .dv-pantalla {
+  border-radius: 46px;
+}
+
+.dv--mini .dv-nav {
+  height: 14px;
+  gap: 3px;
+  padding: 0 7px;
+}
+
+.dv--mini .dv-nav i {
+  width: 4px;
+  height: 4px;
+}
+
+.dv--mini .dv-url {
+  display: none;
+}
+
 /* ───────────────────────── Capa de demo ───────────────────────── */
 
 .capa-demo {
@@ -106,6 +190,13 @@
 
 .cd-k {
   color: var(--fg-2);
+  font-size: clamp(14.5px, 1.05vw, 17px);
+}
+
+.cd-cierra {
+  flex: none;
+  min-height: 46px;
+  font-size: 15.5px;
 }
 
 /* el crédito de las fotos: a la mano, sin competir con el título */
@@ -128,23 +219,6 @@
   line-height: 1.4;
 }
 
-.cd-x {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1.5px solid rgb(239 236 228 / 0.3);
-  border-radius: 999px;
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-
-.cd-x:hover,
-.cd-x:focus-visible {
-  background: var(--color-paper);
-  color: var(--color-ink);
-}
-
 .cd-zona {
   min-height: 0;
   min-width: 0;
@@ -156,6 +230,78 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
+}
+
+/* Con el teléfono acostado, la pantalla se queda con todo el alto y los botones se van a un lado. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .capa-demo {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 10px 14px;
+    padding: 10px 14px;
+  }
+
+  .capa-demo .cd-cab {
+    grid-area: 1 / 2;
+  }
+
+  .capa-demo .cd-cab > div {
+    display: none;
+  }
+
+  .capa-demo .cd-cierra {
+    width: 100%;
+  }
+
+  .capa-demo > .cd-zona,
+  .capa-demo > iframe {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+
+  .capa-demo .cd-pie {
+    grid-area: 2 / 2;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+}
+
+/* Botones del pie cuando la demo se abre desde el CRM. */
+.cd-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 0 22px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2b2c33, #17171b);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 3px 0 #000;
+  color: var(--color-paper);
+  font-weight: 700;
+  font-size: 16px;
+  transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cd-b:active {
+  transform: translateY(2px);
+}
+
+.cd-b--pri {
+  border-color: #fff;
+  background: linear-gradient(180deg, #fffefb, #e4dfd3);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 #aea999;
+  color: var(--color-ink);
+}
+
+.cd-b .c-ico {
+  width: 20px;
+  height: 20px;
 }
 
 /* ───────────────────────── Kit ───────────────────────── */
