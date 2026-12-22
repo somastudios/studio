@@ -115,9 +115,16 @@ export function aviso(texto, { tipo = '', boton = null, ms = boton ? 6500 : 3200
   el.className = `aviso ${tipo ? 'aviso--' + tipo : ''}`
   el.textContent = texto
   const quita = () => {
+    removeEventListener('hashchange', alSalir)
     el.classList.remove('entra')
     setTimeout(() => el.remove(), 300)
   }
+  // Al pasar a otra parte de la app (del CRM a una visita) ya no viene al caso y tapa lo que hay
+  // abajo. El que se puso justo al cambiar de pantalla sí se queda: es el que explica el cambio.
+  const parte = () => location.hash.split(/[/?]/)[1]
+  const [aqui, desde] = [parte(), Date.now()]
+  const alSalir = () => parte() !== aqui && Date.now() - desde > 600 && quita()
+  addEventListener('hashchange', alSalir)
   if (boton) {
     const b = document.createElement('button')
     b.type = 'button'

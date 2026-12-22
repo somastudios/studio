@@ -145,7 +145,7 @@ function otrosMensajes(p, t, membresia) {
 }
 
 /** Mensaje listo para WhatsApp o correo. Queda registrado en avisos y en la bitácora. */
-export async function avisar({ prospecto, membresia = null, cita = null, tipo = null, texto: textoPropio = null }) {
+export async function avisar({ prospecto, membresia = null, cita = null, tipo = null, texto: textoPropio = null, nota = null }) {
   let t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : (prospecto.etapa || 'nuevo') === 'nuevo' ? 'primer_mensaje' : 'seguimiento')
   const otros = otrosMensajes(prospecto, t, membresia)
   // los que llevan un enlace se arman en su propio lugar; aquí solo se cambia entre los demás
@@ -165,6 +165,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
       ${elegibles.length > 1 ? `<div class="msj-tipos" role="group" aria-label="Qué mensaje">${elegibles.map((k) => `<button type="button" class="a-chip" data-tipo="${k}" aria-pressed="${k === t}">${esc(nombreMensaje(k))}</button>`).join('')}</div>` : ''}
       ${prospecto.telefono ? '' : `<div class="msj-falta">${campo('Falta su WhatsApp, escríbelo una vez', 'telefono', '', 'type="tel" inputmode="tel" autocomplete="off" placeholder="341 123 4567"')}</div>`}
       <label class="a-campo"><span>Se abrirá tu WhatsApp con esto, puedes cambiarlo</span><textarea class="a-in" name="mensaje" rows="7">${esc(escribe(t))}</textarea></label>
+      <p class="msj-nota" data-nota></p>
       <div class="msj-acc">
         <button type="button" class="a-btn a-btn--pri a-btn--g" data-canal="whatsapp">Abrir WhatsApp</button>
         ${prospecto.correo ? '<button type="button" class="a-btn a-btn--g" data-canal="correo">Correo</button>' : ''}
@@ -172,6 +173,7 @@ export async function avisar({ prospecto, membresia = null, cita = null, tipo = 
       </div>`,
     alAbrir(dlg, cerrar) {
       const area = dlg.querySelector('[name="mensaje"]')
+      nota?.then((x) => (dlg.querySelector('[data-nota]').textContent = x))
       dlg.addEventListener('click', async (e) => {
         const otro = e.target.closest('[data-tipo]')?.dataset.tipo
         if (otro) {

@@ -304,6 +304,8 @@ const casos = {
     })
     await A.di('guardar', 'prospectos', { id, direccion: 'Ocampo 12' })
     await A.alDia()
+    const despues = await A.di('guardar', 'tareas', { texto: 'Con el reloj corregido', tipo: 'manual' })
+    cierto(Math.abs(Date.parse(despues.actualizado) - Date.now()) < 5000, 'en cuanto sube algo, corrige su hora con la del servidor')
     await B.di('guardar', 'prospectos', { id, notas: 'Abren a las 10' }) // sin haber visto lo de Dalí
     await B.alDia()
     await B.di('guardar', 'prospectos', { id, direccion: 'Ocampo 21' })

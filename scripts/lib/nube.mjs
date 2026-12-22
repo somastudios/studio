@@ -5,8 +5,10 @@
 //   const nube = await crearNube()
 //   await nube.engancha(contextoDePlaywright)   // lo que le pida a Supabase llega aquí
 //   await nube.sql('select …')                  // y aquí se mira qué quedó
+//   const url = await nube.sirve()              // la misma nube por HTTP, para lo que corre en el servidor
 import { PGlite } from '@electric-sql/pglite'
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto'
+import http from 'node:http'
 import { readFileSync, readdirSync } from 'node:fs'
 import { SUPABASE_URL } from '../../src/config.js'
 
@@ -44,10 +46,10 @@ const BASE = `
 `
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': '*' }
-const resp = (status, o) => ({ status, headers: { 'content-type': 'application/json', ...CORS }, body: o === undefined ? '' : JSON.stringify(o) })
+const resp = (status, o, mas) => ({ status, headers: { 'content-type': 'application/json', ...CORS, ...mas }, body: o === undefined ? '' : JSON.stringify(o) })
 
 const b64 = (x) => Buffer.from(x).toString('base64url')
-const jwt = (o) => [b64('{"alg":"HS256","typ":"JWT"}'), b64(JSON.stringify(o)), b64('firma')].join('.')
+export const jwt = (o) => [b64('{"alg":"HS256","typ":"JWT"}'), b64(JSON.stringify(o)), b64('firma')].join('.')
 const deJwt = (t) => {
   try {
     return JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString())
@@ -91,7 +93,7 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
   // ── Cuentas ──
   async function cuentas(ruta, u, cuerpo, quien) {
     if (ruta === '/auth/v1/health') return resp(200, { name: 'GoTrue' })
-    if (ruta === '/auth/v1/user') return resp(200, sesionDe({ id: quien?.sub, email: quien?.email }).user)
+    if (ruta === '/auth/v1/user') return quien?.sub ? resp(200, sesionDe({ id: quien.sub, email: quien.email }).user) : resp(401, { code: 401, error_code: 'bad_jwt', msg: 'invalid JWT' })
     if (ruta === '/auth/v1/logout') return resp(204)
     const b = JSON.parse(cuerpo || '{}')
     if (ruta === '/auth/v1/token') {
@@ -101,7 +103,13 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
           : await sql('select * from auth.users where id::text = $1', [String(b.refresh_token || '').slice(2)])
       return x ? resp(200, sesionDe(x)) : resp(400, { code: 400, error_code: 'invalid_credentials', msg: 'Invalid login credentials' })
     }
-    // la función «unirse»: supabase/functions/unirse
+    if (ruta === '/auth/v1/admin/users') {
+      if (quien?.role !== 'service_role') return resp(403, { code: 403, error_code: 'not_admin', msg: 'User not allowed' })
+      if ((await sql('select 1 from auth.users where email = $1', [b.email])).length) return resp(422, { code: 422, error_code: 'email_exists', msg: 'A user with this email address has already been registered' })
+      const [n] = await sql('insert into auth.users (email, clave) values ($1, $2) returning id, email', [b.email, b.password])
+      return resp(200, sesionDe(n).user)
+    }
+    // Lo mismo que hace supabase/functions/unirse. La de verdad la prueba scripts/funciones.mjs.
     const ok = await comoServidor((tx) => tx.query('select public.codigo_equipo_valido($1) ok', [b.codigo]))
     if (!ok.rows[0].ok) return resp(403, { error: 'codigo' })
     if ((await sql('select 1 from auth.users where email = $1', [b.correo])).length) return resp(400, { error: 'existe' })
@@ -114,46 +122,61 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
   }
 
   // ── Tablas y funciones ──
-  const OPERADOR = { eq: '=', gt: '>', gte: '>=', lt: '<', lte: '<=' }
+  const OPERADOR = { eq: '=', neq: '<>', gt: '>', gte: '>=', lt: '<', lte: '<=', ilike: 'ilike' }
   const comillas = (c) => '"' + c.trim() + '"'
-  async function lee(t, u, quien) {
-    const cond = []
+  /** Los filtros de la dirección, como condiciones de SQL. */
+  function filtros(t, u) {
     const val = []
+    const uno = (k, op, x) => {
+      const col = `${comillas(t)}.${comillas(k)}`
+      if (op === 'is') return `${col} is ${{ null: 'null', true: 'true', false: 'false' }[x]}`
+      if (op === 'in') return val.push(x.slice(1, -1).split(',').map((y) => y.split('"').join(''))), `${col}::text = any($${val.length}::text[])`
+      val.push(op === 'ilike' ? x.replaceAll('*', '%') : x)
+      return `${col} ${OPERADOR[op]} $${val.length}::${op === 'ilike' ? 'text' : tipos[t][k]}`
+    }
+    const parte = (v) => [v.slice(0, v.indexOf('.')), v.slice(v.indexOf('.') + 1)]
+    const cond = []
     let orden = ''
     let tope = ''
     for (const [k, v] of u.searchParams) {
-      const [op, ...resto] = v.split('.')
-      if (k === 'select') continue
-      if (k === 'order') orden = ' order by ' + v.split(',').map((x) => comillas(x.split('.')[0]) + (x.endsWith('.desc') ? ' desc' : ' asc')).join(', ')
+      if (k === 'select' || k === 'columns' || k === 'on_conflict') continue
+      if (k === 'order') orden = ' order by ' + v.split(',').map((x) => `${comillas(x.split('.')[0])}${x.includes('.desc') ? ' desc' : ' asc'}${x.includes('nullslast') ? ' nulls last' : ''}`).join(', ')
       else if (k === 'limit') tope = ' limit ' + Number(v)
-      else if (op === 'in') {
-        val.push(resto.join('.').slice(1, -1).split(',').map((x) => x.split('"').join('')))
-        cond.push(`${comillas(k)}::text = any($${val.length}::text[])`)
-      } else {
-        val.push(resto.join('.'))
-        cond.push(`${comillas(k)} ${OPERADOR[op]} $${val.length}::${tipos[t][k]}`)
-      }
+      else if (k === 'or') cond.push('(' + v.slice(1, -1).split(',').map((x) => { const [c, r] = parte(x); return uno(c, ...parte(r)) }).join(' or ') + ')')
+      else cond.push(uno(k, ...parte(v)))
     }
-    const sel = u.searchParams.get('select') || '*'
-    const cols = sel === '*' ? '*' : sel.split(',').map(comillas).join(', ')
-    const donde = cond.length ? ' where ' + cond.join(' and ') : ''
-    const r = await como(quien, (tx) => tx.query(`select coalesce(json_agg(x), '[]'::json) j from (select ${cols} from public."${t}"${donde}${orden}${tope}) x`, val))
-    return resp(200, r.rows[0].j)
+    return { val, orden, tope, donde: cond.length ? ' where ' + cond.join(' and ') : '' }
   }
-  async function escribe(t, u, cuerpo, prefiere, quien) {
+  const pedidas = (u) => (u.searchParams.get('select') || '*').split(',').map((c) => (c.trim() === '*' ? '*' : comillas(c))).join(', ')
+  /** Como `.single()`: una fila, o el error de que no era una. */
+  const entrega = (filas, cab, status = 200) => {
+    if (!(cab.accept || '').includes('vnd.pgrst.object')) return resp(status, filas, { 'content-range': `0-${filas.length - 1}/${filas.length}` })
+    return filas.length === 1 ? resp(status, filas[0]) : resp(406, { code: 'PGRST116', details: `The result contains ${filas.length} rows`, hint: null, message: 'JSON object requested, multiple (or no) rows returned' })
+  }
+  const enJson = (q) => `with hecho as (${q}) select coalesce(json_agg(hecho), '[]'::json) j from hecho`
+
+  async function lee(t, u, cab, quien) {
+    const { val, orden, tope, donde } = filtros(t, u)
+    const r = await como(quien, (tx) => tx.query(enJson(`select ${pedidas(u)} from public."${t}"${donde}${orden}${tope}`), val))
+    return entrega(r.rows[0].j, cab)
+  }
+  async function escribe(t, u, cuerpo, cab, quien, metodo) {
     const filas = [JSON.parse(cuerpo)].flat()
     const usa = (u.searchParams.get('columns') || Object.keys(filas[0]).join(',')).split('"').join('').split(',')
     const falta = usa.find((c) => !tipos[t][c])
     if (falta) return resp(400, { code: 'PGRST204', details: null, hint: null, message: `Could not find the '${falta}' column of '${t}' in the schema cache` })
     const lista = usa.map(comillas).join(', ')
-    const forma = usa.map((c) => `${comillas(c)} ${tipos[t][c]}`).join(', ')
-    const pisa = usa.filter((c) => c !== 'id').map((c) => `${comillas(c)} = excluded.${comillas(c)}`).join(', ')
-    const sel = u.searchParams.get('select')
-    const vuelve = prefiere.includes('return=representation') ? ' returning ' + (sel ? sel.split(',').map(comillas).join(', ') : '*') : ''
-    const r = await como(quien, (tx) =>
-      tx.query(`with p as (select $1::json j) insert into public."${t}" (${lista}) select ${lista} from json_to_recordset((select j from p)) as _(${forma}) on conflict (id) do update set ${pisa}${vuelve}`, [JSON.stringify(filas)]),
-    )
-    return resp(201, vuelve ? r.rows : undefined)
+    const { val, donde } = filtros(t, u)
+    val.push(JSON.stringify(filas))
+    const datos = `json_to_recordset($${val.length}::json) as _(${usa.map((c) => `${comillas(c)} ${tipos[t][c]}`).join(', ')})`
+    const devuelve = (cab.prefer || '').includes('return=representation')
+    const pisa = (de) => usa.filter((c) => c !== 'id').map((c) => `${comillas(c)} = ${de}.${comillas(c)}`).join(', ')
+    const junta = (cab.prefer || '').includes('resolution=merge-duplicates') ? ` on conflict (id) do update set ${pisa('excluded')}` : ''
+    const q = metodo === 'PATCH' ? `update public."${t}" set ${pisa('_')} from ${datos}${donde}` : `insert into public."${t}" (${lista}) select ${lista} from ${datos}${junta}`
+    // al actualizar, la tabla se junta con los datos: lo que se devuelve es solo de la tabla
+    const vuelve = pedidas(u).split(', ').map((c) => `${comillas(t)}.${c}`).join(', ')
+    const r = await como(quien, (tx) => tx.query(devuelve ? enJson(`${q} returning ${vuelve}`) : q, val))
+    return devuelve ? entrega(r.rows[0].j, cab, metodo === 'PATCH' ? 200 : 201) : resp(metodo === 'PATCH' ? 204 : 201)
   }
   async function llama(fn, cuerpo, quien) {
     const args = Object.entries(JSON.parse(cuerpo || '{}'))
@@ -200,7 +223,7 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       if (ruta.startsWith('/storage/')) return await archivos(metodo, ruta, crudo, quien)
       const t = ruta.startsWith('/rest/v1/') && ruta.slice(9)
       if (t && !tipos[t]) return resp(404, { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache` })
-      if (t) return await (metodo === 'GET' ? lee(t, u, quien) : escribe(t, u, cuerpo, cabeceras.prefer || '', quien))
+      if (t) return await (metodo === 'GET' || metodo === 'HEAD' ? lee(t, u, cabeceras, quien) : escribe(t, u, cuerpo, cabeceras, quien, metodo))
       errores.push(`sin atender: ${metodo} ${ruta}`)
       return resp(404, { message: 'la nube de mentira no sabe hacer eso' })
     } catch (e) {
@@ -217,5 +240,22 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       await r.fulfill(x).catch(() => {})
     })
 
-  return { db, sql, como, atiende, engancha, errores, tipos }
+  /** La misma nube por HTTP. Devuelve su dirección. */
+  const sirve = () =>
+    new Promise((ok) => {
+      const srv = http.createServer((q, r) => {
+        const partes = []
+        q.on('data', (d) => partes.push(d))
+        q.on('end', async () => {
+          const crudo = Buffer.concat(partes)
+          const x = await atiende({ metodo: q.method, url: `http://${q.headers.host}${q.url}`, cabeceras: q.headers, cuerpo: crudo.toString(), crudo })
+          r.writeHead(x.status, x.headers)
+          r.end(q.method === 'HEAD' || x.status === 204 ? undefined : x.body)
+        })
+      })
+      srv.unref()
+      srv.listen(0, '127.0.0.1', () => ok(`http://127.0.0.1:${srv.address().port}`))
+    })
+
+  return { db, sql, como, atiende, engancha, sirve, errores, tipos }
 }

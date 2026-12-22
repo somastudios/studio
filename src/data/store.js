@@ -163,10 +163,23 @@ function saca(c, subio) {
 
 const espera = (c) => !c.mal && !c.falta
 
+let desfase = leer('soma.desfase', 0) // cuánto va adelantado este reloj contra el del servidor, en ms
+
+/** El servidor dice a qué hora recibió cada fila: con eso se corrige el reloj de aquí. Si no, lo que
+ *  hace uno con el reloj adelantado parecería más nuevo que todo lo demás, hasta que un pago con
+ *  tarjeta, que el servidor anota con su propia hora. */
+function mideReloj(antes, filas) {
+  const s = Date.parse(filas.at(-1)?.sincronizado)
+  if (!s) return
+  const d = Math.round((antes + Date.now()) / 2 - s)
+  desfase = Math.abs(d) > 2000 ? d : 0
+  escribir('soma.desfase', desfase)
+}
+
 /** La hora de un cambio. Nunca anterior a la que ya traía la fila: el servidor ignora lo que parezca
- *  más viejo que lo suyo, y basta un dispositivo con el reloj adelantado para que eso pase. */
+ *  más viejo que lo suyo. */
 function horaDe(previa) {
-  const t = ahora()
+  const t = new Date(Date.now() - desfase).toISOString()
   const p = Date.parse(previa?.actualizado || '') || 0
   return p >= Date.parse(t) ? new Date(p + 1).toISOString() : t
 }
@@ -218,8 +231,10 @@ async function manda(t, filas) {
   const r = { guardadas: new Set(), faltan: new Set(), mal: new Map() }
   let van = filas
   for (;;) {
-    const { data, error } = await nube.sb.from(t).upsert(van).select('id')
+    const antes = Date.now()
+    const { data, error } = await nube.sb.from(t).upsert(van).select('id, sincronizado')
     if (!error) {
+      mideReloj(antes, data)
       data.forEach((x) => r.guardadas.add(x.id))
       return r
     }
@@ -430,6 +445,11 @@ export const store = {
 
   get estado() {
     return { ...estado, pendientes: cola.length, conNube: !!nube?.activo?.(), persistente }
+  },
+
+  /** ¿Esta fila tiene algo que todavía no llega al servidor? */
+  porSubir(tabla, id) {
+    return cola.some((c) => c.tabla === tabla && c.id === id)
   },
 
   /** Sube lo pendiente y baja lo nuevo. No hace nada sin sesión o sin conexión. */

@@ -3,6 +3,7 @@ import { abrirApp } from '../app/vista.js'
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { ir, rutaActual } from '../app/router.js'
+import { aviso } from '../app/capas.js'
 import { boil, P, semilla } from '../core/boil.js'
 import { icoNicho } from '../icons/render.js'
 import { dinero, esc, fecha, plural } from '../app/util.js'
@@ -32,19 +33,21 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 let previa = -1
 const tabsPrevias = {}
 
+/** Cómo va el guardado. `corto` es lo que cabe en el teléfono y `nota` lo que se dice al tocarlo. */
 function estadoSync() {
   const e = store.estado
-  if (!e.persistente && !sesion.usuario) return { t: 'Modo de prueba: no se guarda', c: 'alerta' }
-  if (e.lleno) return { t: 'Sin espacio para guardar', c: 'mal', nota: 'Este navegador ya no tiene espacio, lo nuevo se perderá al cerrarlo' }
-  if (!sesion.usuario) return { t: 'Sin cuenta', c: 'mudo', nota: 'Lo que anotes se queda solo en este dispositivo' }
-  if (!navigator.onLine) return { t: `Sin conexión${e.pendientes ? ` · ${e.pendientes} por subir` : ''}`, c: 'alerta' }
+  const n = e.pendientes
+  if (!e.persistente && !sesion.usuario) return { t: 'Modo de prueba: no se guarda', corto: 'No se guarda', c: 'alerta', nota: 'Este navegador no deja guardar, lo que anotes se perderá al cerrarlo.' }
+  if (e.lleno) return { t: 'Sin espacio para guardar', corto: 'Sin espacio', c: 'mal', nota: `Este navegador ya no tiene espacio, lo nuevo ${sesion.usuario ? 'solo quedará en la nube' : 'se perderá al cerrarlo'}.` }
+  if (!sesion.usuario) return { t: 'Sin cuenta', c: 'mudo', nota: 'Lo que anotes se queda solo en este dispositivo.' }
+  if (!navigator.onLine) return { t: `Sin conexión${n ? ` · ${n} por subir` : ''}`, corto: `Sin conexión${n ? ` · ${n}` : ''}`, c: 'alerta', nota: `${n ? `${plural(n, 'cambio espera', 'cambios esperan')} la señal, puedes seguir trabajando` : 'Puedes seguir, lo que anotes subirá cuando vuelva la señal'}.` }
   // De paso: duran un instante. Solo se muestran si se alargan o si alguien tocó el indicador.
   if (e.sincronizando) return { t: 'Sincronizando…', c: 'azul', fugaz: true }
-  if (e.despertando) return { t: 'El servidor está despertando…', c: 'azul' }
-  if (e.error) return { t: 'No se pudo sincronizar', c: 'mal' }
-  if (e.atorados) return { t: plural(e.atorados, 'cambio no subió', 'cambios no subieron'), c: 'mal', nota: 'El servidor no lo aceptó, lo demás sí está al día' }
-  if (e.pendientes) return { t: `${e.pendientes} por subir`, c: 'alerta', fugaz: true }
-  return { t: 'Al día', c: 'ok', nota: e.ultima ? `Última sincronización: ${fecha(e.ultima, 'hora')}` : '' }
+  if (e.despertando) return { t: 'El servidor está despertando…', corto: 'Despertando…', c: 'azul', nota: 'El servidor llevaba días sin uso, esto tardará cerca de un minuto.' }
+  if (e.error) return { t: 'No se pudo sincronizar', corto: 'No sincronizó', c: 'mal', nota: 'Lo que anotaste sigue aquí, se intentará de nuevo en un minuto.' }
+  if (e.atorados) return { t: plural(e.atorados, 'cambio no subió', 'cambios no subieron'), corto: `${e.atorados} sin subir`, c: 'mal', nota: 'El servidor no lo aceptó, lo demás sí está al día.' }
+  if (n) return { t: `${n} por subir`, c: 'alerta', fugaz: true }
+  return { t: 'Al día', c: 'ok', nota: e.ultima ? `Todo está en la nube, se guardó a las ${fecha(e.ultima, 'hora')}.` : '' }
 }
 
 // El indicador no anuncia cada sincronización de fondo (hay una por minuto y otra tras cada
@@ -111,6 +114,8 @@ function construir(app) {
       await ida
       insistir = false
       crm.marcas?.()
+      const { t, nota } = estadoSync()
+      aviso(nota || t)
     } else if (e.target.closest('[data-salir]')) {
       if (!sesion.usuario) return ir('/entrar')
       cerrarSesion()
@@ -314,7 +319,7 @@ export function marco(activa, pintar, { despues, quieto = false } = {}) {
   const marcas = () => {
     const e = estadoVisible()
     crm.querySelectorAll('[data-sync]').forEach((b) => {
-      pon(b, 'textContent', e.t)
+      pon(b, 'textContent', (b.closest('.crm-tope') && e.corto) || e.t)
       pon(b, 'className', `a-chip crm-sync a-chip--${e.c}`)
       pon(b, 'title', e.nota || '')
     })

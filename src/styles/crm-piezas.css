@@ -850,6 +850,18 @@ button.pend-tx:hover b {
   margin-bottom: 16px;
 }
 
+/* Lo que conviene saber antes de mandarlo: que el enlace todavía no abre. */
+.msj-nota {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--alerta, var(--fg));
+}
+
+.msj-nota:empty {
+  display: none;
+}
+
 .msj-acc {
   display: flex;
   flex-wrap: wrap;

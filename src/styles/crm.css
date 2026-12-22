@@ -33,6 +33,7 @@
   font-weight: 300;
   font-size: 16px;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .crm-marca svg {

@@ -96,10 +96,10 @@ export async function mandarPropuesta(p, q) {
   // el enlace abre hasta que está marcada como enviada: se marca y se sube antes de que él lo toque
   const antes = { enviada: q.enviada || null, estado: q.estado }
   store.guardar('propuestas', { id: q.id, enviada: ahora(), estado: ['aceptada', 'rechazada'].includes(q.estado) ? q.estado : 'presentada', modulos: q.modulos?.length ? q.modulos : modulosDe(p.id) })
-  store.sincronizar()
+  const nota = store.sincronizar().then(() => (store.porSubir('propuestas', q.id) ? 'La propuesta todavía no sube, el enlace abrirá cuando vuelva la conexión.' : ''))
   const enlace = enlacePropuesta(q)
   const texto = mensaje('propuesta', { prospecto: p, enlace })
-  const salio = await avisar({ prospecto: p, tipo: 'propuesta', texto: texto.includes(enlace) ? texto : `${texto}\n\n${enlace}` })
+  const salio = await avisar({ prospecto: p, tipo: 'propuesta', texto: texto.includes(enlace) ? texto : `${texto}\n\n${enlace}`, nota })
   if (!salio) return store.guardar('propuestas', { id: q.id, ...antes }), false
   if (['nuevo', 'visitado', 'demo'].includes(p.etapa || 'nuevo')) store.guardar('prospectos', { id: p.id, etapa: 'propuesta' })
   return true

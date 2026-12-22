@@ -54,11 +54,11 @@ export async function dlgRecibo(pago) {
         <div class="crm-recibo-papel" data-papel></div>
         <div class="a-pila">
           <p class="dlg-texto" data-dice>${pago.recibo_enviado ? `Ya se lo mandaste, ${esc(relativo(pago.recibo_enviado))}.` : `El pago quedó registrado, deberías mandarle su recibo a ${esc((p.contacto || p.negocio).split(' ')[0])}.`}</p>
+          <p class="msj-nota" data-nota></p>
           ${conEnlace && !p.telefono ? '<label class="a-campo"><span>Su WhatsApp</span><input class="a-in" name="telefono" inputmode="tel" placeholder="10 dígitos" /></label>' : ''}
           ${conEnlace ? '<button type="button" class="a-btn a-btn--azul a-btn--g" data-por="whatsapp">Mandar por WhatsApp</button>' : ''}
           <button type="button" class="a-btn ${conEnlace ? '' : 'a-btn--azul a-btn--g'}" data-por="imagen">${tactil ? 'Compartir la imagen' : 'Descargar la imagen'}</button>
           ${conEnlace ? `<div class="a-fila"><button type="button" class="a-btn a-btn--ch" data-por="copiado">Copiar enlace</button><a class="a-btn a-btn--ch" target="_blank" rel="noopener" href="${esc(enlace)}">Verlo como lo ve</a></div>` : '<p class="a-ayuda">Con una cuenta del equipo también se manda como enlace.</p>'}
-          <p class="a-ayuda" data-nota></p>
         </div>
       </div>`,
     alAbrir(dlg, cerrar) {
@@ -68,7 +68,7 @@ export async function dlgRecibo(pago) {
       // el enlace abre cuando el pago ya está en el servidor: se sube ahora, sin esperar su turno
       if (conEnlace)
         store.sincronizar().then(() => {
-          if (store.estado.pendientes || store.estado.error) dlg.querySelector('[data-nota]').textContent = 'Este pago todavía no sube, el enlace abrirá cuando vuelva la conexión.'
+          if (store.porSubir('pagos', pago.id)) dlg.querySelector('[data-nota]').textContent = 'Este pago todavía no sube, el enlace abrirá cuando vuelva la conexión.'
         })
       const listo = (canal) => {
         store.guardar('pagos', { id: pago.id, recibo_enviado: ahora() })
