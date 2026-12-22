@@ -37,7 +37,8 @@ const ANCHO = +saca('ancho', 250)
 const TEMA = saca('tema', 'ink')
 const FASE = +saca('fase', 0.4)
 const SIN = bandera('sin-hilo')
-const [puerto = '5180', dir = 'tiras', ...pide] = args
+const [puerto = '5180', dir = 'tiras', ...pedidas] = args
+const pide = pedidas.flatMap((x) => x.split(',')).filter(Boolean) // separadas por espacio o por coma
 const [W, H, PISO] = [560, 600, 540]
 const RECORTE = { x: 0, y: Math.round(H * 0.062), width: W, height: PISO - Math.round(H * 0.062) }
 

@@ -324,8 +324,10 @@ Cuando una lámina hace varias preguntas sobre lo mismo (siete problemas de un r
 
 - **Una escena es una función del tiempo** con su encuadre: `{ cuartos, foco: [x, y, ancho], dur, nudo, svg(k), paso(q, t, k) }`. Se revisa congelándola en cada segundo, sin correrla (`node scripts/local.cjs 5180 <carpeta> <escena>`).
 - **El chiste va al final y cuenta cuánto lleva pasando**: la telaraña en el dedo de quien levantó la mano, la vela que se acaba esperando la cuenta, el sol que sale antes de terminar de barrer.
-- **Un giro, un local.** Cada giro trae sus cuartos, su fachada, su gente y su remate (`local-bar.js`, `local-cafeteria.js`), y se registra en `local-giros.js`. El chiste sale de exagerar una sola cosa hasta que se cae: la torre de espuma, el cartón que acaba de acordeón, la señora que se clava en su bolsa buscando la tarjeta.
+- **Un giro, un local.** Cada giro trae sus cuartos, su fachada, su gente y su remate (`local-bar.js`, `local-cafeteria.js`, `local-taqueria.js`), y se registra en `local-giros.js`. El chiste sale de exagerar una sola cosa hasta que se cae: la torre de espuma, el cartón que acaba de acordeón, el olor de la carne que jala de la gorra al que ya se iba.
 - **La resuelta usa a la misma gente en el mismo lugar**, dura tres segundos, quita el objeto del problema y mete el que lo resuelve (la receta a la vista, el contador de litros, el sobre con el nombre). Al final alguien enseña el celular.
+- **Lo invisible también actúa.** Un olor, un precio que sube o un mensaje que distrae se dibujan como algo que agarra: el olor es una mano al final de una estela (`ponOlor`), el costo son globos que levantan al taquero. Así el problema le hace algo a alguien.
+- **Lo chiquito lleva línea delgada.** Un taco de 16 px con la línea normal es una mancha: `ln fino` y sin detalles adentro.
 - **Un brazo en reposo mide lo que tiene que medir** (`mano(…, JUSTO)`): si el largo es fijo y la mano está cerca del hombro, el codo cuelga y parece manguera.
 - **La cámara** mezcla el acercamiento en razón (`z0 * (z1 / z0) ** u`), se echa tantito atrás a medio viaje y, ya parada, empuja despacio. El cuarto de donde sale se queda prendido hasta la mitad del camino: si se apaga antes, hay un instante negro.
 - **La luz es información**: prendido donde pasa algo, apagado donde contestó que no.

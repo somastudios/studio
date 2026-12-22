@@ -2,6 +2,7 @@ import * as comida from './local-comida.js'
 import { RESUELTAS } from './local-resuelto.js'
 import * as bar from './local-bar.js'
 import * as cafeteria from './local-cafeteria.js'
+import * as taqueria from './local-taqueria.js'
 
 // Los locales de «Por dentro», uno por giro. El motor (local.js) es el mismo para todos: mueve la
 // cámara, prende las luces, amarra los hilos y abre la fachada. Cada giro pone lo suyo:
@@ -21,4 +22,5 @@ export const LOCALES = {
   restaurante: { ...comida, RESUELTAS },
   bar,
   cafeteria,
+  taqueria,
 }

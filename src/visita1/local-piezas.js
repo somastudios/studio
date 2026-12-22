@@ -126,13 +126,15 @@ export function guarda(g, si) {
   for (const x of g.querySelectorAll('[data-hv]')) if (x._v) x._v.duerme = x._v.nunca = si || !!x._v.fuera
 }
 
-/** Un tubo de ancho `w` que sigue unos puntos: un brazo, una tira de papel. */
+/** Un tubo de ancho `w` que sigue unos puntos: un brazo, una tira de papel. `w` puede ser una función
+ *  de 0 (donde empieza) a 1 (donde acaba). */
 export function tubo(pts, w) {
   const n = pts.length
   const lado = pts.map((_, i) => {
     const [a, b] = [pts[Math.max(0, i - 1)], pts[Math.min(n - 1, i + 1)]]
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-    return [(-(b[1] - a[1]) / l) * (w / 2), ((b[0] - a[0]) / l) * (w / 2)]
+    const l = (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1) * 2
+    const m = typeof w === 'function' ? w(i / (n - 1)) : w
+    return [(-(b[1] - a[1]) / l) * m, ((b[0] - a[0]) / l) * m]
   })
   return [...pts.map((p, i) => [p[0] + lado[i][0], p[1] + lado[i][1]]), ...pts.map((p, i) => [p[0] - lado[i][0], p[1] - lado[i][1]]).reverse()]
 }

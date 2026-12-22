@@ -91,6 +91,17 @@ export const taquero = (k) =>
     ropa: 'tapa',
   })
 
+/** La doña que cobra: chongo, aretes y mandil. */
+export const dona = (k) =>
+  gente(k, {
+    pelo:
+      T(P.circ(150, 47, 15, 11), { cls: 'ln cabello', amp: 0.4 }) +
+      fino([P.suave([[141, 42], [150, 39], [158, 44]]), P.suave([[140, 50], [150, 46.5], [160, 52]])], 'ln fino rizo') +
+      pelo([[115, 106], [111, 86], [119, 68], [134, 58], [166, 58], [181, 68], [189, 86], [185, 106], [179, 92], [165, 78], [150, 73], [135, 78], [121, 92]]) +
+      T([P.circ(114, 118, 3.4, 7), P.circ(186, 118, 3.4, 7)], { cls: 'ln fino papel', amp: 0.2 }),
+    pecho: mandil + fino([P.suave([[128, 150], [139, 158], [150, 160], [161, 158], [172, 150]])]),
+  })
+
 /** Alguien de espaldas, en primer plano: solo se le ve la nuca. El origen es el centro de la cabeza. */
 export const nuca = (cual = 0) =>
   T(P.suave([[-44, 46], [-36, 27], [-14, 18], [14, 18], [36, 27], [44, 46]]), { cls: 'ln tapa', amp: 0.3 }) +
