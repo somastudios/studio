@@ -1,7 +1,7 @@
 import Trazo from '../core/trazo-vivo.js'
-import { alguien, aMedias, aparato, brazo, busto, caja, calvo, cara, celular, clienta, deCalle, dePie, destello, dobla, ensena, entre, fino, joven, JUSTO, L, mano, ondas, PALMA, palomita, ponCelular, PUNO, raya, ruta, verBrazo, vive } from './local-piezas.js'
-import { en, ponAnaquel, ponReloj } from './local-negocio-cosas.js'
-import { arco, chinos, deSalida, escritorio, globo, letra, mosca, polvo, ponMosca, ponPolvo, si, telarana } from './local-negocio-utiles.js'
+import { alguien, aMedias, aparato, brazo, busto, caja, calvo, cara, celular, clienta, deCalle, dePie, destello, dobla, duda, duermeZ, ensena, entre, fino, joven, JUSTO, L, mano, ondas, PALMA, palomita, parado, ponCelular, PUNO, raya, ruta, tubo, verBrazo, vive, zeta } from './local-piezas.js'
+import { ANAQUEL, cosa, en, ponAnaquel, ponReloj } from './local-negocio-cosas.js'
+import { arana, arco, chinos, deSalida, escritorio, galan, globo, godin, letra, mosca, polvo, ponArana, ponMosca, ponPolvo, rodadora, si, telarana } from './local-negocio-utiles.js'
 
 // Más de lo que le pasa a un negocio (la primera mitad está en `local-negocio.js`, con el mismo
 // contrato): se cuela quien no pagó, el repartidor se pierde, se llevan cosas mientras cuentan, el
@@ -10,7 +10,7 @@ import { arco, chinos, deSalida, escritorio, globo, letra, mosca, polvo, ponMosc
 //
 // Quién usa cuál está en `local-negocio-giros.js`.
 
-const { P, T, G, mezcla, tramo, suave, frena, acelera, rebota, salto, golpe, pon, traza, ve } = Trazo
+const { P, D, T, G, mezcla, tramo, suave, frena, acelera, rebota, salto, golpe, pon, traza, ve, forma } = Trazo
 
 /** Quien atiende, detrás del mostrador. */
 const ATIENDE = 240
@@ -102,12 +102,12 @@ export const cuela = (g) => {
         o: px > -60 && px < 366 ? 1 : 0,
       })
       const escribe = 1 - alza
-      const duda = si(t, 8.2, 9.3)
-      const a = busto(q, k + 'a', { x: ATIENDE, y: 331, r: -4 * riega + 1.2 * Math.sin(t * 6) * duda }, {
+      const extrana = si(t, 8.2, 9.3)
+      const a = busto(q, k + 'a', { x: ATIENDE, y: 331, r: -4 * riega + 1.2 * Math.sin(t * 6) * extrana }, {
         ...vive(t, 5, 1 - 0.25 * escribe),
-        ...cara({ g: Math.max(riega, trae) + 0.3 * tramo(t, 5.4, 5.6) * (1 - tramo(t, 6, 6.2)), e: 0.4 * entre(t, 1.5, 1.7, 2.1, 2.3) + 0.3 * duda, abre: 0.4 * entre(t, 3.52, 3.62, 3.8, 3.95) }),
-        mira: escribe ? [1.6, 3.4] : duda ? [t < 8.7 ? -3.8 : 3.8, 1.4] : [-3.9, t < 3 ? 0.6 : 1.2],
-        gira: escribe ? 4 : -4 * (1 - duda),
+        ...cara({ g: Math.max(riega, trae) + 0.3 * tramo(t, 5.4, 5.6) * (1 - tramo(t, 6, 6.2)), e: 0.4 * entre(t, 1.5, 1.7, 2.1, 2.3) + 0.3 * extrana, abre: 0.4 * entre(t, 3.52, 3.62, 3.8, 3.95) }),
+        mira: escribe ? [1.6, 3.4] : extrana ? [t < 8.7 ? -3.8 : 3.8, 1.4] : [-3.9, t < 3 ? 0.6 : 1.2],
+        gira: escribe ? 4 : -4 * (1 - extrana),
         feliz: t > 5.4 && t < 6 ? 1 : 0,
       }, true)
       // escribe en su cuaderno
@@ -356,7 +356,7 @@ export const quedapoco = (g) => {
       alguien(k + 'a', g.quien) +
       escritorio() +
       Array.from({ length: N }, (_, i) => moneda(k + 'm' + i)).join('') +
-      destello(k + 'br', 14, 21, 8) +
+      destello(k + 'br', 13, 18, 8) +
       brazo(k + 'ai') + brazo(k + 'ad') +
       MANOS.map((_, i) => brazo(k + 'x' + i, 0.4, { tela: 'ln cabello' }) + etiqueta(k + 'e' + i, quienes[i])).join('') +
       mosca(k + 'mo'),
@@ -401,7 +401,7 @@ export const quedapoco = (g) => {
       const nada = tramo(t, 6.95, 7.05) * (1 - tramo(t, 8.2, 8.35))
       const cae = acelera(tramo(t, 7.65, 7.85)) * (1 - suave(tramo(t, 8.2, 8.5)))
       const frota = entre(t, 0.6, 0.75, 1.3, 1.45)
-      pon(s('br'), { x: 463, y: 126, sx: 0.9 + 0.1 * Math.sin(t * 9), o: mira * 0.9 })
+      pon(s('br'), { x: 463, y: 131, sx: 0.9 + 0.1 * Math.sin(t * 9), o: mira * 0.9 })
       const sospecha = cuida > 0.6 ? Math.sin(t * 4.6) : 0
       const a = busto(q, k + 'a', { x: 463, y: 158 + 2 * cae, r: 3 * entre(t, 1.75, 1.95, 4.1, 4.3) }, {
         ...vive(t, 5, (1 + 0.35 * golpe(t, 1.98, 0.5) + 0.3 * golpe(t, 6.85, 0.5) - 0.35 * cuida) * (1 - 0.95 * cae)),
@@ -610,15 +610,15 @@ export const sobra = (g) => {
           if (!o) (verBrazo(q, k + 'n' + i + 'i', 0), verBrazo(q, k + 'n' + i + 'd', 0))
           manosDe[i] = [hi, hd]
         })
-        ;[5, 4, 2, 3, 1, 0].forEach((cosa, n) => {
+        ;[5, 4, 2, 3, 1, 0].forEach((cual1, n) => {
           const i = Math.floor(n / 2)
-          const [px, py] = PILA[cosa]
+          const [px, py] = PILA[cual1]
           const llega = 0.86 + i * 0.16
           const p = tramo(t, llega + 0.1 + (n % 2) * 0.09, llega + 0.38 + (n % 2) * 0.09)
           const meta = manosDe[i][n % 2]
           const [x, y] = arco(suave(p), [X + px, TAPA + py], [meta[0], meta[1] - 6], 34)
-          ve(s('r' + cosa), 0)
-          pon(s('v' + cosa), { x, y, r: -14 * salto(p), sx: mezcla(1, 0.86, p) })
+          ve(s('r' + cual1), 0)
+          pon(s('v' + cual1), { x, y, r: -14 * salto(p), sx: mezcla(1, 0.86, p) })
         })
         const listo = tramo(t, 1.68, 1.82)
         const vira = golpe2(t, 1.74)
@@ -628,6 +628,634 @@ export const sobra = (g) => {
         pon(s('ok'), { x: X, y: TAPA - 24 - 5 * salto(tramo(t, 1.8, 2.15)), sx: 1.15 })
         traza(s('okt'), suave(tramo(t, 1.8, 2.02)))
         ensena(q, k + 'ze', a, -1, t, 2.3, [cel[0], cel[1], 0.5], [527, 250, 1.4], { desde: -1, largo: JUSTO, suple: k + 'ai' })
+      },
+    },
+  }
+}
+
+// ═══════════════ Se lo llevan mientras cuenta ═══════════════
+/** La tabla para apuntar: (0, 0) es de donde se agarra. Cada cifra se prende aparte: `nc0`, `nc1`… */
+const tablita = (n, cifras) =>
+  G(n, T(P.rect(-13, -34, 26, 36, 2), { cls: 'ln cabello', amp: 0.2 }) + T(P.rect(-10.4, -29, 20.8, 28, 1), { cls: 'ln papel', amp: 0.15 }) + caja(-5, -36.6, 10, 5, 1.4) + cifras.map((c, i) => G(n + 'c' + i, letra(c, 0, -8.4, 19))).join(''))
+const lapiz = (n) => G(n, T(P.poli([[-1.2, 0], [1.2, 0], [1.2, -14], [-1.2, -14]], true), { cls: 'ln fino papel', amp: 0.08 }))
+
+/** Cuenta, voltea a apuntar y ya falta una. La tercera vez cacha la mano. Y la mano saluda. */
+export const falta = (g) => {
+  const DUENO = 442
+  const lugar = (i) => [ANAQUEL[i % 3], i < 3 ? 292 : 332]
+  // qué se lleva cada mano, de dónde sale y cuándo la agarra
+  const MANOS = [
+    { i: 2, de: [632, 250], toca: 2.05, codo: 1 },
+    { i: 5, de: [632, 356], toca: 4.75, codo: -1 },
+    { i: 1, de: [632, 244], toca: 6.85, codo: 1 },
+  ]
+  const SALUDA = [576, 252]
+  const CAJON = [512, 346] // de ahí repone
+  // las dos veces que cuenta: a qué hora le toca a cada cosa
+  const CUENTA = [[0, 1, 2, 3, 4, 5].map((i) => [i, 0.25 + i * 0.17]), [0, 1, 3, 4, 5].map((i, j) => [i, 2.95 + j * 0.16])].flat()
+  return {
+    cuartos: ['trabajo'],
+    foco: [496, 290, 208],
+    dur: 10.4,
+    cartel: 7.35,
+    nudo: [DUENO, 352],
+    amarre: [410, 350],
+    lazo: [32, 7],
+    ata: [DUENO, 344],
+    cabezas: [[DUENO, 256]],
+    svg: () => '',
+    encima: (k) =>
+      Array.from({ length: 6 }, (_, i) => g.cosa(k + 'r' + i)).join('') +
+      [0, 1, 2, 3].map((i) => brazo(k + 'x' + i, 0.4, { tela: 'ln cabello' })).join('') +
+      alguien(k + 'a', g.dePie) + tablita(k + 'tb', ['6', '5']) + brazo(k + 'ai') + lapiz(k + 'lp') + brazo(k + 'ad') + duda(k + 'du'),
+    paso(q, t, k) {
+      const s = (n) => q(k + n)
+      ponAnaquel(q, false)
+      const cacha = tramo(t, 7.05, 7.13) // ¡ajá!
+      // las manos: dos se la llevan limpia y la tercera se queda a medio camino
+      const donde = MANOS.map((m, j) => {
+        const [mx, my] = lugar(m.i)
+        const meta = [mx + 13, my - 11]
+        const p =
+          j < 2
+            ? ruta(t, [[m.toca - 0.45, 0], [m.toca, 1, frena], [m.toca + 0.14, 1], [m.toca + 0.62, 0, acelera]])
+            : ruta(t, [[5.95, 0], [6.35, 0.55], [6.5, 0.5], [m.toca, 1], [m.toca + 0.1, 1], [7.05, 0.8, acelera], [8.75, 0.8], [9.1, 0, acelera]])
+        const tiembla1 = j === 2 ? 0.9 * Math.sin(t * 60) * cacha * (1 - tramo(t, 7.7, 7.8)) : 0
+        const h = ponAjeno(q, k + 'x' + j, m.de, [mezcla(m.de[0], meta[0], p) + tiembla1, mezcla(m.de[1], meta[1], p)], aMedias(PALMA, t < m.toca ? 0.8 : 0), m.codo)
+        verBrazo(q, k + 'x' + j, p > 0.02 ? 1 : 0)
+        return [h[0] - 13, h[1] + 11]
+      })
+      // la otra mano sale nomás a saludar
+      const hola = ruta(t, [[7.65, 0], [7.95, 1, frena], [8.7, 1], [9.0, 0, acelera]])
+      const mueve = 9 * Math.sin(t * 15) * hola
+      ponAjeno(q, k + 'x3', [632, 300], [mezcla(632, SALUDA[0], hola) + mueve * 0.4, mezcla(300, SALUDA[1], hola)], { ...PALMA, r: mueve }, -1)
+      verBrazo(q, k + 'x3', hola > 0.02 ? 1 : 0)
+      // lo del anaquel
+      for (let i = 0; i < 6; i++) {
+        let [x, y] = lugar(i)
+        let [r, o] = [0, 1]
+        const j = MANOS.findIndex((m) => m.i === i)
+        if (j >= 0 && t > MANOS[j].toca + 0.08) {
+          ;[x, y] = donde[j]
+          r = -5
+          if (t > (j < 2 ? MANOS[j].toca + 0.62 : 9.1)) o = 0
+          const repone = tramo(t, 9.6 + j * 0.16, 9.98 + j * 0.16)
+          if (repone > 0) [[x, y], r, o] = [arco(suave(repone), CAJON, lugar(i), 26), 0, 1]
+        }
+        const cuenta = CUENTA.filter((c) => c[0] === i).reduce((m, c) => Math.max(m, golpe(t, c[1], 0.2)), 0)
+        pon(s('r' + i), { x, y: y - 4.5 * salto(cuenta), r, sx: 1 + 0.12 * cuenta, sy: 1 + 0.06 * cuenta, o })
+      }
+      // él
+      const apunta = Math.max(1 - tramo(t, 1.25, 1.4), entre(t, 2.75, 2.9, 3.62, 3.75), tramo(t, 10.15, 10.35))
+      const escribe = Math.max(entre(t, 1.3, 1.45, 2.45, 2.6), entre(t, 4.25, 4.4, 4.95, 5.1), entre(t, 5.75, 5.9, 6.95, 7.03))
+      const finge = si(t, 5.75, 7.03) // hace como que apunta
+      const saluda = entre(t, 8.05, 8.25, 8.75, 9)
+      const nota = entre(t, 5.2, 5.28, 5.6, 5.75)
+      const cae = tramo(t, 9.05, 9.3) * (1 - tramo(t, 9.6, 9.75)) // le cae el veinte
+      const cual = t < 1.2 ? Math.min(5, Math.floor((t - 0.16) / 0.17)) : [0, 1, 3, 4, 5][Math.min(4, Math.max(0, Math.floor((t - 2.86) / 0.16)))]
+      const abajo = cual > 2 ? 1 : 0
+      const a = dePie(q, k + 'a', { x: DUENO, s: 0.42, r: 4 * apunta - 2 * escribe + 5 * cacha * (1 - tramo(t, 7.9, 8.1)), sube: 6 * golpe(t, 7.1, 0.35) }, {
+        ...vive(t, 3, (1 + 0.4 * cacha * (1 - tramo(t, 7.9, 8.2)) + 0.3 * nota) * (1 - 0.35 * finge)),
+        ...cara({
+          g: Math.max(0.6 * (1 - tramo(t, 3.55, 3.7)), saluda, 0.7 * tramo(t, 10, 10.2), 0.5 * finge),
+          p: 0.6 * entre(t, 3.7, 3.8, 4.4, 4.6) + 0.9 * cae,
+          s: cacha * (1 - tramo(t, 7.9, 8.1)) + 0.8 * nota,
+          e: 0.5 * finge,
+          abre: 0.35 * apunta * Math.abs(Math.sin(t * 18)) + 0.25 * cacha * (1 - tramo(t, 7.9, 8.1)),
+        }),
+        mira: cae > 0.4 ? [0, 0] : finge ? [3.9, 0.6] : escribe > 0.4 ? [-3.2, 3] : t > 3.7 && t < 4.25 ? [t < 3.95 ? 3.8 : -3.2, t < 3.95 ? -1 : 2.6] : [3.9, abajo && apunta > 0.4 ? 1.8 : -0.8],
+        gira: 5 * apunta - 6 * escribe + 3 * saluda * Math.sin(t * 9),
+        feliz: saluda > 0.8 ? 1 : 0,
+      })
+      const tb = [a.x - 25, a.y - 14]
+      pon(s('tb'), { x: tb[0], y: tb[1], r: -4 })
+      ve(s('tbc0'), t > 1.75 && t < 4.6 ? 1 : 0)
+      ve(s('tbc1'), t > 4.6 && t < 9.7 ? 1 : 0)
+      mano(q, k + 'ai', a, -1, tb, PUNO, -1, JUSTO)
+      const raya1 = 2.4 * Math.sin(t * 24) * escribe
+      const rasca = entre(t, 3.72, 3.86, 4.1, 4.25)
+      let md = [mezcla(a.x + 20, a.x + 41, apunta), mezcla(a.y - 3, mezcla(296, 318, abajo) + 2.4 * Math.sin(t * 37), apunta)]
+      if (escribe > 0) md = [mezcla(md[0], tb[0] + 6 + raya1, escribe), mezcla(md[1], tb[1] - 13, escribe)]
+      if (rasca > 0) md = [mezcla(md[0], a.x + 19 + 1.6 * Math.sin(t * 40), rasca), mezcla(md[1], a.y - 66, rasca)]
+      if (saluda > 0) md = [mezcla(md[0], a.x + 35 + 3 * Math.sin(t * 15), saluda), mezcla(md[1], a.y - 38, saluda)]
+      mano(q, k + 'ad', a, 1, md, saluda > 0.3 ? aMedias(PALMA, saluda) : PUNO, 1, JUSTO)
+      pon(s('lp'), { x: md[0], y: md[1], r: mezcla(mezcla(18, 82, apunta), -38, escribe), o: saluda > 0.2 ? 0 : 1 })
+      pon(s('du'), { x: a.x + 3, y: a.y - 86 - 2 * Math.sin(t * 5), sx: rebota(tramo(t, 3.72, 3.95)), o: si(t, 3.72, 4.3) })
+    },
+    ya: {
+      foco: [489, 290, 218],
+      celu: [402, 250, 26.6, 47.6],
+      quita: ['tb', 'lp', 'du', 'x1a', 'x1m', 'x2a', 'x2m', 'x3a', 'x3m'],
+      svg: (k) => ondas(k + 'on') + etiqueta(k + 'et', 'Anotado') + celular(k + 'cp') + globo(k + 'ge', letra('Cuadra', -7, 2.6, 7.6) + G(k + 'gk', palomita(k + 'gq', 0.45)), 52, 18, 1) + aparato(k + 'ze'),
+      paso(q, t, k) {
+        const s = (n) => q(k + n)
+        ponAnaquel(q, false)
+        const m = MANOS[0]
+        const [mx, my] = lugar(m.i)
+        const p = ruta(t, [[0.12, 0], [0.5, 1, frena], [1.05, 1], [1.5, 0, acelera]])
+        const h = ponAjeno(q, k + 'x0', m.de, [mezcla(m.de[0], mx + 13, p), mezcla(m.de[1], my - 11, p)], aMedias(PALMA, t < 0.5 ? 0.8 : 0), m.codo)
+        verBrazo(q, k + 'x0', p > 0.02 ? 1 : 0)
+        const jala = 7 * suave(tramo(t, 0.55, 0.7)) // la alza y ya quedó apuntada
+        for (let i = 0; i < 6; i++) {
+          let [x, y] = lugar(i)
+          let o = 1
+          if (i === m.i && t > 0.52) [x, y, o] = [h[0] - 13, h[1] + 11 - jala, t > 1.5 ? 0 : 1]
+          const orden = [0, 1, 3, 4, 5].indexOf(i)
+          const cuenta = orden < 0 ? 0 : golpe(t, 1.5 + orden * 0.08, 0.2)
+          pon(s('r' + i), { x, y: y - 5 * salto(cuenta), sx: 1 + 0.12 * cuenta, o })
+        }
+        pon(s('et'), { x: h[0] - 13, y: h[1] + 9 - jala, sx: rebota(tramo(t, 0.72, 0.95)), r: 7 * Math.sin(t * 9) * (1 - p * 0.5), o: t > 0.72 && t < 1.5 ? 1 : 0 })
+        const gozo = tramo(t, 1.75, 1.95)
+        const a = dePie(q, k + 'a', { x: DUENO, s: 0.42 }, { ...vive(t, 3), ...cara({ g: 0.4 + 0.6 * gozo }), mira: t < 0.35 ? [2, 3] : t < 2.3 ? [3.9, -0.6] : [0, 0], gira: 4 * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.95 && t < 2.3 ? 1 : 0 })
+        const cel = [a.x + 17, a.y - 21]
+        mano(q, k + 'ad', a, 1, t < 2.2 ? [cel[0] + 1, cel[1] + 6] : [a.x + 20, a.y - 3], PUNO, 1, JUSTO)
+        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.48, r: 8, cara: 0, lado: 1, o: t < 2.2 ? 1 : 0 })
+        for (const i of [0, 1, 2]) {
+          const w = tramo(t, 0.55 + i * 0.09, 1.0 + i * 0.09)
+          pon(s('on' + i), { x: cel[0] + 8 + 34 * w, y: cel[1] - 4, sx: 0.7 + 1.2 * w, o: w > 0 && w < 1 ? 1 - w * w : 0 })
+        }
+        mano(q, k + 'ai', a, -1, [a.x - 20, a.y - 3], PUNO, -1)
+        pon(s('ge'), { x: a.x + 2, y: 245 - 3 * salto(tramo(t, 1.94, 2.2)), sx: rebota(tramo(t, 1.94, 2.16)), o: t > 1.94 ? 1 : 0 })
+        pon(s('gk'), { x: 17, y: 0.4 })
+        traza(s('gqt'), suave(tramo(t, 2.05, 2.25)))
+        ensena(q, k + 'ze', a, -1, t, 2.4, [a.x - 20, 322, 0.5], [402, 250, 1.4], { desde: 2.3, largo: JUSTO, suple: k + 'ai' })
+      },
+    },
+  }
+}
+
+// ═══════════════ Cotizar tarda una vida ═══════════════
+/** Una barba de largo `h`; (0, 0) es la barbilla. `v` la mece. */
+const barba = (h, v = 0) => {
+  const b = Math.min(1, h / 40)
+  return [[-13.4, -12], [-13.2, -4], [-10.6 - 1.6 * b + v * 0.2, h * 0.34], [-7.4 - 2.6 * b + v * 0.6, h * 0.7], [-2.4 + v, h], [2.4 + v, h + 1.4], [7.4 + 2.6 * b + v * 0.6, h * 0.7], [10.6 + 1.6 * b + v * 0.2, h * 0.34], [13.2, -4], [13.4, -12], [8.4, -5], [0, -3.4], [-8.4, -5]]
+}
+const mechon = (h, l, v = 0) => [0, 0.3, 0.6, 0.86].map((p) => [l * (4.6 - 1.4 * p) + v * p, 2 + (h - 3) * p])
+/** La cotización: una hoja con su total. (0, 0) es su centro. */
+const cotizacion = (n) => G(n, T(P.rect(-14, -18, 28, 36, 1.4), { cls: 'ln papel', amp: 0.2 }) + raya([L(-9.5, -12, 9.5, -12), L(-9.5, -7, 5, -7), L(-9.5, -2, 7.6, -2)], 'ln tintero tenue', 0.08) + letra('$', 0, 13.6, 16))
+
+/** Pregunta cuánto sale. Para cuando ya le tienen el precio, trae la barba en el piso. */
+export const cotiza = (g) => {
+  const CLIENTE = 150
+  const LISTO = 5.6 // ya le tiene su precio
+  const CAJA = [222, 316] // la calculadora
+  // la tira de la calculadora: por el mostrador y luego colgando. `l` es cuánto lleva
+  const tira = (l, v) => Array.from({ length: 9 }, (_, i) => ((d) => (d < 24 ? [CAJA[0] - 4 - d, 311 - 3 * Math.sin((d / 24) * Math.PI)] : [197 - 2 * Math.min(1, (d - 24) / 8) + v * Math.max(0, (d - 34) / 50), 311 + (d - 24)]))((l * i) / 8))
+  return {
+    cuartos: ['frente'],
+    foco: [156, 291, 262],
+    dur: 10.4,
+    cartel: 6.35,
+    nudo: [240, 340],
+    amarre: [286, 338],
+    lazo: [48, 8],
+    ata: [240, 336],
+    cabezas: [[ATIENDE, 262], [CLIENTE, 262]],
+    svg: (k) => arana(k + 'ar') + alguien(k + 'a', g.quien),
+    encima: (k) =>
+      T(D(tubo(tira(20, 0), 10)), { cls: 'ln papel', amp: 0.2, n: k + 'ti' }) +
+      G(k + 'ca', T(P.poli([[-9, 0], [9, 0], [7.4, -9], [-7.4, -9]], true), { cls: 'ln tapa', amp: 0.15 }) + raya([L(-4.6, -6, 4.6, -6, 2), L(-5.4, -3, 5.4, -3, 2)], 'ln fino', 0.06)) +
+      en(205, 323, telarana(k + 'te')) +
+      brazo(k + 'ai') + lapiz(k + 'lp') + brazo(k + 'ad') + cotizacion(k + 'co') + destello(k + 'br', 24, 31, 11) +
+      alguien(k + 'c', deCalle(joven), 0.4) + brazo(k + 'ci', 0.38) +
+      T(D(barba(4)), { cls: 'ln papel', amp: 0.3, n: k + 'ba' }) + [-1, 0, 1].map((l) => T(D(mechon(4, l), false), { cls: 'ln tintero tenue', amp: 0.15, n: k + 'me' + (l + 1) })).join('') +
+      G(k + 'bi', T(P.suave([[-8.6, 1.6], [-5, -1.8], [0, -0.6], [5, -1.8], [8.6, 1.6], [4.6, 1.8], [0, 0.8], [-4.6, 1.8]], true), { cls: 'ln papel', amp: 0.12 })) +
+      G(k + 'bs', raya([P.suave([[-3, -39], [-2, -45], [3, -46.4], [6.4, -42], [5.4, 0]])], 'ln grueso', 0.12)) + brazo(k + 'cd', 0.38) +
+      [0, 1, 2].map((i) => zeta(k + 'z' + i)).join('') + globo(k + 'gl', letra('¿Cuánto sale?', 0, 2.6, 7.4), 62, 18, 1),
+    paso(q, t, k) {
+      const s = (n) => q(k + n)
+      ponReloj(q, ruta(t, [[1.3, 0], [LISTO, 36, (x) => x * x * (3 - 2 * x)]]))
+      const teclea = entre(t, 1.25, 1.5, 5.3, 5.45)
+      // el cliente: joven, viejo y otra vez joven, porque ya es otro
+      const viejo = t < 9.1 ? suave(tramo(t, 1.9, 5.2)) : 0
+      const cx = ruta(t, [[7.35, CLIENTE], [9.05, -34, (x) => x * (0.6 + 0.4 * x)], [9.3, -34], [10.2, CLIENTE, frena]])
+      const sale = si(t, 7.35, 9.05)
+      const entra = si(t, 9.3, 10.1)
+      const o = cx > -33 ? 1 : 0
+      const duerme = entre(t, 3.5, 3.8, LISTO - 0.02, LISTO + 0.06)
+      const lee = entre(t, 6.0, 6.3, 7.2, 7.35)
+      const paso1 = sale ? -t * 9 : t * 15
+      const c = dePie(q, k + 'c', { x: cx, s: mezcla(0.4, 0.375, viejo), r: 9 * viejo * (sale ? -1 : 1) + 4 * entra + 3 * duerme * Math.sin(t * 1.8), f: paso1, a: sale ? 0.32 : 0.8 * entra, o }, {
+        ...vive(t, 2, (1 - 0.35 * viejo) * (1 - 0.92 * duerme) + 0.6 * golpe(t, LISTO + 0.1, 0.5)),
+        ...cara({ g: 0.8 * (1 - tramo(t, 1.4, 2.2)) + 0.8 * tramo(t, 9.3, 9.5), e: 0.7 * entre(t, 2, 2.5, 3.4, 3.7), p: 0.5 * tramo(t, 6.6, 6.9) * (1 - tramo(t, 9, 9.1)), s: 0.8 * golpe(t, LISTO + 0.1, 0.5) }),
+        mira: sale ? [-3.8, 0.6] : t > 1.5 && t < 2.6 ? [-3.2, -3.4] : [3.8, lee > 0.4 ? -1.4 : 0.2],
+      })
+      // la barba le sale de la barbilla y arrastra al irse
+      const largo = 1 + 70 * viejo
+      const grado = (c.r * Math.PI) / 180
+      const [bx, by] = [c.x + 82 * c.s * Math.sin(grado), c.y - 82 * c.s * Math.cos(grado)]
+      const vuela = (sale ? 7 : 0) + 1.6 * Math.sin(t * 2.2)
+      const conBarba = viejo > 0.015 && o ? 1 : 0
+      const topa = Math.min(largo, 379 - by)
+      forma(s('ba'), barba(topa, vuela * viejo))
+      pon(s('ba'), { x: bx, y: by, o: conBarba })
+      ;[-1, 0, 1].forEach((l) => {
+        const el = s('me' + (l + 1))
+        forma(el, mechon(topa, l, vuela * viejo))
+        pon(el, { x: bx, y: by, o: conBarba && topa > 16 ? 1 : 0 })
+      })
+      pon(s('bi'), { x: bx - (sale ? 1.4 : -1.4), y: by - 11.4, sx: rebota(tramo(viejo, 0.25, 0.5)), o: viejo > 0.25 && o ? 1 : 0 })
+      // el bastón le llega con los años
+      const conBaston = rebota(tramo(t, 4.7, 4.95)) * (t < 9.1 ? 1 : 0)
+      const golpea = sale ? 7 * Math.sin(t * 9) : 0
+      const puno = [cx + (sale ? -24 : 24) + golpea, 336]
+      pon(s('bs'), { x: puno[0], y: 379, sx: sale ? -1 : 1, sy: conBaston, r: golpea * 0.6, o: conBaston > 0.05 && o ? 1 : 0 })
+      const zan = 9 * Math.sin(t * 15) * entra
+      const apoya = conBaston > 0.4 ? 1 : 0
+      // al darse la vuelta, el bastón queda del otro lado
+      const manoB = sale ? 'ci' : 'cd'
+      const manoL = sale ? 'cd' : 'ci'
+      mano(q, k + manoB, c, sale ? -1 : 1, [mezcla(cx + 19 * (sale ? -1 : 1) + zan, puno[0] + (sale ? 2 : -2), apoya), mezcla(c.y - 4, puno[1], apoya)], PUNO, sale ? -1 : 1, apoya ? JUSTO : undefined)
+      mano(q, k + manoL, c, sale ? 1 : -1, [cx - 19 * (sale ? -1 : 1) - zan, c.y - 4], PUNO, sale ? 1 : -1)
+      if (!o) (verBrazo(q, k + 'ci', 0), verBrazo(q, k + 'cd', 0))
+      duermeZ(q, k + 'z', t, cx + 12, c.y - 62, duerme > 0.6 ? 1 : 0)
+      const g1 = rebota(tramo(t, 0.1, 0.35)) * (1 - tramo(t, 1.1, 1.22))
+      pon(s('gl'), { x: 128, y: 246, sx: g1, o: g1 > 0.05 ? 1 : 0 })
+      // la araña y su telaraña también tuvieron tiempo
+      const teje = rebota(tramo(t, 3, 3.5)) * (1 - tramo(t, 9.1, 9.3))
+      pon(s('te'), { sx: teje, o: teje > 0.03 ? 1 : 0 })
+      const baja = suave(tramo(t, 2.6, 4.4)) * (1 - suave(tramo(t, LISTO, LISTO + 0.5)))
+      ponArana(q, k + 'ar', t, { x: 190, y: mezcla(180, 262, baja) + 2 * Math.sin(t * 2.4), camina: baja < 0.98 ? 1 : 0, o: baja > 0.01 ? 1 : 0 })
+      // él: suma, suma, suma… y la alza como si acabara de empezar
+      const espera = entre(t, 0.7, 0.9, 1.15, 1.3)
+      const alza = rebota(tramo(t, LISTO, LISTO + 0.28)) * (1 - suave(tramo(t, 7.5, 8.1)))
+      const guarda = suave(tramo(t, 8.7, 9))
+      const triste = tramo(t, 7.4, 7.8) * (1 - tramo(t, 9.2, 9.5))
+      const a = busto(q, k + 'a', { x: ATIENDE, y: 331, r: 4 * teclea - 3 * alza * (1 - triste) }, {
+        ...vive(t, 5, 1 - 0.2 * teclea),
+        ...cara({ g: Math.max(0.7 * (1 - tramo(t, 1.3, 1.6)), entre(t, LISTO, LISTO + 0.1, 7.3, 7.5), 0.7 * tramo(t, 9.4, 9.7)), p: 0.9 * triste, e: 0.3 * teclea, abre: 0.4 * entre(t, LISTO, LISTO + 0.1, 6.2, 6.5) }),
+        mira: teclea > 0.4 ? [Math.sin(t * 5) > 0 ? -2.4 : 1.6, 3.4] : [-3.8, t > 7.3 && t < 9.2 ? 1 : 0.2],
+        gira: 3 * teclea * Math.sin(t * 5),
+        feliz: t > LISTO + 0.05 && t < LISTO + 0.75 ? 1 : 0,
+        gota: teclea > 0.6 && t > 3 ? (t * 1.2) % 1 : -1,
+      }, true)
+      const pica = Math.abs(Math.sin(t * 21)) * teclea
+      const hojaEn = [a.x - 41 + 3 * triste, mezcla(308, 279, alza)]
+      let mi = [mezcla(a.x - 21, CAJA[0] + 3 * Math.sin(t * 13), teclea), mezcla(312, 308 - 5 * pica, teclea)]
+      const conHoja = t > LISTO - 0.02 && t < 9
+      if (conHoja) mi = [mezcla(hojaEn[0] + 3, a.x - 21, guarda), mezcla(hojaEn[1] + 17, 312, guarda)]
+      mano(q, k + 'ai', a, -1, mi, PUNO, -1, JUSTO)
+      const escribe = 3 * Math.sin(t * 17) * teclea
+      mano(q, k + 'ad', a, 1, [mezcla(mezcla(a.x + 21, a.x + 14 + escribe, teclea), a.x + 27, espera), mezcla(mezcla(312, 309, teclea), a.y - 44, espera)], aMedias({ i: 1 }, espera), 1, JUSTO)
+      pon(s('lp'), { x: a.x + 12 + escribe, y: 313, r: 28, o: teclea > 0.4 ? 1 : 0 })
+      pon(s('ca'), { x: CAJA[0], y: CAJA[1], sy: 1 - 0.12 * pica })
+      pon(s('co'), { x: hojaEn[0], y: hojaEn[1] + 40 * guarda, r: mezcla(-7, 12, triste) + 2 * Math.sin(t * 8) * alza, sx: rebota(tramo(t, LISTO, LISTO + 0.25)) * (1 - guarda), o: conHoja && guarda < 0.95 ? 1 : 0 })
+      pon(s('br'), { x: hojaEn[0], y: hojaEn[1], r: 6 * Math.sin(t * 7), sx: 0.9 + 0.12 * Math.sin(t * 10), o: entre(t, LISTO + 0.12, LISTO + 0.3, 6.8, 7.1) })
+      const cuelga = 76 * suave(tramo(t, 1.5, 5.4)) * (1 - acelera(tramo(t, 8.9, 9.4)))
+      forma(s('ti'), tubo(tira(Math.max(4, cuelga), 2.4 * Math.sin(t * 2.6)), 10))
+      ve(s('ti'), cuelga > 3 ? 1 : 0)
+    },
+    ya: {
+      foco: [158, 291, 256],
+      celu: [204, 252, 26.6, 47.6],
+      quita: ['ti', 'ca', 'te', 'lp', 'br', 'ba', 'me0', 'me1', 'me2', 'bi', 'bs', 'z0', 'z1', 'z2', 'ar'],
+      svg: (k) => ondas(k + 'on') + brazo(k + 'cb') + celular(k + 'cp') + globo(k + 'ge', letra('Cotizado', -7, 2.6, 7.4) + G(k + 'gk', palomita(k + 'gq', 0.45)), 62, 18, 1) + aparato(k + 'ze'),
+      paso(q, t, k) {
+        const s = (n) => q(k + n)
+        ponReloj(q, 0)
+        const toca = 0.42 // lo pide y ya
+        const va = suave(tramo(t, toca + 0.2, toca + 0.66))
+        const llego = tramo(t, toca + 0.62, toca + 0.72)
+        const gozo = tramo(t, 1.5, 1.7)
+        const c = dePie(q, k + 'c', { x: 142, s: 0.4, sube: 3 * golpe(t, 1.62, 0.3) }, { ...vive(t, 2), ...cara({ g: 0.6 + 0.4 * gozo, s: 0.5 * golpe(t, toca + 0.7, 0.5) }), mira: llego > 0.5 && t < 1.7 ? [2.6, 2.4] : [3.8, 0], feliz: t > 1.62 && t < 2.5 ? 1 : 0 })
+        const m0 = [c.x + 27, c.y - 21]
+        mano(q, k + 'ci', c, -1, [c.x - 19, c.y - 4], PUNO, -1)
+        const recibe = entre(t, toca + 0.35, toca + 0.6, 9, 9.1)
+        mano(q, k + 'cd', c, 1, [mezcla(c.x + 19, m0[0], recibe), mezcla(c.y - 4, m0[1], recibe)], PUNO, 1, JUSTO)
+        const a = busto(q, k + 'a', { x: ATIENDE, y: 331 }, { ...vive(t, 5), ...cara({ g: 0.5 + 0.5 * gozo }), mira: t < toca + 0.15 ? [-1.8, 3.2] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: -3 * tramo(t, 0.6, 0.8) * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.7 && t < 2.3 ? 1 : 0 }, true)
+        const cel = [a.x - 19, a.y - 26]
+        mano(q, k + 'cb', a, -1, [cel[0], cel[1] + 7], PUNO, -1, JUSTO)
+        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.5, r: -8, cara: 0, lado: -1, o: t < 2.2 ? 1 : 0 })
+        verBrazo(q, k + 'ai', 0)
+        const pica = entre(t, 0.2, 0.36, toca + 0.04, toca + 0.25)
+        mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, cel[0] + 9, pica), mezcla(312, cel[1] - 1, pica)], pica > 0.4 ? { i: 1, r: -60 } : PUNO, 1, JUSTO)
+        for (const i of [0, 1, 2]) {
+          const w = tramo(t, toca + i * 0.08, toca + 0.45 + i * 0.08)
+          pon(s('on' + i), { x: cel[0] - 7 - 24 * w, y: cel[1] - 3, r: 180, sx: 0.7 + 1.1 * w, o: w > 0 && w < 1 ? 1 - w * w : 0 })
+        }
+        const [hx, hy] = arco(va, [cel[0], cel[1]], [m0[0] + 1, m0[1] - 17], 26)
+        pon(s('co'), { x: hx, y: hy, r: -16 * salto(va) + 3, sx: mezcla(0.3, 0.86, va), o: va > 0 ? 1 : 0 })
+        const g0 = rebota(tramo(t, 0.02, 0.2)) * (1 - tramo(t, toca + 0.1, toca + 0.2))
+        pon(s('gl'), { x: 122, y: 246, sx: g0, o: g0 > 0.05 ? 1 : 0 })
+        pon(s('ge'), { x: 122, y: 243 - 3 * salto(tramo(t, 1.62, 1.9)), sx: rebota(tramo(t, 1.62, 1.84)), o: t > 1.62 ? 1 : 0 })
+        pon(s('gk'), { x: 21, y: 0.4 })
+        traza(s('gqt'), suave(tramo(t, 1.76, 1.96)))
+        ensena(q, k + 'ze', a, -1, t, 2.3, [cel[0], cel[1], 0.5], [204, 252, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'cb' })
+      },
+    },
+  }
+}
+
+// ═══════════════ Sí hay, nomás que no aparece ═══════════════
+// Lo que sale de una caja sin nombre. Cada cosa se apoya en (0, 0).
+const TILICHES = {
+  pato: () => T(P.suave([[-8, 0], [-12.4, -4], [-12, -8], [-6, -7], [0, -8.4], [-0.6, -13], [3, -17], [8, -15.4], [8.8, -10.6], [6.6, -8], [9, -4], [6, 0]], true), { cls: 'ln papel', amp: 0.15 }) + T(P.poli([[8.4, -13.6], [13.6, -12.4], [8.6, -10.6]], true), { cls: 'ln fino tapa', amp: 0.08 }) + '<circle class="tinta" cx="5" cy="-13" r="1.1"/>' + raya([P.suave([[-7, -5], [-3, -3.4], [1, -5]])], 'ln tintero', 0.06),
+  bota: () => T(P.suave([[-7, -21], [-7, -21], [2.4, -21], [2.4, -21], [2.6, -10], [10.6, -6.6], [12, -1], [12, 0], [12, 0], [-7, 0], [-7, 0]], true), { cls: 'ln papel', amp: 0.15 }) + raya([L(-7, -16.6, 2.4, -16.6, 2), L(-7, -2.8, 12, -2.8, 3), L(2.6, -10, -0.6, -8.6, 2)], 'ln tintero', 0.06),
+  espina: () => T(P.suave([[8, -10], [15, -6], [8, -2], [5, -6]], true), { cls: 'ln papel', amp: 0.12 }) + raya([L(5, -6, -13, -6, 3), L(0, -11, 0, -1, 2), L(-4.4, -10, -4.4, -2, 2), L(-8.8, -9, -8.8, -3, 2), P.poli([[-17, -11], [-13, -6], [-17, -1]])], 'ln', 0.12) + '<circle class="tinta" cx="10" cy="-6.6" r="1"/>',
+  trompeta: () => T(P.poli([[-15, -8.4], [5, -8.4], [14, -15], [14, 1.6], [5, -5], [-15, -5]], true), { cls: 'ln papel', amp: 0.15 }) + raya([L(-6, -8.4, -6, -13, 2), L(-2, -8.4, -2, -13, 2), L(2, -8.4, 2, -13, 2), P.suave([[-9, -5], [-8, 0], [2, 0], [3.4, -5]])], 'ln', 0.1),
+}
+/** Un clavado a la caja y salen mil cosas, menos lo que pidieron. Estaba en el anaquel. */
+export const busca = (g) => {
+  const [CLIENTE, X, DUENO, TAPA] = [414, 482, 548, 338]
+  const AHI = [562, 252] // ahí estuvo siempre
+  // qué sale volando, cuándo y dónde cae
+  const VUELA = [
+    { n: 'bota', en: 1.95, a: [448, 379], h: 74, g: -340 },
+    { n: 'pato', en: 2.45, a: [CLIENTE, 269], h: 58, g: -360 },
+    { n: 'eventos', en: 2.95, a: [532, 379], h: 92, g: 360 },
+    { n: 'espina', en: 5.65, a: [452, 360], h: 88, g: -372 },
+    { n: 'spa', en: 6.05, a: [586, 379], h: 74, g: 340 },
+    { n: 'gimnasio', en: 6.45, a: [556, 379], h: 96, g: 720 },
+  ]
+  return {
+    cuartos: ['trabajo'],
+    foco: [488, 290, 214],
+    dur: 11,
+    cartel: 2.75,
+    nudo: [X, 356],
+    amarre: [446, 354],
+    lazo: [38, 7],
+    ata: [X, 348],
+    cabezas: [[CLIENTE, 260]],
+    svg: (k) =>
+      // cajas y más cajas, ninguna con nombre
+      [[500, 292, 28, 21], [535, 292, 30, 25], [571, 292, 26, 18], [503, 332, 32, 24], [540, 332, 26, 18], [573, 332, 26, 25]].map(([x, y, w, h]) => en(x, y, caja(-w / 2, -h, w, h, 1.4) + raya([L(-w / 2, -h + 6.4, w / 2, -h + 6.4), L(0, -h, 0, -h + 6.4, 2)], 'ln fino', 0.08))).join('') +
+      g.cosa(k + 'ob') + destello(k + 'br', 15, 21, 9),
+    encima: (k) =>
+      alguien(k + 'c', deCalle(clienta), 0.4) + brazo(k + 'ci', 0.38) + brazo(k + 'cd', 0.38) +
+      G(k + 'c0', T(P.poli([[-37, 0], [37, 0], [34, -7], [-34, -7]], true), { cls: 'blq', amp: 0.1 }) + raya([L(-37, 0, -34, -7, 2), L(37, 0, 34, -7, 2), L(-34, -7, 34, -7)], 'ln fino', 0.1)) +
+      VUELA.map((v, i) => G(k + 'v' + i, TILICHES[v.n]?.() || cosa(v.n, k + 'vc' + i))).join('') +
+      alguien(k + 'a', g.dePie) + en(0, 0, G(k + 'tm', TILICHES.trompeta())) + brazo(k + 'ai') + brazo(k + 'ad') + telarana(k + 'te') +
+      G(k + 'c1', caja(-37, 0, 74, 42, 1.5) + raya([L(-37, 8, 37, 8), L(0, 0, 0, 8, 2)], 'ln fino tenue') + letra('Varios', 0, 28, 13, ' lo-claro')) +
+      [0, 1].map((i) => G(k + 'cf' + i, T(P.poli([[0, 0], [i ? 19 : -19, 0], [i ? 17 : -17, 8], [i ? -2 : 2, 8]], true), { cls: 'ln tapa', amp: 0.15 }))).join('') +
+      polvo(k + 'po', 5, 4) + globo(k + 'g0', en(0, 9.6, g.cosa(k + 'gx'), 0.86), 36, 30, -1) + globo(k + 'g1', letra('Sí hay', 0, 2.8, 8), 36, 18, 1) + globo(k + 'g2', letra('No hay', 0, 2.8, 8), 38, 18, 1),
+    paso(q, t, k) {
+      const s = (n) => q(k + n)
+      ponAnaquel(q, false)
+      pon(s('ob'), { x: AHI[0], y: AHI[1], sy: 1 + 0.1 * golpe(t, 9, 0.4) })
+      // ─── él: brinca, sale, se vuelve a meter
+      const ADENTRO = 1.45
+      const brinca = tramo(t, 1.05, ADENTRO)
+      const sale1 = tramo(t, 3.75, 3.95)
+      const mete2 = tramo(t, 5.05, 5.35)
+      const sale2 = tramo(t, 7.15, 7.35)
+      const baja = tramo(t, 10.1, 10.5) // y ya se sale de la caja
+      const volteado = t < 3.75 ? suave(brinca) : t < 5.05 ? 1 - suave(sale1) : t < 7.15 ? suave(mete2) : 1 - suave(sale2)
+      const patalea = si(t, ADENTRO, 3.75) || si(t, 5.35, 7.15) ? 1 : 0
+      const afuera = 1 - volteado
+      let [x, sube] = [mezcla(DUENO, X, suave(brinca)), mezcla(0, 24, suave(brinca)) + 34 * salto(brinca)]
+      if (t > 3.75) sube = mezcla(24, 6, afuera) + 12 * salto(t < 5 ? sale1 : t < 7 ? mete2 : sale2)
+      if (t > 10) [x, sube] = [mezcla(X, DUENO, suave(baja)), mezcla(6, 0, suave(baja)) + 30 * salto(baja)]
+      const presume = entre(t, 3.95, 4.1, 4.75, 4.95)
+      const encoge = entre(t, 7.4, 7.6, 8.5, 8.7)
+      const lave = tramo(t, 9.15, 9.3) * (1 - tramo(t, 9.95, 10.1)) // la ve
+      const frente = entre(t, 9.5, 9.66, 9.95, 10.1)
+      const a = dePie(q, k + 'a', { x: x + 1.4 * Math.sin(t * 23) * patalea, s: 0.42, r: -180 * volteado + 5 * Math.sin(t * 19) * patalea, sube, f: patalea ? t * 24 : 0, a: 0.75 * patalea + 0.5 * salto(brinca) }, {
+        ...vive(t, 3, 1 + 0.4 * lave * (1 - frente)),
+        ...cara({ g: Math.max(0.8 * (1 - tramo(t, 5, 5.1)), presume, 0.8 * tramo(t, 10.2, 10.5)), p: 0.7 * encoge + 0.8 * frente, s: lave * (1 - frente), abre: 0.4 * presume + 0.35 * si(t, 0.55, 0.95) }),
+        mira: lave > 0.4 ? [3.8, -3.6] : [-3.8, 0.4],
+        gira: 4 * presume * Math.sin(t * 11) + 6 * lave * (1 - frente),
+        feliz: t > 4 && t < 4.7 ? 1 : 0,
+      })
+      // sus manos: solo se ven cuando no está de cabeza
+      const visibles = volteado < 0.45 ? 1 : 0
+      const claro = entre(t, 0.45, 0.6, 0.9, 1.05)
+      const tm = [a.x - 21, a.y - 58]
+      let mi = [a.x - 20, a.y - 3]
+      let md = [a.x + 20, a.y - 3]
+      if (claro > 0) mi = [mezcla(mi[0], a.x - 5, claro), mezcla(mi[1], a.y - 22, claro)]
+      if (t > 3.75 && t < 5.05) [mi, md] = [[mezcla(a.x - 18, tm[0], presume), mezcla(a.y - 8, tm[1], presume)], [a.x + 19, a.y - 9]]
+      if (t > 7.15) [mi, md] = [[mezcla(a.x - 19, a.x - 30, encoge), mezcla(a.y - 7, a.y - 27, encoge)], [mezcla(a.x + 19, a.x + 30, encoge), mezcla(a.y - 7, a.y - 27, encoge)]]
+      if (frente > 0) mi = [mezcla(mi[0], a.x - 3, frente), mezcla(mi[1], a.y - 55, frente)]
+      mano(q, k + 'ai', a, -1, mi, frente > 0.3 ? aMedias(PALMA, frente) : aMedias(PALMA, encoge), -1, JUSTO)
+      mano(q, k + 'ad', a, 1, md, aMedias(PALMA, encoge), 1, JUSTO)
+      if (!visibles) (verBrazo(q, k + 'ai', 0), verBrazo(q, k + 'ad', 0))
+      // lo primero que sacó: una trompeta, muy orgulloso
+      const tira1 = tramo(t, 4.8, 5.35)
+      const [tx, ty] = arco(tira1, [tm[0] - 6, tm[1] + 4], [566, 372], 46)
+      const regresa = (i) => tramo(t, 9.75 + i * 0.07, 10.15 + i * 0.07)
+      const rt = regresa(6)
+      const [rx, ry] = arco(suave(rt), [566, 372], [X, 352], 60)
+      pon(s('tm'), { x: rt > 0 ? rx : tx, y: rt > 0 ? ry : ty, r: rt > 0 ? -200 * rt : -12 + 372 * tira1, o: t > 3.82 && rt < 0.95 ? 1 : 0 })
+      // ─── la caja
+      const tiembla1 = 2.2 * Math.sin(t * 31) * patalea + 3 * golpe(t, ADENTRO, 0.3)
+      pon(s('c0'), { x: X + tiembla1 * 0.5, y: TAPA })
+      pon(s('c1'), { x: X + tiembla1 * 0.5, y: TAPA, r: 0.5 * tiembla1 })
+      for (const i of [0, 1]) pon(s('cf' + i), { x: X + (i ? 37 : -37) + tiembla1 * 0.5, y: TAPA, r: (i ? -1 : 1) * (6 + 14 * Math.abs(Math.sin(t * 15)) * patalea) })
+      // ─── lo que sale volando
+      VUELA.forEach((v, i) => {
+        const p = tramo(t, v.en, v.en + 0.62)
+        const r1 = regresa(i)
+        const enCabeza = v.n === 'pato'
+        let [vx, vy] = arco(p, [X, TAPA - 4], v.a, v.h)
+        let r = v.g * p
+        if (enCabeza && p === 1) [vx, vy, r] = [cx() - 1, cy() - 66 + 3 * golpe(t, v.en + 0.62, 0.3), 5 * Math.sin(t * 3)]
+        else if (p === 1) vy -= 5 * salto(tramo(t, v.en + 0.62, v.en + 0.82))
+        if (r1 > 0 && !enCabeza) {
+          ;[vx, vy] = arco(suave(r1), v.a, [X, 352], 66)
+          r = v.g - 260 * r1
+        }
+        pon(s('v' + i), { x: vx, y: vy, r, o: p > 0 && (enCabeza ? t < 9.35 : r1 < 0.95) ? 1 : 0 })
+      })
+      ponPolvo(q, k + 'po', 5, Math.max(tramo(t, ADENTRO, ADENTRO + 0.55) % 1, tramo(t, 5.35, 5.9) % 1, tramo(t, 7.2, 7.75) % 1), X, TAPA, 44)
+      // salió con todo y telaraña
+      const conTela = t > 7.2 && t < 10.1 ? 1 : 0
+      pon(s('te'), { x: a.x - 14, y: a.y - 69, r: 8, sx: 0.95, o: conTela * tramo(t, 7.24, 7.34) })
+      // ─── quien espera
+      function cx() {
+        return ruta(t, [[8.55, CLIENTE], [9.3, 300, acelera], [9.95, 300], [10.75, CLIENTE, frena]])
+      }
+      const seVa = si(t, 8.55, 9.3)
+      const llega = si(t, 9.95, 10.65)
+      const anda = Math.max(seVa, llega)
+      const x1 = cx()
+      const no = entre(t, 4.2, 4.35, 4.8, 4.95)
+      const cayo = golpe(t, 3.07, 0.5)
+      const c = dePie(q, k + 'c', { x: x1, s: 0.4, r: (seVa ? -4 : 4) * anda, f: t * 15 * (seVa ? -1 : 1), a: 0.8 * anda, o: x1 > 306 ? 1 : 0, sube: -3 * cayo }, {
+        ...vive(t, 2, 1 + 0.4 * cayo),
+        ...cara({ g: 0.8 * (1 - tramo(t, 1.5, 1.9)) + 0.8 * tramo(t, 9.95, 10.2), s: 0.7 * entre(t, 1.5, 1.6, 2.3, 2.6) + cayo, e: 0.8 * tramo(t, 3.4, 3.6) * (1 - tramo(t, 9.2, 9.3)) }),
+        mira: seVa ? [-3.8, 0] : t > 3.05 && t < 3.6 ? [0, -4] : [3.8, t > 1.4 && t < 7.2 ? 0.8 : 0],
+        gira: 9 * Math.sin(t * 13) * no,
+      })
+      function cy() {
+        return 380 - 108 * 0.4 + 3 * golpe(t, 3.07, 0.5)
+      }
+      const zan = 9 * Math.sin(t * 15) * anda
+      const pide = entre(t, 0.05, 0.25, 0.95, 1.15)
+      mano(q, k + 'ci', c, -1, [x1 - 19 - zan, c.y - 4], PUNO, -1)
+      mano(q, k + 'cd', c, 1, [mezcla(x1 + 19 + zan, x1 + 28, pide), mezcla(c.y - 4, c.y - 24, pide)], aMedias({ i: 1 }, pide), 1)
+      if (x1 <= 306) (verBrazo(q, k + 'ci', 0), verBrazo(q, k + 'cd', 0))
+      const crece = (a0, b0) => rebota(tramo(t, a0, a0 + 0.24)) * (1 - tramo(t, b0, b0 + 0.12))
+      const [p0, p1, p2] = [crece(0.06, 1.05), crece(0.5, 1), crece(7.45, 8.5)]
+      pon(s('g0'), { x: 444, y: 243, sx: p0, o: p0 > 0.05 ? 1 : 0 })
+      pon(s('g1'), { x: 512, y: 250, sx: p1, o: p1 > 0.05 ? 1 : 0 })
+      pon(s('g2'), { x: 452, y: 246, sx: p2, o: p2 > 0.05 ? 1 : 0 })
+      pon(s('br'), { x: AHI[0], y: AHI[1] - 11, r: 8 * Math.sin(t * 5), sx: 0.92 + 0.12 * Math.sin(t * 9), o: entre(t, 8.95, 9.1, 9.9, 10.1) })
+    },
+    ya: {
+      foco: [484, 288, 212],
+      celu: [486, 250, 26.6, 47.6],
+      quita: ['br', 'c0', 'c1', 'cf0', 'cf1', 'tm', 'te', 'g1', 'g2', ...VUELA.map((_, i) => 'v' + i), 'po0', 'po1', 'po2', 'po3', 'po4'],
+      svg: (k) => G(k + 'pi', T(P.suave([[0, 0], [0, 0], [-8, -11], [-9.6, -19], [0, -27], [9.6, -19], [8, -11]], true), { cls: 'azul', amp: 0.2 }) + T(P.circ(0, -17.4, 3.4, 9), { cls: 'ln tapa', amp: 0.1 })) + celular(k + 'cp') + g.cosa(k + 'co') + globo(k + 'ok', palomita(k + 'okp', 0.62), 25, 19, -1) + aparato(k + 'ze'),
+      paso(q, t, k) {
+        const s = (n) => q(k + n)
+        ponAnaquel(q, false)
+        const [cx, X1] = [440, 528]
+        const [toca, da] = [suave(tramo(t, 0.78, 1.08)), suave(tramo(t, 1.25, 1.65))]
+        const c = dePie(q, k + 'c', { x: cx, s: 0.4 }, { ...vive(t, 2), ...cara({ g: 0.6 + 0.4 * tramo(t, 1.6, 1.8) }), mira: t < 1.25 ? [3.8, -0.6] : t < 2.3 ? [2.4, 2.4] : [3.6, -1], feliz: t > 1.75 && t < 2.5 ? 1 : 0 })
+        const a = dePie(q, k + 'a', { x: X1, s: 0.42, r: 5 * toca * (1 - da) - 4 * da * (1 - tramo(t, 1.95, 2.15)), sube: 4 * toca * (1 - da) }, { ...vive(t, 3), ...cara({ g: 0.5 + 0.5 * tramo(t, 0.6, 0.8) }), mira: t < 0.4 ? [-2, 3] : t < 1.2 ? [3.6, -3.6] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: t > 0.4 && t < 1.2 ? 5 : -2 })
+        // el celular le dice dónde
+        const cel = [a.x - 18, a.y - 22]
+        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.48, r: -8, cara: 0, lado: -1, o: t < 1.2 ? 1 : 0 })
+        const cae = acelera(tramo(t, 0.34, 0.56))
+        pon(s('pi'), { x: AHI[0], y: AHI[1] - 25 - 26 * (1 - cae), sx: 1 + 0.2 * golpe(t, 0.56, 0.25), sy: 1 - 0.24 * golpe(t, 0.56, 0.25), o: t > 0.34 ? 1 - tramo(t, 1.05, 1.2) : 0 })
+        // la toma y se la da
+        const lleva = tramo(t, 1.02, 1.06)
+        const enMano = [mezcla(AHI[0], cx + 30, da), mezcla(AHI[1], c.y - 12, da) - 14 * salto(da)]
+        ve(s('ob'), lleva > 0.5 ? 0 : 1)
+        pon(s('co'), { x: enMano[0], y: enMano[1], o: lleva > 0.5 ? 1 : 0 })
+        const suelta = tramo(t, 1.72, 1.92)
+        // la alcanza con la derecha y se la pasa a la izquierda para darla
+        const conD = Math.min(toca, 1 - tramo(t, 1.25, 1.4))
+        mano(q, k + 'ad', a, 1, [mezcla(a.x + 20, enMano[0] - 4, conD), mezcla(a.y - 3, enMano[1] - 7, conD)], PUNO, 1, JUSTO)
+        const conI = tramo(t, 1.25, 1.4) * (1 - suelta)
+        const baseI = t < 1.2 ? [cel[0], cel[1] + 7] : [a.x - 20, a.y - 3]
+        mano(q, k + 'ai', a, -1, [mezcla(baseI[0], enMano[0] + 9, conI), mezcla(baseI[1], enMano[1] - 7, conI)], PUNO, -1, JUSTO)
+        mano(q, k + 'ci', c, -1, [cx - 19, c.y - 4], PUNO, -1)
+        const pesca = tramo(t, 1.35, 1.65)
+        mano(q, k + 'cd', c, 1, [mezcla(cx + 19, cx + 23, pesca), mezcla(c.y - 4, c.y - 17, pesca)], PUNO, 1, JUSTO)
+        const g0 = rebota(tramo(t, 0.02, 0.2)) * (1 - tramo(t, 1.1, 1.2))
+        pon(s('g0'), { x: 466, y: 243, sx: g0, o: g0 > 0.05 ? 1 : 0 })
+        pon(s('ok'), { x: cx + 10, y: 243 - 3 * salto(tramo(t, 1.72, 2)), sx: rebota(tramo(t, 1.66, 1.88)), o: t > 1.66 ? 1 : 0 })
+        traza(s('okpt'), suave(tramo(t, 1.8, 2)))
+        ensena(q, k + 'ze', a, -1, t, 2.3, [a.x - 20, 322, 0.5], [486, 250, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'ai' })
+      },
+    },
+  }
+}
+
+// ═══════════════ Se va y se los lleva ═══════════════
+/** Alguien a medio rasurar: la capa puesta y la barba de espuma. */
+const aMedioCorte = (cuerpo) => (k) =>
+  deCalle(cuerpo)(k) +
+  T(P.suave([[131, 147], [169, 147], [188, 160], [200, 200], [212, 262], [180, 268], [150, 270], [120, 268], [88, 262], [100, 200], [112, 160]], true), { cls: 'ln papel', amp: 0.5 }) +
+  raya([P.suave([[150, 152], [148, 200], [152, 262]]), P.suave([[122, 172], [114, 214], [112, 258]]), P.suave([[178, 172], [186, 214], [188, 258]])], 'ln tintero tenue', 0.3) +
+  T(P.suave([[116, 100], [113, 116], [120, 122], [122, 134], [133, 134], [140, 142], [150, 138], [160, 142], [167, 134], [178, 134], [180, 122], [187, 116], [184, 100], [176, 108], [168, 117], [150, 119], [132, 117], [124, 108]], true), { cls: 'ln papel', amp: 0.6 })
+/** El maletín de quien se va; (0, 0) es de donde se agarra. */
+const maletin = (n) => G(n, raya([P.suave([[-5, 5], [-4.6, 0], [0, -1.4], [4.6, 0], [5, 5]])], 'ln', 0.1) + T(P.rect(-14, 4, 28, 19, 2.4), { cls: 'ln papel', amp: 0.2 }) + raya([L(-14, 11, 14, 11), P.circ(-3, 17.6, 1.8, 7), P.circ(3, 17.6, 1.8, 7), L(-1.8, 16.2, 3.6, 8.6, 2), L(1.8, 16.2, -3.6, 8.6, 2)], 'ln tintero', 0.08))
+
+/** Se despide el barbero… y detrás de él se va toda la fila. El último, a medio rasurar. */
+export const selleva = (g) => {
+  const RADIO = 15
+  const VAN = [chinos, calvo, godin]
+  return {
+    cuartos: ['frente'],
+    foco: [156, 291, 262],
+    dur: 10.6,
+    cartel: 3.05,
+    nudo: [240, 340],
+    amarre: [286, 338],
+    lazo: [48, 8],
+    ata: [240, 336],
+    cabezas: [[ATIENDE, 262]],
+    svg: (k) => alguien(k + 'a', g.quien),
+    encima: (k) =>
+      brazo(k + 'ai') + brazo(k + 'ad') + rodadora(k + 'ro', RADIO) +
+      VAN.map((c, i) => alguien(k + 'n' + i, deCalle(c), 0.4) + brazo(k + 'n' + i + 'i', 0.38) + brazo(k + 'n' + i + 'd', 0.38)).join('') +
+      alguien(k + 'u', aMedioCorte(galan), 0.4) +
+      alguien(k + 'b', parado(joven), 0.4) + brazo(k + 'bi', 0.38) + maletin(k + 'ml') + brazo(k + 'bd', 0.38) +
+      globo(k + 'gl', letra('Ya me voy', 0, 2.6, 7.4), 50, 18, 1),
+    paso(q, t, k) {
+      const s = (n) => q(k + n)
+      ponReloj(q, 0)
+      // el que se va, con su maletín
+      const bx = ruta(t, [[1.05, 160], [2.05, -40, acelera], [9.55, -40], [10.45, 160, frena]])
+      const sale = si(t, 1.05, 2.05)
+      const llega = si(t, 9.55, 10.35)
+      const anda = Math.max(sale, llega)
+      const o = bx > -39 ? 1 : 0
+      const adios = entre(t, 0.1, 0.3, 0.85, 1.05)
+      const b = dePie(q, k + 'b', { x: bx, s: 0.4, r: (sale ? -4 : 4) * anda, f: t * 15 * (sale ? -1 : 1), a: 0.8 * anda, o }, { ...vive(t, 1), ...cara({ g: 0.8, abre: 0.3 * adios * Math.abs(Math.sin(t * 12)) }), mira: sale ? [-3.8, 0] : [3.8, 0], gira: 3 * adios })
+      const zan = 8 * Math.sin(t * 15) * anda
+      const ml = [bx - 21 - zan, b.y - 5]
+      mano(q, k + 'bi', b, -1, ml, PUNO, -1)
+      pon(s('ml'), { x: ml[0], y: ml[1], r: 7 * Math.sin(t * 15) * anda, o })
+      mano(q, k + 'bd', b, 1, [mezcla(bx + 19 + zan, bx + 35 + 3 * Math.sin(t * 15), adios), mezcla(b.y - 4, b.y - 38, adios)], aMedias(PALMA, adios), 1)
+      if (!o) (verBrazo(q, k + 'bi', 0), verBrazo(q, k + 'bd', 0))
+      const g1 = rebota(tramo(t, 0.12, 0.36)) * (1 - tramo(t, 0.95, 1.07))
+      pon(s('gl'), { x: 134, y: 243, sx: g1, o: g1 > 0.05 ? 1 : 0 })
+      // y todos los demás, al mismo paso
+      VAN.forEach((_, i) => {
+        const x = 350 + i * 46 - 148 * Math.max(0, t - 1.35)
+        const v = x > -26 && x < 348 ? 1 : 0
+        const n = dePie(q, k + 'n' + i, { x, s: 0.4, r: -4, f: -t * 13, a: 0.8, o: v, sube: 1.5 * Math.abs(Math.sin(t * 13)) }, { ...vive(t, i + 2), ...cara({ g: 0.6 }), mira: [-3.8, 0] })
+        const z = 9 * Math.sin(t * 13)
+        mano(q, k + 'n' + i + 'i', n, -1, [x - 19 - z, n.y - 4], PUNO, -1)
+        mano(q, k + 'n' + i + 'd', n, 1, [x + 19 + z, n.y - 4], PUNO, 1)
+        if (!v) (verBrazo(q, k + 'n' + i + 'i', 0), verBrazo(q, k + 'n' + i + 'd', 0))
+      })
+      // el último iba a la mitad
+      const ux = ruta(t, [[3.9, 350], [5.05, 158, frena], [6.15, 158], [6.95, -40, acelera]])
+      const corre = Math.max(si(t, 3.9, 4.95), si(t, 6.15, 6.95))
+      const penoso = si(t, 5.05, 6.15)
+      dePie(q, k + 'u', { x: ux, s: 0.4, r: -5 * corre, f: -t * 21, a: 0.7 * corre, o: ux > -39 && ux < 348 ? 1 : 0, sube: 3 * entre(t, 5.45, 5.6, 5.85, 6) + 2 * Math.abs(Math.sin(t * 21)) * corre }, { ...vive(t, 6, 1 + 0.25 * penoso), ...cara({ p: 0.7 * penoso }), mira: penoso ? [t < 5.8 ? 3.9 : -3.9, 0] : [-3.8, 0] })
+      // y ya no quedó nadie
+      const rx = mezcla(352, -34, tramo(t, 7.05, 9.0))
+      const topa = Math.abs(Math.sin(rx * 0.034))
+      pon(s('ro'), { x: rx, y: 379 - RADIO - 22 * topa, r: (rx / RADIO) * 57, sx: 1, sy: 1 - 0.14 * Math.max(0, 1 - 5 * topa), o: t > 7.05 && t < 9 ? 1 : 0 })
+      // él se queda viendo
+      const saluda = entre(t, 0.35, 0.55, 1.2, 1.4)
+      const detiene = entre(t, 5.05, 5.25, 6.2, 6.4) // al menos este…
+      const solo = tramo(t, 6.9, 7.2) * (1 - tramo(t, 9.7, 9.9))
+      const recarga = entre(t, 8.1, 8.4, 9.5, 9.75)
+      const pasa = t > 1.6 && t < 4.6 ? -3.8 * Math.sin((t - 1.6) * 4.2) : null
+      const a = busto(q, k + 'a', { x: ATIENDE, y: 331 + 3 * recarga, r: -3 * detiene - 4 * recarga }, {
+        ...vive(t, 5, 1 + 0.3 * entre(t, 1.9, 2.1, 4.4, 4.8) - 0.3 * recarga),
+        ...cara({ g: 0.8 * (1 - tramo(t, 1.5, 1.8)) + 0.8 * tramo(t, 9.8, 10), s: 0.7 * entre(t, 1.8, 2, 4.2, 4.8), p: 0.6 * detiene + 0.8 * solo, abre: 0.35 * detiene * Math.abs(Math.sin(t * 10)) }),
+        mira: pasa !== null ? [pasa, 0.6] : t > 7.05 && t < 9 ? [Math.max(-3.8, Math.min(3.8, (rx - 240) / 26)), 2.4] : [-3.8, 0.4],
+        gira: pasa !== null ? pasa * 0.9 : -5 * recarga,
+      }, true)
+      let mi = [mezcla(a.x - 21, a.x - 34 + 3 * Math.sin(t * 15), Math.max(saluda, detiene)), mezcla(312, a.y - 42, Math.max(saluda, detiene))]
+      if (recarga > 0) mi = [mezcla(mi[0], a.x - 13, recarga), mezcla(mi[1], a.y - 37, recarga)]
+      mano(q, k + 'ai', a, -1, mi, aMedias(PALMA, Math.max(saluda, detiene)), -1, JUSTO)
+      mano(q, k + 'ad', a, 1, [a.x + 21, 312], PUNO, 1, JUSTO)
+    },
+    ya: {
+      foco: [152, 291, 262],
+      celu: [206, 252, 26.6, 47.6],
+      quita: ['ro', 'uW', 'bW', 'bia', 'bim', 'bda', 'bdm', 'ml', 'gl'],
+      svg: (k) => ondas(k + 'on') + celular(k + 'cp') + [0, 1, 2].map((i) => globo(k + 'q' + i, palomita(k + 'qp' + i, 0.62), 25, 19, -1)).join('') + aparato(k + 'ze'),
+      paso(q, t, k) {
+        const s = (n) => q(k + n)
+        ponReloj(q, 0)
+        const toca = 0.2
+        const LUGAR = [172, 126, 80]
+        VAN.forEach((_, i) => {
+          const [de, llega] = [0.45 + i * 0.16, 1.05 + i * 0.16]
+          const x = ruta(t, [[de, -30], [llega, LUGAR[i], frena]])
+          const anda = si(t, de, llega - 0.06)
+          const v = x > -29 ? 1 : 0
+          const alegre = tramo(t, llega + 0.1, llega + 0.3)
+          const n = dePie(q, k + 'n' + i, { x, s: 0.4, r: 4 * anda, f: t * 17 + i, a: 0.8 * anda, o: v, sube: 4 * golpe(t, llega + 0.32, 0.3) }, { ...vive(t, i + 2), ...cara({ g: 1 }), mira: [3.8, 0], feliz: alegre > 0.6 && t < 3 ? 1 : 0 })
+          const z = 9 * Math.sin(t * 17 + i) * anda
+          mano(q, k + 'n' + i + 'i', n, -1, [x - 19 - z, n.y - 4], PUNO, -1)
+          mano(q, k + 'n' + i + 'd', n, 1, [x + 19 + z, n.y - 4], PUNO, 1)
+          if (!v) (verBrazo(q, k + 'n' + i + 'i', 0), verBrazo(q, k + 'n' + i + 'd', 0))
+          pon(s('q' + i), { x: x + 9, y: 251 - 3 * salto(tramo(t, llega + 0.2, llega + 0.5)), sx: rebota(tramo(t, llega + 0.14, llega + 0.36)), o: t > llega + 0.14 ? 1 : 0 })
+          traza(s('qp' + i + 't'), suave(tramo(t, llega + 0.28, llega + 0.48)))
+        })
+        // les escribe la barbería: el contacto es suyo
+        const a = busto(q, k + 'a', { x: ATIENDE, y: 331 }, { ...vive(t, 5), ...cara({ g: 0.5 + 0.5 * tramo(t, 1.1, 1.3) }), mira: t < toca + 0.15 ? [-1.8, 3.2] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: -3 * tramo(t, 0.6, 0.8) * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.6 && t < 2.3 ? 1 : 0 }, true)
+        const cel = [a.x - 19, a.y - 26]
+        mano(q, k + 'ai', a, -1, [cel[0], cel[1] + 7], PUNO, -1, JUSTO)
+        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.5, r: -8, cara: 0, lado: -1, o: t < 2.2 ? 1 : 0 })
+        const pica = entre(t, 0.02, 0.15, toca + 0.04, toca + 0.25)
+        mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, cel[0] + 9, pica), mezcla(312, cel[1] - 1, pica)], pica > 0.4 ? { i: 1, r: -60 } : PUNO, 1, JUSTO)
+        for (const i of [0, 1, 2]) {
+          const w = tramo(t, toca + i * 0.08, toca + 0.5 + i * 0.08)
+          pon(s('on' + i), { x: cel[0] - 7 - 40 * w, y: cel[1] - 3, r: 180, sx: 0.8 + 1.4 * w, o: w > 0 && w < 1 ? 1 - w * w : 0 })
+        }
+        ensena(q, k + 'ze', a, -1, t, 2.3, [cel[0], cel[1], 0.5], [206, 252, 1.4], { desde: 2.2, largo: JUSTO, suple: k + 'ai' })
       },
     },
   }
