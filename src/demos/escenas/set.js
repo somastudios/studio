@@ -17,27 +17,34 @@ import SETS from './sets.json'
 const RAIZ = `${import.meta.env.BASE_URL}3d/`
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
 
+/** Lo que pesa un set: su foto, sus piezas y, de cada una, su profundidad y lo que se pinta. */
+const nombresDe = (id) => {
+  const s = SETS[id]
+  return ['foto', 'foto-p', ...Object.keys(s.piezas).flatMap((p) => [p, ...(s.luces?.includes(p) ? [] : [`${p}-p`]), ...(s.piezas[p].tinte ? [`${p}-t`] : [])])]
+}
+// lleva su versión: si un set se vuelve a renderizar, un teléfono no revuelve lo de antes con lo nuevo
+const direccion = (id, n) => `${RAIZ}${id}/${n}.webp?v=${SETS[id].v || 0}`
+
 const bajadas = new Map()
-function trae(ruta) {
+function trae(id, n) {
+  const ruta = direccion(id, n)
   if (!bajadas.has(ruta))
     bajadas.set(
       ruta,
       new Promise((ok, mal) => {
         const i = new Image()
         i.onload = () => ok(i)
-        i.onerror = () => (bajadas.delete(ruta), mal(new Error(`No se pudo bajar ${ruta}`)))
-        i.src = RAIZ + ruta
+        i.onerror = () => (bajadas.delete(ruta), mal(new Error(`No se pudo bajar ${id}/${n}`)))
+        i.src = ruta
       }),
     )
   return bajadas.get(ruta)
 }
-/** Va bajando un set antes de que haga falta. */
-export const preparaSet = (id) => {
-  const s = SETS[id]
-  if (!s) return
-  for (const n of ['foto', 'foto-p', ...Object.keys(s.piezas).flatMap((p) => [p, ...(s.luces?.includes(p) ? [] : [`${p}-p`]), ...(s.piezas[p].tinte ? [`${p}-t`] : [])])]) trae(`${id}/${n}.webp`).catch(() => {})
-}
 export const haySet = (id) => !!SETS[id]
+/** Va bajando un set antes de que haga falta. */
+export const preparaSet = (id) => haySet(id) && nombresDe(id).forEach((n) => trae(id, n).catch(() => {}))
+/** Todo lo que hay que bajar para que las demos en 3D abran sin señal. */
+export const todoLo3D = () => Object.keys(SETS).flatMap((id) => nombresDe(id).map((n) => direccion(id, n)))
 
 // ───────────────────────── Pintor con la tarjeta de video ─────────────────────────
 
@@ -311,7 +318,11 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
   const o = { x: 0, y: 0 }
   const mano = { x: 0, y: 0, vx: 0, vy: 0 }
 
-  const focoDe = (n) => (Array.isArray(n) ? n : typeof E[n] === 'function' ? E[n](W / H) : E[n] || E.todo)
+  // un encuadre: su nombre, sus cuatro lados, o una cuenta según la forma del hueco
+  const focoDe = (n) => {
+    const f = Array.isArray(n) || typeof n === 'function' ? n : E[n] || E.todo
+    return typeof f === 'function' ? f(W / H) : f
+  }
 
   function mide() {
     W = zona.clientWidth
@@ -392,7 +403,7 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
 
   const listo = (async () => {
     const nombres = Object.keys(piezas)
-    const [foto, fotoP] = await Promise.all([trae(`${id}/foto.webp`), trae(`${id}/foto-p.webp`)])
+    const [foto, fotoP] = await Promise.all([trae(id, 'foto'), trae(id, 'foto-p')])
     if (!vivo) return
     try {
       pintor = pintorGL(lienzo, S, { foto, fotoP })
@@ -405,10 +416,10 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
     pintor ||= pintor2D(lienzo, S, { foto })
     mide()
     zona.classList.add('es-con-foto')
-    const imgs = await Promise.all(nombres.map((p) => Promise.all([p, `${p}-p`, ...(S.piezas[p].tinte ? [`${p}-t`] : [])].map((n) => trae(`${id}/${n}.webp`)))))
+    const imgs = await Promise.all(nombres.map((p) => Promise.all([p, `${p}-p`, ...(S.piezas[p].tinte ? [`${p}-t`] : [])].map((n) => trae(id, n)))))
     if (!vivo) return
     nombres.forEach((p, i) => (pintor.pieza(p, ...imgs[i]), (piezas[p].peso = 1)))
-    const focos = await Promise.all(Object.keys(luces).map((l) => trae(`${id}/${l}.webp`)))
+    const focos = await Promise.all(Object.keys(luces).map((l) => trae(id, l)))
     if (!vivo) return
     Object.keys(luces).forEach((l, i) => pintor.luz(l, focos[i]))
     sucio = true

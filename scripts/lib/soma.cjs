@@ -34,7 +34,9 @@ const BANDERAS_FIJAS = [
   '--disable-partial-raster',
 ]
 /** Abre el navegador. `fijo: true` lo pone en modo de fotos repetibles. */
-const navegador = ({ fijo = false } = {}) => chromium.launch(fijo ? { args: BANDERAS_FIJAS } : {})
+// las escenas en 3D pintan con WebGL: sin tarjeta de video lo hace el procesador, y hay que pedirlo
+const CON_3D = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+const navegador = ({ fijo = false } = {}) => chromium.launch({ args: fijo ? [...BANDERAS_FIJAS, ...CON_3D] : CON_3D })
 
 // El día y la hora que ve la página con el reloj quieto: siempre los mismos, para que dos fotos
 // de la misma pantalla salgan idénticas hoy y dentro de un mes.

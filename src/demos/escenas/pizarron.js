@@ -53,7 +53,7 @@ export default {
       set: 'pizarron',
       clase: 'es--pizarron',
       encuadres: {
-        todo: (f) => (f > 1.15 ? [0, 0, 1, 1] : [0.31, 0.02, 0.83, 0.86]),
+        todo: (f) => (f > 1.15 && !muestra ? [0, 0, 1, 1] : [0.31, 0.02, 0.83, 0.86]),
         carta: (f) => (f > 1.15 ? [0.2, 0.02, 0.9, 0.8] : [0.33, 0.02, 0.81, 0.8]),
       },
       frente: muestra

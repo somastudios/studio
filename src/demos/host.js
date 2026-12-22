@@ -8,6 +8,7 @@ import { abrirCapa } from '../app/capas.js'
 import { esc } from '../app/util.js'
 import Trazo from '../core/trazo-vivo.js'
 import { escenaDe } from './escenas/index.js'
+import { preparaSet } from './escenas/set.js'
 
 // Anfitrión de demos: dibuja el dispositivo (teléfono, tableta o escritorio), escala la pantalla
 // para que quepa y monta el módulo. Se usa en la capa de demo de las visitas, en la galería
@@ -35,10 +36,18 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 /** En qué se enseña esta demo: una escena en 3D o el aparato en el que se usa. */
 export const aparatoDe = (modulo, vista, nicho) => (escenaDe(modulo, vista, nicho) ? 'escena' : MODS[modulo]?.vistas?.[vista]?.dispositivo || 'telefono')
 
+/** Baja la escena de una demo antes de que la abran. */
+export const preparaDemo = (modulo, vista, nicho) => {
+  const en = escenaDe(modulo, vista, nicho)
+  if (en) preparaSet(en.escena.set)
+}
+
 /**
  * Monta una demo dentro de `contenedor` (que debe tener tamaño propio). Si esa pantalla tiene una
  * escena en 3D, abre con la escena y la pantalla completa queda en el botón «Por dentro».
  * `muestra`: la escena sola, sin nada que tocar (para donde la demo es la portada de otra cosa).
+ * `dentro`: abre directo con la pantalla, y la escena queda en el botón «Por fuera».
+ * `escena: false`: nada más la pantalla.
  * `plena`: sin marco, a todo el contenedor (para teléfonos reales).
  * `mini`: en una tarjeta, con el marco delgado para que no se coma la pantalla.
  * `operacion`: la plantilla guardada de ese negocio (prospecto.operacion). Con ella la demo
@@ -46,22 +55,23 @@ export const aparatoDe = (modulo, vista, nicho) => (escenaDe(modulo, vista, nich
  * `url`: en lugar de una demo, el sitio de esa dirección en una tableta.
  */
 export function montarDemo(contenedor, opciones) {
-  const { modulo, vista, nicho, mini, url, operacion } = opciones
-  const en = !mini && !url && escenaDe(modulo, vista, nicho, datosDe(nicho, operacion).op)
+  const { modulo, vista, nicho, mini, url, operacion, escena = true } = opciones
+  const en = escena && !mini && !url && escenaDe(modulo, vista, nicho, datosDe(nicho, operacion).op)
   return en ? montarEscena(contenedor, en, opciones) : montarPantalla(contenedor, opciones)
 }
 
 function montarEscena(contenedor, en, opciones) {
-  const { modulo, vista, negocio, nicho, plena = false, muestra = false, operacion = null } = opciones
+  const { modulo, vista, negocio, nicho, plena = false, muestra: portada = false, operacion = null } = opciones
   contenedor.innerHTML = `
     <div class="dv dv--escena ${plena ? 'dv--plena' : ''}">
-      <div class="dv-esc ${muestra ? 'es--muestra' : ''}"></div>
-      ${muestra ? '' : '<div class="dv-dentro" hidden></div><button type="button" class="dv-por">Por dentro</button>'}
+      <div class="dv-esc ${portada ? 'es--muestra' : ''}"></div>
+      ${portada ? '' : '<div class="dv-dentro" hidden></div><button type="button" class="dv-por">Por dentro</button>'}
     </div>`
   const dv = contenedor.firstElementChild
   const lugar = dv.querySelector('.dv-esc')
   const caja = dv.querySelector('.dv-dentro')
   const por = dv.querySelector('.dv-por')
+  let api = null
   let dentro = null
   let fin = false
   const alterna = (va) => {
@@ -70,28 +80,34 @@ function montarEscena(contenedor, en, opciones) {
     por.textContent = va ? 'Por fuera' : 'Por dentro'
     dv.classList.toggle('es-dentro', va)
     if (va) dentro ||= montarPantalla(caja, opciones)
+    else afuera()
   }
   por?.addEventListener('click', () => alterna(!lugar.hidden))
 
-  const { op, m } = datosDe(nicho, operacion)
-  const api = en.escena.montar(lugar, { ...en, op, m, negocio: negocio || 'Su negocio', nicho, v: vocab(nicho), acento: nicho?.acento || '#216fff', muestra })
-  // sin las fotos del set (se abrió sin señal y nunca se habían bajado) queda la pantalla de siempre
-  api.set.listo.catch(() => {
-    if (fin) return
-    if (muestra) {
-      api.destruir()
-      dentro = montarPantalla(lugar, opciones)
-    } else {
-      alterna(true)
-      por.remove()
-    }
-  })
+  function afuera() {
+    if (api) return
+    const { op, m } = datosDe(nicho, operacion)
+    api = en.escena.montar(lugar, { ...en, op, m, negocio: negocio || 'Su negocio', nicho, v: vocab(nicho), acento: nicho?.acento || '#216fff', muestra: portada })
+    // sin las fotos del set (se abrió sin señal y nunca se habían bajado) queda la pantalla de siempre
+    api.set.listo.catch(() => {
+      if (fin) return
+      if (portada) {
+        api.destruir()
+        dentro = montarPantalla(lugar, opciones)
+      } else {
+        alterna(true)
+        por.remove()
+      }
+    })
+  }
+  if (opciones.dentro && !portada) alterna(true)
+  else afuera()
   return {
     meta: MODS[modulo]?.vistas?.[vista],
     destruir() {
       fin = true
       dentro?.destruir()
-      api.destruir()
+      api?.destruir()
       contenedor.innerHTML = ''
     },
   }
@@ -249,7 +265,7 @@ export function llevaFotos(modulo, vista, nicho, operacion = null) {
  * Abre una demo en una capa sobre lo que haya. `pie` es HTML opcional bajo el dispositivo
  * (las visitas ponen ahí los botones de reacción). Devuelve { el, cerrar }.
  */
-export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie = '', alCerrar, operacion = null }) {
+export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie = '', alCerrar, operacion = null, dentro = false }) {
   let demo = null
   const capa = abrirCapa({
     clase: 'capa-demo',
@@ -265,7 +281,7 @@ export function abrirDemo({ titulo, sub = '', modulo, vista, negocio, nicho, pie
       alCerrar?.(v)
     },
   })
-  demo = montarDemo(capa.el.querySelector('.cd-zona'), { modulo, vista, negocio, nicho, operacion })
+  demo = montarDemo(capa.el.querySelector('.cd-zona'), { modulo, vista, negocio, nicho, operacion, dentro })
   entrada(capa.el.querySelector('.cd-zona'))
   capa.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cerrar-demo]')

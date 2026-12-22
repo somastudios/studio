@@ -155,7 +155,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         caja.dataset.rueda = '' // deslizar adentro no cambia de lámina
         caja.innerHTML = '<div class="ws-ap-d"></div>'
         lado.append(caja)
-        const vista = montarDemo(caja.firstElementChild, { url: p.url, modulo: p.s?.demo.modulo, vista: p.s?.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
+        const vista = montarDemo(caja.firstElementChild, { url: p.url, modulo: p.s?.demo.modulo, vista: p.s?.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion, escena: false })
         caja.addEventListener('click', (e) => {
           e.stopPropagation() // lo que se toque adentro es del sistema, no de la presentación
           if (caja.matches('[data-chico]')) abre()
@@ -345,7 +345,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       function abre() {
         const p = pasos[i]
         if (!p || p.todo) return
-        if (!p.url) return abrirDemo({ titulo: p.nombre, sub: p.para, modulo: p.s.demo.modulo, vista: p.s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
+        if (!p.url) return abrirDemo({ titulo: p.nombre, sub: p.para, modulo: p.s.demo.modulo, vista: p.s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion, dentro: true })
         const c = abrirCapa({ clase: 'capa-demo wd-plena', html: `<header class="cd-cab"><div><p class="cd-k">${esc(E.negocio)}</p></div><button type="button" class="cd-b cd-cierra" data-x>Cerrar</button></header><iframe src="${esc(p.url)}" title="${esc(p.nombre)}" allow="clipboard-write; fullscreen"></iframe>` })
         c.el.querySelector('[data-x]').addEventListener('click', () => c.cerrar())
       }

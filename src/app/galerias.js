@@ -5,7 +5,7 @@ import { sesion } from './sesion.js'
 import { store } from '../data/store.js'
 import { MODS } from '../demos/index.js'
 import { CREDITOS } from '../demos/fotos.js'
-import { llevaFotos, montarDemo } from '../demos/host.js'
+import { aparatoDe, llevaFotos, montarDemo } from '../demos/host.js'
 import { NICHOS, nicho as nichoPorId } from '../content/nichos/index.js'
 import { SOLUCIONES } from '../content/soluciones.js'
 import { PROCESO } from '../icons/proceso.js'
@@ -26,8 +26,11 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
   const pros = consulta.p ? store.uno('prospectos', consulta.p) : null
   const n = pros ? nichoPorId(pros.nicho) : nichoPorId(consulta.n)
   const meta = MODS[modulo]?.vistas?.[vista]
-  const esTelefono = matchMedia('(max-width: 560px)').matches && (meta?.dispositivo || 'telefono') === 'telefono'
-  const conFotos = llevaFotos(modulo, vista, n, pros?.operacion)
+  // ?dentro=1: directo a la pantalla, sin pasar por su escena
+  const dentro = !!consulta.dentro
+  const enEscena = !dentro && aparatoDe(modulo, vista, n) === 'escena'
+  const esTelefono = matchMedia('(max-width: 560px)').matches && (enEscena || (meta?.dispositivo || 'telefono') === 'telefono')
+  const conFotos = !enEscena && llevaFotos(modulo, vista, n, pros?.operacion)
   // En el teléfono la demo llena la pantalla y la cabecera no sale: el crédito de las fotos,
   // que es obligación de su licencia, baja a una franja delgada al pie.
   app.innerHTML = `
@@ -36,7 +39,7 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
       <div class="demo-suelta-zona"></div>
       ${esTelefono && conFotos ? '<a class="demo-suelta-cred" href="#/creditos" target="_blank" rel="noopener">Fotos de muestra, ver créditos</a>' : ''}
     </div>`
-  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: n, plena: esTelefono, operacion: pros?.operacion })
+  const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: n, plena: esTelefono, operacion: pros?.operacion, dentro })
   return () => d.destruir()
 }
 

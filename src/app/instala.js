@@ -1,5 +1,7 @@
 import { PUBLICO } from '../config.js'
 import { aviso } from './capas.js'
+import { sesion } from './sesion.js'
+import { todoLo3D } from '../demos/escenas/set.js'
 
 // Que Soma abra aunque no haya señal y se pueda instalar como app: los datos para el teléfono y la
 // copia que se queda guardada (public/sw.js). Solo aplica en el sitio publicado; en una vista previa,
@@ -36,6 +38,12 @@ function pintaBarra() {
   pone()
 }
 
+/** Las demos en 3D del equipo se bajan de una vez, para que abran en un local sin señal. */
+async function baja3D() {
+  if (!sesion.dentro || !navigator.serviceWorker.controller || navigator.connection?.saveData) return
+  for (const u of todoLo3D()) await fetch(u, { priority: 'low' }).catch(() => {})
+}
+
 export function preparaInstalacion() {
   pintaBarra()
   if (!publicado()) return
@@ -50,5 +58,9 @@ export function preparaInstalacion() {
     avisa()
   })
   addEventListener('hashchange', () => setTimeout(avisa, 700))
-  navigator.serviceWorker.register('./sw.js').catch(() => {})
+  navigator.serviceWorker
+    .register('./sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => setTimeout(baja3D, 9000))
+    .catch(() => {})
 }

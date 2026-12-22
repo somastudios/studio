@@ -33,7 +33,7 @@ const { avanza } = require('./lib/soma.cjs')
   for (const d of demos.filter(mia)) {
     for (const n of ['restaurante', 'general', 'barberia']) {
       donde = `demo ${d} (${n})`
-      await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${n}&b=Negocio%20de%20Prueba`)
+      await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${n}&b=Negocio%20de%20Prueba&dentro=1`)
       await p.waitForSelector('.dk', { timeout: 8000 }).catch(() => {})
       await avanza(p, 350)
       const vacia = await p.evaluate(() => !document.querySelector('.dk')?.children.length || !!document.querySelector('.dk > .dk-vacio'))

@@ -31,7 +31,7 @@ const path = require('path')
     const celdas = []
     for (const d of demos) {
       donde = `${d} (${giro})`
-      await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${giro}&b=${encodeURIComponent(NOMBRE[giro] || 'Negocio de Prueba')}`)
+      await p.goto(`http://localhost:${puerto}/#/demo/${d}?n=${giro}&b=${encodeURIComponent(NOMBRE[giro] || 'Negocio de Prueba')}&dentro=1`)
       await p.waitForTimeout(700)
       const f = `${dir}/${giro}/${d.replace('/', '-')}.png`
       await p.screenshot({ path: f })

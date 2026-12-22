@@ -4,6 +4,7 @@
 // siempre vienen del servidor.
 
 const CAJA = 'soma-app-1'
+const ESCENAS = 'soma-3d' // las fotos de las demos en 3D: pesan y casi nunca cambian
 const BASE = new URL(self.registration.scope).pathname
 
 self.addEventListener('install', (e) => {
@@ -31,6 +32,19 @@ async function renueva(caja, vieja) {
   return r
 }
 
+/** Una foto de las demos: la guardada, o la baja y tira la versión anterior. */
+async function escena(e) {
+  const caja = await caches.open(ESCENAS)
+  const guardada = await caja.match(e.request)
+  if (guardada) return guardada
+  const r = await fetch(e.request)
+  if (r.ok && r.type === 'basic') {
+    await caja.delete(e.request, { ignoreSearch: true })
+    await caja.put(e.request, r.clone())
+  }
+  return r
+}
+
 async function portada(e) {
   const caja = await caches.open(CAJA)
   const guardada = await caja.match('./')
@@ -45,4 +59,5 @@ self.addEventListener('fetch', (e) => {
   const que = u.pathname.slice(BASE.length)
   if (que === '' || que === 'index.html') e.respondWith(portada(e))
   else if (que.startsWith('app/')) e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)))
+  else if (que.startsWith('3d/')) e.respondWith(escena(e))
 })

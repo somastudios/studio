@@ -3,7 +3,7 @@ import { $, fade } from '../core/fx.js'
 import { flujo, animaFlujo } from '../core/flujo.js'
 import { V1 } from '../content/visita.js'
 import { txt } from '../content/base.js'
-import { abrirDemo, montarDemo } from '../demos/host.js'
+import { abrirDemo, montarDemo, preparaDemo } from '../demos/host.js'
 import { hayDemo } from '../demos/index.js'
 import { esc, plantilla } from '../app/util.js'
 import { escena, tx, linea } from './base.js'
@@ -106,6 +106,9 @@ export const diagnostico = (E) =>
         lado.innerHTML = ''
         const Q = preguntas()
         if (momento === 'q' && Q[qi]) {
+          // mientras contesta, va bajando lo que se le va a enseñar
+          const { demo } = rutas()[0]?.solucion || {}
+          if (demo) preparaDemo(demo.modulo, demo.vista, E.nicho)
           const m = Q[qi]
           const r = respuestas()
           const op = (v, t, tecla) => `<button type="button" class="vd-v vd-v--g" role="radio" data-m="${esc(m.id)}" data-v="${v ? 1 : 0}" aria-pressed="${r[m.id] === v}" aria-checked="${r[m.id] === v}">${t}<kbd>${tecla}</kbd></button>`
@@ -169,7 +172,7 @@ export const diagnostico = (E) =>
         if (conDemo) lado.innerHTML = `<button type="button" class="vd-vista" data-demo aria-label="${esc(T.demo)}"><span class="vd-vista-d"></span></button>`
         mide() // en vertical, el aparato ocupa lo que deje el texto
         // la pantalla de verdad, con el nombre del negocio: se toca y se abre para probarla
-        if (conDemo) vista = montarDemo($(el, '.vd-vista-d'), { modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion })
+        if (conDemo) vista = montarDemo($(el, '.vd-vista-d'), { modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho: E.nicho, operacion: E.prospecto?.operacion, muestra: true })
         if (animar) {
           animacion = gsap.timeline()
           animacion.add(entran([$(el, '.vd-pt > .vd-k'), $(el, '.vd-sol'), $(el, '.vd-ya'), $(el, '.vd-para')].filter(Boolean)), 0)
@@ -226,7 +229,7 @@ export const diagnostico = (E) =>
         let R = null // dónde va a quedar el sistema
         const tl = pelicula
         tl.call(() => dot.to(local.sitio(id), { duration: 0.42, ease: 'power3.in' }), null, 0.02)
-        const marco = v && $(v, '.dv-marco')
+        const marco = v && ($(v, '.dv-marco') || $(v, '.dv-esc')) // un aparato, o su escena en 3D
         const tableta = !!marco && marco.offsetWidth > marco.offsetHeight
         tl.call(() => (dot.pulse(1.6), local.suelta(id, { tableta })), null, golpe)
         sonido.al(tl, golpe, 'golpe', { vol: 0.8 })
@@ -241,7 +244,7 @@ export const diagnostico = (E) =>
           tl.call(
             () => {
               gsap.set(v, { x: 0, y: 0, scale: 1 })
-              const [a, b] = [$(v, '.dv-marco').getBoundingClientRect(), el.getBoundingClientRect()]
+              const [a, b] = [marco.getBoundingClientRect(), el.getBoundingClientRect()]
               R = { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, w: a.width, h: a.height }
               local.entra(R, 0.85)
             },

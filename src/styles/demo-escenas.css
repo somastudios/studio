@@ -136,6 +136,10 @@
   border-radius: 24px;
 }
 
+.es--muestra .es-velo {
+  display: none;
+}
+
 .es-velo {
   position: absolute;
   inset: 0;
@@ -745,6 +749,13 @@
   text-overflow: ellipsis;
 }
 
+@container (max-aspect-ratio: 23/20) {
+  .es--pizarron:not(.es--muestra *) .pz-carta p {
+    max-width: 56%;
+    text-align: left;
+  }
+}
+
 .pz-carta ul {
   margin: 0;
   padding: 0;
@@ -959,6 +970,28 @@
   font: 800 104px/1 'Big Shoulders', 'Archivo', sans-serif;
 }
 
+/* De cerca, la plaquita queda debajo de la frase: se apaga y se oscurece ahí */
+.es--salon .es-velo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--es-fondo) 7%, rgb(var(--es-velo-rgb) / 0.82) 20%, rgb(var(--es-velo-rgb) / 0) 44%);
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.es--salon[data-cerca] .es-velo::after {
+  opacity: 1;
+}
+
+.sl-placa {
+  transition: opacity 0.6s;
+}
+
+.es--salon[data-cerca] .sl-placa {
+  opacity: 0;
+}
+
 /* La mesa que hay que tocar */
 .es--salon .es-toca[data-aqui]::before,
 .es--salon .es-toca[data-aqui]::after {
@@ -1046,9 +1079,11 @@
 
 .sl-calma {
   margin: 0;
-  font-size: 1.35em;
-  line-height: 1.3;
-  opacity: 0.74;
+  font-size: 1.7em;
+  font-weight: 560;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  opacity: 0.7;
 }
 
 .sl-llama {
@@ -1061,7 +1096,8 @@
 
 .sl-llama b {
   display: block;
-  font: 800 2.9em/0.86 'Big Shoulders', 'Archivo', sans-serif;
+  margin-bottom: 0.1em;
+  font: 800 2.9em/0.94 'Big Shoulders', 'Archivo', sans-serif;
   letter-spacing: -0.01em;
 }
 

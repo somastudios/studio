@@ -6,13 +6,15 @@ Deja public/3d/<set>/*.webp y src/demos/escenas/sets.json (qué cuadro va dónde
 sola imagen con todos sus cuadros acomodados en rejilla.
 """
 import base64
+import hashlib
 import io
 import json
 import math
 import os
 import sys
 
-from PIL import Image
+import numpy as np
+from PIL import Image, ImageFilter
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(AQUI))
@@ -33,6 +35,36 @@ def rejilla(cuadros, modo):
     for i, c in enumerate(cuadros):
         o.paste(c, ((i % cols) * w, (i // cols) * h))
     return o, cols, filas
+
+
+def profundidad(im, libre):
+    """La profundidad lista para mover la cámara sin que se rompan las orillas.
+
+    Lo muy delgado (cables, patas) se va con lo que tiene atrás: si se moviera solo, se vería cortado.
+    En una maqueta, lo oscuro de alrededor toma la profundidad de la orilla más cercana, así su
+    silueta queda entera.
+    """
+    im = im.convert('L').filter(ImageFilter.MinFilter(3)).filter(ImageFilter.MaxFilter(3))
+    if not libre:
+        return im
+    p = np.asarray(im, dtype=np.float32)
+    hay = Image.fromarray(((p > 6) * 255).astype('uint8')).filter(ImageFilter.MinFilter(5))
+    hay = (np.asarray(hay) > 0).astype(np.float32)
+    # se encoge hasta que todo hueco tenga de dónde tomar, y se regresa rellenando
+    pisos = [(p * hay, hay)]
+    while min(pisos[-1][0].shape) > 2:
+        v, w = (np.pad(x, ((0, x.shape[0] % 2), (0, x.shape[1] % 2)), mode='edge') for x in pisos[-1])
+        junta = lambda x: x[0::2, 0::2] + x[1::2, 0::2] + x[0::2, 1::2] + x[1::2, 1::2]
+        v, w = junta(v), junta(w)
+        k = np.minimum(w, 1) / np.maximum(w, 1e-6)
+        pisos.append((v * k, w * k))
+    v, w = pisos.pop()
+    lleno = v / np.maximum(w, 1e-6)
+    for v, w in reversed(pisos):
+        alto, ancho = v.shape
+        sube = np.asarray(Image.fromarray(lleno).resize((ancho, alto), Image.BILINEAR))
+        lleno = v + sube * (1 - w)
+    return Image.fromarray(np.clip(lleno, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(0.8))
 
 
 def main():
@@ -60,7 +92,7 @@ def main():
         foto.resize((32, round(32 * foto.height / foto.width))).save(chica, 'WEBP', quality=50)
         s['mini'] = 'data:image/webp;base64,' + base64.b64encode(chica.getvalue()).decode()
         if os.path.exists(os.path.join(de, 'foto-p.png')):
-            guarda(Image.open(os.path.join(de, 'foto-p.png')).convert('L').convert('RGB'), 'foto-p.webp', 90)
+            guarda(profundidad(Image.open(os.path.join(de, 'foto-p.png')), d.get('libre')).convert('RGB'), 'foto-p.webp', 90)
         for p, x in d['piezas'].items():
             im, cols, filas = rejilla([Image.open(os.path.join(de, f'{p}-{i:03d}.png')).convert('RGB') for i in range(x['n'])], 'RGB')
             guarda(im, f'{p}.webp', 80)
@@ -77,6 +109,11 @@ def main():
                 it, *_ = rejilla(ts, 'L')
                 guarda(it.resize((it.width // 2, it.height // 2), Image.LANCZOS).convert('RGB'), f'{p}-t.webp', 80)
             s['piezas'][p] = {'n': x['n'], 'cols': cols, 'filas': filas, 'region': [round(v, 5) for v in x['region']], **({'planos': x['planos']} if x['planos'] else {}), **({'tinte': 1} if tine else {})}
+        # cambia cuando cambia cualquiera de sus archivos: así un teléfono no revuelve los de antes con los nuevos
+        h = hashlib.md5()
+        for x in sorted(os.listdir(a)):
+            h.update(open(os.path.join(a, x), 'rb').read())
+        s['v'] = h.hexdigest()[:8]
         sets[nombre] = s
         print(f'{nombre}: {peso / 1024:.0f} KB')
     with open(lista, 'w') as f:

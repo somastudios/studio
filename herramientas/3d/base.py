@@ -228,6 +228,17 @@ class Set:
         self._mira(o, hacia)
         return o
 
+    def sol(self, nombre, altura, fuerza, color=(1, 1, 1), rumbo=0, orilla=1.5):
+        """Luz pareja que viene de atrás. `altura`: grados sobre el horizonte; `rumbo`: cuánto se ladea."""
+        d = bpy.data.lights.new(nombre, 'SUN')
+        d.energy, d.color, d.angle = fuerza, color, math.radians(orilla)
+        o = bpy.data.objects.new(nombre, d)
+        self.s.collection.objects.link(o)
+        a, b = math.radians(altura), math.radians(rumbo)
+        o.location = (0, 0, 20)
+        self._mira(o, (math.sin(b) * math.cos(a), -math.cos(b) * math.cos(a), 20 - math.sin(a)))
+        return o
+
     def foco(self, nombre, pos, fuerza, color=(1, 1, 1), radio=0.2):
         d = bpy.data.lights.new(nombre, 'POINT')
         d.energy, d.color, d.shadow_soft_size = fuerza, color, radio

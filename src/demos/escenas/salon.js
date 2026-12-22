@@ -28,6 +28,7 @@ export default {
     const n = mesas.length
     const de = (i) => mesaDe(nicho, mesas[i])
     const suya = (i) => `la ${de(i).toLowerCase()}`
+    const Suya = (i) => `L${suya(i).slice(1)}`
     const tareas = (op.reglas.cierre || []).slice(0, 4)
     const quien = (rol, i) => op.equipo.find((p) => p.rol === rol)?.nombre || gente[i % 2]
 
@@ -35,8 +36,8 @@ export default {
       mapa: `<div class="sl-tel"><p class="sl-t">¿De quién es cada mesa?</p><ul class="sl-gente">${gente
         .map((g, k) => `<li style="--c:${COLOR[k].css}"><i></i><b>${esc(g)}</b><span data-cuantas="${k}"></span></li>`)
         .join('')}</ul><p class="sl-nota" data-nota></p></div>`,
-      solicitudes: `<div class="sl-tel"><p class="sl-t">${esc(gente[0])}, sus mesas</p><div class="sl-pide" data-pide><p class="sl-calma">Todo tranquilo</p></div></div>`,
-      apoyo: `<div class="sl-tel"><p class="sl-t">${esc(gente[0])}, tiene 5 mesas</p><div class="sl-pide" data-pide></div><button type="button" class="sl-boton" data-apoyo>Pedir apoyo</button></div>`,
+      solicitudes: `<div class="sl-tel"><p class="sl-t">Las mesas de ${esc(gente[0])}</p><div class="sl-pide" data-pide><p class="sl-calma">Todo tranquilo</p></div></div>`,
+      apoyo: `<div class="sl-tel"><p class="sl-t">${esc(gente[0])} tiene ${Math.min(5, n - 1)} mesas</p><div class="sl-pide" data-pide></div><button type="button" class="sl-boton" data-apoyo>Pedir apoyo</button></div>`,
       cierre: `<div class="sl-tel"><p class="sl-t">Para cerrar hoy</p><ul class="sl-tareas">${tareas
         .map((t, i) => `<li><button type="button" data-tarea="${i}"><i></i><span><b>${esc(t.tarea)}</b><small>${esc(quien(t.rol, i))}</small></span></button></li>`)
         .join('')}</ul></div>`,
@@ -45,7 +46,7 @@ export default {
       set: 'salon',
       clase: `es--salon es--${modo}`,
       encuadres: {
-        todo: (f) => (f > 1.15 ? [0, 0, 1, 1] : f > 0.7 || !muestra ? [0.3, 0.0, 1, 1] : [0.31, 0.05, 0.99, 0.95]),
+        todo: (f) => (muestra ? [0.32, 0.05, 0.98, 0.95] : f > 1.15 ? [0, 0, 1, 1] : [0.335, 0.05, 0.965, 1.2]),
       },
       frente: muestra ? '' : telefono(PAN[modo]),
     })
@@ -67,19 +68,34 @@ export default {
       set.escribe(e, null, `n${i + 1}`)
     })
     const zonas = muestra ? [] : mesas.map((m, i) => set.zona(`n${i + 1}`, { nombre: de(i), region: set.regionDe(`n${i + 1}`, 2.1), redonda: true, alTocar: () => tocaMesa(i) }))
-    const senala = (i) => zonas.forEach((z, j) => z.toggleAttribute('data-aqui', j === i))
+    // cuál hay que tocar; si se adelantan, lo que iba a señalar se olvida
+    let guia = null
+    const senala = (i) => {
+      guia?.kill()
+      zonas.forEach((z, j) => z.toggleAttribute('data-aqui', j === i))
+    }
+    const senalaEn = (seg, i) => (guia = T.despues(seg, () => senala(i)))
     const acerca = (i, seg = 1.5) => {
       const [x0, y0, x1, y1] = set.regionDe(`n${i + 1}`, 1)
       const cx = (x0 + x1) / 2
       const cy = (y0 + y1) / 2
-      set.encuadra((f) => (f > 1.15 ? [cx - 0.42, cy - 0.3, cx + 0.2, cy + 0.32] : [cx - 0.2, cy - 0.16, cx + 0.2, cy + 0.2]), seg)
+      T.el.toggleAttribute('data-cerca', true)
+      set.encuadra((f) => (f > 1.15 ? [cx - 0.42, cy - 0.3, cx + 0.2, cy + 0.32] : [cx - 0.2, cy - 0.16, cx + 0.2, cy + 0.26]), seg)
+    }
+    const aleja = (seg = 1.5) => {
+      T.el.removeAttribute('data-cerca')
+      set.encuadra('todo', seg)
     }
 
     // ── Las lámparas ──
     const dueno = mesas.map((m, i) => (i < Math.ceil(n / 2) ? 0 : 1))
     const lampara = (i, c, seg) => set.prende(`luz${i + 1}`, c, seg)
     const suLuz = (i, seg = 0.6, k = 1) => lampara(i, dueno[i] == null ? NADA : por(COLOR[dueno[i]].luz, k), seg)
-    const late = (i, c) => (quieto ? lampara(i, c, 0) : set.prende(`luz${i + 1}`, por(c, 1.15), 0.42, { repeat: -1, yoyo: true, ease: 'sine.inOut' }))
+    /** Prende y baja de ese color hasta que alguien la atienda. */
+    const late = (i, c) => {
+      if (quieto) return lampara(i, c, 0)
+      lampara(i, por(c, 0.42), 0.25)?.then(() => !T.cerrado && set.prende(`luz${i + 1}`, por(c, 1.2), 0.46, { repeat: -1, yoyo: true, ease: 'sine.inOut' }))
+    }
     function prenden(seg = 0.09) {
       mesas.forEach((_, i) => {
         lampara(i, NADA, 0)
@@ -106,7 +122,7 @@ export default {
         nota(`${de(sola)}, sin nadie`)
         prenden()
         T.dice(`Nadie atiende ${suya(sola)}, tóquela para dársela a ${gente[1]}`)
-        T.despues(1.3, () => senala(sola))
+        senalaEn(1.3, sola)
         let paso = 0
         tocaMesa = (i) => {
           vibra()
@@ -126,7 +142,7 @@ export default {
               acerca(olvidada)
               senala(olvidada)
               nota(`${de(olvidada)}, 12 minutos sola`)
-              T.dice(`${de(olvidada)} lleva 12 minutos sin que nadie pase, tóquela`)
+              T.dice(`${Suya(olvidada)} lleva 12 minutos sin que nadie pase, tóquela`)
             })
           } else if (paso === 2 && i === olvidada) {
             paso = 3
@@ -136,7 +152,7 @@ export default {
             nota('')
             T.dice(`A ${gente[dueno[i]]} le avisó su celular, ya va para allá`)
             T.despues(2.6, () => {
-              set.encuadra('todo', 1.6)
+              aleja(1.6)
               T.acaba('Cada quien sabe cuáles son las suyas, y ninguna se queda sola', empieza)
             })
           } else {
@@ -156,7 +172,7 @@ export default {
         prenden()
         if (pide) pide.innerHTML = '<p class="sl-calma">Todo tranquilo</p>'
         T.dice('Toque una mesa para llamar al mesero')
-        T.despues(1.2, () => senala(1))
+        senalaEn(1.2, 1)
         let llama = -1
         tocaMesa = (i) => {
           if (llama >= 0) return
@@ -177,7 +193,7 @@ export default {
           sonido.toca('anota')
           pide.innerHTML = '<p class="sl-calma">Todo tranquilo</p>'
           llama = -1
-          set.encuadra('todo', 1.5)
+          aleja()
           T.acaba('Nadie levantó la mano, y el mesero solo dio una vuelta', empieza)
         }
       },
@@ -209,7 +225,7 @@ export default {
             T.dice(`${gente[1]} tomó ${suya(2)}, y queda anotado que ayudó`)
           })
           T.despues(5.6, () => {
-            set.encuadra('todo', 1.5)
+            aleja()
             T.acaba('A fin de mes se sabe quién apoyó más, para premiarlo', empieza)
           })
         }
@@ -239,7 +255,7 @@ export default {
     function empieza() {
       T.olvida()
       senala(-1)
-      set.encuadra('todo', 1.2)
+      aleja(1.2)
       HISTORIA[modo]()
     }
 
