@@ -7,7 +7,7 @@ import { AREA } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { store } from '../data/store.js'
 import { esc, fecha, plantilla } from '../app/util.js'
-import { escena, tx, linea } from './base.js'
+import { escena, tx, linea, titular } from './base.js'
 import { alcanceVivo, urgeVivo, rondaVivo } from './trazos-escenas.js'
 import { sugerir } from './sugerencias.js'
 import { juntos } from './expres.js'
@@ -17,8 +17,6 @@ import { montaRepaso } from './repaso.js'
 
 // La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente
 // a la vista y la despedida. La fecha de la siguiente visita está en cita.js.
-
-const titular = (T, cls) => `<h2 class="t-display ${cls}"><span class="ln">${words(T[0])}</span><span class="ln">${wordsDot(T[1])}</span></h2>`
 
 /** Antes de cerrar: tres cosas frecuentes del giro que no salieron. Solo sí o no. */
 export const ronda = (E) =>

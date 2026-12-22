@@ -19,6 +19,15 @@ export const DISPOSITIVOS = {
   escritorio: { w: 1240, h: 760 },
 }
 
+/** Lo que mide un aparato, con todo y marco, en un hueco de `cw` × `ch`; `k` es su escala. */
+export function medidaDe(disp, cw, ch) {
+  const { w, h } = DISPOSITIVOS[disp]
+  const borde = disp === 'telefono' ? 11 : disp === 'tableta' ? 14 : 0
+  const barra = disp === 'escritorio' ? 34 : 0
+  const k = Math.min((cw - borde * 2) / w, (ch - borde * 2 - barra) / h, 1.6)
+  return { k, w: w * k + borde * 2, h: h * k + borde * 2 + barra }
+}
+
 const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -26,11 +35,12 @@ const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches
  * `plena`: sin marco, a todo el contenedor (para teléfonos reales).
  * `operacion`: la plantilla guardada de ese negocio (prospecto.operacion). Con ella la demo
  * enseña su carta, su gente y sus mesas; sin ella, la muestra del giro.
+ * `url`: en lugar de una demo, el sitio de esa dirección en una tableta.
  */
-export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, operacion = null }) {
+export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = false, operacion = null, url = '' }) {
   const mod = MODS[modulo]
   const meta = mod?.vistas?.[vista]
-  const disp = meta?.dispositivo || 'telefono'
+  const disp = url ? 'tableta' : meta?.dispositivo || 'telefono'
   const { w, h } = DISPOSITIVOS[disp]
   const acento = nicho?.acento || '#216fff'
   // UI Soma necesita el acento en tres números (para sombras teñidas) y saber si encima va
@@ -60,8 +70,6 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
   const raiz = dv.querySelector('.dk')
 
   // La pantalla siempre mide w×h por dentro; por fuera se escala al espacio disponible.
-  const borde = plena ? 0 : disp === 'telefono' ? 11 : disp === 'tableta' ? 14 : 0
-  const barra = disp === 'escritorio' ? 34 : 0
   function ajustar() {
     // El espacio útil es el de adentro del relleno: si el contenedor trae relleno y se cuenta,
     // el dispositivo sale más grande que su hueco y se corta por abajo.
@@ -78,12 +86,13 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
       marco.style.height = `${ch}px`
       return
     }
-    const k = Math.min((cw - borde * 2) / w, (ch - borde * 2 - barra) / h, 1.6)
+    const m = medidaDe(disp, cw, ch)
+    const k = m.k
     pantalla.style.width = `${w}px`
     pantalla.style.height = `${h}px`
     pantalla.style.transform = `scale(${k})`
-    marco.style.width = `${w * k + borde * 2}px`
-    marco.style.height = `${h * k + borde * 2 + barra}px`
+    marco.style.width = `${m.w}px`
+    marco.style.height = `${m.h}px`
     marco.style.setProperty('--k', k)
   }
   const ro = new ResizeObserver(ajustar)
@@ -91,7 +100,9 @@ export function montarDemo(contenedor, { modulo, vista, negocio, nicho, plena = 
   ajustar()
 
   let api = null
-  if (!mod || !meta) {
+  if (url) {
+    pantalla.innerHTML = `<iframe class="dv-sitio" src="${esc(url)}" title="${esc(nombre)}" allow="clipboard-write; fullscreen"></iframe>`
+  } else if (!mod || !meta) {
     raiz.innerHTML = `<div class="dk-vacio"><p class="dk-titulo">Esta demostración se está preparando</p><p class="dk-nota">${esc(modulo)} · ${esc(vista)}</p></div>`
   } else {
     try {

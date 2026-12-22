@@ -17,6 +17,8 @@ import { TABLETA, destello, gato, mueveGato, recuerdaPoses, sala } from './local
 // - Al elegir, la cámara entra a ese problema y el punto se para ahí.
 // - En la propuesta (diagnostico.js), el punto suelta el hilo: la luz parpadea y es la misma gente
 //   en el mismo cuarto, ya sin el problema. Al final alguien enseña el celular y la cámara se mete.
+// - En la segunda visita (visita2/sistema.js) es al revés: el sistema sale de la mano de quien lo
+//   enseña y la cámara se recorre para que los dos quepan.
 //
 // Aquí viven la cámara, las luces, los hilos y la fachada, iguales para todos. Lo que hay adentro
 // (los cuartos, la gente y lo que le pasa) es de cada giro y está en `local-giros.js`. Un giro nuevo,
@@ -82,10 +84,10 @@ const armazon = () =>
  * Monta en `cont` el local de ese giro. `respuestas` es { id: 'si' | 'aveces' | 'no' }; `cerrado` lo deja con
  * la fachada puesta, listo para `abre`. Con `solo` (una lista de problemas) monta nada más esas
  * escenas; con `conDia` se le suma lo que se ve en cada cuarto un día cualquiera, para que ninguno
- * salga vacío. Con `resueltas` monta también cómo quedan sin el problema. `principal` es la que
+ * salga vacío (y con `lleno`, se ve junto a lo que marcó). Con `resueltas` monta también cómo quedan sin el problema. `principal` es la que
  * siempre se ve en su cuarto cuando todo el local está a la vista, aunque ahí pasen varias cosas.
  */
-export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, conDia = false, resueltas = false, principal = null } = {}) {
+export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, conDia = false, lleno = false, resueltas = false, principal = null } = {}) {
   const { CUARTOS, DIA, ESCENAS, RESUELTAS, CABEZAS, DOBLE, CORTINA, fachada } = LOCALES[giro] || LOCALES.general
   // si nada de lo que marcó tiene escena, el local sigue vivo con un día cualquiera
   const dia = Object.values(DIA)
@@ -121,6 +123,8 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   const sueltas = {} // a cuáles ya les soltó el hilo el punto, y cuándo
   let quieto = false // nadie lo ve: no se calcula
   let dentro = false // la cámara se está metiendo al celular
+  let fuera = 0 // desde cuándo está afuera el aparato de verdad, junto a quien lo enseña
+  const gente = {} // el hombro de quien enseña el aparato en cada escena
   let ultima = null // con todo a la vista: la última que soltó el punto
   let Q = null
   let abierto = 1 // 0 en una escena, 1 con todo el local a la vista
@@ -183,7 +187,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     if (elegida) mete(elegida)
     if (principal && resp[principal]) mete(principal)
     marcadas().sort((a, b) => resp[b].t - resp[a].t).forEach(mete)
-    if (!s.size) dia.filter((id) => IDS.includes(id)).forEach(mete)
+    if (!s.size || lleno) dia.filter((id) => IDS.includes(id)).forEach(mete)
     return s
   }
 
@@ -240,7 +244,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     cam.vivo = [mezcla(a[0], b[0], s), mezcla(a[1], b[1], s), z * respira * empuja, mezcla(a[3], b[3], u), mezcla(a[4], b[4], u)]
     const [cx, cy, cz, px, py] = cam.vivo
     // en una escena la cámara va en la mano (flota tantito) y el tirón del hilo la sacude
-    const flota = reduced || modo !== 'carta' || dentro ? 0 : libre < 0 ? 1 : 1 - suave(tramo(libre, 0.3, final(activa).fin))
+    const flota = reduced || modo !== 'carta' || dentro ? 0 : fuera ? suave(tramo(t, fuera, fuera + 2.5)) : libre < 0 ? 1 : 1 - suave(tramo(libre, 0.3, final(activa).fin))
     const golpeX = reduced ? 0 : sacude(tiron, 0.19, 9, 0.34) + sacude(libre, 0, 8, 0.3)
     const golpeY = reduced ? 0 : sacude(tiron, 0.21, 6, 0.3) + sacude(libre, 0.02, 6, 0.26)
     q('mundo').setAttribute('transform', `translate(${(px + golpeX).toFixed(2)} ${(py + golpeY).toFixed(2)}) scale(${cz.toFixed(4)}) translate(${(-cx - 0.9 * Math.sin(t * 0.55) * flota).toFixed(2)} ${(-cy - 0.7 * Math.cos(t * 0.43) * flota).toFixed(2)})`)
@@ -286,7 +290,14 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
         pon(x, { ox: e.nudo[0], oy: e.nudo[1], sx: 1 - 0.05 * jala, sy: 1 + 0.03 * jala, y: -2.4 * jala })
         ve(x, op[id] * (1 - 0.94 * parpadea))
       }
-      if (final(id)) duerme(q('re_' + id), luego < 0)
+      const otra = sueltas[id]?.otra
+      if (final(id)) duerme(q('re_' + id), luego < 0 && !otra)
+      if (luego < 0 && otra) {
+        // otra vuelta: se queda como estaba hasta que la luz se va
+        sala.tableta = sueltas[id].tableta
+        final(id).paso(q, final(id).fin + 1 + t - sueltas[id].t, pre[id])
+        continue
+      }
       if (luego < 0) {
         e.paso(q, segundo(id, t), pre[id])
         continue
@@ -301,7 +312,11 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       final(id).quita.forEach((n) => ve(q(pre[id] + n), 0))
       sala.funde = seco ? 1 : tramo(luego, 0, 0.24)
       sala.tableta = sueltas[id].tableta
+      sala.celu = final(id).celu
+      sala.quien = null
       final(id).paso(q, luego, pre[id])
+      if (sala.quien) gente[id] = sala.quien
+      sala.celu = null
       sala.funde = 1
     }
     ve(q('muroB'), doble ? 0 : 1)
@@ -319,7 +334,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       const hay = r && r.r !== 'no'
       // soltado: las vueltas se abren y se caen, y la cuerda regresa de un latigazo
       const ks = sueltas[id] ? (seco ? 99 : t - sueltas[id].t) : -1
-      if (ks > 0.5) return hilo[id] !== 0 && ((hilo[id] = 0), duerme(q('hi' + i), true))
+      if (ks > 0.5 || sueltas[id]?.sinHilo) return hilo[id] !== 0 && ((hilo[id] = 0), duerme(q('hi' + i), true))
       const afloja = suave(tramo(ks, 0, 0.3))
       hilo[id] = sigue(hilo[id] ?? 0, !hay ? 0 : modo === 'carta' ? (id === activa || (enCamino(t) && deja.includes(id)) ? 1 : 0) : elegida && elegida !== id ? 0.25 : 1, 14)
       if (hay && id === activa && t - r.t < 0.3) hilo[id] = 1
@@ -423,6 +438,8 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   }
 
   const api = {
+    /** Las escenas que se montaron. */
+    ids: IDS,
     /** La cámara entra a la escena de ese problema. Devuelve falso si no tiene. */
     ve(id, { seco = false } = {}) {
       if (!IDS.includes(id)) return api.general({ seco }), false
@@ -432,8 +449,9 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       activa = id
       elegida = null
       cam.meta = () => enEscena(id)
-      if (!misma) {
+      if (!misma || fuera) {
         dentro = false
+        fuera = 0
         // la escena empieza cuando la cámara va llegando
         if (!dormido) desde[id] = ya + (seco ? 0 : 0.3)
         // en el mismo cuarto no hay viaje: se apaga la luz y se prende con otra gente
@@ -447,6 +465,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     general({ seco = false } = {}) {
       activa = null
       elegida = null
+      fuera = 0
       cam.meta = enGeneral
       mira(enGeneral(), seco ? 0.01 : 0.95, 'general')
     },
@@ -474,18 +493,27 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     /** ¿Ese problema tiene escena y se puede ver resuelto? */
     tiene: (id) => IDS.includes(id) && !!final(id),
     /** El punto suelta el hilo. Devuelve a los cuántos segundos ya están enseñando el aparato
-     *  (`tableta`: si la solución corre en una, eso es lo que enseñan). */
-    suelta(id, { seco = false, tableta = false } = {}) {
+     *  (`tableta`: si la solución corre en una, eso es lo que enseñan). Con `desde` no hay hilo ni
+     *  parpadeo: la escena resuelta empieza en ese segundo. */
+    suelta(id, { seco = false, tableta = false, desde = null } = {}) {
       if (!api.tiene(id)) return 0
-      sueltas[id] = { t: seco ? ya - 99 : ya, ya: seco, tableta }
+      sueltas[id] = { t: seco ? ya - 99 : desde === null ? ya : ya - PARPADEO - desde, ya: seco, tableta, sinHilo: desde !== null }
       ultima = id
       if (!seco && modo === 'carta' && (final(id).foco || Math.abs(enEscena(id)[0] - ESCENAS[id].foco[0]) > 1)) {
         cam.meta = () => enEscena(id)
         mira(enEscena(id), 1.1, 'carta')
       }
       refresca()
-      return PARPADEO + final(id).fin
+      return desde === null ? PARPADEO + final(id).fin : final(id).fin - desde
     },
+    /** Vuelve a contar cómo queda, sin hilo: con todo a la vista, los cuartos se turnan. */
+    repite(id) {
+      if (!sueltas[id]) return
+      sueltas[id] = { t: ya, ya: false, otra: true, sinHilo: true, tableta: sueltas[id].tableta }
+      ultima = null // nadie tocó nada: ni chispa ni susto
+    },
+    /** Las escenas que se están viendo. */
+    aLaVista: () => [...visibles(1e9)],
     /** Cuánto tarda, desde que se suelta el hilo, en que alguien enseña el celular. */
     dura: (id) => PARPADEO + final(id).fin,
     /** Cambió el hueco del dibujo: la cámara se acomoda sin brincar. */
@@ -527,6 +555,41 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
       const [x, y, z, px, py] = cam.vivo
       const c = celu(activa)
       return { x: px + (c[0] - x) * z, y: py + (c[1] - y) * z, w: c[2] * z, h: c[3] * z }
+    },
+    /** De qué lado del aparato está quien lo enseña: -1 a la izquierda, 1 a la derecha. */
+    lado(id) {
+      if (!gente[id] && Q) {
+        // todavía no se ha dibujado esa parte: se posa una vez para saberlo
+        sala.celu = final(id).celu
+        sala.quien = null
+        final(id).paso(Q, final(id).fin, pre[id])
+        if (sala.quien) gente[id] = sala.quien
+        sala.celu = null
+      }
+      return gente[id] && gente[id][0] < final(id).celu[0] ? -1 : 1
+    },
+    /** El botón azul de ese aparato, para que el punto lo toque. */
+    boton() {
+      const c = api.celular()
+      if (!c) return null
+      const tableta = c.w > c.h
+      Object.assign(ancla.style, { left: `${c.x + (tableta ? 0.32 * c.w : 0)}px`, top: `${c.y + (tableta ? 0.24 : 0.31) * c.h}px`, width: `${Math.max(12, (tableta ? 0.16 : 0.13) * c.h)}px` })
+      return ancla
+    },
+    /** El aparato de verdad ya salió: la cámara se recorre para que quien lo enseña quede en el hueco
+     *  que deja. `x, y` es a dónde van sus hombros en la pantalla (sin `y`, el piso no se mueve de
+     *  lugar); `alto`, lo que cabe de ahí para arriba; con `juntos` se centran él y su aparato. */
+    acompana({ x, y = null, alto = 0, juntos = false }, dur = 0.8) {
+      if (!activa || !final(activa)) return
+      const [cx, cy, , ch] = celu(activa)
+      const [sx, sy] = gente[activa] || [cx + 30, cy + 30]
+      const bx = sx + 13 * Math.sign(sx - cx || 1) // del hombro al pecho
+      const [, fy, fz, , py] = enEscena(activa)
+      const z = Math.min(fz, alto ? alto / Math.max(24, sy - cy + ch / 2 + 6) : Infinity)
+      antesDe = new Set()
+      cam.meta = () => [juntos ? (cx + bx) / 2 : bx, y === null ? fy : sy, z, x, y === null ? py : y]
+      mira(cam.meta(), dur, 'carta')
+      fuera = ya || 0.001
     },
     /** El lugar del punto dentro de la escena, cuando la cámara haya llegado. Con `lejos`, donde
      *  queda amarrado su hilo con todo el local a la vista. */

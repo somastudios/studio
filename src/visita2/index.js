@@ -1,31 +1,26 @@
 import gsap from 'gsap'
 import { montarDeck } from '../deck/montar.js'
 import { ir } from '../app/router.js'
-import { abrirCapa } from '../app/capas.js'
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { nicho as nichoPorId } from '../content/nichos/index.js'
 import { vocab } from '../content/base.js'
 import { SOL } from '../content/soluciones.js'
 import { V2 } from '../content/visita.js'
-import { $, $$, words, wordsDot, rise, fade, pad } from '../core/fx.js'
-import { ringBtn } from '../icons/icons.js'
-import { abrirDemo } from '../demos/host.js'
-import { hayDemo } from '../demos/index.js'
+import { $, $$, rise, fade } from '../core/fx.js'
 import { esc, ahora, fecha, dinero, plantilla } from '../app/util.js'
-import { escena, tx, linea } from '../visita1/base.js'
+import { escena, tx, linea, titular } from '../visita1/base.js'
 import { portada } from '../visita1/apertura.js'
 import { despedida, quienesVan } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
 import { montaRepaso } from '../visita1/repaso.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
+import { sistema } from './sistema.js'
 import { ENTRA as PRECIO_ENTRA, montaPrecio } from './precio.js'
 import { ENTRA as PAGO_ENTRA, montaPago } from './pago.js'
 import { ENTRA as DECISION_ENTRA, montaDecision } from './decision.js'
 
 // La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio.
-
-const titular = (T, cls) => `<h2 class="t-display ${cls}"><span class="ln">${words(T[0])}</span><span class="ln">${wordsDot(T[1])}</span></h2>`
 
 /** Le dice al dibujo dónde empieza el texto (en vertical va arriba de él) y dónde acaba el encabezado. */
 function acomoda(el, texto, dibujo) {
@@ -113,52 +108,7 @@ export function vistaVisita2({ id }) {
   })
 
   // ── Su sistema ──
-  const demo = escena({
-    id: 'demo',
-    theme: 'ink',
-    title: V2.demo.nav,
-    pinta(el, { on }) {
-      const T = V2.demo
-      const pr = propuesta()
-      const url = pr?.demo_url
-      const piezas = []
-      for (const h of hallazgos) {
-        const s = SOL[h.elegida]
-        if (s && hayDemo(s.demo.modulo, s.demo.vista) && !piezas.some((x) => x.s.id === s.id)) piezas.push({ s, h })
-      }
-      el.innerHTML = `
-        <div class="scene-inner wd">
-          <header class="wd-cab">
-            <div>${titular(T.titulo, 'wd-h')}<p class="t-body wd-intro">${url ? tx(T.intro, { negocio: E.negocio }) : esc(T.sinUrl)}</p></div>
-            ${url ? `<div class="wd-acc">${ringBtn(T.abrir, { attrs: 'data-plena' })}<a class="t-label wd-otra" target="_blank" rel="noopener" href="${esc(url)}">${esc(T.pestana)}</a></div>` : ''}
-          </header>
-          ${
-            url
-              ? `<div class="wd-marco"><div class="wd-barra"><i></i><i></i><i></i><span>${esc(url.replace(/^https?:\/\//, ''))}</span></div><iframe src="${esc(url)}" title="${esc(pr.titulo || 'Demostración')}" loading="eager" allow="clipboard-write; fullscreen"></iframe></div>`
-              : `<div class="wd-piezas" data-rueda>${
-                  piezas
-                    .map(
-                      ({ s, h }, i) => `<article class="wd-pieza"><p class="t-label">${pad(i + 1)} · ${esc(h.titulo)}</p><h3 class="t-display wd-pn">${esc(s.nombre)}</h3>${ringBtn(T.probar, { attrs: `data-pieza="${esc(s.id)}"` })}</article>`,
-                    )
-                    .join('') || `<p class="t-body">${esc(V2.recap.vacio)}</p>`
-                }</div>`
-          }
-        </div>`
-      on('[data-plena]', () => {
-        const c = abrirCapa({ clase: 'capa-demo wd-plena', html: `<header class="cd-cab"><div><p class="t-label cd-k">${esc(E.negocio)}</p></div><button type="button" class="cd-x t-label" data-x>Cerrar <span aria-hidden="true">×</span></button></header><iframe src="${esc(url)}" title="Demostración" allow="clipboard-write; fullscreen"></iframe>` })
-        c.el.querySelector('[data-x]').addEventListener('click', () => c.cerrar())
-      })
-      on('[data-pieza]', (b) => {
-        const s = SOL[b.dataset.pieza]
-        abrirDemo({ titulo: s.nombre, modulo: s.demo.modulo, vista: s.demo.vista, negocio: E.negocio, nicho, operacion: prospecto.operacion })
-      })
-      const tl = linea()
-      rise(tl, $$(el, '.wd-h .wi'), 0, { stagger: 0.07 })
-      fade(tl, [$(el, '.wd-intro'), $(el, '.wd-acc')].filter(Boolean), 0.35)
-      tl.fromTo($(el, '.wd-marco') || $$(el, '.wd-pieza'), { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1 }, 0.4)
-      return { tl, anchor: () => $(el, '.period') }
-    },
-  })
+  const demo = sistema({ E, hallazgos, propuesta })
 
   // ── Cómo se paga ──
   let modo = 0 // 1, 6 o 12 meses, o 'suyo': si regresa a esta lámina, está como la dejó

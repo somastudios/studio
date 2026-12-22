@@ -1,5 +1,6 @@
 import gsap from 'gsap'
 import { esc, plantilla } from '../app/util.js'
+import { words, wordsDot } from '../core/fx.js'
 
 // Base de las escenas dinámicas. A diferencia de las escenas fijas de la presentación general,
 // estas se vuelven a pintar cada vez que se entra a ellas, porque dependen de lo que el cliente
@@ -60,6 +61,9 @@ export function escena({ id, theme, title, pinta }) {
     },
   }
 }
+
+/** El título de una lámina, en dos renglones; el punto azul vive al final. */
+export const titular = (T, cls) => `<h2 class="t-display ${cls}"><span class="ln">${words(T[0])}</span><span class="ln">${wordsDot(T[1])}</span></h2>`
 
 /** Texto de plantilla ya escapado. */
 export const tx = (s, datos) => esc(plantilla(s, datos))

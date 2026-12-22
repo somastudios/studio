@@ -208,11 +208,15 @@ export const V2 = {
   demo: {
     nav: 'Su sistema',
     titulo: ['Su', 'sistema'],
-    intro: 'Este es el sistema de {negocio}, debería tocarlo y tratar de romperlo.',
     abrir: 'Verlo en grande',
+    tocar: 'Puede tocarlo, los datos son de ejemplo.',
+    tambien: 'También resuelve «{problema}».',
+    tambienOtras: 'También resuelve otras {n} cosas que nos contó.',
+    incluye: ['Esto', 'incluye'],
+    // cuando la propuesta trae la dirección de su sistema ya hecho
+    propio: 'Su sistema',
+    intro: 'Puede tocar lo que quiera y tratar de romperlo.',
     pestana: 'Abrir en otra pestaña',
-    sinUrl: 'Estas piezas resuelven lo que nos contó, puede probar la que quiera.',
-    probar: 'Probar',
   },
   precio: {
     nav: 'Cómo se paga',
@@ -232,9 +236,7 @@ export const V2 = {
     alMes: 'al mes',
     total: 'Un pago de {monto}, ahorra {ahorro}.',
     totalSolo: 'Un pago de {monto}.',
-    incluye: 'Incluye',
     sinPrecio: 'Todavía no hay precios en esta propuesta.',
-    mantenimiento: 'Soporte y mantenimiento',
   },
   pago: {
     nav: 'Formas de pago',

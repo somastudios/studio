@@ -956,84 +956,7 @@ textarea.v-in {
 
 /* ───────────────────────── Segunda visita ───────────────────────── */
 
-/* Su sistema */
-.wd {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  row-gap: calc(var(--u) * 2);
-}
-
-.wd-cab {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: calc(var(--u) * 4);
-}
-
-.wd-h {
-  font-size: calc(var(--u) * 4.6);
-}
-
-.wd-h .ln {
-  display: inline;
-}
-
-.wd-intro {
-  margin-top: calc(var(--u) * 0.8);
-  max-width: calc(var(--u) * 52);
-  color: var(--fg-2);
-}
-
-.wd-acc {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: calc(var(--u) * 2.4);
-}
-
-.wd-otra {
-  color: var(--fg-2);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.wd-otra:hover {
-  color: var(--fg);
-}
-
-.wd-marco {
-  min-height: 0;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  border-radius: calc(var(--u) * 0.9);
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 0 0 var(--stroke) var(--fg-3);
-}
-
-.wd-barra {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 12px;
-  background: #e9e7e1;
-  color: rgb(0 0 0 / 0.55);
-  font: 500 11px/1 var(--font-mono);
-}
-
-.wd-barra i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: rgb(0 0 0 / 0.16);
-}
-
-.wd-barra span {
-  margin-left: 12px;
-}
-
-.wd-marco iframe,
+/* Su sistema, en grande */
 .wd-plena iframe {
   display: block;
   width: 100%;
@@ -1048,39 +971,6 @@ textarea.v-in {
 
 .wd-plena iframe {
   border-radius: 10px;
-}
-
-.wd-piezas {
-  min-height: 0;
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 26), 1fr));
-  align-content: center;
-  gap: calc(var(--u) * 2);
-  scrollbar-width: none;
-}
-
-.wd-pieza {
-  display: grid;
-  align-content: start;
-  gap: calc(var(--u) * 1.2);
-  padding: calc(var(--u) * 2);
-  border: var(--stroke) solid var(--fg-4);
-  border-radius: calc(var(--u) * 0.9);
-  color: var(--fg-2);
-}
-
-.wd-pn {
-  font-size: calc(var(--u) * 3.6);
-  color: var(--fg);
-}
-
-/* Cómo se paga */
-
-/* Su decisión */
-
-.wd-h .ln + .ln {
-  margin-left: 0.22em;
 }
 
 /* ───────────────────────── Espacios en construcción ───────────────────────── */
@@ -4145,5 +4035,217 @@ textarea.v-in {
 
   .wg--deci .wg-t {
     font-size: calc(var(--u) * 3);
+  }
+}
+
+/* ───────── «Su sistema»: una pieza a la vez (visita2/sistema.js) ─────────
+   A la izquierda el texto, con las piezas de las cartas; a la derecha su local de noche y, junto a
+   quien lo enseña, el aparato de verdad. Todos los pasos se escriben en el mismo hueco, que mide lo
+   que el más alto: así ni la cejilla ni el botón cambian de lugar de una pieza a otra. */
+
+.ws-pila {
+  display: grid;
+  width: 100%;
+}
+
+.ws-paso {
+  grid-area: 1 / 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.ws-t {
+  margin-top: calc(var(--u) * 1);
+  font-size: calc(var(--u) * 6);
+  text-wrap: balance;
+}
+
+.ws-d {
+  margin-top: calc(var(--u) * 1.6);
+  max-width: 34ch;
+  font-size: max(17px, calc(var(--u) * 2));
+  line-height: 1.32;
+  color: var(--fg-2);
+  text-wrap: pretty;
+}
+
+.ws-otros {
+  margin-top: calc(var(--u) * 1);
+}
+
+.ws-acc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--u) * 1.3);
+  margin-top: auto;
+  padding-top: calc(var(--u) * 2.6);
+}
+
+.ws-acc .vd-v {
+  padding: calc(var(--u) * 1.25) calc(var(--u) * 2);
+  font-size: max(17px, calc(var(--u) * 1.8));
+}
+
+.ws-nota,
+.ws-liga {
+  font-size: max(15px, calc(var(--u) * 1.4));
+  line-height: 1.3;
+  color: var(--fg-2);
+}
+
+.ws-liga {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* Esto incluye */
+.ws .vk-puntos {
+  transition: opacity 0.3s;
+}
+
+.ws [data-todo] > .vk-puntos {
+  opacity: 0;
+}
+
+.ws-paso--todo {
+  justify-content: flex-end;
+}
+
+.ws-h {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.113em; /* lo que mide un espacio de esta letra */
+  font-size: calc(var(--u) * 7.2);
+}
+
+.ws-lista {
+  display: grid;
+  gap: 0.62em;
+  margin-top: calc(var(--u) * 2.6);
+  font-size: max(18px, calc(var(--u) * 2.3));
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.ws-lista--muchas {
+  gap: 0.5em;
+  font-size: max(16px, calc(var(--u) * 1.85));
+}
+
+.ws-lista li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7em;
+}
+
+.ws-lista svg {
+  width: 1.15em;
+  margin-top: 0.12em;
+  overflow: visible;
+}
+
+.ws-lista path {
+  fill: none;
+  stroke: var(--color-blue);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+/* El aparato: de un lado, el teléfono; abajo, la tableta. Quien lo enseña ocupa lo que quede. */
+.ws-lado {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ws-ap {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: auto;
+}
+
+.ws-ap-d {
+  width: 100%;
+  height: 100%;
+}
+
+.ws-ap[data-chico] {
+  cursor: pointer;
+}
+
+.ws-ap[data-chico] .ws-ap-d {
+  pointer-events: none;
+}
+
+.ws-ap[data-ap='telefono'] {
+  top: 11%;
+  bottom: 11.5%;
+  width: 24%;
+}
+
+.ws-ap[data-lado='izq'] {
+  left: 50.5%;
+}
+
+.ws-ap[data-lado='der'] {
+  right: 3%;
+}
+
+.ws-ap[data-ap='tableta'],
+.ws-ap[data-ap='escritorio'] {
+  right: 3%;
+  bottom: 11.5%;
+  left: auto;
+  width: 45%;
+  aspect-ratio: 1028 / 728;
+}
+
+.ws-ap[data-ap='escritorio'] {
+  aspect-ratio: 1240 / 794;
+}
+
+.dv-sitio {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .ws-t {
+    font-size: calc(var(--u) * 5.4);
+  }
+
+  .ws-d {
+    max-width: 44ch;
+    font-size: max(16px, calc(var(--u) * 1.9));
+  }
+
+  .ws-ap[data-ap='telefono'] {
+    top: calc(var(--suelo, 46%) * 0.17);
+    bottom: auto;
+    width: 46%;
+    height: calc(var(--suelo, 46%) * 0.79);
+  }
+
+  .ws-ap[data-lado='izq'] {
+    left: 3%;
+  }
+
+  .ws-ap[data-ap='tableta'],
+  .ws-ap[data-ap='escritorio'] {
+    top: auto;
+    right: 9%;
+    bottom: calc(100% - var(--suelo, 46%) + 16px);
+    left: auto;
+    width: 82%;
   }
 }

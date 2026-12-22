@@ -41,7 +41,7 @@ const servicio = {
     act(q, k + 'w', { mira: t < 1.55 ? [-1.4, 2.6 * teclea] : [0, 0], gira: 3 * Math.sin(t * 5) * teclea, cejas: [-2, 0, -2, 0], boca: [0, 0.8, 0.25 * campana(t, 0.72, 0.12)], feliz: t > 2.6 ? 1 : 0 })
     // el pedido: teclea, sale la señal y el plato ya viene
     const [px, py, p] = presenta(q, k + 'ph', t, 2.3, [186, 309, 0.66], [203, 250, 1.45], -8)
-    dobla(q, k + 'wd', hombro(wx, wy, 0.37, 0, 1), [px + mezcla(2, 1, p), py + mezcla(9, 21, p)], 1, 16, 7)
+    dobla(q, k + 'wd', hombro(wx, wy, 0.37, 0, 1), [px + mezcla(2, 1, p), py + mezcla(9, 21, p)], 1, mezcla(16, 25.6, p), 7)
     dobla(q, k + 'wi', hombro(wx, wy, 0.37, 0, -1), t < 1.7 ? [176, 312 - 3.4 * tap] : [mezcla(176, 152, suave(tramo(t, 1.7, 2))), 322], -1, 16, 7, t < 1.7 ? { ...SENALA, r: 24 } : PUNO)
     for (const n of ['wi', 'wd']) verBrazo(q, k + n, 1)
     pon(s('tq'), { x: 184, y: 300, sx: 0.8 + 0.4 * tap, o: tap * 0.9 })
@@ -217,7 +217,7 @@ const comandas = {
     verBrazo(q, k + 'b2', tramo(estira, 0.05, 0.25))
     const [px, py, p] = presenta(q, k + 'ph', t, 2.4, [464, 326, 0.6], [452, 264, 1.45], -6)
     ve(s('ph'), tramo(t, 2.26, 2.36))
-    dobla(q, k + 'b', [cx - 24, 328], [px + 2, py + mezcla(8, 21, p)], -1, 22, 7.6)
+    dobla(q, k + 'b', [cx - 24, 328], [px + 2, py + mezcla(8, 21, p)], -1, 23.4, 7.6)
     verBrazo(q, k + 'b', tramo(t, 2.26, 2.36))
   },
 }

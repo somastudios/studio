@@ -11,7 +11,8 @@ const { P, D, T, G, dedo, corre, capsula, manoSvg, dedos, mezcla, suave, rebota,
 // Lo que comparten todas las escenas y decide `local.js`: 1 cuando algo los sorprende (se abre
 // la fachada, los jala un hilo) y todos voltean con los ojos abiertos. `funde` va de 0 a 1 cuando
 // se cambia de escena con la misma gente: nadie brinca de una pose a otra.
-export const sala = { susto: 0, lampara: 0, hora: 0, funde: 1, tableta: false }
+// `celu` es dónde queda el aparato que se enseña al final, y `quien`, el hombro de quien lo sostiene
+export const sala = { susto: 0, lampara: 0, hora: 0, funde: 1, tableta: false, celu: null, quien: null }
 export const CALMA = { gira: 0, mira: [0, 0], abre: 1, cejas: [0, 0, 0, 0], boca: [0, 0, 0], feliz: 0 }
 export const SORPRESA = { mira: [0, 0], abre: 1.34, cejas: [-6, -5, -6, 5], boca: [0, 0, 0.32], feliz: 0 }
 const REPOSO = { ...CALMA, dy: 0, brazo: 0, dedo: 0, palma: 0, va: 0, pelo: 0, rubor: 0 }
@@ -148,6 +149,7 @@ export const brazo = (n, s = 0.4, { tela = 'ln tapa', manga = '' } = {}) =>
   (manga ? T(D(Array.from({ length: 8 }, (_, i) => [i, i % 3])), { cls: manga, amp: 0.2, n: n + 's' }) : '') +
   G(n + 'm', `<g class="ps" transform="scale(${s})">${manoSvg(n + 'f')}</g>`)
 export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = null) {
+  if (sala.celu && Math.abs(mano[0] - sala.celu[0] - 1) < 3 && Math.abs(mano[1] - sala.celu[1] - 21) < 3) sala.quien = hombro
   let dx = mano[0] - hombro[0]
   let dy = mano[1] - hombro[1]
   let d = Math.hypot(dx, dy) || 0.01
