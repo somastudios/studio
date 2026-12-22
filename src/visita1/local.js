@@ -99,6 +99,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   const svg = cont.querySelector('.lo')
   const hojas = [...cont.querySelectorAll('.lo-hoja')]
   const ancla = cont.querySelector('.lo-ancla')
+  const velo = cont.querySelector('.lo-velo')
   const pre = Object.fromEntries(IDS.map((id, i) => [id, `${recorte}s${i}_`]))
   const resp = {}
   for (const id of IDS) if (respuestas[id]) resp[id] = { r: respuestas[id], t: -99 }
@@ -125,6 +126,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
   let dentro = false // la cámara se está metiendo al celular
   let fuera = 0 // desde cuándo está afuera el aparato de verdad, junto a quien lo enseña
   const gente = {} // el hombro de quien enseña el aparato en cada escena
+  const junto = (id) => final(id).junto || gente[id] // quien se queda a la vista cuando sale el de verdad
   let ultima = null // con todo a la vista: la última que soltó el punto
   let Q = null
   let abierto = 1 // 0 en una escena, 1 con todo el local a la vista
@@ -558,7 +560,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     },
     /** De qué lado del aparato está quien lo enseña: -1 a la izquierda, 1 a la derecha. */
     lado(id) {
-      if (!gente[id] && Q) {
+      if (!junto(id) && Q) {
         // todavía no se ha dibujado esa parte: se posa una vez para saberlo
         sala.celu = final(id).celu
         sala.quien = null
@@ -566,7 +568,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
         if (sala.quien) gente[id] = sala.quien
         sala.celu = null
       }
-      return gente[id] && gente[id][0] < final(id).celu[0] ? -1 : 1
+      return junto(id) && junto(id)[0] < final(id).celu[0] ? -1 : 1
     },
     /** El botón azul de ese aparato, para que el punto lo toque. */
     boton() {
@@ -582,7 +584,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     acompana({ x, y = null, alto = 0, juntos = false }, dur = 0.8) {
       if (!activa || !final(activa)) return
       const [cx, cy, , ch] = celu(activa)
-      const [sx, sy] = gente[activa] || [cx + 30, cy + 30]
+      const [sx, sy] = junto(activa) || [cx + 30, cy + 30]
       const bx = sx + 13 * Math.sign(sx - cx || 1) // del hombro al pecho
       const [, fy, fz, , py] = enEscena(activa)
       const z = Math.min(fz, alto ? alto / Math.max(24, sy - cy + ch / 2 + 6) : Infinity)
@@ -641,7 +643,7 @@ export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuesta
     /** En vertical, a qué altura empieza el texto: de ahí para abajo no se dibuja. */
     piso(y) {
       suelo = y
-      cont.style.setProperty('--suelo', `${Math.round(y)}px`)
+      velo.style.setProperty('--suelo', `${Math.round(y)}px`) // solo a él: en `cont` la heredarían todas las piezas del dibujo
     },
     encuadra() {
       W = cont.clientWidth || innerWidth

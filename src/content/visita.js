@@ -210,8 +210,7 @@ export const V2 = {
     titulo: ['Su', 'sistema'],
     abrir: 'Verlo en grande',
     tocar: 'Puede tocarlo, los datos son de ejemplo.',
-    tambien: 'También resuelve «{problema}».',
-    tambienOtras: 'También resuelve otras {n} cosas que nos contó.',
+    otras: 'Y otras {n} cosas que nos contó',
     incluye: ['Esto', 'incluye'],
     // cuando la propuesta trae la dirección de su sistema ya hecho
     propio: 'Su sistema',

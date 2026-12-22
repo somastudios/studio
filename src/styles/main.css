@@ -692,7 +692,9 @@ svg {
     visibility: visible;
   }
 
+  /* En cero, no en casi cero: con una centésima todo lo que cambia pasa por una transición, y lo que
+     se mide justo después de girar la pantalla sale con los tamaños de antes. */
   * {
-    transition-duration: 0.01s !important;
+    transition-duration: 0s !important;
   }
 }

@@ -192,7 +192,7 @@ export const diagnostico = (E) =>
       function mide() {
         const y = $(el, '.vd-der').getBoundingClientRect().top - el.getBoundingClientRect().top
         local.piso(y)
-        el.style.setProperty('--suelo', `${Math.round(y)}px`)
+        $(el, '.vd-lado')?.style.setProperty('--suelo', `${Math.round(y)}px`)
       }
       /** La escena del problema, con su hilo puesto. */
       function amarrada() {

@@ -57,18 +57,19 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       const pasos = [...piezas, ...(incluye.length ? [{ todo: true }] : [])]
       if (!pasos.length) pasos.push({ todo: true, vacio: true })
 
-      const tambien = (otros) => (otros.length === 1 ? plantilla(T.tambien, { problema: otros[0] }) : plantilla(T.tambienOtras, { n: otros.length }))
+      // lo que contó y esta pieza resuelve: a lo más dos renglones
+      const dijo = (p) => [p.dijo, ...(p.otros.length > 1 ? [plantilla(T.otras, { n: p.otros.length })] : p.otros)]
+      const tapado = 'style="opacity:0;visibility:hidden"' // nace sin verse: así no hay que tocarlo al entrar
       const panel = (p, k) =>
         p.todo
-          ? `<section class="ws-paso ws-paso--todo" data-paso="${k}">
+          ? `<section class="ws-paso ws-paso--todo" data-paso="${k}" ${tapado}>
               ${titular(p.vacio ? T.titulo : T.incluye, 'ws-h')}
-              ${p.vacio ? `<p class="ws-d">${esc(V2.recap.vacio)}</p>` : `<ul class="ws-lista ${incluye.length > 5 ? 'ws-lista--muchas' : ''}">${incluye.map((x) => `<li>${PALOMA}<span>${esc(x)}</span></li>`).join('')}</ul>`}
+              ${p.vacio ? `<p class="ws-d">${esc(V2.recap.vacio)}</p>` : `<ul class="ws-lista" style="--n:${incluye.length}">${incluye.map((x) => `<li>${PALOMA}<span>${esc(x)}</span></li>`).join('')}</ul>`}
             </section>`
-          : `<section class="ws-paso" data-paso="${k}">
-              <p class="t-ceja vk-k"><i class="vk-a"></i><span>${esc(p.dijo)}</span></p>
-              <h2 class="t-display ws-t">${esc(p.nombre)}</h2>
+          : `<section class="ws-paso" data-paso="${k}" ${tapado}>
+              <div class="ws-dijo">${dijo(p).map((x) => `<p class="t-ceja vk-k"><i class="vk-a"></i><span>${esc(x)}</span></p>`).join('')}</div>
+              <h2 class="t-display ws-t" ${p.nombre.length > 26 ? 'data-largo' : ''}>${esc(p.nombre)}</h2>
               <p class="ws-d">${esc(p.para)}</p>
-              ${p.otros.length ? `<p class="ws-d ws-otros">${esc(tambien(p.otros))}</p>` : ''}
               <div class="ws-acc">
                 <button type="button" class="vd-v vd-v--pri" data-grande>${esc(T.abrir)}<kbd>D</kbd></button>
                 ${p.url ? `<a class="ws-liga" target="_blank" rel="noopener" href="${esc(p.url)}">${esc(T.pestana)}</a>` : `<p class="ws-nota">${esc(T.tocar)}</p>`}
@@ -117,7 +118,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
       function mide() {
         suelo = zona.getBoundingClientRect().top - el.getBoundingClientRect().top
         local.piso(suelo)
-        el.style.setProperty('--suelo', `${Math.round(suelo)}px`)
+        lado.style.setProperty('--suelo', `${Math.round(suelo)}px`)
       }
       mide()
       local.general({ seco: true })
@@ -227,7 +228,11 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         i = k
         const nueva = !vistas.has(k)
         vistas.add(k)
-        if (reduced) return compon(), true
+        if (reduced) {
+          compon()
+          dot.to(ancla(), { duration: 0.01 })
+          return true
+        }
         const previo = ap
         ap = null
         const tl = (pelicula = gsap.timeline({ onComplete: () => (pelicula = null) }))
@@ -254,7 +259,7 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         const sale = va + (!q ? 0.6 : nueva ? local.dura(q) - 0.3 - DESDE : 1)
         tl.call(() => trae(k), null, nueva && q ? va + 1.2 : va + 0.02)
         if (q) {
-          tl.call(() => aqui() && dot.to(local.boton(), { duration: 0.36, ease: 'power3.in' }), null, sale - 0.36)
+          tl.call(() => aqui() && dot.to(local.boton(), { duration: 0.46, ease: 'power3.in' }), null, sale - 0.46)
           tl.call(() => aqui() && dot.pulse(1.5), null, sale)
           sonido.al(tl, sale, 'toc', { vol: 0.7 })
           tl.call(() => aqui() && dot.to(ancla(), { duration: 0.75, ease: 'expo.out' }), null, sale + 0.18)
@@ -347,7 +352,6 @@ export const sistema = ({ E, hallazgos, propuesta }) =>
         compon()
         tl.fromTo([zona, lado], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.1)
       } else {
-        gsap.set($$(el, '.ws-paso'), { autoAlpha: 0 })
         tl.call(() => i < 0 && irA(0), null, 0.55)
       }
 

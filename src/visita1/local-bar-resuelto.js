@@ -21,6 +21,7 @@ const trago = (n) =>
 /** 1 · Cada mesa pide desde su celular: las comandas caen formadas y él las saca en orden. */
 const saturada = {
   celu: [396, 286, 26.6, 47.6],
+  junto: [449, 326], // el celular lo alza un brazo de la barra: a quien se ve es al cantinero
   quita: ['mas', 'to', 'moja', 'b0a', 'b0m'],
   fin: 3.2,
   svg: (k) =>

@@ -52,8 +52,43 @@ const fs = require('fs')
   await p.keyboard.press('ArrowRight'); await avanza(p, 500)
   await p.keyboard.press('ArrowRight'); await foto('portada-negocio', 2200)
   await p.keyboard.press('ArrowRight'); await foto('recap', 3200)
-  await p.keyboard.press('ArrowRight'); await foto('demo')
+  // «Su sistema»: una pieza a la vez y, al final, lo que incluye
+  const flecha = async (k, espera) => { await p.keyboard.press(k); await avanza(p, espera, { fino: true }) }
+  const sistema = () => p.evaluate(() => {
+    const l = document.querySelector('#stage .is-on')
+    const ve = (e) => !!e && getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0.95
+    const pasos = [...l.querySelectorAll('.ws-paso')]
+    const paso = pasos.findIndex(ve)
+    return { pasos: pasos.length, paso, aparatos: l.querySelectorAll('.ws-ap').length, afuera: ve(l.querySelector('.ws-ap')), boton: ve(pasos[paso]?.querySelector('.ws-acc')) }
+  })
+  const espera = async (que, quiero) => {
+    const hay = await sistema()
+    for (const k in quiero) if (hay[k] !== quiero[k]) errores.push(`sistema, ${que}: ${k} es ${hay[k]} y debía ser ${quiero[k]}`)
+    return hay
+  }
+  await flecha('ArrowRight', 2300)
+  const { pasos } = await espera('a media película', { paso: 0, afuera: false, boton: false })
+  await flecha('ArrowRight', 900)
+  await espera('al brincársela', { paso: 0, aparatos: 1, afuera: true, boton: true })
+  await foto('sistema-1', 300)
+  await p.keyboard.press('d'); await avanza(p, 900)
+  if (!(await p.locator('.capa-demo').count())) errores.push('sistema: la tecla D no lo abre en grande')
+  await p.keyboard.press('Escape'); await avanza(p, 900)
+  if (await p.locator('.capa-demo').count()) errores.push('sistema: Escape no cierra lo que se abrió en grande')
+  for (let k = 1; k < pasos; k++) {
+    await flecha('ArrowRight', 5200)
+    const todo = k === pasos - 1
+    await espera(`paso ${k + 1}`, { paso: k, aparatos: todo ? 0 : 1, ...(todo ? {} : { afuera: true, boton: true }) })
+    await foto(`sistema-${k + 1}`, 0)
+  }
+  await flecha('ArrowLeft', 2600)
+  await espera('de regreso', { paso: pasos - 2, aparatos: 1, afuera: true, boton: true })
+  await flecha('ArrowRight', 900); await flecha('ArrowRight', 300)
   await p.keyboard.press('ArrowRight'); await foto('precio')
+  if (!(await p.locator('.is-on [data-plazo]').count())) errores.push('después de «Su sistema» no sigue el precio')
+  await flecha('ArrowLeft', 2600)
+  await espera('al volver del precio', { paso: pasos - 1, aparatos: 0 })
+  await p.keyboard.press('ArrowRight'); await avanza(p, 2800)
   await p.locator('[data-plazo="12"]').click().catch((e) => errores.push('plazo: ' + e.message.split('\n')[0]))
   await foto('precio-12', 700)
   await p.keyboard.press('ArrowRight'); await foto('pago')

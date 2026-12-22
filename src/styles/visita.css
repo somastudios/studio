@@ -4056,36 +4056,56 @@ textarea.v-in {
   align-items: flex-start;
 }
 
+/* lo que contó: el punto se para en el primer renglón; si la pieza resuelve algo más, va abajo */
+.ws-dijo {
+  display: grid;
+  gap: calc(var(--u) * 0.6);
+}
+
+/* si el problema da dos renglones, el punto se queda en el primero */
+.ws-dijo .vk-k {
+  align-items: flex-start;
+}
+
+.ws-dijo .vk-a {
+  margin-top: calc((1.25em - var(--u) * 1.1) / 2);
+}
+
+.ws-dijo .vk-k + .vk-k .vk-a {
+  border-radius: 50%;
+  background: var(--color-blue);
+}
+
 .ws-t {
   margin-top: calc(var(--u) * 1);
-  font-size: calc(var(--u) * 6);
+  font-size: calc(var(--u) * 5.6);
   text-wrap: balance;
 }
 
+.ws-t[data-largo] {
+  font-size: calc(var(--u) * 4.9);
+}
+
 .ws-d {
-  margin-top: calc(var(--u) * 1.6);
-  max-width: 34ch;
-  font-size: max(17px, calc(var(--u) * 2));
+  margin-top: calc(var(--u) * 1.4);
+  max-width: 38ch;
+  font-size: max(17px, calc(var(--u) * 1.8));
   line-height: 1.32;
   color: var(--fg-2);
   text-wrap: pretty;
-}
-
-.ws-otros {
-  margin-top: calc(var(--u) * 1);
 }
 
 .ws-acc {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(var(--u) * 1.3);
+  gap: calc(var(--u) * 1.1);
   margin-top: auto;
-  padding-top: calc(var(--u) * 2.6);
+  padding-top: calc(var(--u) * 2.2);
 }
 
 .ws-acc .vd-v {
-  padding: calc(var(--u) * 1.25) calc(var(--u) * 2);
+  padding: calc(var(--u) * 1.05) calc(var(--u) * 1.9);
   font-size: max(17px, calc(var(--u) * 1.8));
 }
 
@@ -4123,17 +4143,12 @@ textarea.v-in {
 
 .ws-lista {
   display: grid;
-  gap: 0.62em;
+  gap: 0.5em;
   margin-top: calc(var(--u) * 2.6);
-  font-size: max(18px, calc(var(--u) * 2.3));
+  font-size: max(15px, min(calc(var(--u) * 2.3), calc(var(--u) * 16.4 / var(--n, 1)))); /* entre más cosas, más chica: siempre cabe */
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
-}
-
-.ws-lista--muchas {
-  gap: 0.5em;
-  font-size: max(16px, calc(var(--u) * 1.85));
 }
 
 .ws-lista li {
@@ -4221,12 +4236,24 @@ textarea.v-in {
 
 @media (max-aspect-ratio: 1/1) {
   .ws-t {
-    font-size: calc(var(--u) * 5.4);
+    font-size: calc(var(--u) * 5.1);
+  }
+
+  .ws-t[data-largo] {
+    font-size: calc(var(--u) * 4.4);
+  }
+
+  .ws-paso--todo {
+    justify-content: flex-start;
+  }
+
+  .ws-h {
+    font-size: calc(var(--u) * 6.4);
   }
 
   .ws-d {
     max-width: 44ch;
-    font-size: max(16px, calc(var(--u) * 1.9));
+    font-size: max(16px, calc(var(--u) * 1.8));
   }
 
   .ws-ap[data-ap='telefono'] {
@@ -4243,9 +4270,10 @@ textarea.v-in {
   .ws-ap[data-ap='tableta'],
   .ws-ap[data-ap='escritorio'] {
     top: auto;
-    right: 9%;
+    right: 0;
     bottom: calc(100% - var(--suelo, 46%) + 16px);
-    left: auto;
-    width: 82%;
+    left: 0;
+    width: min(82%, calc(var(--suelo, 46%) * 0.9)); /* arriba se tiene que ver a quien la enseña */
+    margin-inline: auto;
   }
 }

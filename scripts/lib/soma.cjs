@@ -284,6 +284,7 @@ const ESTADOS = {
   'v2:negocio': { visita2: { marcados: 3 }, pasos: AL_NEGOCIO },
   'v2:recap': { visita2: { marcados: 3, escena: 1 }, pasos: [['espera', 3600]] },
   'v2:recap-todas': { visita2: { marcados: 7, escena: 1 }, pasos: [['espera', 6600]] },
+  'v2:sistema-todas': { visita2: { marcados: 7, escena: 2 }, pasos: [['espera', 1000]] },
   // las que siguen, cada una ya asentada. «-antes» es la misma sin su último paso: para verla entrar
   ...Object.fromEntries(
     ['sistema', 'precio', 'pago', 'decision', 'gracias'].flatMap((k, i) => {
