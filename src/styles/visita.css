@@ -1196,100 +1196,11 @@ textarea.v-in {
 }
 
 /* Su decisión */
-.wx {
-  display: grid;
-  grid-template-columns: calc(var(--u) * 30) 1fr;
-  column-gap: calc(var(--u) * 6);
-  align-items: center;
-}
 
-.wx-tv {
-  width: calc(var(--u) * 26);
-  margin-bottom: calc(var(--u) * 1);
-  pointer-events: none;
-}
-
-.wx-tv svg,
 .wp-tv svg {
   display: block;
   width: 100%;
   overflow: visible;
-}
-
-.wx-h {
-  font-size: calc(var(--u) * 5.6);
-}
-
-.wx-intro {
-  margin-top: calc(var(--u) * 1.4);
-  color: var(--fg-2);
-}
-
-.wx-ops {
-  display: grid;
-  gap: calc(var(--u) * 1.3);
-}
-
-.wx-op {
-  width: 100%;
-  display: grid;
-  grid-template-columns: auto auto 1fr;
-  align-items: center;
-  gap: calc(var(--u) * 1.6);
-  padding: calc(var(--u) * 1.7) calc(var(--u) * 2.2);
-  text-align: left;
-  color: var(--fg-2);
-  border: var(--stroke) solid var(--fg-4);
-  border-radius: calc(var(--u) * 2.4);
-  transition:
-    color 0.25s,
-    border-color 0.25s,
-    box-shadow 0.25s,
-    translate 0.25s;
-}
-
-.wx-op[aria-pressed='true'] {
-  color: var(--fg);
-  border-color: var(--fg);
-  box-shadow: 0 calc(var(--u) * 0.4) 0 var(--fg);
-  translate: 0 calc(var(--u) * -0.4);
-}
-
-.wx-op:focus-visible {
-  outline: none;
-  border-color: var(--fg);
-}
-
-.wx-aro {
-  position: relative;
-  width: calc(var(--u) * 2.1);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 var(--stroke) currentColor;
-}
-
-.wx-a {
-  position: absolute;
-  inset: 0;
-}
-
-.wx-n {
-  color: var(--fg-3);
-}
-
-.wx-t {
-  font-size: calc(var(--u) * 3.3);
-  line-height: 1.02;
-}
-
-.wx-listo {
-  min-height: 2.8em;
-  margin-top: calc(var(--u) * 2.4);
-  max-width: calc(var(--u) * 32);
-  font-size: max(17px, calc(var(--u) * 1.8));
-  font-weight: 600;
-  line-height: 1.22;
-  color: var(--color-blue);
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -1573,9 +1484,7 @@ textarea.v-in {
   .ve .ve-h {
     font-size: calc(var(--u) * 4.2);
   }
-  
 
-  
 }
 
 /* «¿Hasta dónde quiere llegar?»: el local que crece, arriba del título. */
@@ -1654,24 +1563,7 @@ textarea.v-in {
   pointer-events: none;
 }
 
-@media (hover: hover) {
-  .wx-op:hover {
-    color: var(--fg);
-  }
-}
-
 @media (max-aspect-ratio: 1/1) {
-  .wx {
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    row-gap: calc(var(--u) * 3);
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-
-  .wx-tv {
-    width: calc(var(--u) * 20);
-  }
 
   .wp-tv {
     width: calc(var(--u) * 8);
@@ -1698,7 +1590,6 @@ textarea.v-in {
 .vl,
 .vr,
 .vs,
-.wx,
 .wp {
     align-content: start;
   }
@@ -1814,8 +1705,7 @@ textarea.v-in {
 }
 
 .v-chip,
-.vl-forma,
-.wx-op {
+.vl-forma {
   border: 1px solid var(--p-borde);
   background: linear-gradient(180deg, var(--p-alto), var(--p-bajo));
   box-shadow:
@@ -1832,8 +1722,7 @@ textarea.v-in {
 }
 
 .v-chip:active,
-.vl-forma:active,
-.wx-op:active {
+.vl-forma:active {
   transform: translateY(1.5px);
   box-shadow:
     inset 0 1px 0 var(--p-luz),
@@ -1858,8 +1747,7 @@ textarea.v-in {
   border-radius: calc(var(--u) * 1.4);
 }
 
-.vl-forma[aria-pressed='true'],
-.wx-op[aria-pressed='true'] {
+.vl-forma[aria-pressed='true'] {
   border-color: var(--fg);
   color: var(--fg);
   translate: none;
@@ -1872,16 +1760,14 @@ textarea.v-in {
 }
 
 .v-chip:focus-visible,
-.vl-forma:focus-visible,
-.wx-op:focus-visible {
+.vl-forma:focus-visible {
   outline: 3px solid var(--color-blue);
   outline-offset: 3px;
 }
 
 @media (hover: hover) {
   .v-chip:not([aria-pressed='true']):hover,
-.vl-forma:not([aria-pressed='true']):hover,
-.wx-op:not([aria-pressed='true']):hover {
+.vl-forma:not([aria-pressed='true']):hover {
     border-color: var(--p-borde);
     color: var(--fg);
     box-shadow:
@@ -1893,8 +1779,7 @@ textarea.v-in {
 
 @media (prefers-reduced-motion: reduce) {
   .v-chip,
-.vl-forma,
-.wx-op {
+.vl-forma {
     transition: none;
   }
 }
@@ -3137,8 +3022,6 @@ textarea.v-in {
   .vk-op {
     font-size: max(15px, calc(var(--u) * 1.75));
   }
-
-  
 
   .vk-otra {
     flex-wrap: wrap;
