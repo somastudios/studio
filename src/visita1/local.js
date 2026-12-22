@@ -2,9 +2,8 @@ import gsap from 'gsap'
 import Trazo from '../core/trazo-vivo.js'
 import { esc } from '../app/util.js'
 import { sonido } from '../core/sonido.js'
-import { CUARTOS, DIA, ESCENAS, fachada } from './local-comida.js'
+import { LOCALES } from './local-giros.js'
 import { TABLETA, destello, recuerdaPoses, sala } from './local-piezas.js'
-import { RESUELTAS } from './local-resuelto.js'
 
 // «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas. Va detrás de
 // las cartas de la primera visita. El punto toca la puerta, la fachada se abre, todos voltean a
@@ -19,18 +18,16 @@ import { RESUELTAS } from './local-resuelto.js'
 // - En la propuesta (diagnostico.js), el punto suelta el hilo: la luz parpadea y es la misma gente
 //   en el mismo cuarto, ya sin el problema. Al final alguien enseña el celular y la cámara se mete.
 //
-// Aquí viven la cámara, las luces, los hilos y la fachada. Lo que pasa en cada cuarto está en
-// `local-comida.js` y cómo queda resuelto, en `local-resuelto.js`. Por ahora solo el restaurante tiene local; los demás giros usan el carrete.
+// Aquí viven la cámara, las luces, los hilos y la fachada, iguales para todos. Lo que hay adentro
+// (los cuartos, la gente y lo que le pasa) es de cada giro y está en `local-giros.js`. Los giros
+// que todavía no tienen local usan el carrete.
 
-const { P, D, T, G, madeja, tramo, mezcla, salto, suave, frena, rebota, golpe, sacude, monta, pon, traza, ve, forma, duerme } = Trazo
+const { P, D, T, G, lento, madeja, tramo, mezcla, salto, suave, frena, rebota, golpe, sacude, monta, pon, traza, ve, forma, duerme } = Trazo
 
-const GIROS = new Set(['restaurante'])
-export const hayLocal = (giro) => GIROS.has(giro)
+export const hayLocal = (giro) => !!LOCALES[giro]
 
 const CRUCE = [323, 190] // donde se cruzan los muros: ahí se junta todo
 const EDIFICIO = { x: 300, y: 152, w: 656, h: 500 }
-const CABEZAS = [[126, 268], [216, 268], [146, 74], [463, 82], [470, 284]] // encima de quién sale cada «!» al abrirse
-const SEIS = 'ofrecen-agotado' // la única que pasa en dos cuartos a la vez
 const PARPADEO = 0.3 // del golpe del punto a que se ve la escena resuelta
 const L = (x1, y1, x2, y2, n) => P.linea(x1, y1, x2, y2, n)
 /** Arranca con ganas y llega suave. */
@@ -87,14 +84,15 @@ const armazon = () =>
   T(L(-8, 380.5, 608, 380.5), { cls: 'ln', amp: 0.2 })
 
 /**
- * Monta el local en `cont`. `respuestas` es { id: 'si' | 'aveces' | 'no' }; `cerrado` lo deja con
+ * Monta en `cont` el local de ese giro. `respuestas` es { id: 'si' | 'aveces' | 'no' }; `cerrado` lo deja con
  * la fachada puesta, listo para `abre`. Con `solo` (una lista de problemas) monta nada más esas
  * escenas, y con `resueltas` también cómo quedan sin el problema.
  */
-export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, resueltas = false } = {}) {
+export function montaLocal(cont, { giro = 'restaurante', negocio = '', respuestas = {}, reduced = false, cerrado = false, solo = null, resueltas = false } = {}) {
+  const { CUARTOS, DIA, ESCENAS, RESUELTAS, CABEZAS, DOBLE, CORTINA, fachada } = LOCALES[giro]
   const IDS = Object.keys(ESCENAS).filter((id) => !solo || solo.includes(id))
   const final = (id) => (resueltas && RESUELTAS[id]) || null
-  cont.innerHTML = `<svg class="tv cine lo" aria-hidden="true"></svg><div class="lo-velo"></div>${cerrado ? '<div class="lo-fachada"><div class="lo-hoja"><svg class="tv cine lo" viewBox="-8 -8 308 396"></svg></div><div class="lo-hoja"><svg class="tv cine lo" viewBox="300 -8 308 396"></svg></div></div>' : ''}<i class="lo-ancla"></i>`
+  cont.innerHTML = `<svg class="tv cine lo" aria-hidden="true"></svg><div class="lo-velo"></div>${cerrado ? '<div class="lo-fachada'+(CORTINA ? ' lo-fachada--cortina' : '')+'"><div class="lo-hoja"><svg class="tv cine lo" viewBox="-8 -8 308 396"></svg></div><div class="lo-hoja"><svg class="tv cine lo" viewBox="300 -8 308 396"></svg></div></div>' : ''}<i class="lo-ancla"></i>`
   const svg = cont.querySelector('.lo')
   const hojas = [...cont.querySelectorAll('.lo-hoja')]
   const ancla = cont.querySelector('.lo-ancla')
@@ -243,6 +241,8 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
     const quieta = modo === 'carta' && !seco && t > cam.t + cam.dur + 0.1
     const M = marcadas()
     const prendidos = new Set([...ven].flatMap((id) => ESCENAS[id].cuartos))
+    // la escena que pasa en dos cuartos trae sus propios muebles y un muro con ventanita
+    const doble = !!DOBLE && (op[DOBLE.id] ?? 0) > 0.5
     for (const c in CUARTOS) {
       const apagada = modo === 'carta' && activa && resp[activa]?.r === 'no' && t - resp[activa].t < 1.2
       luz[c] = sigue(luz[c] ?? 0, prendidos.has(c) && !apagada ? 1 : 0, apagada ? 26 : 9)
@@ -250,7 +250,7 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       ve(q('luz_' + c), luz[c])
       const lejosDeAqui = quieta && !prendidos.has(c) && !alcanzaAVer(c)
       duerme(q('cu_' + c), lejosDeAqui)
-      if (c !== 'cocina') duerme(q('fr_' + c), lejosDeAqui)
+      duerme(q('fr_' + c), lejosDeAqui || (doble && DOBLE.tapa.includes(c)))
       if (!lejosDeAqui && (luz[c] > 0.02 || seco)) CUARTOS[c].paso?.(q, t)
       // profundidad: lo del fondo se mueve menos que la gente cuando la cámara viaja
       const [rx, , rw] = CUARTOS[c].caja
@@ -293,10 +293,7 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       final(id).paso(q, luego, pre[id])
       sala.funde = 1
     }
-    // el muro de abajo tiene ventanita solo en su escena, que trae sus propios muebles
-    const seis = (op[SEIS] ?? 0) > 0.5
-    ve(q('muroB'), seis ? 0 : 1)
-    duerme(q('fr_cocina'), seis || (quieta && !prendidos.has('cocina') && !alcanzaAVer('cocina')))
+    ve(q('muroB'), doble ? 0 : 1)
     duerme(q('letrero'), quieta)
     duerme(q('gato'), quieta)
     if (!quieta) mueveGato(q, t, reduced ? 0 : Math.max(sala.susto, golpe(t, tocan, 0.5)))
@@ -373,17 +370,17 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
             const suyas = deCuarto(c)
             return (
               `<g clip-path="url(#lo-${c})"><rect class="lo-luz" data-n="luz_${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>` +
-              G('cu_' + c, fondo()) +
+              G('cu_' + c, lento(fondo())) +
               suyas.map((id) => G('es_' + id, ESCENAS[id].svg(pre[id]))).join('') +
-              G('fr_' + c, frente()) +
+              G('fr_' + c, lento(frente())) +
               suyas.map((id) => (ESCENAS[id].encima || final(id) ? G('en_' + id, (ESCENAS[id].encima?.(pre[id]) || '') + ya_(id)) : '')).join('') +
               '</g>'
             )
           })
           .join('') +
-          armazon() +
-          (IDS.includes(SEIS) ? G('es_' + SEIS, ESCENAS[SEIS].svg(pre[SEIS]) + ya_(SEIS)) : '') +
-          G('letrero', letrero(negocio)) +
+          lento(armazon()) +
+          (DOBLE && IDS.includes(DOBLE.id) ? G('es_' + DOBLE.id, ESCENAS[DOBLE.id].svg(pre[DOBLE.id]) + ya_(DOBLE.id)) : '') +
+          G('letrero', lento(letrero(negocio))) +
           G('sustos', CABEZAS.map((_, i) => G('su' + i, T(L(0, -13, 0, -2, 3), { cls: 'ln gordo', amp: 0.2 }) + '<circle class="lleno" cx="0" cy="4" r="2.1"/>')).join('')) +
           '<g data-n="hilos">' +
           IDS.map((_, i) => G('hi' + i, T(D([[0, 0], [1, 1], [2, 2]], false), { cls: 'cuerda tz', amp: 0.35, n: 'cu' + i }) + G('lz' + i, T(P.elipse(0, 0, 9, 5, 12), { cls: 'cuerda', amp: 0.35, n: 'la' + i }) + T(P.elipse(0, 0, 9, 5, 12), { cls: 'cuerda', amp: 0.35, n: 'lb' + i })))).join('') +
@@ -536,6 +533,7 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       const [izq, der] = hojas
       const toc = (en) => {
         tl.call(() => (dot.pulse(1.34), (tocan = ya)), null, en)
+        if (CORTINA) return tl.fromTo(hojas, { x: 0 }, { keyframes: { x: [0, -3, 3, -2, 0] }, duration: 0.14, ease: 'none' }, en)
         tl.fromTo(izq, { rotateY: 0 }, { rotateY: 1.6, duration: 0.05, ease: 'power2.out', yoyo: true, repeat: 1 }, en)
         tl.fromTo(der, { rotateY: 0 }, { rotateY: -1.6, duration: 0.05, ease: 'power2.out', yoyo: true, repeat: 1 }, en)
       }
@@ -545,8 +543,11 @@ export function montaLocal(cont, { negocio = '', respuestas = {}, reduced = fals
       sonido.al(tl, toca, 'toc')
       sonido.al(tl, abre, 'fachada')
       sonido.al(tl, abre + 0.5, 'voltean')
-      tl.to(izq, { rotateY: -128, duration: 0.92, ease: 'power3.inOut' }, abre)
-      tl.to(der, { rotateY: 128, duration: 0.92, ease: 'power3.inOut' }, abre + 0.05)
+      if (CORTINA) tl.to(hojas, { yPercent: -101, duration: 0.95, ease: 'power3.inOut' }, abre)
+      else {
+        tl.to(izq, { rotateY: -128, duration: 0.92, ease: 'power3.inOut' }, abre)
+        tl.to(der, { rotateY: 128, duration: 0.92, ease: 'power3.inOut' }, abre + 0.05)
+      }
       tl.call(() => (volteo = ya), null, abre + 0.5)
       tl.to(hojas, { autoAlpha: 0, duration: 0.26, ease: 'power1.in' }, abre + 0.92)
       tl.call(() => (dormido = false), null, abre + 1.16)

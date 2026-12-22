@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, PUNO, raya, sala, SENALA, servido, VA, verBrazo } from './local-piezas.js'
+import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, VA, verBrazo } from './local-piezas.js'
 
 // Las mismas escenas de `local-comida.js`, ya resueltas. Es la misma gente, en el mismo cuarto:
 // el punto suelta el hilo y ahora todo corre bien. Duran unos tres segundos, enseñan la solución
@@ -11,15 +11,6 @@ import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, 
 // problema, `foco` hacia dónde se corre la cámara y `celu` dónde queda el celular al final.
 
 const { P, T, G, tramo, mezcla, suave, frena, rebota, salto, golpe, campana, pon, traza, ve, forma } = Trazo
-
-/** El final de todas: el celular pasa de la mano a la cámara, dándose la vuelta. */
-function presenta(q, n, t, t0, de, a, r = 0) {
-  const p = suave(tramo(t, t0, t0 + 0.42))
-  const x = mezcla(de[0], a[0], p)
-  const y = mezcla(de[1], a[1], p) - 10 * salto(p) + (p === 1 ? 0.8 * Math.sin(t * 2.4) : 0)
-  ponCelular(q, n, { x, y, s: mezcla(de[2], a[2], rebota(tramo(t, t0, t0 + 0.55))), r: mezcla(r, 0, p) + 5 * salto(p), cara: tramo(t, t0 + 0.08, t0 + 0.34) })
-  return [x, y, p]
-}
 
 /** 1 · Levanta la mano, el mesero ya está ahí con el celular, y el plato llega antes de que
  *  termine de hablar. La araña hace sus maletas. */

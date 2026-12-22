@@ -808,6 +808,10 @@ export const ESCENAS = {
 }
 /** Lo que se ve en cada cuarto cuando no se ha marcado nada ahí: un día cualquiera. */
 export const DIA = { terraza: 'cuenta-tarda', oficina: 'caja-no-cuadra', salon: 'servicio-lento', cocina: 'comandas-perdidas' }
+/** Encima de quién sale cada «!» al abrirse la fachada. */
+export const CABEZAS = [[126, 268], [216, 268], [146, 74], [463, 82], [470, 284]]
+/** Se promete de un lado del muro y no hay del otro: pasa en los dos cuartos de abajo. */
+export const DOBLE = { id: 'ofrecen-agotado', tapa: ['cocina'] }
 
 // ═══════════════ La fachada ═══════════════
 

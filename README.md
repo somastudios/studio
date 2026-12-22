@@ -94,7 +94,8 @@ node scripts/visita2.cjs <puerto> <carpeta>     # recorre la segunda visita
 node scripts/crm.cjs <puerto> <carpeta>         # captura cada pantalla del CRM con datos de ejemplo
 node scripts/acuerdo.cjs <puerto> <carpeta>     # «Antes de empezar»: cada compromiso y el dibujo cuadro por cuadro
 node scripts/intro.cjs <puerto> <carpeta> [ancho] [alto]  # la intro de la portada, cuadro por cuadro
-node scripts/local.cjs <puerto> <carpeta> [qué]   # «Por dentro», cuadro por cuadro; con `fps` mide la fluidez
+node scripts/local.cjs <puerto> <carpeta> [qué] [--giro bar]   # «Por dentro» en la lámina, cuadro por cuadro; con `fps` mide la fluidez
+node scripts/escenas.cjs <puerto> <carpeta> --giro bar [ya]   # todas las escenas de un local en una hoja, en unos 4 s; `ya` son las resueltas
 node scripts/video.cjs <estado> <salida.mp4> --dur 12 --pasos "0.5:ArrowRight"   # graba un pedazo en video
 node scripts/portada.cjs <puerto> <carpeta> [negocio]   # la portada en sus dos tiempos y el cambio entre ellos
 ```

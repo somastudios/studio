@@ -1,5 +1,5 @@
 // «Por dentro» (src/visita1/local.js) cuadro por cuadro: una tira por escena, y la entrada.
-//   node scripts/local.cjs <puerto> <carpeta> [qué, separado por comas] [--n 10] [--tam lap] [--rapido]
+//   node scripts/local.cjs <puerto> <carpeta> [qué, separado por comas] [--giro bar] [--n 10] [--tam lap] [--rapido]
 // Qué: una escena (servicio-lento, cuenta-tarda…), ya:<escena> (cómo queda resuelta; «ya» son las
 // siete), entrada, si, aveces, no, elige, quieto (con movimiento reducido), fps o todo.
 // Las tiras de escenas recortan la mitad derecha, donde vive el dibujo. `fps` mide con el
@@ -16,6 +16,7 @@ const op = (k, d) => {
 const N = +op('n', 10)
 const RAPIDO = args.includes('--rapido') && !!args.splice(args.indexOf('--rapido'), 1) // pocas fotos: solo para saber que nada truena
 const tam = op('tam', 'lap')
+const giro = op('giro', 'restaurante')
 const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
 
 ;(async () => {
@@ -29,16 +30,16 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
   const abre = async (datos = {}, reloj = 'quieto', mas = {}) => {
     const p = await pagina(b, { ancho, alto, reloj, ...mas }) // quieto: el tiempo solo corre cuando se pide, cada cuadro cae en su segundo
     await entra(p, +puerto, '/crm')
-    const x = await siembra(p, { escena: 2, negocio: 'La Casona', ...datos })
+    const x = await siembra(p, { escena: 2, negocio: 'La Casona', nicho: giro, ...datos })
     await entra(p, +puerto, `/visita/${x.visita}`)
     await p.waitForFunction(() => window.__local)
     return p
   }
   const p0 = await abre()
-  const lista = await p0.evaluate(async () => {
-    const { ESCENAS } = await import('/src/visita1/local-comida.js')
-    return Object.entries(ESCENAS).map(([id, e]) => [id, e.dur])
-  })
+  const lista = await p0.evaluate(async (g) => {
+    const { LOCALES } = await import('/src/visita1/local-giros.js')
+    return Object.entries(LOCALES[g].ESCENAS).map(([id, e]) => [id, e.dur])
+  }, giro)
   await p0.close()
   if (cuales === 'fps') {
     // cuadros por segundo de verdad: la entrada, una escena, el viaje entre dos y todo el local
@@ -47,12 +48,11 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     const mide = (que, ms) =>
       p.evaluate(
-        ([q, m]) =>
+        ([q, m, ids]) =>
           new Promise((ok) => {
             const L = window.__local
-            const ids = ['servicio-lento', 'comandas-perdidas', 'cuenta-tarda', 'caja-no-cuadra', 'ofrecen-agotado', 'mesas-sin-dueno']
             let i = 0
-            if (q === 'escena') L.ve('mesas-sin-dueno', { seco: true })
+            if (ids.includes(q)) L.ve(q, { seco: true })
             if (q === 'general') L.general({ seco: true })
             const viaja = q === 'viajes' ? setInterval(() => L.ve(ids[i++ % ids.length]), 900) : 0
             let n = 0
@@ -68,13 +68,13 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
             }
             requestAnimationFrame(f)
           }),
-        [que, ms],
+        [que, ms, lista.map(([id]) => id)],
       )
     await new Promise((r) => setTimeout(r, 1500))
-    for (const [q, ms] of [['escena', 3000], ['viajes', 4500], ['general', 3000]]) console.log(await mide(q, ms))
+    for (const [q, ms] of [...lista.map(([id]) => [id, 1800]), ['viajes', 4500], ['general', 3000]]) console.log(await mide(q, ms))
     // y la película de la propuesta, de que se toca a que queda el sistema en su lugar
     await entra(p, +puerto, '/crm')
-    const x = await siembra(p, { escena: 3, negocio: 'La Casona', marcados: 1, urgente: true })
+    const x = await siembra(p, { escena: 3, negocio: 'La Casona', nicho: giro, marcados: 1, urgente: true })
     await entra(p, +puerto, `/visita/${x.visita}`)
     await new Promise((r) => setTimeout(r, 3500))
     await p.keyboard.press('ArrowRight')
@@ -92,7 +92,7 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
     const id = que.slice(3)
     const p = await pagina(b, { ancho, alto, reloj: 'quieto' })
     await entra(p, +puerto, '/crm')
-    const fin = await p.evaluate(async (i) => {
+    const fin = await p.evaluate(async ([i, giro]) => {
       const { montaLocal } = await import('/src/visita1/local.js')
       const caja = document.createElement('div')
       caja.dataset.theme = 'paper'
@@ -100,11 +100,11 @@ const [puerto = '5180', carpeta = '/tmp/local', cuales = 'todo'] = args
       caja.innerHTML = '<div class="vk-local"></div>'
       document.body.append(caja)
       window.Trazo.fija(50)
-      const L = (window.__local = montaLocal(caja.firstChild, { negocio: 'La Casona', respuestas: { [i]: 'si' }, solo: [i], resueltas: true }))
+      const L = (window.__local = montaLocal(caja.firstChild, { giro, negocio: 'La Casona', respuestas: { [i]: 'si' }, solo: [i], resueltas: true }))
       L.ve(i, { seco: true })
       window.Trazo.fija(53)
       return L.suelta(i)
-    }, id)
+    }, [id, giro])
     const fotos = []
     const n = RAPIDO ? 2 : N
     for (let i = 0; i < n; i++) {

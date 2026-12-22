@@ -3243,6 +3243,20 @@ textarea.v-in {
   fill: color-mix(in srgb, var(--fg) 9%, var(--bg));
 }
 
+/* Un rótulo chico sobre papel, dentro de una escena. */
+.lo .lo-rotulo {
+  fill: var(--bg);
+  text-anchor: middle;
+  font-family: var(--font-sans);
+  font-size: 8px;
+  font-stretch: 75%;
+  font-weight: 700;
+}
+
+[data-theme='paper'] .lo .lo-rotulo {
+  fill: var(--fg);
+}
+
 .lo-nombre {
   fill: var(--fg);
   text-anchor: middle;
@@ -3292,6 +3306,11 @@ textarea.v-in {
 .lo-hoja + .lo-hoja {
   left: 50%;
   transform-origin: 100% 50%;
+}
+
+/* La de la taquería es una cortina de negocio: sube derecho y se esconde arriba. */
+.lo-fachada--cortina {
+  overflow: hidden;
 }
 
 .lo-hoja svg {

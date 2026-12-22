@@ -23,6 +23,16 @@
   }
 
   const F = (n) => Math.round(n * 100) / 100
+  // Lo mismo que F, ya escrito. Pasar un decimal a texto es lo más caro de dibujar un trazo: se
+  // escribe el entero y los centésimos salen de una tabla.
+  const CENT = Array.from({ length: 100 }, (_, i) => (i ? '.' + String(i).padStart(2, '0').replace(/0$/, '') : ''))
+  const E = (n) => {
+    let c = Math.round(n * 100)
+    const menos = c < 0
+    if (menos) c = -c
+    const e = (c / 100) | 0
+    return (menos ? '-' : '') + e + CENT[c - e * 100]
+  }
   const grados = (g) => (g * Math.PI) / 180
   const igual = (a, b) => Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6
   const tramos = (a, b, cada = 20) => Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / cada))
@@ -196,26 +206,37 @@
     }
   }
 
+  // Los puntos ya temblados de la forma que se está dibujando. Se reusan: esto corre miles de
+  // veces por segundo y crear arreglos nuevos cada vez le cuesta más que la cuenta.
+  let X = new Float64Array(512)
+  let Y = new Float64Array(512)
   /** El `d` de una o varias formas en el instante h. `fuerza` multiplica el temblor. */
   function dibuja(lista, h, fuerza = 1) {
     let d = ''
     for (const { nudos, closed, amp, k, f, v } of lista) {
       const n = nudos.length
-      const q = nudos.map(([x, y, tx, ty, t, punta]) => {
-        const a = amp * punta * fuerza
-        const lado = a * (0.58 * Math.sin(k[0] * t + f[0] + v[0] * h) + 0.28 * Math.sin(k[1] * t + f[1] + v[1] * h) + 0.14 * Math.sin(k[2] * t + f[2] + v[2] * h))
-        const largo = a * 0.35 * Math.sin(k[0] * t + f[3] + v[0] * h * 0.7)
-        return [x - ty * lado + tx * largo, y + tx * lado + ty * largo]
-      })
-      const g = (i) => (closed ? q[((i % n) + n) % n] : q[Math.max(0, Math.min(n - 1, i))])
-      d += `M${F(q[0][0])} ${F(q[0][1])}`
-      for (let i = 0; i < (closed ? n : n - 1); i++) {
-        const p0 = g(i - 1)
-        const p1 = g(i)
-        const p2 = g(i + 1)
-        const p3 = g(i + 2)
-        if (igual(p1, p2)) continue
-        d += `C${F(p1[0] + (p2[0] - p0[0]) / 6)} ${F(p1[1] + (p2[1] - p0[1]) / 6)} ${F(p2[0] - (p3[0] - p1[0]) / 6)} ${F(p2[1] - (p3[1] - p1[1]) / 6)} ${F(p2[0])} ${F(p2[1])}`
+      if (n > X.length) [X, Y] = [new Float64Array(n * 2), new Float64Array(n * 2)]
+      const [k0, k1, k2] = k
+      const [f0, f1, f2, f3] = f
+      const [h0, h1, h2, h3] = [v[0] * h, v[1] * h, v[2] * h, v[0] * h * 0.7]
+      const base = amp * fuerza
+      for (let i = 0; i < n; i++) {
+        const [x, y, tx, ty, t, punta] = nudos[i]
+        const a = base * punta
+        const lado = a * (0.58 * Math.sin(k0 * t + f0 + h0) + 0.28 * Math.sin(k1 * t + f1 + h1) + 0.14 * Math.sin(k2 * t + f2 + h2))
+        const largo = a * 0.35 * Math.sin(k0 * t + f3 + h3)
+        X[i] = x - ty * lado + tx * largo
+        Y[i] = y + tx * lado + ty * largo
+      }
+      d += 'M' + E(X[0]) + ' ' + E(Y[0])
+      const fin = closed ? n : n - 1
+      for (let i = 0; i < fin; i++) {
+        const a = i > 0 ? i - 1 : closed ? n - 1 : 0
+        const b = i + 1 < n ? i + 1 : 0
+        const c = i + 2 < n ? i + 2 : closed ? (i + 2) % n : n - 1
+        const [x1, y1, x2, y2] = [X[i], Y[i], X[b], Y[b]]
+        if (Math.abs(x1 - x2) < 1e-6 && Math.abs(y1 - y2) < 1e-6) continue
+        d += 'C' + E(x1 + (x2 - X[a]) / 6) + ' ' + E(y1 + (y2 - Y[a]) / 6) + ' ' + E(x2 - (X[c] - x1) / 6) + ' ' + E(y2 - (Y[c] - y1) / 6) + ' ' + E(x2) + ' ' + E(y2)
       }
       if (closed) d += 'Z'
     }
@@ -235,6 +256,8 @@
   }
 
   const G = (n, dentro) => `<g data-n="${n}">${dentro}</g>`
+  /** Un grupo del fondo: hierve `veces` más despacio que la gente. Se nota poco y pesa mucho menos. */
+  const lento = (dentro, veces = 4) => `<g data-lento="${veces}">${dentro}</g>`
 
   // ═══════════════ Para animar ═══════════════
   const tope = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
@@ -265,7 +288,18 @@
 
   // Escribir en el DOM cuesta aunque se escriba lo mismo: solo se toca lo que cambió.
   const mueve = (el, t) => el._mv !== t && el.setAttribute('transform', (el._mv = t))
-  const ve = (el, o) => (o = F(o)) !== el._ve && (el.style.opacity = el._ve = o)
+  const adentro = (g) => (g._hv ||= g.dataset?.hv ? [g] : [...g.querySelectorAll('[data-hv]')])
+  function ve(el, o) {
+    if ((o = F(o)) === el._ve) return
+    // en cero no se ve: tampoco se calcula ni se pinta
+    const nada = o <= 0
+    if (nada !== !!el._nada) {
+      el._nada = nada
+      el.style.visibility = nada ? 'hidden' : ''
+      for (const x of adentro(el)) if (x._v) x._v.tapado += nada ? 1 : -1
+    }
+    el.style.opacity = el._ve = o
+  }
   function pon(el, { x = 0, y = 0, r = 0, sx = 1, sy = sx, ox = 0, oy = 0, o } = {}) {
     mueve(el, `translate(${F(x + ox)} ${F(y + oy)}) rotate(${F(r)}) scale(${F(sx)} ${F(sy)}) translate(${-ox} ${-oy})`)
     if (o !== undefined) ve(el, o)
@@ -287,7 +321,7 @@
     if (g._duerme === si) return
     g._duerme = si
     g.style.display = si ? 'none' : ''
-    for (const el of (g._hv ||= [...g.querySelectorAll('[data-hv]')])) if (el._v) el._v.duerme = si || !!el._v.nunca
+    for (const el of adentro(g)) if (el._v) el._v.duerme = si || !!el._v.nunca
   }
   /** Qué tan fuerte hierve ese trazo (1 es lo normal). */
   const agita = (el, f) => (el._v.fuerza = f)
@@ -460,7 +494,7 @@
     }
     const vivos = [...svg.querySelectorAll('[data-hv]')].map((el) => {
       const g = el.closest('[data-plano]')
-      return (el._v = { el, lista: VIVOS.get(el.dataset.hv), fuerza: 1, plano: g ? +g.dataset.plano : -1 })
+      return (el._v = { el, lista: VIVOS.get(el.dataset.hv), fuerza: 1, tapado: 0, cada: +(el.closest('[data-lento]')?.dataset.lento || 1), plano: g ? +g.dataset.plano : -1 })
     })
     const l = { svg, q, vivos, corto, bucle: corto ? null : obra, visto: true, plano: -1, grupos: [...svg.querySelectorAll('[data-plano]')], alAvanzar }
     LIENZOS.push(l)
@@ -517,9 +551,14 @@
       else l.bucle.paso(l.q, quieto ? l.bucle.cartel || 0 : s % l.bucle.dur)
       l.vivos.forEach((v, i) => {
         if (v.duerme || (v.plano >= 0 && v.plano !== l.plano)) return
-        // con `l.cada` en 2 o 3, el hervor se reparte: cada trazo se vuelve a dibujar cada tantos
-        // cuadros (lo que cambió de forma, siempre). Con muchas piezas chicas no se nota y cuesta menos.
-        if (!todo && l.cada > 1 && !v.fresco && (turno + i) % l.cada) return
+        if (!todo) {
+          if (v.tapado) return
+          // con `l.cada` en 2 o 3, el hervor se reparte: cada trazo se vuelve a dibujar cada tantos
+          // cuadros (lo que cambió de forma, siempre). Con muchas piezas chicas no se nota y cuesta
+          // menos. Lo que va en un grupo `lento` (muros, muebles, el fondo) hierve todavía más despacio.
+          const cada = (l.cada || 1) * v.cada
+          if (cada > 1 && !v.fresco && (turno + i) % cada) return
+        }
         v.fresco = false
         v.el.setAttribute('d', dibuja(v.lista, hervor, v.fuerza))
       })
@@ -534,7 +573,7 @@
 
   global.Trazo = {
     // formas y trazos
-    P, D, T, G, elipsePts, circulo, capsula, remuestra, rectPts, mezclaPts, corre, bezier, madeja, nube,
+    P, D, T, G, lento, elipsePts, circulo, capsula, remuestra, rectPts, mezclaPts, corre, bezier, madeja, nube,
     // tiempo
     tope, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, campana, brinco, sacude,
     // mover

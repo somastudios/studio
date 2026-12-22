@@ -427,7 +427,7 @@ export const diagnostico = (E) =>
       if (dir < 0) momento = 'p'
       if (conLocal) {
         const R = E.datos.cartas || {}
-        local = montaLocal($(el, '.vk-local'), { negocio: E.negocio, solo: todos.map((x) => x.id), respuestas: Object.fromEntries(todos.map((x) => [x.id, R[x.id] === 'aveces' ? 'aveces' : 'si'])), resueltas: true, reduced })
+        local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, solo: todos.map((x) => x.id), respuestas: Object.fromEntries(todos.map((x) => [x.id, R[x.id] === 'aveces' ? 'aveces' : 'si'])), resueltas: true, reduced })
         local.ve(p().id, { seco: true })
         if (import.meta.env.DEV) window.__local = local
       }

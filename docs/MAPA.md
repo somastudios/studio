@@ -60,7 +60,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 `abarrotes.js` · `bar.js` · `barberia.js` · `cafeteria.js` · `carniceria.js` · `consultorio.js` · `dentista.js` · `escuela.js` · `eventos.js` · `farmacia.js` · `ferreteria.js` · `general.js` · `gimnasio.js` · `hotel.js` · `index.js` · `optica.js` · `papeleria.js` · `restaurante.js` · `ropa.js` · `salon.js` · `spa.js` · `taqueria.js` · `veterinaria.js`
 
-### src/core · 11 archivos, 2011 líneas
+### src/core · 11 archivos, 2050 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -74,7 +74,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `sonido-recetas.js` | 410 | Los sonidos de Soma, hechos con cuentas: aquí no hay ni un archivo de audio | JUEGOS, hz, MELODIAS, SONIDOS, fuerza, hace |
 | `sonido.js` | 122 | El sonido de la presentación | sonido |
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
-| `trazo.js` | 570 | Trazo vivo · el motor |  |
+| `trazo.js` | 609 | Trazo vivo · el motor |  |
 
 ### src/crm · 19 archivos, 5823 líneas
 
@@ -197,7 +197,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 22 archivos, 8428 líneas
+### src/visita1 · 26 archivos, 9914 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -214,12 +214,16 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `hilo.js` | 169 | El hilo que viaja con la visita | montarHilo |
 | `index.js` | 101 | La primera visita, de principio a fin, en diez minutos | vistaVisita1 |
 | `intro.js` | 426 | La intro de Soma: «Lo que lo detiene» | ANCHO, ALTO, montaEspera, SUENA, montaCorto, encuadra |
-| `local-comida.js` | 851 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, fachada |
-| `local-piezas.js` | 266 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (53) |
-| `local-resuelto.js` | 387 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
-| `local.js` | 583 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
+| `local-bar-resuelto.js` | 444 | Las escenas del bar, ya resueltas | RESUELTAS |
+| `local-bar.js` | 839 | El bar por dentro | botella, ponBotella, coctelera, tapon, sombrillita, copon, disco, bandeja, gorrito, globo, espanta, sopla, … (23) |
+| `local-comida.js` | 855 | El restaurante por dentro: cuatro cuartos en corte, como una casa de muñecas, y siete escenas, una por cada problema frecuente de… | CUARTOS, ESCENAS, DIA, CABEZAS, DOBLE, fachada |
+| `local-gente.js` | 101 | La gente de los locales que no es del restaurante (esa está en local-piezas.js) | cantinero, chinos, galan, jefa, barista, coletas, godin, audifonos, taquero, nuca |
+| `local-giros.js` | 23 | Los locales de «Por dentro», uno por giro | LOCALES |
+| `local-piezas.js` | 347 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (68) |
+| `local-resuelto.js` | 378 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
+| `local.js` | 584 | «Por dentro»: el negocio de quien nos recibe, en corte, como una casa de muñecas | hayLocal, montaLocal |
 | `portada.js` | 524 | La portada de una visita | portada |
-| `reparto-trazo.js` | 147 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
+| `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
 | `trazos-escenas.js` | 2043 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, tiemposFicha, entendidoVivo, fichaViva, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, lazosVivos, citaViva, precioVivo, … (14) |
 | `trazos.js` | 491 | El dibujo grande de «Antes de empezar» | parpadea, DUENO, acuerdoVivo |
@@ -247,7 +251,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2121 | Composición de cada escena | `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s0-` `s6-` `s7-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4075 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` |
+| `visita.css` | 4094 | Escenas de las visitas | `vd-` `vk-` `ve-` `vl-` `vs-` `vg-` `va-` `hud-` `wp-` `wx-` `es-` `vt-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 
@@ -265,6 +269,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `desborde.cjs` | Revisa que nada se desborde a lo ancho en celular y captura cada pantalla interna | suelto |
 | `entrega.mjs` | La entrega en un solo comando: revisa, compila, guarda y sube | de planta |
 | `escena.cjs` | Fotografía el dibujo de trazo vivo de una escena de la primera visita, en varios instantes | suelto |
+| `escenas.cjs` | Las escenas de «Por dentro», en tiras: un renglón por escena, de izquierda a derecha en el tiempo | suelto |
 | `foto.cjs` | Toma una captura de una ruta de la app y reporta errores de consola | suelto |
 | `fotos.mjs` | Prueba a qué producto le toca qué foto (src/demos/fotos.js), sin abrir el navegador | de planta |
 | `hoja.cjs` | La hoja general: recorre una visita lámina por lámina y paso por paso en varios tamaños de pantalla, mide si algo se sale y arma… | de planta |

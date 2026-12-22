@@ -6,7 +6,7 @@ import { cocinero, dueno, recepcionista, tendera } from './cortos-giro.js'
 // brazos y sus manos, y las cosas que se repiten (mesas, copas, comandas, el celular). Las usan
 // las escenas de cada giro (local-comida.js, local-resuelto.js…).
 
-const { P, D, T, G, dedo, corre, capsula, manoSvg, dedos, suave, salto, tramo, golpe, campana, pon, ve, forma } = Trazo
+const { P, D, T, G, dedo, corre, capsula, manoSvg, dedos, mezcla, suave, rebota, salto, tramo, golpe, campana, pon, ve, forma } = Trazo
 
 // Lo que comparten todas las escenas y decide `local.js`: 1 cuando algo los sorprende (se abre
 // la fachada, los jala un hilo) y todos voltean con los ojos abiertos. `funde` va de 0 a 1 cuando
@@ -66,15 +66,21 @@ export const deSalida = (k) =>
 export const mesero = recepcionista
 export const mesera = tendera
 
-/** El mismo personaje, de pie: piernas, zapatos y mandil. Mide 266 de la cabeza a los pies. */
-export const parado = (cuerpo) => (k) =>
+const piernas = (k) =>
   T(D(capsula([134, 208], [134, 314], 21)), { cls: 'ln tapa', amp: 0.4, n: k + 'l0' }) +
   T(D(capsula([166, 208], [166, 314], 21)), { cls: 'ln tapa', amp: 0.4, n: k + 'l1' }) +
   G(k + 'z0', T(P.elipse(0, 0, 16, 7.5, 10), { cls: 'ln cabello', amp: 0.3 })) +
-  G(k + 'z1', T(P.elipse(0, 0, 16, 7.5, 10), { cls: 'ln cabello', amp: 0.3 })) +
+  G(k + 'z1', T(P.elipse(0, 0, 16, 7.5, 10), { cls: 'ln cabello', amp: 0.3 }))
+/** El mismo personaje, de pie: piernas, zapatos y mandil. Mide 266 de la cabeza a los pies. */
+export const parado = (cuerpo) => (k) =>
+  piernas(k) +
   cuerpo(k) +
   T(P.poli([[109, 200], [191, 200], [194, 262], [106, 262]], true), { cls: 'ln tapa', amp: 0.4 }) +
   fino([P.linea(136, 220, 164, 220, 3), P.linea(136, 220, 138, 238, 3), P.linea(164, 220, 162, 238, 3), P.linea(138, 238, 162, 238, 3)], 'ln fino tenue')
+/** De pie, pero de cliente: camisa por fuera en vez de mandil. */
+export const deCalle = (cuerpo) => (k) => piernas(k) + cuerpo(k) + T(P.suave([[107, 196], [107, 200], [106, 226], [150, 231], [194, 226], [193, 200], [193, 196]]), { cls: 'ln tapa', amp: 0.4 })
+/** De pie y de vestido. */
+export const deVestido = (cuerpo) => (k) => piernas(k) + cuerpo(k) + ['ln tapa', 'blq'].map((cls) => T(P.poli([[108, 196], [192, 196], [207, 272], [93, 272]], true), { cls, amp: 0.4 })).join('')
 // El torso de siempre es un busto, ancho de abajo. De pie necesita talle.
 export const TALLE = [[107, 218], [105, 190], [109, 165], [129, 149.5], [150, 145.5], [171, 149.5], [191, 165], [195, 190], [193, 218]]
 export const PIE = 108 // de la cintura al piso, para una persona de pie
@@ -105,8 +111,16 @@ export function manco(q, k) {
   for (const n of ['ante', 'manga', 'm']) {
     const el = q(k + n)
     el.style.display = 'none'
-    for (const x of [el, ...el.querySelectorAll('[data-hv]')]) if (x._v) x._v.duerme = x._v.nunca = true
+    for (const x of [el, ...el.querySelectorAll('[data-hv]')]) if (x._v) x._v.duerme = x._v.nunca = x._v.fuera = true
   }
+}
+/** Guarda a alguien que todavía no sale (los invitados que llegan cuando ya se resolvió): ni se ve
+ *  ni se calcula, aunque se prenda la luz de su cuarto. */
+export function guarda(g, si) {
+  if (g._guarda === si) return
+  g._guarda = si
+  g.style.display = si ? 'none' : ''
+  for (const x of g.querySelectorAll('[data-hv]')) if (x._v) x._v.duerme = x._v.nunca = si || !!x._v.fuera
 }
 
 /** Un tubo de ancho `w` que sigue unos puntos: un brazo, una tira de papel. */
@@ -120,7 +134,7 @@ export function tubo(pts, w) {
   return [...pts.map((p, i) => [p[0] + lado[i][0], p[1] + lado[i][1]]), ...pts.map((p, i) => [p[0] - lado[i][0], p[1] - lado[i][1]]).reverse()]
 }
 /** Un brazo libre, de hombro a muñeca, con el puño de la galería. El codo se dobla solo. */
-export const brazo = (n) => T(D(Array.from({ length: 14 }, (_, i) => [i, i % 3])), { cls: 'ln tapa', amp: 0.2, n: n + 'a' }) + G(n + 'm', `<g class="ps" transform="scale(0.4)">${manoSvg(n + 'f')}</g>`)
+export const brazo = (n, s = 0.4) => T(D(Array.from({ length: 14 }, (_, i) => [i, i % 3])), { cls: 'ln tapa', amp: 0.2, n: n + 'a' }) + G(n + 'm', `<g class="ps" transform="scale(${s})">${manoSvg(n + 'f')}</g>`)
 export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = null) {
   let dx = mano[0] - hombro[0]
   let dy = mano[1] - hombro[1]
@@ -261,5 +275,72 @@ export function duermeZ(q, k, t, x, y, si) {
     pon(q(k + i), { x: x + 5 * i * 0 + 13 * p + 3 * Math.sin(p * 7 + i), y: y - 30 * p, r: 12 * Math.sin(p * 6), sx: 0.55 + 0.75 * p, o: si * salto(p) })
   }
 }
+
+/** Puntos con las esquinas vivas, para los trazos que cambian de forma. */
+export const esquinas = (pts) => pts.flatMap((p) => [p, p])
+/** Un vaso; el origen es el centro de su base. `llena` le pone el nivel (0 a 1). */
+export const vaso = (n) => G(n, T(D(esquinas([[-4.6, -1], [4.6, -1], [4.6, 0], [-4.6, 0]])), { cls: 'lleno', amp: 0.15, n: n + 'q' }) + raya([P.poli([[-6.6, -17], [-5, 0], [5, 0], [6.6, -17]])], 'ln', 0.12))
+export function llena(q, n, v) {
+  const h = 15.4 * Math.min(1, Math.max(0.03, v))
+  const a = 4.4 + 1.3 * (h / 15.4)
+  forma(q(n + 'q'), esquinas([[-a, -h], [a, -h], [4.4, -0.8], [-4.4, -0.8]]))
+  ve(q(n + 'q'), v > 0.02 ? 1 : 0)
+}
+/** Gotas sueltas: `n0`, `n1`… */
+export const chispas = (n, k) => Array.from({ length: k }, (_, i) => G(n + i, T(P.suave([[0, -3.6], [2.1, 0.4], [0, 2.7], [-2.1, 0.4]], true), { cls: 'lleno', amp: 0.1 }))).join('')
+
+// ═══════════════ Atajos para escribir escenas ═══════════════
+
+/** Una cara, sumando ánimos de 0 a 1: `g` gusto, `e` hartazgo, `p` pena, `s` susto. `abre` es la boca. */
+export const cara = ({ g = 0, e = 0, p = 0, s = 0, abre = 0 }) => {
+  const sube = -3 * g + 3 * e - 2.5 * p - 6 * s
+  const gira = 10 * e - 9 * p - 5 * s
+  return { cejas: [sube, gira, sube, -gira], boca: [0, 0.85 * g - 0.5 * e - 0.55 * p, abre + 0.35 * s] }
+}
+/** Respirar y parpadear sin pensarlo, cada quien a su ritmo. `abre` es qué tan abiertos trae los ojos. */
+export const vive = (t, i = 0, abre = 1) => ({ resp: 0.012 * Math.sin(t * 2.3 + i * 1.7), abre: abre * (1 - 0.92 * campana((t + i * 1.37) % 3.3, 1.9, 0.08)) })
+
+/** Alguien de pie sobre `piso`: `f` y `a` son su zancada (ver `camina`). Devuelve de dónde le salen los brazos. */
+export function dePie(q, n, { x, piso = 380, s = 0.42, lado = 1, r = 0, sube = 0, f = 0, a = 0, o = 1 }, pose) {
+  const y = piso - PIE * s - sube
+  pon(q(n + 'W'), { x, y, sx: lado, sy: 1, r, o })
+  camina(q, n, f, a)
+  act(q, n, pose)
+  return { x, y, s, r, o }
+}
+/** Alguien de medio cuerpo, sentado o detrás de un mueble; (x, y) es su cintura. `suelto`: trae sus propios brazos. */
+export function busto(q, n, { x, y, s = 0.42, lado = 1, r = 0, o = 1 }, pose, suelto = false) {
+  if (suelto) manco(q, n)
+  pon(q(n + 'W'), { x, y, sx: lado, sy: 1, r, o })
+  act(q, n, pose)
+  return { x, y, s, r, o }
+}
+/** Su mano va a `a`. `lado` es el hombro (−1 el de la izquierda, 1 el de la derecha) y `codo`, para dónde se dobla. */
+export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo = 47 * de.s) {
+  verBrazo(q, n, de.o)
+  return dobla(q, n, hombro(de.x, de.y, de.s, de.r, lado), a, codo, largo, 18 * de.s, pose)
+}
+/** El final de todas las resueltas: el celular pasa de la mano a la cámara, dándose la vuelta.
+ *  `de` y `a` son [x, y, tamaño]; devuelve dónde va y qué tan adelante. */
+export function presenta(q, n, t, t0, de, a, r = 0) {
+  const p = suave(tramo(t, t0, t0 + 0.42))
+  const x = mezcla(de[0], a[0], p)
+  const y = mezcla(de[1], a[1], p) - 10 * salto(p) + (p === 1 ? 0.8 * Math.sin(t * 2.4) : 0)
+  ponCelular(q, n, { x, y, s: mezcla(de[2], a[2], rebota(tramo(t, t0, t0 + 0.55))), r: mezcla(r, 0, p) + 5 * salto(p), cara: tramo(t, t0 + 0.08, t0 + 0.34) })
+  return [x, y, p]
+}
+/** Lo mismo, con la mano que lo sostiene: sale en `desde` y queda en `a`. `suple` es el brazo de ese
+ *  mismo lado que traía hasta entonces: se quita justo cuando entra este. */
+export function ensena(q, n, quien, lado, t, t0, de, a, { codo = lado, r = 0, desde = t0 - 0.1, largo, suple } = {}) {
+  const [x, y, p] = presenta(q, n + 'ph', t, t0, de, a, r)
+  ve(q(n + 'ph'), tramo(t, desde, desde + 0.1))
+  // `largo` puede ser [al empezar, al enseñarlo]: así el codo no le cuelga cuando lo trae cerca
+  const m = mano(q, n + 'pm', quien, lado, [x + 1, y + mezcla(9, 21, p)], PUNO, codo, Array.isArray(largo) ? mezcla(...largo, p) : largo)
+  if (t < desde) verBrazo(q, n + 'pm', 0)
+  else if (suple) verBrazo(q, suple, 0)
+  return m
+}
+/** Las piezas de `ensena`: su brazo y el celular. */
+export const aparato = (n) => brazo(n + 'pm') + celular(n + 'ph', true)
 
 export { cocinero, dueno }

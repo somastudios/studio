@@ -140,7 +140,9 @@ export function mezclaPose(A, B, p) {
   for (const k in B) {
     const a = A[k] ?? B[k]
     const b = B[k]
-    o[k] = Array.isArray(b) ? b.map((v, i) => mezcla((Array.isArray(a) ? a[i] : a) ?? v, v, p)) : mezcla(a, b, p)
+    const de = (x, i, si) => (Array.isArray(x) ? x[i] : x) ?? si
+    const lista = Array.isArray(b) ? b : Array.isArray(a) ? a : null // un guiño lleva un número por ojo
+    o[k] = lista ? lista.map((v, i) => mezcla(de(a, i, v), de(b, i, v), p)) : mezcla(a, b, p)
   }
   return o
 }

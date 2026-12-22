@@ -264,7 +264,7 @@ export const cartas = (E) =>
           <i class="vk-a0"></i>
         </div>`
       const zona = $(el, '.vk-zona')
-      if (conLocal) local = montaLocal($(el, '.vk-local'), { negocio: E.negocio, respuestas: R, reduced, cerrado: abriendo })
+      if (conLocal) local = montaLocal($(el, '.vk-local'), { giro: E.nicho.id, negocio: E.negocio, respuestas: R, reduced, cerrado: abriendo })
       zona.innerHTML = cuerpo()
       zona.dataset.t = pasos()[paso].t
       enlaza()
