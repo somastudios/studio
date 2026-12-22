@@ -29,7 +29,7 @@ if (typeof window !== 'undefined') {
   })
   addEventListener('appinstalled', () => saltar('instalar'))
 }
-const instalada = () => typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)
+export const instalada = () => typeof matchMedia !== 'undefined' && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)
 const enCelular = () => typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
 export function pasos() {
@@ -38,8 +38,8 @@ export function pasos() {
   const ya = saltados()
   return [
     { id: 'cuenta', ico: 'llave', t: 'Entra con la cuenta del equipo', d: 'Lo que anoten los dos aparecerá en los dos teléfonos, y podrán mandar propuestas y recibos.', b: 'Entrar', ir: '/entrar', listo: !!sesion.usuario },
-    { id: 'whatsapp', ico: 'mensaje', t: 'Escribe el WhatsApp de Soma', d: 'Es el número al que les contestarán los dueños desde su página.', b: 'Escribirlo', ir: '/crm/ajustes', listo: !!c.whatsapp },
-    { id: 'banco', ico: 'banco', t: 'Pon la cuenta para depositar', d: 'Sale en la segunda visita, cuando el cliente elige pagar por transferencia.', b: 'Ponerla', ir: '/crm/ajustes', listo: !!(b.clabe || b.cuenta) },
+    { id: 'whatsapp', ico: 'mensaje', t: 'Escribe el WhatsApp de Soma', d: 'Es el número al que les contestarán los dueños desde su página.', b: 'Escribirlo', ajuste: 'contacto', listo: !!c.whatsapp },
+    { id: 'banco', ico: 'banco', t: 'Pon la cuenta para depositar', d: 'Sale en la segunda visita, cuando el cliente elige pagar por transferencia.', b: 'Ponerla', ajuste: 'banco', listo: !!(b.clabe || b.cuenta) },
     { id: 'negocio', ico: 'local', t: 'Anota tu primer negocio', d: 'Con el nombre basta, lo demás se completa en la visita.', b: 'Anotarlo', hace: 'anotar', listo: store.lista('prospectos').length > 0 },
     ...(enCelular() ? [{ id: 'instalar', ico: 'descarga', t: 'Instálalo en tu teléfono', d: 'Abrirá aunque no haya señal adentro del local.', b: 'Instalarlo', hace: 'instalar', listo: instalada() }] : []),
   ].map((p) => ({ ...p, listo: p.listo || ya.includes(p.id) }))

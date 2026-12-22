@@ -7,6 +7,7 @@ import { vistaHoy } from './hoy.js'
 import { vistaExpediente } from './expediente.js'
 import { vistaAjustes } from './ajustes.js'
 import { vistaOperacion } from './operacion.js'
+import { vistaNumeros } from './numeros.js'
 
 export function registrarCrm() {
   ruta('/crm', vistaHoy)
@@ -17,4 +18,5 @@ export function registrarCrm() {
   ruta('/crm/cobranza', vistaCobranza)
   ruta('/crm/sistemas', vistaSistemas)
   ruta('/crm/ajustes', vistaAjustes)
+  ruta('/crm/numeros', vistaNumeros)
 }

@@ -92,13 +92,18 @@
   border-color: rgb(180 35 24 / 0.35);
 }
 
+:is(.crm, .dlg) .a-btn--peligro:hover {
+  border-color: #ef6a5e;
+  background: linear-gradient(180deg, #e5483b, #b42318);
+  color: #fff;
+}
+
 /* ───────────────────────── Tarjetas ───────────────────────── */
 
 /* Las listas, los bloques y los vacíos viven en tarjetas que flotan sobre el papel. */
 .crm .a-lista,
 .crm .a-tarjeta,
 .crm .crm-bloque,
-.crm .crm-sistema,
 .crm .a-vacio {
   border: 1px solid rgb(255 255 255 / 0.9);
   border-radius: 22px;
@@ -140,8 +145,7 @@
 }
 
 .crm .a-tarjeta,
-.crm .crm-bloque,
-.crm .crm-sistema {
+.crm .crm-bloque {
   padding: 20px;
 }
 

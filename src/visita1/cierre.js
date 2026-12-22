@@ -278,7 +278,7 @@ export const despedida = (E, { alLlegar, T = V1.cierre } = {}) =>
       const cita = T.cita ? citaDe(E) : null // en la segunda visita esa cita ya fue
       const nombre = (E.prospecto.contacto || '').split(' ')[0]
       const k = store.ajuste('contacto') || {}
-      const contacto = Object.entries({ WhatsApp: k.whatsapp, Correo: k.correo, Web: k.web, Instagram: k.instagram }).filter(([, v]) => v && String(v).trim())
+      const contacto = Object.entries({ WhatsApp: telBonito(k.whatsapp || ''), Correo: k.correo, Web: k.web, Instagram: k.instagram }).filter(([, v]) => v && String(v).trim())
       // la fecha ya la dice el letrero; esta es para quien usa lector de pantalla
       const dicho = cita?.inicio && !cita.por_mensaje ? plantilla(T.cita, { fecha: fecha(cita.inicio, 'larga'), hora: fecha(cita.inicio, 'hora') }) : ''
       const quienes = quienesVan(E).map((x) => x.nombre).filter(Boolean)

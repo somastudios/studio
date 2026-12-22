@@ -16,6 +16,7 @@ import { dejaParaManana, esMio, pendientes, yo } from './pendientes.js'
 import { haz } from './hacer.js'
 import { instalar, pasos, saltar, tarjetaAlistar } from './alistar.js'
 import { ubicame } from './ruta.js'
+import { abreAjuste } from './ajustes.js'
 
 // «Hoy»: lo primero que se abre. A la izquierda, qué toca hacer, con su botón; a la derecha, cómo
 // va el negocio. Lo que se resuelve sale de la lista y lo demás sube.
@@ -53,7 +54,7 @@ export function semana() {
 
 const laMeta = () => {
   const { van, meta } = semana()
-  if (!meta) return ''
+  if (!meta) return `<a class="hoy-meta" href="#/crm/numeros"><span class="pend-ico pend-ico--tinta">${ico('numeros')}</span><span><b>Cómo van los números</b><small>Dinero, visitas y de dónde salen los clientes</small></span>${ico('ir')}</a>`
   const k = Math.min(1, van / meta)
   return `<a class="hoy-meta" href="#/crm/numeros" style="--k:${k}">
     <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17"/><circle class="hoy-meta-va" cx="22" cy="22" r="17" pathLength="1" stroke-dasharray="${k} 1"/></svg>
@@ -200,6 +201,7 @@ export function vistaHoy() {
     alTocar(m.main, '[data-alistar]', (b) => {
       const p = pasos().find((x) => x.id === b.closest('[data-alista]').dataset.alista)
       if (p.hace === 'instalar') instalar().then(() => m.repinta())
+      else if (p.ajuste) abreAjuste(p.ajuste).then(() => m.repinta())
       else haz({}, p)
     }),
     alTocar(m.main, '[data-saltar]', (b) => {

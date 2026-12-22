@@ -7,7 +7,8 @@ import { MODALIDADES, ORIGENES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
 import { dlgRecibo } from './recibo.js'
-import { estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, siguienteVencimiento, tipoAviso } from './cobranza.js'
+import { estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, requiereAtencion, siguienteVencimiento, tipoAviso } from './cobranza.js'
+import { nombreMensaje } from './mensajes.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
 // porque escucha los cambios del almacén.
@@ -83,7 +84,7 @@ export async function editarCita(c = null, prospecto_id = null, para = '') {
   const ini = c?.inicio ? new Date(c.inicio) : null
   const r = await dialogo({
     titulo: c ? 'Editar cita' : 'Nueva cita',
-    html: `<div class="a-campos a-campos--2">
+    html: `<div class="a-campos a-campos--2 a-campos--par">
       <div class="a-ancho">${lista('Con quién', 'prospecto_id', [['', 'Sin prospecto'], ...prospectos.map((p) => [p.id, p.negocio])], c?.prospecto_id || prospecto_id)}</div>
       ${lista('Tipo', 'tipo', TIPOS_CITA, c?.tipo || 'seguimiento')}
       ${lista('Estado', 'estado', [['pendiente', 'Pendiente'], ['confirmada', 'Confirmada'], ['hecha', 'Hecha'], ['cancelada', 'Cancelada']], c?.estado || 'pendiente')}
@@ -112,34 +113,76 @@ export async function editarCita(c = null, prospecto_id = null, para = '') {
 
 // ───────────────────────── Aviso al cliente ─────────────────────────
 
+/** Los otros mensajes que tienen sentido con este negocio, según en qué va. */
+function otrosMensajes(p, t, membresia) {
+  const cita = store.lista('citas', (c) => c.prospecto_id === p.id && c.inicio && dia(c.inicio) >= dia() && !['hecha', 'cancelada'].includes(c.estado)).sort((a, b) => a.inicio.localeCompare(b.inicio))[0]
+  const suya = membresia || store.lista('membresias', (m) => m.prospecto_id === p.id && requiereAtencion(m))[0]
+  const con = store.lista('propuestas', (q) => q.prospecto_id === p.id && q.estado === 'presentada')[0]
+  const L = [
+    suya && requiereAtencion(suya) && tipoAviso(suya),
+    cita && 'cita',
+    con && 'sin_respuesta',
+    'seguimiento',
+    p.etapa === 'cliente' && 'recomendar',
+    (p.etapa || 'nuevo') === 'nuevo' && 'primer_mensaje',
+  ].filter(Boolean)
+  return { cita, suya, ids: [...new Set([t, ...L])].slice(0, 5) }
+}
+
 /** Mensaje listo para WhatsApp o correo. Queda registrado en avisos y en la bitácora. */
 export async function avisar({ prospecto, membresia = null, cita = null, tipo = null, texto: textoPropio = null }) {
-  const t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : 'seguimiento')
-  // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
-  const enlace = membresia && t !== 'compra' ? store.lista('pagos', (p) => p.membresia_id === membresia.id && p.estado === 'pendiente' && p.enlace)[0]?.enlace : null
-  const texto = (textoPropio || mensaje(t, { prospecto, membresia, cita })) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
+  let t = tipo || (membresia ? tipoAviso(membresia) : cita ? 'cita' : (prospecto.etapa || 'nuevo') === 'nuevo' ? 'primer_mensaje' : 'seguimiento')
+  const otros = otrosMensajes(prospecto, t, membresia)
+  // los que llevan un enlace se arman en su propio lugar; aquí solo se cambia entre los demás
+  const elegibles = ['pagina', 'propuesta', 'pago_recibido', 'compra'].includes(t) ? [] : otros.ids
+  const escribe = (cual) => {
+    if (cual === t && textoPropio) return textoPropio
+    const m = membresia || otros.suya
+    // si ya hay un enlace de pago con tarjeta esperando, el mensaje de renovación lo lleva
+    const enlace = m && ['por_vencer', 'vencida'].includes(cual) ? store.lista('pagos', (g) => g.membresia_id === m.id && g.estado === 'pendiente' && g.enlace)[0]?.enlace : null
+    return mensaje(cual, { prospecto, membresia: m, cita: cita || otros.cita }) + (enlace ? `\n\nPuede pagar con tarjeta aquí: ${enlace}` : '')
+  }
+  const original = t
   return dialogo({
-    titulo: `Avisar a ${prospecto.negocio}`,
+    titulo: `Escribirle a ${prospecto.negocio}`,
+    ancho: 560,
     html: `
-      <p class="dlg-texto">El mensaje saldrá desde tu WhatsApp o tu correo, puedes ajustarlo antes.${enlace ? ' Ya lleva el enlace de pago con tarjeta.' : membresia && t !== 'compra' ? ' Si quiere pagar con tarjeta, crea primero el enlace en «Registrar pago» y saldrá aquí.' : ''}</p>
-      <label class="a-campo" style="margin-top:14px"><span>Mensaje</span><textarea class="a-in" name="mensaje" rows="6">${esc(texto)}</textarea></label>
-      ${prospecto.telefono ? '' : '<p class="a-error" style="margin-top:10px">Este prospecto no tiene WhatsApp registrado, puedes copiar el mensaje.</p>'}
-      <div class="a-fila" style="margin-top:16px">
-        <button type="button" class="a-btn a-btn--pri" data-canal="whatsapp" ${prospecto.telefono ? '' : 'disabled'}>Abrir WhatsApp</button>
-        <button type="button" class="a-btn" data-canal="correo" ${prospecto.correo ? '' : 'disabled'}>Abrir correo</button>
-        <button type="button" class="a-btn" data-canal="copiado">Copiar</button>
+      ${elegibles.length > 1 ? `<div class="msj-tipos" role="group" aria-label="Qué mensaje">${elegibles.map((k) => `<button type="button" class="a-chip" data-tipo="${k}" aria-pressed="${k === t}">${esc(nombreMensaje(k))}</button>`).join('')}</div>` : ''}
+      ${prospecto.telefono ? '' : `<div class="msj-falta">${campo('Falta su WhatsApp, escríbelo una vez', 'telefono', '', 'type="tel" inputmode="tel" autocomplete="off" placeholder="341 123 4567"')}</div>`}
+      <label class="a-campo"><span>Se abrirá tu WhatsApp con esto, puedes cambiarlo</span><textarea class="a-in" name="mensaje" rows="7">${esc(escribe(t))}</textarea></label>
+      <div class="msj-acc">
+        <button type="button" class="a-btn a-btn--pri a-btn--g" data-canal="whatsapp">Abrir WhatsApp</button>
+        ${prospecto.correo ? '<button type="button" class="a-btn a-btn--g" data-canal="correo">Correo</button>' : ''}
+        <button type="button" class="a-btn a-btn--g" data-canal="copiado">Copiar</button>
       </div>`,
     alAbrir(dlg, cerrar) {
+      const area = dlg.querySelector('[name="mensaje"]')
       dlg.addEventListener('click', async (e) => {
+        const otro = e.target.closest('[data-tipo]')?.dataset.tipo
+        if (otro) {
+          t = otro
+          dlg.querySelectorAll('[data-tipo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tipo === t)))
+          area.value = t === original && textoPropio ? textoPropio : escribe(t)
+          return
+        }
         const b = e.target.closest('[data-canal]')
         if (!b) return
         const canal = b.dataset.canal
-        const msj = dlg.querySelector('[name="mensaje"]').value
-        if (canal === 'whatsapp') window.open(enlaceWhatsApp(prospecto.telefono, msj), '_blank', 'noopener')
-        else if (canal === 'correo') location.href = enlaceCorreo(prospecto.correo, `Soma · ${prospecto.negocio}`, msj)
-        else aviso((await copiar(msj)) ? 'Mensaje copiado.' : 'No se pudo copiar. Selecciónalo y cópialo a mano.')
-        store.guardar('avisos', { prospecto_id: prospecto.id, membresia_id: membresia?.id || null, tipo: t, canal, mensaje: msj, enviado: ahora(), quien: sesion.nombre })
-        store.anotar(prospecto.id, 'aviso', `Aviso por ${canal === 'copiado' ? 'mensaje copiado' : canal}: ${t === 'pagina' ? 'su página' : t.replace('_', ' ')}.`, null, sesion.nombre)
+        const msj = area.value
+        let tel = prospecto.telefono
+        const suyo = dlg.querySelector('[name="telefono"]')
+        if (suyo && (canal === 'whatsapp' || suyo.value.trim())) {
+          tel = suyo.value.replace(/\D/g, '')
+          if (tel.length < 10) return aviso(tel ? 'A ese número le faltan dígitos, son 10.' : 'Falta su WhatsApp.'), suyo.focus()
+          store.guardar('prospectos', { id: prospecto.id, telefono: tel })
+        }
+        if (canal === 'whatsapp') window.open(enlaceWhatsApp(tel, msj), '_blank', 'noopener')
+        else if (canal === 'correo') location.href = enlaceCorreo(prospecto.correo, `Soma, ${prospecto.negocio}`, msj)
+        else if (await copiar(msj)) aviso('Mensaje copiado.', { tipo: 'ok' })
+        else return area.select(), aviso('No se pudo copiar, el texto ya está seleccionado.')
+        const m = membresia || (['por_vencer', 'vencida'].includes(t) ? otros.suya : null)
+        store.guardar('avisos', { prospecto_id: prospecto.id, membresia_id: m?.id || null, tipo: t, canal, mensaje: msj, enviado: ahora(), quien: sesion.nombre })
+        store.anotar(prospecto.id, 'aviso', `${canal === 'whatsapp' ? 'Se le escribió por WhatsApp' : canal === 'correo' ? 'Se le escribió por correo' : 'Se copió un mensaje para él'}: ${nombreMensaje(t).toLowerCase()}.`, null, sesion.nombre)
         cerrar('enviado')
       })
     },
@@ -284,7 +327,7 @@ export async function editarMembresia(m, prospecto) {
   const r = await dialogo({
     titulo: m ? 'Editar membresía' : 'Nueva membresía',
     html: `<p class="dlg-texto">${esc(prospecto.negocio)}</p>
-      <div class="a-campos a-campos--2" style="margin-top:14px">
+      <div class="a-campos a-campos--2 a-campos--par" style="margin-top:14px">
       ${lista('Modalidad', 'modalidad', MODALIDADES.map((x) => [x.id, x.nombre]), m?.modalidad || 'mensual')}
       ${campo('Monto por periodo', 'monto', m?.monto ?? '', 'type="number" min="0" step="0.01"')}
       ${campo('Inicio', 'inicio', m?.inicio || dia(), 'type="date"')}

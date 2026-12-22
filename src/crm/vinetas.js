@@ -434,6 +434,48 @@ const VINETAS = {
     },
   },
 
+  // Números: las barras crecen y el punto las sube de brinco en brinco hasta plantar la bandera.
+  numeros: {
+    color: 'amarillo',
+    svg: `${[13, 21, 29, 41, 55].map((h, i) => `<g transform="translate(${44 + i * 32} 87)"><rect class="b" x="0" y="${-h}" width="22" height="${h + 3}" rx="6" fill="${TINTA}"/></g>`).join('')}
+      <g class="bandera" transform="translate(183 31)">${T([P.line(0, 0, 0, -25)], 2.8, 'vn-k')}<g class="tela"><path d="M1 -25H18L13 -18.5L18 -12H1Z" fill="${PAPEL}"/></g></g>
+      <g class="piso">${T([P.line(34, 89, 208, 89)], 2.8, 'vn-k')}</g>
+      <g class="bola"><g><circle r="7" fill="${AZUL}"/><circle cx="-2.2" cy="-2.4" r="1.8" fill="#fff" opacity="0.55"/></g></g>
+      <g class="chispas" transform="translate(183 6)">${T([P.line(-15, 6, -23, 2), P.line(-10, -3, -15, -9), P.line(24, 6, 31, 2), P.line(20, -3, 25, -9)], 2.6, 'vn-azul')}</g>`,
+    anima(tl, el) {
+      const altos = [13, 21, 29, 41, 55]
+      const bola = q(el, '.bola')
+      const bs = [...q(el, '.b')]
+      dibuja(tl, q(el, '.piso .draw'), 0, 0.7)
+      tl.fromTo(bs, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: 0.7, ease: 'back.out(1.7)', stagger: 0.13 }, 0.35)
+      tl.set([...q(el, '.bandera, .chispas')], { autoAlpha: 0 }, 0)
+      tl.fromTo(bola, { x: 14, y: -14, autoAlpha: 1 }, { y: 80, duration: 0.5, ease: 'power2.in' }, 0.9)
+      // cada brinco: sube frenando, cae acelerando y la barra se sume un poco al recibirlo
+      altos.forEach((h, i) => {
+        const t = 1.5 + i * 0.72
+        const y = 87 - h - 7
+        tl.to(bola, { x: 55 + i * 32, duration: 0.52, ease: 'none' }, t)
+        tl.to(bola, { y: y - 15, duration: 0.29, ease: 'power2.out' }, t)
+        tl.to(bola, { y, duration: 0.23, ease: 'power2.in' }, t + 0.29)
+        tl.to(bs[i], { scaleY: 0.9, duration: 0.07, yoyo: true, repeat: 1, ease: 'power1.out' }, t + 0.52)
+        tl.fromTo(q(el, '.bola > g'), { scaleX: 1, scaleY: 1 }, { keyframes: { scaleX: [1, 1.22, 1], scaleY: [1, 0.76, 1] }, duration: 0.18, immediateRender: false }, t + 0.5)
+      })
+      // arriba: planta la bandera
+      tl.set(q(el, '.bandera'), { autoAlpha: 1 }, 5.3)
+      dibuja(tl, q(el, '.bandera .draw'), 5.3, 0.4)
+      tl.fromTo(q(el, '.tela'), { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.55, ease: 'back.out(2.2)' }, 5.55)
+      tl.to(q(el, '.tela'), { keyframes: { skewY: [0, 7, -6, 5, 0] }, duration: 2.6, ease: 'sine.inOut' }, 6.1)
+      tl.set(q(el, '.chispas'), { autoAlpha: 1 }, 5.7)
+      dibuja(tl, q(el, '.chispas .draw'), 5.7, 0.3, 0.04)
+      sale(tl, q(el, '.chispas'), 6.5)
+      brinca(tl, q(el, '.bola > g'), 6.2, 2, 6)
+      sale(tl, [...bola, ...q(el, '.bandera')], 9)
+      tl.to(bs, { scaleY: 0, duration: 0.4, ease: 'power2.in', stagger: 0.05 }, 9.1)
+      sale(tl, q(el, '.piso'), 9.6)
+      tl.set(q(el, '.piso'), { autoAlpha: 1 }, 10)
+    },
+  },
+
   // Ajustes: el engrane → el tablero de controles → el candado que guarda las llaves.
   ajustes: {
     color: 'papel',

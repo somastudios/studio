@@ -13,6 +13,7 @@ import './styles/crm-piezas.css'
 import './styles/visita.css'
 
 import { ruta, iniciarRutas, conGuardia } from './app/router.js'
+import { preparaInstalacion } from './app/instala.js'
 import { iniciarSesion, sesion } from './app/sesion.js'
 import { vistaGeneral } from './deck/general.js'
 import { vistaDemos, vistaDemoSuelta, vistaIconos, vistaCreditos } from './app/galerias.js'
@@ -39,3 +40,4 @@ ruta('/creditos', vistaCreditos)
 registrarInterno()
 
 iniciarSesion().finally(iniciarRutas)
+preparaInstalacion()

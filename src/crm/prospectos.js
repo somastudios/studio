@@ -1,6 +1,6 @@
 import { store } from '../data/store.js'
 import { alTocar } from '../app/vista.js'
-import { esc, relativo } from '../app/util.js'
+import { esc, relativo, sinAcentos } from '../app/util.js'
 import { distancia, metros } from '../app/mapa.js'
 import { ETAPAS } from '../data/esquema.js'
 import { marco } from './marco.js'
@@ -16,8 +16,6 @@ import { boil, P } from '../core/boil.js'
 
 // Prospectos: todos los negocios, primero los que necesitan algo. Cada renglón dice qué sigue.
 
-const plano = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-
 export function vistaProspectos({ consulta = {} } = {}) {
   let filtro = ETAPAS.some((e) => e.id === consulta.e) ? consulta.e : ''
   let busca = ''
@@ -31,17 +29,17 @@ export function vistaProspectos({ consulta = {} } = {}) {
     const lista = todos
       .filter((p) => !filtro || (p.etapa || 'nuevo') === filtro)
       .map((p) => ({ p, x: siguientePaso(p, toca)[0], lejos: yo && p.ubicacion?.lat ? distancia(yo, p.ubicacion) : Infinity }))
-      .map((r) => ({ ...r, urge: r.x.nivel < 2 && toca.includes(r.x) ? r.x.nivel : 2 }))
+      .map((r) => ({ ...r, urge: r.x.nivel < 2 && toca.includes(r.x) ? r.x.nivel : 2, turno: toca.indexOf(r.x) + 1 || Infinity }))
       .sort((a, b) =>
         filtro === 'nuevo'
           ? a.lejos - b.lejos || (b.p.actualizado || '').localeCompare(a.p.actualizado || '')
-          : (ALFINAL[a.p.etapa] || 0) - (ALFINAL[b.p.etapa] || 0) || a.urge - b.urge || (b.p.actualizado || '').localeCompare(a.p.actualizado || ''),
+          : (ALFINAL[a.p.etapa] || 0) - (ALFINAL[b.p.etapa] || 0) || (a.turno === b.turno ? 0 : a.turno - b.turno) || (b.p.actualizado || '').localeCompare(a.p.actualizado || ''),
       )
     const fila = ({ p, x, urge, lejos }) => {
       const fuera = ['pausa', 'perdido'].includes(p.etapa)
       const cerca = isFinite(lejos) && (p.etapa || 'nuevo') === 'nuevo' ? `, está ${metros(lejos)}` : ''
       const que = fuera || x.que === 'bien' ? `Movido ${relativo(p.actualizado)}` : `${x.d}${cerca}`
-      return `<a class="a-item pros" href="#/crm/prospecto/${p.id}" data-txt="${esc(plano(`${p.negocio} ${p.contacto || ''} ${giro(p)} ${p.direccion || ''} ${p.telefono || ''}`))}">
+      return `<a class="a-item pros" href="#/crm/prospecto/${p.id}" data-txt="${esc(sinAcentos(`${p.negocio} ${p.contacto || ''} ${giro(p)} ${p.direccion || ''} ${p.telefono || ''}`))}">
         <span><span class="a-item-t">${esc(p.negocio)}</span><br><span class="a-item-s">${esc(giro(p))}${p.contacto ? ` · ${esc(p.contacto)}` : ''}</span></span>
         <span class="pros-sigue ${urge === 0 ? 'es-tarde' : urge === 1 ? 'es-hoy' : ''}">${fuera || x.que === 'bien' ? '' : `<i class="pros-punto pros-punto--${ASPECTO[x.que][1]}"></i>`}<span>${esc(que)}</span></span>
         ${chipEtapa(p.etapa)}
@@ -78,7 +76,7 @@ export function vistaProspectos({ consulta = {} } = {}) {
 
   /** Buscar esconde renglones en su lugar: así no se pierde el teclado del teléfono. */
   function filtra(main) {
-    const q = plano(busca).trim()
+    const q = sinAcentos(busca).trim()
     let n = 0
     main.querySelectorAll('.pros').forEach((f) => {
       const va = !q || q.split(/\s+/).every((w) => f.dataset.txt.includes(w))

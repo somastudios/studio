@@ -345,6 +345,8 @@ const ESTADOS = {
   'mes:cuenta': { ruta: (x) => `/crm/prospecto/${x.prospecto}?t=cuenta`, con: 'mes' },
   'mes:propuesta': { ruta: (x) => `/crm/prospecto/${x.girasol}?t=propuesta`, con: 'mes' },
   'mes:sistemas': { ruta: '/crm/sistemas', con: 'mes' },
+  'mes:numeros': { ruta: '/crm/numeros', con: 'mes' },
+  'mes:busca': { ruta: '/crm/agenda', con: 'mes', pasos: [['clic', '[data-buscar]:visible']] },
   'v1:espera': { visita: { escena: 0 } },
   'v1:cartel': { visita: { escena: 0 }, pasos: [SIGUE, ['espera', 6600]] },
   'v1:negocio': { visita: { escena: 0 }, pasos: AL_NEGOCIO },

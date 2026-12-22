@@ -138,6 +138,8 @@ export function nombreLetrero(nombre, max = 28) {
   return l.join(' ').slice(0, max)
 }
 
+/** Para buscar: en minúsculas y sin acentos. */
+export const sinAcentos = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 export const mayus = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '')
 
 export const duracion = (seg) => {

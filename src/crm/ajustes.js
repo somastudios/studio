@@ -1,204 +1,301 @@
 import { store } from '../data/store.js'
-import { sesion, sb, funcion } from '../app/sesion.js'
+import { salir, sesion } from '../app/sesion.js'
+import { consulta, ir } from '../app/router.js'
 import { alTocar } from '../app/vista.js'
-import { aviso, leerCampos, dialogo } from '../app/capas.js'
-import { esc, fecha, copiar } from '../app/util.js'
-import { FUNCIONES } from '../config.js'
+import { aviso, confirmar, dialogo, leerCampos } from '../app/capas.js'
+import { dinero, esc, relativo, telBonito, telLimpio } from '../app/util.js'
 import { AJUSTES_BASE } from '../data/esquema.js'
 import { marco } from './marco.js'
 import { cab } from './vistas.js'
 import { vineta } from './vinetas.js'
 import { firma, montarFirma } from './firma.js'
 import { reglasCompra } from './cobranza.js'
+import { MENSAJES, dlgMensajes } from './mensajes.js'
+import { dlgClaude, dlgCodigo, dlgTarjeta } from './conexiones.js'
+import { dlgRespaldo, ultimoRespaldo } from './respaldo.js'
+import { instalada, instalar } from './alistar.js'
+import { ico } from './iconos.js'
+import { campo, GUARDAR } from './dialogos.js'
 
-// Ajustes: lo que cambia cómo se presenta Soma y cómo se cobra. Cada bloque se guarda por separado.
+// Ajustes: una lista corta donde cada renglón dice cómo está esa parte de Soma. Al tocarlo se
+// abre solo eso; lo que falta por llenar se nota sin tener que buscarlo.
 
-const campo = (etq, nombre, valor = '', extra = '') => `<label class="a-campo"><span>${etq}</span><input class="a-in" name="${nombre}" value="${esc(valor ?? '')}" ${extra} /></label>`
-const NOMBRES = { por_vencer: 'Membresía por vencer', vencida: 'Membresía vencida', pago_recibido: 'Pago recibido', cita: 'Confirmar una cita', compra: 'Ofrecer la compra', pagina: 'Su página', seguimiento: 'Seguimiento' }
+/** Un formulario en su diálogo. `lee(campos)` guarda, o devuelve el texto de lo que falta. */
+const formulario = (titulo, ayuda, campos, lee, ancho = 520) =>
+  dialogo({
+    titulo,
+    ancho,
+    html: `${ayuda ? `<p class="dlg-texto">${ayuda}</p>` : ''}<div class="a-campos ${ancho > 480 ? 'a-campos--2' : ''}" style="margin-top:16px">${campos}</div>`,
+    acciones: GUARDAR,
+    antesDeCerrar(id, dlg) {
+      if (id !== 'ok') return
+      const falta = lee(leerCampos(dlg))
+      if (typeof falta === 'string') return aviso(falta), false
+      aviso('Guardado.', { tipo: 'ok' })
+      return 'ok'
+    },
+  })
+
+const num = (v, base) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : base)
+const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`
+
+const AJUSTES = {
+  contacto: {
+    ico: 'telefono',
+    t: 'Contacto de Soma',
+    esta() {
+      const k = store.ajuste('contacto') || {}
+      return k.whatsapp ? [telBonito(k.whatsapp), k.correo, k.instagram].filter(Boolean).join(', ') : { falta: 'Falta tu WhatsApp, es a donde te contestarán los dueños' }
+    },
+    abre() {
+      const k = store.ajuste('contacto') || {}
+      return formulario(
+        'Contacto de Soma',
+        'Sale al final de cada visita y en la página del dueño, lo que dejes vacío no se mostrará.',
+        `${campo('WhatsApp', 'whatsapp', telBonito(k.whatsapp || ''), 'inputmode="tel" autocomplete="tel" placeholder="341 123 4567"')}${campo('Correo', 'correo', k.correo, 'type="email" autocomplete="email"')}${campo('Instagram', 'instagram', k.instagram, 'placeholder="@somastudio"')}${campo('Sitio web', 'web', k.web)}`,
+        (f) => {
+          const tel = telLimpio(f.whatsapp || '')
+          if (f.whatsapp && tel.length < 10) return 'A ese WhatsApp le faltan números, son 10.'
+          store.ponAjuste('contacto', { ...f, whatsapp: tel })
+        },
+      )
+    },
+  },
+  presentan: {
+    ico: 'persona',
+    t: 'Quién presenta',
+    esta: () => (store.ajuste('presentadores') || []).map((p) => p.nombre).join(' y '),
+    abre() {
+      const L = store.ajuste('presentadores') || []
+      return formulario(
+        'Quién presenta',
+        'Lo que hace cada quien sale en «Antes de empezar», cuando esa persona va a la visita.',
+        L.map((p, i) => `${campo('Nombre', `nombre_${i}`, p.nombre)}${campo('Qué hace', `linea_${i}`, p.linea)}`).join(''),
+        (f) => store.ponAjuste('presentadores', L.map((p, i) => ({ ...p, nombre: f[`nombre_${i}`] || p.nombre, linea: f[`linea_${i}`] || '' }))),
+      )
+    },
+  },
+  mensajes: {
+    ico: 'mensaje',
+    t: 'Tus mensajes',
+    esta: () => `${plural(MENSAJES.length, 'mensaje listo', 'mensajes listos')} para mandar por WhatsApp`,
+    abre: dlgMensajes,
+  },
+  banco: {
+    ico: 'banco',
+    color: 'verde',
+    t: 'Cuenta para depositar',
+    esta() {
+      const b = store.ajuste('banco') || {}
+      const n = String(b.clabe || b.cuenta || '').replace(/\D/g, '')
+      return n ? (b.banco ? `${b.banco}, termina en ${n.slice(-4)}` : `Termina en ${n.slice(-4)}`) : { falta: 'Falta la cuenta, sale cuando el cliente elige transferencia' }
+    },
+    abre() {
+      const b = store.ajuste('banco') || {}
+      return formulario(
+        'Cuenta para depositar',
+        'Se la enseñas al cliente en «Formas de pago», y sale en su propuesta cuando elige transferencia.',
+        `${campo('A nombre de', 'titular', b.titular, 'autocomplete="name"')}${campo('Banco', 'banco', b.banco)}${campo('CLABE', 'clabe', b.clabe, 'inputmode="numeric" placeholder="18 números"')}${campo('Cuenta o tarjeta', 'cuenta', b.cuenta, 'inputmode="numeric"')}`,
+        (f) => {
+          const clabe = (f.clabe || '').replace(/\D/g, '')
+          if (clabe && !clabeBien(clabe)) return clabe.length === 18 ? 'Esa CLABE no es válida, revisa los números.' : `La CLABE lleva 18 números, esta tiene ${clabe.length}.`
+          store.ponAjuste('banco', { ...f, clabe })
+        },
+      )
+    },
+  },
+  tarjeta: {
+    ico: 'dinero',
+    color: 'verde',
+    t: 'Pagos con tarjeta',
+    esta() {
+      const s = store.ajuste('stripe') || {}
+      return s.conectado ? (s.modo === 'real' ? 'Conectado, los cobros son reales' : 'Conectado en modo de prueba') : 'Sin conectar, por ahora se cobra con transferencia o efectivo'
+    },
+    abre: dlgTarjeta,
+  },
+  reglas: {
+    ico: 'reloj',
+    color: 'verde',
+    t: 'Reglas de cobro',
+    esta() {
+      const c = reglasCompra()
+      return `Te avisa ${plural(store.ajuste('dias_aviso') || 7, 'día', 'días')} antes, y al comprar se toma a cuenta el ${c.abono}%`
+    },
+    abre() {
+      const c = reglasCompra()
+      return formulario(
+        'Reglas de cobro',
+        'Quien paga membresía puede comprar su sistema cuando quiera, aquí decides cuánto de lo pagado se le toma a cuenta.',
+        `${campo('Avisarte cuántos días antes de que venza', 'dias_aviso', store.ajuste('dias_aviso'), 'type="number" min="1" max="30"')}
+         ${campo('Lo pagado que se toma a cuenta (%)', 'abono', c.abono, 'type="number" min="0" max="100"')}
+         ${campo('Sin pasar de este % del precio', 'tope', c.tope, 'type="number" min="0" max="100"')}
+         ${campo('Meses de hospedaje y soporte al comprar', 'meses', c.meses, 'type="number" min="0" max="60"')}
+         <label class="a-campo a-ancho"><span>Rangos de presupuesto, uno por renglón</span><textarea class="a-in" name="presupuestos" rows="5">${esc((store.ajuste('presupuestos') || []).join('\n'))}</textarea></label>`,
+        (f) => {
+          store.ponAjuste('dias_aviso', num(f.dias_aviso, 7) || 7)
+          store.ponAjuste('compra', { abono: num(f.abono, 50), tope: num(f.tope, 40), meses: num(f.meses, 12) })
+          store.ponAjuste('presupuestos', renglones(f.presupuestos))
+        },
+      )
+    },
+  },
+  metas: {
+    ico: 'numeros',
+    color: 'amarillo',
+    t: 'Metas',
+    esta() {
+      const m = store.ajuste('metas') || {}
+      const L = [m.visitas && `${plural(m.visitas, 'visita', 'visitas')} por semana`, m.clientes && `${plural(m.clientes, 'cliente nuevo', 'clientes nuevos')} al mes`, m.cobrado && `${dinero(m.cobrado)} al mes`].filter(Boolean)
+      return L.join(', ') || 'Sin metas'
+    },
+    abre() {
+      const m = store.ajuste('metas') || {}
+      return formulario(
+        'Metas',
+        'Lo que quieren lograr entre los dos, si dejas algo en cero no se mostrará.',
+        `${campo('Primeras visitas por semana', 'visitas', m.visitas ?? 0, 'type="number" min="0"')}${campo('Segundas visitas por semana', 'segundas', m.segundas ?? 0, 'type="number" min="0"')}${campo('Clientes nuevos al mes', 'clientes', m.clientes ?? 0, 'type="number" min="0"')}${campo('Cobrado al mes ($)', 'cobrado', m.cobrado ?? 0, 'type="number" min="0" step="100"')}`,
+        (f) => store.ponAjuste('metas', Object.fromEntries(['visitas', 'segundas', 'clientes', 'cobrado'].map((k) => [k, num(f[k], 0)]))),
+      )
+    },
+  },
+  entrega: {
+    ico: 'tarea',
+    color: 'amarillo',
+    t: 'Pasos de entrega',
+    esta: () => `${plural((store.ajuste('entrega') || []).length, 'paso', 'pasos')} cada vez que vendes un sistema`,
+    abre() {
+      return formulario(
+        'Pasos de entrega',
+        'Al vender un sistema, cada renglón se vuelve un pendiente. El número entre paréntesis son los días que tienes para hacerlo.',
+        `<label class="a-campo a-ancho"><span>Uno por renglón</span><textarea class="a-in" name="entrega" rows="10">${esc((store.ajuste('entrega') || []).join('\n'))}</textarea></label>`,
+        (f) => store.ponAjuste('entrega', renglones(f.entrega)),
+      )
+    },
+  },
+  equipo: {
+    ico: 'llave',
+    color: 'tinta',
+    t: 'Cuenta del equipo',
+    esta: () => (sesion.usuario ? `${sesion.nombre || 'Con sesión iniciada'}, lo que anotas lo ven los dos` : { falta: 'Sin cuenta, lo que anotes se queda solo en este dispositivo' }),
+    async abre() {
+      if (!sesion.usuario) return ir('/entrar')
+      const id = await dialogo({
+        titulo: 'Cuenta del equipo',
+        ancho: 440,
+        html: `<p class="dlg-texto">Entraste como ${esc(sesion.nombre || 'integrante')}, todo lo que anotes aparecerá también en el otro teléfono.</p>`,
+        acciones: [{ id: 'salir', texto: 'Cerrar sesión' }, { id: 'codigo', texto: 'Cambiar el código', pri: true }],
+      })
+      if (id === 'codigo') return dlgCodigo()
+      if (id === 'salir') {
+        const quedan = store.estado.pendientes
+        if (!(await confirmar({ titulo: '¿Cerrar sesión?', texto: quedan ? `Hay ${quedan} cambios sin subir, si cierras sesión ahora se perderán.` : 'La copia de este dispositivo se borrará, todo seguirá en la nube.', si: 'Cerrar sesión', peligro: !!quedan }))) return
+        await salir()
+        ir('/entrar')
+      }
+    },
+  },
+  claude: {
+    ico: 'sistema',
+    color: 'tinta',
+    t: 'Claude',
+    esta: () => 'Puede buscar prospectos y agendar por ti',
+    abre: dlgClaude,
+  },
+  respaldo: {
+    ico: 'descarga',
+    color: 'tinta',
+    t: 'Descargar una copia',
+    esta() {
+      const u = ultimoRespaldo()
+      return u ? `La última fue ${relativo(u)}` : 'Todo en un archivo, o tus negocios y pagos para Excel'
+    },
+    abre: dlgRespaldo,
+  },
+  instalar: {
+    ico: 'pagina',
+    color: 'tinta',
+    t: 'Instalarlo en el teléfono',
+    esta: () => (instalada() ? 'Ya está instalado' : 'Se abrirá como app, aunque no haya señal'),
+    abre: instalar,
+  },
+  publicacion: {
+    ico: 'pagina',
+    color: 'tinta',
+    t: 'Dirección pública',
+    esta: () => (store.ajuste('url_publica') || 'La de fábrica').replace(/^https?:\/\//, ''),
+    abre: () =>
+      formulario(
+        'Dirección pública',
+        'De ahí salen la página del dueño, los recibos y las propuestas. Déjala vacía para usar la de fábrica.',
+        `<div class="a-ancho">${campo('Dirección', 'url_publica', store.ajuste('url_publica'), 'type="url" placeholder="https://…"')}</div>`,
+        (f) => {
+          if (f.url_publica && !/^https:\/\//.test(f.url_publica)) return 'La dirección debe empezar con https://'
+          store.ponAjuste('url_publica', f.url_publica || AJUSTES_BASE.url_publica)
+        },
+      ),
+  },
+}
+
+const GRUPOS = [
+  ['Lo que ve el cliente', ['contacto', 'presentan', 'mensajes']],
+  ['Cómo se cobra', ['banco', 'tarjeta', 'reglas']],
+  ['Cómo trabajan', ['metas', 'entrega', 'equipo', 'claude']],
+  ['Este CRM', ['respaldo', 'instalar', 'publicacion']],
+]
+
+const renglones = (t) => String(t || '').split('\n').map((x) => x.trim()).filter(Boolean)
+
+/** El último número de una CLABE se calcula con los otros 17: si no cuadra, algo se tecleó mal. */
+export function clabeBien(c) {
+  if (!/^\d{18}$/.test(c)) return false
+  const suma = [...c.slice(0, 17)].reduce((s, x, i) => s + ((Number(x) * [3, 7, 1][i % 3]) % 10), 0)
+  return (10 - (suma % 10)) % 10 === Number(c[17])
+}
+
+/** Para el buscador: todas las partes de los ajustes. */
+export const listaAjustes = () => Object.entries(AJUSTES).map(([id, a]) => ({ id, t: a.t, ico: a.ico }))
+
+/** Abre una parte de los ajustes desde donde sea. */
+export const abreAjuste = (id) => AJUSTES[id]?.abre()
+
+const fila = (id) => {
+  const a = AJUSTES[id]
+  const e = a.esta()
+  const falta = e?.falta
+  return `<li><button type="button" class="pend aju" data-ajuste="${id}">
+    <span class="pend-ico pend-ico--${falta ? 'rojo' : a.color || 'azul'}">${ico(a.ico)}</span>
+    <span class="pend-tx"><b>${esc(a.t)}</b><span class="${falta ? 'es-tarde' : ''}">${esc(falta || e)}</span></span>
+    ${ico('ir', 'aju-ir')}
+  </button></li>`
+}
 
 export function vistaAjustes() {
-  const m = marco('ajustes', (main) => {
-    const k = store.ajuste('contacto')
-    const personas = store.ajuste('presentadores')
-    const banco = store.ajuste('banco')
-    const plantillas = store.ajuste('plantillas')
-    const st = store.ajuste('stripe') || {}
-    const compra = reglasCompra()
-    main.innerHTML = `
-      ${cab({ k: 'Cómo se presenta Soma y cómo cobra', t: 'Ajustes', emblema: vineta('ajustes') })}
-
-      <section class="a-seccion crm-bloque" id="tarjeta"><div class="a-seccion-cab"><h2 class="a-h2">Pagos con tarjeta</h2><span class="a-chip a-chip--${st.conectado ? (st.modo === 'real' ? 'ok' : 'azul') : 'alerta'}">${st.conectado ? (st.modo === 'real' ? 'Conectado · cobros reales' : 'Conectado · modo de prueba') : 'Sin conectar'}</span></div>
-        <p class="a-p">Con Stripe conectado, «Registrar pago» puede crear un enlace para que el cliente pague con tarjeta desde su teléfono. Cuando paga, el pago se marca solo y su membresía se extiende. Sin Stripe, todo lo demás funciona igual: transferencia y efectivo.</p>
-        ${st.conectado ? `<p>Cuenta <b>${esc(st.cuenta || 'de Stripe')}</b>, llave terminada en <span class="a-num">${esc(st.termina || '')}</span>. ${st.webhook ? 'Los avisos de pago están activos.' : 'Los avisos de pago no están activos: los pagos con tarjeta habrá que marcarlos a mano.'}${st.quien ? ` La conectó ${esc(st.quien)}${st.fecha ? ` el ${esc(fecha(st.fecha, 'completa'))}` : ''}.` : ''}</p>` : ''}
-        ${
-          sesion.usuario
-            ? `<form class="a-campos" data-stripe>
-                <label class="a-campo"><span>Llave secreta de Stripe</span><input class="a-in" name="llave" type="password" autocomplete="off" spellcheck="false" placeholder="sk_test_…  o  sk_live_…" /></label>
-                <details class="crm-detalle"><summary>Opciones avanzadas</summary>
-                  <label class="a-campo" style="margin-top:10px"><span>Secreto de firma del webhook (opcional)</span><input class="a-in" name="webhook" type="password" autocomplete="off" spellcheck="false" placeholder="whsec_…" /></label>
-                  <p class="a-ayuda" style="margin-top:6px">Déjalo vacío: al conectar, los avisos de pago se activan solos. Solo hace falta si usas una llave restringida que no puede crear webhooks.</p>
-                </details>
-                <div class="a-fila"><button class="a-btn a-btn--azul">${st.conectado ? 'Cambiar la llave' : 'Conectar Stripe'}</button>${st.conectado ? '<button type="button" class="a-btn" data-stripe-estado>Comprobar la conexión</button>' : ''}<span class="a-ayuda" data-stripe-msj></span></div>
-              </form>`
-            : `<p class="a-error">Para conectar Stripe necesitas iniciar sesión con tu cuenta del equipo: la llave se guarda en el servidor, no en este dispositivo.</p><div><a class="a-btn a-btn--pri" href="#/entrar">Iniciar sesión</a></div>`
-        }
-        <details class="crm-detalle" ${st.conectado ? '' : 'open'}><summary>Cómo conseguir la llave, paso a paso</summary>
-          <ol class="crm-pasos">
-            <li>Entra a <b>dashboard.stripe.com</b> con la cuenta de Soma.</li>
-            <li>Arriba a la derecha, activa el <b>modo de prueba</b> (Test mode). Empieza ahí: nada de lo que hagas mueve dinero real.</li>
-            <li>Ve a <b>Developers → API keys</b>.</li>
-            <li>En <b>Secret key</b>, toca <b>Reveal</b> y copia la llave completa. Empieza con <code>sk_test_</code>.</li>
-            <li>Pégala aquí arriba y toca <b>Conectar Stripe</b>. Se comprueba con Stripe en ese momento; si la llave está bien, verás el nombre de la cuenta.</li>
-            <li>Pruébalo: en <b>Cobranza → Registrar pago → Tarjeta, con enlace</b>. Abre el enlace y paga con la tarjeta de prueba <span class="a-num">4242 4242 4242 4242</span>, cualquier fecha futura y cualquier código. En unos segundos el pago debe aparecer como «Pagado».</li>
-            <li>Para cobrar de verdad: cuando Stripe haya activado tu cuenta, apaga el modo de prueba, copia la llave que empieza con <code>sk_live_</code> y pégala aquí igual. Sustituye a la de prueba.</li>
-          </ol>
-          <p class="a-ayuda">La llave se guarda cifrada en el servidor y nadie la puede volver a leer desde el CRM, ni tú. Si la pierdes o crees que alguien más la vio, genera otra en Stripe («Roll key») y pégala aquí.</p>
-        </details>
-      </section>
-
-      <form class="a-seccion crm-bloque" data-bloque="contacto"><div class="a-seccion-cab"><h2 class="a-h2">Contacto de Soma</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">Aparece en la última escena de cada visita. Lo que dejes vacío no se muestra.</p>
-        <div class="a-campos a-campos--2">${campo('WhatsApp', 'whatsapp', k.whatsapp)}${campo('Correo', 'correo', k.correo)}${campo('Sitio web', 'web', k.web)}${campo('Instagram', 'instagram', k.instagram)}</div>
-      </form>
-
-      <form class="a-seccion crm-bloque" data-bloque="presentadores"><div class="a-seccion-cab"><h2 class="a-h2">Quién presenta</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">La línea de cada quien sale en «Antes de empezar», cuando esa persona va a la visita.</p>
-        ${personas.map((p, i) => `<div class="a-campos a-campos--2">${campo('Nombre', `nombre_${i}`, p.nombre)}${campo('Qué hace', `linea_${i}`, p.linea)}</div>`).join('')}
-      </form>
-
-      <form class="a-seccion crm-bloque" data-bloque="cobro"><div class="a-seccion-cab"><h2 class="a-h2">Cobro</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">Los datos de la cuenta se muestran al cliente en «Formas de pago» de la segunda visita.</p>
-        <div class="a-campos a-campos--2">${campo('Titular', 'titular', banco.titular)}${campo('Banco', 'banco', banco.banco)}${campo('CLABE', 'clabe', banco.clabe, 'inputmode="numeric"')}${campo('Cuenta o tarjeta', 'cuenta', banco.cuenta)}
-          ${campo('Avisar cuando falten (días)', 'dias_aviso', store.ajuste('dias_aviso'), 'type="number" min="1" max="30"')}
-          ${campo('Hacerlo suyo: se toma a cuenta (% de lo pagado)', 'compra_abono', compra.abono, 'type="number" min="0" max="100"')}
-          ${campo('Hacerlo suyo: tope del abono (% del precio)', 'compra_tope', compra.tope, 'type="number" min="0" max="100"')}
-          ${campo('La compra incluye hospedaje y soporte (meses)', 'compra_meses', compra.meses, 'type="number" min="0" max="60"')}
-          <label class="a-campo"><span>Rangos de presupuesto, uno por línea</span><textarea class="a-in" name="presupuestos" rows="5">${esc((store.ajuste('presupuestos') || []).join('\n'))}</textarea></label>
-        </div>
-        <p class="a-ayuda">Pagos con tarjeta: ${sesion.usuario ? 'los enlaces se crean desde «Registrar pago». Si Stripe no está conectado todavía, el mismo diálogo lo dice.' : 'necesitan sesión iniciada.'}</p>
-      </form>
-
-      <form class="a-seccion crm-bloque" data-bloque="plantillas"><div class="a-seccion-cab"><h2 class="a-h2">Mensajes</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">Lo que se le escribe al cliente. Se pueden usar {contacto}, {negocio}, {quien}, {vence}, {monto}, {fecha} y {hora}.</p>
-        <div class="a-campos">${Object.keys(AJUSTES_BASE.plantillas).map((id) => `<label class="a-campo"><span>${NOMBRES[id]}</span><textarea class="a-in" name="${id}" rows="3">${esc(plantillas[id] || '')}</textarea></label>`).join('')}</div>
-      </form>
-
-      <form class="a-seccion crm-bloque" data-bloque="general"><div class="a-seccion-cab"><h2 class="a-h2">Publicación</h2><button class="a-btn a-btn--ch a-btn--pri">Guardar</button></div>
-        <p class="a-p">La dirección donde está publicada esta aplicación. De ahí salen la página que se le manda al dueño y la línea que enlaza los sistemas entregados.</p>
-        <div class="a-campos">${campo('Dirección pública', 'url_publica', store.ajuste('url_publica'), 'type="url" placeholder="https://…"')}</div>
-      </form>
-
-      <section class="a-seccion" id="claude"><div class="a-seccion-cab"><h2 class="a-h2">Claude</h2></div>
-        <p class="a-p">Con el conector «Soma CRM», Claude puede agregar prospectos, moverlos de etapa, agendar citas, anotar y revisar la cobranza. No puede borrar nada.</p>
-        <p class="a-ayuda" data-claude-msj style="margin-top:8px">${sesion.usuario ? '' : 'Para conectar a Claude necesitas iniciar sesión.'}</p>
-        <div class="a-fila" style="margin-top:12px">
-          <button type="button" class="a-btn a-btn--ch a-btn--pri" data-claude="generar" ${sesion.usuario ? '' : 'disabled'}>Conectar con Claude</button>
-          <button type="button" class="a-btn a-btn--ch" data-claude="anular" ${sesion.usuario ? '' : 'disabled'}>Desconectar</button>
-        </div>
-        <div data-claude-zona hidden></div>
-      </section>
-
-      <section class="a-seccion"><div class="a-seccion-cab"><h2 class="a-h2">Equipo y cuenta</h2></div>
-        <p class="a-p">${sesion.usuario ? `Sesión iniciada como ${esc(sesion.nombre || 'integrante')}. Lo que registras se sincroniza con el resto del equipo.` : 'Estás usando el CRM sin cuenta, deberías iniciar sesión para compartirlo con el equipo.'}</p>
-        <div class="a-fila" style="margin-top:12px">
-          ${sesion.usuario ? '<button type="button" class="a-btn a-btn--ch" data-codigo>Cambiar el código de equipo</button><button type="button" class="a-btn a-btn--ch" data-salir>Cerrar sesión</button>' : '<a class="a-btn a-btn--ch a-btn--pri" href="#/entrar">Iniciar sesión</a>'}
-          <a class="a-btn a-btn--ch" href="#/demos">Galería de demos</a><a class="a-btn a-btn--ch" href="#/iconos">Iconos</a><a class="a-btn a-btn--ch" href="#/general">Presentación general</a>
-        </div>
-      </section>
-      ${firma()}`
-  }, { despues: montarFirma })
-
-  const conectarStripe = async (form) => {
-    const f = leerCampos(form)
-    const msj = form.querySelector('[data-stripe-msj]')
-    if (!f.llave) return (msj.textContent = 'Pega primero la llave secreta.')
-    const boton = form.querySelector('button.a-btn--azul')
-    boton.disabled = true
-    msj.textContent = 'Comprobando con Stripe…'
-    const r = await funcion('stripe-config', { accion: 'guardar', llave: f.llave, webhook: f.webhook || '' })
-    boton.disabled = false
-    if (r.error) return (msj.innerHTML = `<span class="a-error">${esc(r.error)}</span>`)
-    const { nota, ...estado } = r
-    document.activeElement?.blur()
-    store.ponAjuste('stripe', estado)
-    aviso(nota || `Stripe conectado: ${estado.cuenta}, ${estado.modo === 'real' ? 'cobros reales' : 'modo de prueba'}.`, { tipo: nota ? '' : 'ok', ms: nota ? 9000 : 4000 })
+  const m = marco(
+    'ajustes',
+    (main) => {
+      main.innerHTML = `
+        ${cab({ t: 'Ajustes', emblema: vineta('ajustes') })}
+        <div class="aju-rejilla">${GRUPOS.map(([t, ids]) => `<section><h2 class="a-h2 aju-t">${t}</h2><ul class="pends">${ids.map(fila).join('')}</ul></section>`).join('')}</div>
+        <div class="a-fila aju-pie"><a class="a-btn a-btn--ch a-btn--fantasma" href="#/demos">Galería de demos</a><a class="a-btn a-btn--ch a-btn--fantasma" href="#/general">Presentación general</a><a class="a-btn a-btn--ch a-btn--fantasma" href="#/iconos">Iconos</a></div>
+        ${firma()}`
+    },
+    { despues: montarFirma },
+  )
+  const q = [
+    alTocar(m.main, '[data-ajuste]', async (b) => {
+      await abreAjuste(b.dataset.ajuste)
+      m.repinta()
+    }),
+  ]
+  const abre = consulta().abre
+  if (abre && AJUSTES[abre]) {
+    // una sola vez: al volver atrás no debe abrirse de nuevo
+    history.replaceState(null, '', '#/crm/ajustes')
+    abreAjuste(abre)
   }
-
-  const guardar = (e) => {
-    e.preventDefault()
-    if (e.target.matches('[data-stripe]')) return void conectarStripe(e.target)
-    const f = leerCampos(e.target)
-    const b = e.target.dataset.bloque
-    if (b === 'contacto') store.ponAjuste('contacto', f)
-    else if (b === 'presentadores') store.ponAjuste('presentadores', store.ajuste('presentadores').map((p, i) => ({ ...p, nombre: f[`nombre_${i}`] || p.nombre, linea: f[`linea_${i}`] || '' })))
-    else if (b === 'cobro') {
-      store.ponAjuste('banco', { titular: f.titular, banco: f.banco, clabe: f.clabe, cuenta: f.cuenta })
-      store.ponAjuste('dias_aviso', f.dias_aviso || 7)
-      store.ponAjuste('compra', { abono: f.compra_abono ?? 50, tope: f.compra_tope ?? 40, meses: f.compra_meses ?? 12 })
-      store.ponAjuste('presupuestos', f.presupuestos.split('\n').map((x) => x.trim()).filter(Boolean))
-    } else if (b === 'plantillas') store.ponAjuste('plantillas', f)
-    else if (b === 'general') store.ponAjuste('url_publica', f.url_publica)
-    document.activeElement?.blur()
-    aviso('Guardado.', { tipo: 'ok' })
-  }
-  m.main.addEventListener('submit', guardar)
-  const q = alTocar(m.main, '[data-codigo]', async () => {
-    await dialogo({
-      titulo: 'Cambiar el código de equipo',
-      html: `<p class="dlg-texto">Con este código alguien nuevo puede crear su cuenta. Cámbialo si alguien deja el equipo o si se compartió de más. Solo lo puede cambiar quien creó la primera cuenta.</p>
-        <label class="a-campo" style="margin-top:14px"><span>Código nuevo</span><input class="a-in" name="codigo" autocomplete="off" placeholder="Mínimo 10 caracteres" /></label>`,
-      acciones: [{ id: 'no', texto: 'Cancelar' }, { id: 'ok', texto: 'Cambiar código', pri: true }],
-      async antesDeCerrar(id, dlg) {
-        if (id !== 'ok') return
-        const { codigo } = leerCampos(dlg)
-        if ((codigo || '').length < 10) return aviso('El código necesita al menos 10 caracteres.'), false
-        const { error } = await sb.rpc('cambiar_codigo_equipo', { p_nuevo: codigo })
-        if (error) return aviso(/administrador/.test(error.message) ? 'Solo quien creó la primera cuenta puede cambiarlo.' : 'No se pudo cambiar. Revisa tu conexión.', { tipo: 'mal' }), false
-        aviso('Código cambiado. El anterior ya no sirve.', { tipo: 'ok' })
-      },
-    })
-  })
-  const q2 = alTocar(m.main, '[data-stripe-estado]', async (b) => {
-    const msj = m.main.querySelector('[data-stripe-msj]')
-    b.disabled = true
-    msj.textContent = 'Preguntando a Stripe…'
-    const r = await funcion('stripe-config', { accion: 'estado' })
-    b.disabled = false
-    msj.innerHTML = r.error ? `<span class="a-error">${esc(r.error)}</span>` : r.conectado ? `Todo en orden: ${esc(r.cuenta)}, ${r.modo === 'real' ? 'cobros reales' : 'modo de prueba'}${r.webhook ? ', con avisos de pago activos' : ', sin avisos de pago'}.` : 'No hay ninguna llave guardada.'
-  })
-  // Conector de Claude: la dirección lleva una llave que solo se enseña al generarla.
-  const q3 = alTocar(m.main, '[data-claude]', async (b) => {
-    const msj = m.main.querySelector('[data-claude-msj]')
-    const zona = m.main.querySelector('[data-claude-zona]')
-    b.disabled = true
-    if (b.dataset.claude === 'anular') {
-      const { error } = await sb.rpc('anular_llave_conector')
-      b.disabled = false
-      zona.hidden = true
-      msj.innerHTML = error ? '<span class="a-error">No se pudo desconectar, revisa tu conexión.</span>' : 'Claude quedó desconectado, la dirección anterior ya no sirve.'
-      return
-    }
-    const { data, error } = await sb.rpc('generar_llave_conector')
-    b.disabled = false
-    if (error || !data) {
-      msj.innerHTML = '<span class="a-error">No se pudo crear la dirección. Si es la primera vez, falta instalar el conector en el servidor.</span>'
-      return
-    }
-    const url = `${FUNCIONES}/mcp/${data}`
-    msj.textContent = 'Esta dirección es la llave: no la compartas. Solo se muestra esta vez; si la pierdes, crea otra y la anterior deja de servir.'
-    zona.hidden = false
-    zona.innerHTML = `<div class="a-sep"></div>
-      <label class="a-campo"><span>Dirección del conector</span><input class="a-in selectable" readonly value="${esc(url)}" /></label>
-      <div class="a-fila" style="margin-top:10px"><button type="button" class="a-btn a-btn--ch a-btn--pri" data-copia-claude="${esc(url)}">Copiar dirección</button><a class="a-btn a-btn--ch" href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">Abrir conectores de Claude</a></div>
-      <ol class="a-p" style="margin:12px 0 0 18px"><li>Abre los conectores de Claude y agrega un conector personalizado.</li><li>Ponle de nombre «Soma CRM» y pega la dirección.</li><li>Empieza una conversación nueva y pídele, por ejemplo, el resumen del CRM.</li></ol>`
-    zona.querySelector('[data-copia-claude]').addEventListener('click', async (e) => aviso((await copiar(e.currentTarget.dataset.copiaClaude)) ? 'Dirección copiada.' : 'No se pudo copiar, selecciónala a mano.'))
-  })
-  if (location.hash.includes('tarjeta')) requestAnimationFrame(() => m.main.querySelector('#tarjeta')?.scrollIntoView())
   return () => {
-    m.main.removeEventListener('submit', guardar)
-    q()
-    q2()
-    q3()
+    q.forEach((f) => f())
     montarFirma(null)
     m.cerrar()
   }

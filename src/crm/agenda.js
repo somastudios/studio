@@ -29,7 +29,9 @@ function toca(c, p) {
     if (c.tipo === 'llamada' && p?.telefono) return { t: 'Llamar', url: `tel:${p.telefono}` }
     return { t: 'Ya se hizo', hace: 'cita-hecha' }
   }
-  return c.estado === 'pendiente' && p?.telefono ? { t: 'Confirmarla', hace: 'confirmar' } : null
+  if (c.estado !== 'pendiente') return null
+  const escrito = p && store.lista('avisos', (a) => a.prospecto_id === p.id && a.tipo === 'cita' && a.enviado > (c.creado || '')).length
+  return escrito ? { t: 'Ya confirmó', hace: 'cita-confirmada' } : p ? { t: 'Confirmarla', hace: 'confirmar' } : null
 }
 
 const ESTADO = { confirmada: ['azul', 'Confirmada'], hecha: ['ok', 'Hecha'], cancelada: ['mudo', 'Cancelada'] }

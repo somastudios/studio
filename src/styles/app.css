@@ -1075,6 +1075,13 @@ body:has(#capas > .capa-dialogo.entra) #avisos {
   .a-campos--3 {
     grid-template-columns: 1fr;
   }
+
+  /* Los campos cortos (fecha y hora, precios) siguen de dos en dos: el diálogo cabe sin deslizar. */
+  .a-campos--par {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 14px 12px;
+  }
 }
 
 .a-item > .a-chip,

@@ -17,7 +17,7 @@ const REVISA = args.includes('--revisa')
 const pide = args.filter((a) => !a.startsWith('--'))
 const jsDe = (d) => readdirSync(d).filter((f) => f.endsWith('.js')).map((f) => join(d, f))
 const archivos = pide.length ? pide : [...jsDe('src/visita1').filter((f) => /\/local[^/]*$/.test(f)), ...DIRS.flatMap(jsDe)]
-const GLOBAL = new Set(Object.getOwnPropertyNames(globalThis).concat('window document navigator location requestAnimationFrame cancelAnimationFrame getComputedStyle matchMedia ResizeObserver IntersectionObserver innerWidth innerHeight devicePixelRatio arguments undefined localStorage sessionStorage history addEventListener removeEventListener dispatchEvent indexedDB IDBKeyRange createImageBitmap Image FileReader alert confirm scrollTo matchMedia DOMParser XMLSerializer Notification caches'.split(' ')))
+const GLOBAL = new Set(Object.getOwnPropertyNames(globalThis).concat('window document navigator location requestAnimationFrame cancelAnimationFrame getComputedStyle matchMedia ResizeObserver MutationObserver IntersectionObserver innerWidth innerHeight devicePixelRatio arguments undefined localStorage sessionStorage history addEventListener removeEventListener dispatchEvent indexedDB IDBKeyRange createImageBitmap Image FileReader alert confirm scrollTo matchMedia DOMParser XMLSerializer Notification caches'.split(' ')))
 
 /** Recorre el árbol y junta lo que se declara y lo que se usa. */
 function nombres(codigo) {

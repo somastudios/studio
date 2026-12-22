@@ -5,9 +5,7 @@ import { ETAPAS } from '../data/esquema.js'
 import { NICHO } from '../content/nichos/index.js'
 import { boil, P } from '../core/boil.js'
 import { escena } from './escenas.js'
-import { estadoMembresia, nombreModalidad } from './cobranza.js'
-import { dlgRecibo } from './recibo.js'
-import { avisar, dlgPago, editarCita, editarMembresia, TIPOS_CITA } from './dialogos.js'
+import { editarCita, TIPOS_CITA } from './dialogos.js'
 
 // Las pantallas del CRM, menos el expediente y los ajustes (que tienen su propio archivo).
 
@@ -52,34 +50,7 @@ const filaCita = (c) => `<button type="button" class="a-item" style="--cols:92px
   <span class="a-chip a-chip--${c.estado === 'hecha' ? 'ok' : c.estado === 'cancelada' ? 'mudo' : c.estado === 'confirmada' ? 'azul' : 'liso'}">${esc({ pendiente: 'Pendiente', confirmada: 'Confirmada', hecha: 'Hecha', cancelada: 'Cancelada' }[c.estado] || 'Pendiente')}</span>
 </button>`
 
-const filaMembresia = (m) => {
-  const e = estadoMembresia(m)
-  return `<div class="a-item" style="--cols:1.4fr 1fr auto auto" data-membresia="${m.id}">
-    <span><a class="a-item-t a-enlace" href="#/crm/prospecto/${m.prospecto_id}">${esc(negocio(m.prospecto_id))}</a><br><span class="a-item-s">${esc(nombreModalidad(m.modalidad))} · ${dinero(m.monto || 0)}${m.vence ? ` · ${m.modalidad === 'contado' ? 'soporte hasta el' : 'vence'} ${esc(fecha(m.vence, 'corta'))}` : ''}</span></span>
-    <span class="a-chip a-chip--${e.chip}">${esc(e.texto)}</span>
-    <button type="button" class="a-btn a-btn--ch" data-avisar>Avisar</button>
-    <button type="button" class="a-btn a-btn--ch a-btn--pri" data-pagar>Registrar pago</button>
-  </div>`
-}
+/** Tocar una cita la abre, en cualquier vista que las liste. */
+const acciones = (main) => [alTocar(main, '[data-cita]', (b) => editarCita(store.uno('citas', b.dataset.cita)))]
 
-/** Acciones comunes sobre membresías y citas, para cualquier vista que las liste. */
-function acciones(main) {
-  return [
-    alTocar(main, '[data-cita]', (b) => editarCita(store.uno('citas', b.dataset.cita))),
-    alTocar(main, '[data-avisar]', (b) => {
-      const m = store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
-      avisar({ prospecto: store.uno('prospectos', m.prospecto_id), membresia: m })
-    }),
-    alTocar(main, '[data-pagar]', (b) => {
-      const m = store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
-      dlgPago({ prospecto: store.uno('prospectos', m.prospecto_id), membresia: m })
-    }),
-    alTocar(main, '[data-recibo]', (b) => dlgRecibo(store.uno('pagos', b.dataset.recibo))),
-    alTocar(main, '[data-editar-membresia]', (b) => {
-      const m = store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
-      editarMembresia(m, store.uno('prospectos', m.prospecto_id))
-    }),
-  ]
-}
-
-export { etapa, chipEtapa, giro, negocio, cifra, filaCita, filaMembresia, acciones, vacio, tipoCita, cabHoy, ficha }
+export { etapa, chipEtapa, giro, negocio, cifra, filaCita, acciones, vacio, tipoCita, cabHoy, ficha }

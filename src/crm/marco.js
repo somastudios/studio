@@ -13,6 +13,7 @@ import { animaVinetas } from './vinetas.js'
 import { ico } from './iconos.js'
 import { abreMas } from './mas.js'
 import { DURACION, BANDA, lejos, irisA } from '../app/transicion.js'
+import { abreBusca } from './busca.js'
 
 // El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el
 // contenido, que entra con su propia coreografía. El punto azul es el cursor: viaja a la
@@ -34,7 +35,7 @@ const tabsPrevias = {}
 function estadoSync() {
   const e = store.estado
   if (!e.persistente && !sesion.usuario) return { t: 'Modo de prueba: no se guarda', c: 'alerta' }
-  if (!sesion.usuario) return { t: 'Sin cuenta · no se comparte', c: 'mudo' }
+  if (!sesion.usuario) return { t: 'Sin cuenta', c: 'mudo', nota: 'Lo que anotes se queda solo en este dispositivo' }
   if (!navigator.onLine) return { t: `Sin conexión${e.pendientes ? ` · ${e.pendientes} por subir` : ''}`, c: 'alerta' }
   // De paso: duran un instante. Solo se muestran si se alargan o si alguien tocó el indicador.
   if (e.sincronizando) return { t: 'Sincronizando…', c: 'azul', fugaz: true }
@@ -77,10 +78,11 @@ const MARCA = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="3
 function construir(app) {
   app.innerHTML = `
     <div class="crm">
-      <header class="crm-tope"><a class="crm-marca" href="#/crm">${MARCA}<span><b>SOMA</b> CRM</span></a><button type="button" class="a-chip crm-sync" data-sync></button></header>
+      <header class="crm-tope"><a class="crm-marca" href="#/crm">${MARCA}<span><b>SOMA</b> CRM</span></a><span class="crm-tope-der"><button type="button" class="a-chip crm-sync" data-sync></button><button type="button" class="crm-lupa" data-buscar aria-label="Buscar">${ico('buscar')}</button></span></header>
       <nav class="crm-nav" aria-label="Secciones">
         <a class="crm-marca" href="#/crm">${MARCA}<span><b>SOMA</b> CRM</span></a>
         <a class="crm-nueva" href="#/presala"><span class="crm-nueva-aro"><svg viewBox="0 0 48 48" aria-hidden="true">${boil(P.circle(24, 24, 21.6, 14), { amp: 0.45, attrs: 'stroke-width="1.6"' })}${boil([P.line(24, 15, 24, 33, 3), P.line(15, 24, 33, 24, 3)], { amp: 0.3, attrs: 'stroke-width="2"' })}</svg></span><span>Nueva visita</span></a>
+        <button type="button" class="crm-buscar" data-buscar>${ico('buscar')}<span>Buscar</span><kbd>${/mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
         <ul class="crm-secciones">
           ${SECCIONES.map((s) => `<li><a href="#${s.ruta}" data-seccion="${s.id}"><i class="crm-ancla"></i><span class="crm-ico">${icoNicho(s.ico)}</span><span class="crm-nombre">${s.nombre}</span>${s.id === 'cobranza' ? '<span class="crm-cuenta" data-cobrar hidden></span>' : ''}</a></li>`).join('')}
         </ul>
@@ -106,6 +108,7 @@ function construir(app) {
       return
     }
     if (e.target.closest('[data-mas]')) return abreMas()
+    if (e.target.closest('[data-buscar]')) return abreBusca()
     if (e.target.closest('[data-sync]')) {
       // Aquí sí se muestra el «Sincronizando…»: alguien lo pidió y espera una respuesta.
       insistir = true
@@ -130,7 +133,11 @@ function construir(app) {
   crm.addEventListener('pointerover', (e) => vivo(e, true))
   crm.addEventListener('pointerout', (e) => vivo(e, false))
 
-  const alRedimensionar = () => crm.isConnected && ponPunto(crm, false)
+  const alRedimensionar = () => {
+    if (!crm.isConnected) return
+    ponPunto(crm, false)
+    ponTabs(crm.querySelector('.a-pagina'), crm.querySelector('.crm-secciones a[aria-current]')?.dataset.seccion, false)
+  }
   addEventListener('resize', alRedimensionar)
   const reloj = setInterval(() => (crm.isConnected ? ponHora(crm) : (clearInterval(reloj), removeEventListener('resize', alRedimensionar))), 20000)
   return crm
@@ -346,6 +353,7 @@ export function marco(activa, pintar, { despues } = {}) {
     despues?.(main)
     animaVinetas(main)
     ponTabs(main, activa, false)
+    document.fonts?.ready.then(() => vivo && ponTabs(main, activa, false))
     if (!reducido) entrada(main, dir, retraso)
     listo = true
   }

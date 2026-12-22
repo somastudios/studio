@@ -141,7 +141,7 @@ export function accionesCuenta(main) {
 }
 
 /** De quién es el pago: primero los clientes; con uno solo, ni se pregunta. */
-async function registraPago() {
+export async function registraPago() {
   const conM = new Set(store.lista('membresias', (x) => x.estado !== 'cancelada').map((x) => x.prospecto_id))
   const L = store.lista('prospectos', (p) => p.etapa === 'cliente' || conM.has(p.id)).sort((a, b) => a.negocio.localeCompare(b.negocio, 'es'))
   if (!L.length) return aviso('Todavía no tienes clientes, primero activa una propuesta.')

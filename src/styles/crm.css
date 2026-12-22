@@ -1217,7 +1217,8 @@
   }
 
   body[data-modo='app'] #avisos {
-    bottom: calc(92px + env(safe-area-inset-bottom));
+    /* arriba del «+»: el botón de deshacer y el de agregar no se enciman */
+    bottom: calc(154px + env(safe-area-inset-bottom));
   }
 }
 

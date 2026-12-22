@@ -1,7 +1,7 @@
 import { abrirApp, alTocar } from '../app/vista.js'
 import { ir } from '../app/router.js'
 import { leerCampos } from '../app/capas.js'
-import { esc, duracion } from '../app/util.js'
+import { dia, duracion, esc, sumaDias } from '../app/util.js'
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
 import { enlacePagina, mandada, mandarPagina } from '../crm/pagina.js'
@@ -71,8 +71,9 @@ export function vistaCierre({ id }) {
     store.guardar('visitas', { id, animo: st.animo || null, resultado: st.resultado || null, notas: notas || null })
     const cambios = {}
     if (st.resultado === 'no_interesa') cambios.etapa = 'perdido'
-    if (st.resultado === 'mal_momento' || st.resultado === 'no_decide') cambios.proxima_accion = st.resultado === 'no_decide' ? 'Volver cuando esté quien decide' : 'Volver otro día'
-    if (st.resultado === 'avisa') cambios.proxima_accion = 'Dar seguimiento: quedó de avisar'
+    // con fecha, para que ese día salga solo en «Para hoy»
+    const sigue = { no_decide: ['Volver cuando esté quien decide', 2], mal_momento: ['Volver otro día', 7], avisa: ['Preguntarle qué decidió, quedó de avisar', 3] }[st.resultado]
+    if (sigue) Object.assign(cambios, { proxima_accion: sigue[0], proxima_fecha: dia(sumaDias(dia(), sigue[1])) })
     if (Object.keys(cambios).length) store.guardar('prospectos', { id: prospecto.id, ...cambios })
     if (notas) store.anotar(prospecto.id, 'nota', notas, { visita_id: id }, sesion.nombre)
     store.sincronizar()

@@ -31,7 +31,7 @@ export async function editarPropuesta(p, prospecto) {
   const r = await dialogo({
     titulo: 'Propuesta para la segunda visita',
     ancho: 640,
-    html: `<div class="a-campos a-campos--2">
+    html: `<div class="a-campos a-campos--2 a-campos--par">
       <div class="a-ancho">${campo('Título', 'titulo', p?.titulo || `Sistema para ${prospecto.negocio}`)}</div>
       ${area('Qué construimos', 'resumen', p?.resumen, 2, 'Una o dos frases que el cliente va a leer.')}
       <div class="a-ancho">${campo('Enlace de la demo', 'demo_url', p?.demo_url, 'type="url" placeholder="https://…  (si se deja vacío, se muestran las demos del catálogo)"')}</div>
@@ -43,7 +43,7 @@ export async function editarPropuesta(p, prospecto) {
       ${campo('Descuento a 12 meses (%)', 'desc_12', p?.desc_12 ?? '', 'type="number" min="0" max="90" step="1"')}
       ${campo('Días de prueba', 'prueba_dias', p?.prueba_dias ?? '', 'type="number" min="0" step="1" placeholder="0 = no ofrecer prueba"')}
       ${campo('Precio vigente hasta', 'vigencia', p ? p.vigencia || '' : dia(sumaDias(dia(), 15)), 'type="date"')}
-      ${campo('Soporte y mantenimiento', 'mantenimiento', p?.mantenimiento, 'placeholder="Qué pasa después del pago único"')}
+      <div class="a-ancho">${campo('Soporte y mantenimiento', 'mantenimiento', p?.mantenimiento, 'placeholder="Qué pasa después del pago único"')}</div>
       ${area('Notas internas', 'notas', p?.notas, 2, 'No se muestran al cliente.')}
     </div>
     <p class="a-ayuda" data-calculo style="margin-top:12px"></p>`,

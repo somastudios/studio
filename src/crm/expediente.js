@@ -333,7 +333,6 @@ export function vistaExpediente({ id, consulta }) {
     aviso('Negocio eliminado.')
   }
   const propuestaActual = () => store.lista('propuestas', { prospecto_id: id }).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))[0] || null
-  const deMembresia = (b) => store.uno('membresias', b.closest('[data-membresia]').dataset.membresia)
   const envio = (e) => {
     if (!e.target.matches('[data-nota]')) return
     e.preventDefault()
