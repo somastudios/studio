@@ -356,10 +356,12 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
     const v = lugar()
     const zg = Math.min((v.y1 - v.y0) / CUADROS.junto[1], v.w / CUADROS.junto[0])
     const piso = (v.y0 + v.y1) / 2 - CUADROS.junto[2] * zg
-    // de día y de noche se quedan a media escena, entre el calendario y el reloj; al pasar los días cruzan completo
+    // se quedan a media escena, entre el calendario y el reloj; al pasar los días cruzan completo. La luna
+    // de esta noche va a un lado: al centro la taparían el gato y luego el calendario
+    const hoy = 1 - suave(tramo(T0 - NOCHE, 0, 0.35))
     const astro = (el, f, brilla) => {
       const u = 2 * f - 1
-      const x = Math.sign(u) * mezcla(21 * Math.abs(u) ** 3, 150 * Math.abs(u), corre0)
+      const x = mezcla(Math.sign(u) * mezcla(21 * Math.abs(u) ** 3, 150 * Math.abs(u), corre0), 80, hoy)
       const o = brilla * tramo(1.12 - Math.abs(u), 0, 0.1)
       pon(el, { x: v.x + x * zg, y: piso - (50 + 118 * Math.cos((u * Math.PI) / 2.1)) * zg, sx: zg * 0.38, o })
     }
@@ -367,7 +369,8 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
     astro(q('luna'), modulo(h - 16.6, 24) / 14.4, modulo(h - 16.6, 24) < 16 ? 1 - 0.7 * claro : 0)
     pon(q('solr'), { r: t * 9 })
     q('dia').style.opacity = claro.toFixed(3)
-    for (let i = 0; i < 3; i++) ve(q('es' + i), (1 - claro) * (0.72 + 0.28 * Math.sin(t * (0.7 + 0.35 * i) + i * 2)))
+    // el parpadeo va por escalones: cada cambio repinta todo el cielo
+    for (let i = 0; i < 3; i++) ve(q('es' + i), (1 - claro) * (0.72 + 0.07 * Math.round(4 * Math.sin(t * (0.7 + 0.35 * i) + i * 2))))
     const luz = (1 - 0.72 * claro).toFixed(2)
     if (luz !== luces._v) {
       luces._v = luz
@@ -387,7 +390,7 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
     const R = cuelga('rel', t)
     const cargas = [[C.x - 20 * C.s, 5.2 * C.s * C.peso], [C.x + 20 * C.s, 5.2 * C.s * C.peso], [R.x, 8.4 * R.s * R.peso]]
     const eco = (c) => (Li ? 7 * salto(tramo(kl, c, c + 0.3)) : 0)
-    const cerca = 30 * suave(tramo(cam[1] / z1, 1.25, 2.1))
+    const cerca = 48 * suave(tramo(cam[1] / z1, 1.25, 2.1))
     const alto = (x) => SOGA - cerca + 5 * (1 - (x / POSTE) ** 2) + 0.7 * Math.sin(t * 1.3 + x * 0.03) + cargas.reduce((s, [cx, w]) => s + w * (x < cx ? (x + POSTE) / (cx + POSTE) : (POSTE - x) / (POSTE - cx)), 0)
     forma(q('soga'), Array.from({ length: 27 }, (_, i) => ((x) => [x, alto(x)])(-POSTE + (i / 26) * 2 * POSTE)))
 
@@ -488,10 +491,13 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
       const o = lonas[n]
       if (!o) return
       const letra = Math.min(mezcla(13.2, 11, f), (12 * (LONA[2] - 13)) / Math.max(1, o.mide)) // si el nombre es largo, se achica
+      o.ancho = (o.mide * letra) / 12
+      const y = mezcla(LONA[1] + LONA[3] / 2, -54.4, f) + letra * 0.35
+      if (o.letra === letra && o.y === y) return
+      ;[o.letra, o.y] = [letra, y]
       const el = q(n + 'nom')
       el.setAttribute('font-size', letra.toFixed(2))
-      el.setAttribute('y', (mezcla(LONA[1] + LONA[3] / 2, -54.4, f) + letra * 0.35).toFixed(2))
-      o.ancho = (o.mide * letra) / 12
+      el.setAttribute('y', y.toFixed(2))
     }
     nombra('A', filas)
     nombra('B', 0)
@@ -702,7 +708,7 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
       for (const x of cont.querySelectorAll('.s0i-todo')) x.setAttribute('viewBox', `0 0 ${W} ${Hh}`)
       const a = encuadre(pieza)
       const t = reloj0()
-      viaje = seco ? { de: a, a, t: -99 } : { ...viaje, a, t: t - viaje.t > 0.8 ? t : viaje.t }
+      viaje = seco ? { de: a, a, t: -99 } : t - viaje.t > 0.8 ? { de: camEn(t), a, t } : { ...viaje, a }
       paso(l.q, reduced ? 0 : ahora())
     },
     /** Lo que tarda en pasar lo último que se eligió, en milisegundos. */

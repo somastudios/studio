@@ -220,6 +220,9 @@ export const agenda = (E) =>
         dot.pulse(1.2)
         const f = $(el, '.vg-decisor')
         f.hidden = decisor.decide !== 'no'
+        // con el campo nuevo el texto crece: el dibujo y el punto se acomodan
+        encuadra(false)
+        dot.to(ancla(), { duration: 0.5, ease: 'expo.out' })
         if (decisor.decide === 'no') {
           gsap.fromTo(f, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'expo.out' })
           $(el, '[name="decisor"]').focus({ preventScroll: true })

@@ -334,8 +334,11 @@ export function mueveGato(q, t, { n = 'gato', x = 0, y = 0, s = 1, susto = 0, vo
   pon(q(n), { x, y, sx: s })
   forma(q(n + 'Cola'), [[13, -2], [21, -3 - 2 * c], [26, -10 - 4 * c], [21 + 4 * c, -17 - 3 * c], [25 + 5 * Math.sin(t * 1.3 + 1), -23]])
   pon(q(n + 'Cab'), { x: -2 - 1.6 * susto + 1.4 * voltea * Math.sin(t * 0.5), y: -19 - 3 * susto, r: -5 + 4 * Math.sin(t * 0.6) - 6 * susto })
-  const ojo = t % 3.7 < 0.14 ? 0.15 : 1 + 0.5 * susto
-  for (const o of ['Oi', 'Od']) q(n + o).setAttribute('ry', (1.5 * ojo).toFixed(2))
+  const ry = (1.5 * (t % 3.7 < 0.14 ? 0.15 : 1 + 0.5 * susto)).toFixed(2)
+  for (const o of ['Oi', 'Od']) {
+    const el = q(n + o)
+    if (el._ry !== ry) el.setAttribute('ry', (el._ry = ry))
+  }
 }
 
 // ═══════════════ Atajos para escribir escenas ═══════════════
