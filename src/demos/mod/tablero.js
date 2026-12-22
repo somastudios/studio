@@ -96,6 +96,33 @@ function base({ negocio, nicho, m }) {
   return { r, perfil, sumaPerfil, pesoDia, mezcla, medio, ticket, ticketsDia, ahora, hAhora, iAhora: HORAS.indexOf(hAhora), frac, di, dm: ahora.getDate(), atras, venta }
 }
 
+/** El día de hoy, hora por hora. `pasada` es lo que se vendió a esa hora hace una semana. */
+const horasDe = ({ r, atras, di, ...B }) =>
+  HORAS.map((h, i) => {
+    const parte = B.perfil[i] / B.sumaPerfil
+    const pasada = Math.round(atras[7].venta * parte * (0.94 + 0.12 * r()))
+    if (i > B.iAhora) return { h, pasada, tickets: 0, venta: 0 }
+    const f = i === B.iAhora ? B.frac : 1
+    const tickets = Math.max(1, Math.round(B.ticketsDia * B.pesoDia[di] * parte * f * (0.98 + 0.16 * r())))
+    return { h, pasada, tickets, venta: Math.round(tickets * B.ticket * (0.96 + 0.08 * r())) }
+  })
+/** Lo que se llevaba vendido hace una semana a esta misma hora. */
+const aEstaHora = (H, B) => Math.round(suma(H, (x) => x.pasada * (x.h < B.hAhora ? 1 : x.h === B.hAhora ? B.frac : 0)))
+
+/** Los últimos siete días, con hoy al final: los mismos números que enseña el tablero. */
+export function sieteDias(ctx) {
+  const B = base(ctx)
+  const H = horasDe(B)
+  const dias = Array.from({ length: 7 }, (_, i) => {
+    const k = 6 - i
+    const d = (B.di - k + 7) % 7
+    return { dia: DIAS[d], ...(k ? B.atras[k] : { venta: suma(H, (x) => x.venta), tickets: suma(H, (x) => x.tickets) }) }
+  })
+  /** Lo que más salió con esa venta. */
+  const top = (venta) => [...B.mezcla].sort((a, b) => b.w - a.w).slice(0, 3).map((e) => [e.p.nombre, Math.round((venta / B.medio) * e.w)])
+  return { dias, contra: aEstaHora(H, B), venta: B.venta, top }
+}
+
 const CSS = `<style>
   .dk .tb-pri { color: #fff; }
   .tb-venta { font-weight: 750; font-size: 40px; letter-spacing: -0.03em; line-height: 1.05; margin: 6px 0 10px; }
@@ -184,20 +211,12 @@ function hoy(el, ctx) {
   const { negocio, m, avisar, reducido } = ctx
   const t = relojes()
   const B = base(ctx)
-  const { r, atras, di, dm, ahora } = B
+  const { atras, di, dm, ahora } = B
 
-  // El día de hoy, hora por hora. `pasada` es lo que se vendió a esa hora hace una semana.
-  const H = HORAS.map((h, i) => {
-    const parte = B.perfil[i] / B.sumaPerfil
-    const pasada = Math.round(atras[7].venta * parte * (0.94 + 0.12 * r()))
-    if (i > B.iAhora) return { h, pasada, tickets: 0, venta: 0 }
-    const f = i === B.iAhora ? B.frac : 1
-    const tickets = Math.max(1, Math.round(B.ticketsDia * B.pesoDia[di] * parte * f * (0.98 + 0.16 * r())))
-    return { h, pasada, tickets, venta: Math.round(tickets * B.ticket * (0.96 + 0.08 * r())) }
-  })
+  const H = horasDe(B)
   const ventaHoy = () => suma(H, (x) => x.venta)
   const ticketsHoy = () => suma(H, (x) => x.tickets)
-  const refHoy = Math.round(suma(H, (x, ) => x.pasada * (x.h < B.hAhora ? 1 : x.h === B.hAhora ? B.frac : 0)))
+  const refHoy = aEstaHora(H, B)
   const unidades = new Map(B.mezcla.map((e) => [e.p.nombre, Math.round((ventaHoy() / B.medio) * e.w)]))
 
   // El mes: qué día de hace cuántos días corresponde a cada fecha.

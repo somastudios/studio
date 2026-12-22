@@ -145,30 +145,38 @@ function venta(el, { negocio, m, v, nicho, avisar }) {
 
 // ───────────────────────── Corte de caja ─────────────────────────
 
+const DEN = [500, 200, 100, 50, 20, 10]
+const FONDO = 500
+const RETIRO = 600
+const VENDIDO = { efectivo: 4380, tarjeta: 6120, transferencia: 1150 }
+// quien cuenta ya lleva casi todo: faltan cuarenta pesos por explicar
+const BILLETES = { 500: 5, 200: 5, 100: 5, 50: 4, 20: 2, 10: 0 }
+/** Los cuarenta pesos: una salida chica que alguien anotó desde su celular y nadie ha autorizado. */
+export const SALIDA = { que: 'Garrafón de agua', n: 40, de: 2 }
+export const CORTE = { fondo: FONDO, efectivo: VENDIDO.efectivo, retiro: RETIRO, debe: FONDO + VENDIDO.efectivo - RETIRO, contado: DEN.reduce((s, d) => s + d * BILLETES[d], 0) }
+
 function corte(el, { negocio, m, nicho, avisar }) {
-  const DEN = [500, 200, 100, 50, 20, 10]
-  const fondo = 500
-  const vendido = { efectivo: 4380, tarjeta: 6120, transferencia: 1150 }
-  const debe = fondo + vendido.efectivo
-  // quien cuenta ya lleva casi todo: faltan cuarenta pesos por explicar
-  const cuenta = { 500: 5, 200: 5, 100: 5, 50: 4, 20: 2, 10: 0 }
+  const cuenta = { ...BILLETES }
   const contado = () => DEN.reduce((s, d) => s + d * cuenta[d], 0)
+  let autorizada = false
+  const debe = () => CORTE.debe - (autorizada ? SALIDA.n : 0)
+  const falta = () => contado() - debe()
   const MOV = [
-    { h: 8, quien: m.personal[0], t: 'Abrió el turno con fondo', n: fondo },
+    { h: 8, quien: m.personal[0], t: 'Abrió el turno con fondo', n: FONDO },
     { h: 196, quien: m.personal[1], t: 'Cobró en efectivo', n: 385 },
-    { h: 174, quien: m.personal[0], t: 'Retiro para proveedor', n: -600 },
+    { h: 174, quien: m.personal[0], t: 'Retiro para proveedor', n: -RETIRO },
     { h: 61, quien: m.personal[2], t: 'Cobró en efectivo', n: 240 },
     { h: 12, quien: m.personal[1], t: 'Cobró en efectivo', n: 465 },
   ]
   let cerrado = false
-  // Lo que explica una diferencia: la merma ya anotada (no es dinero que falte) y la cuenta
-  // con la que coincide el faltante, con quién la cerró y a qué hora.
+  // La merma ya anotada no es dinero que falte
   const comida = nicho?.familia === 'comida'
   const MERMA = comida ? [{ que: `1 × ${m.productos[m.productos.length - 2].nombre}`, por: 'Se cayó', n: m.productos[m.productos.length - 2].precio }, { que: `1 × ${m.productos[1].nombre}`, por: 'Pedido equivocado', n: m.productos[1].precio }] : [{ que: `1 × ${m.productos[1].nombre}`, por: 'Salió dañado', n: m.productos[1].precio }]
   const merma = MERMA.reduce((s, x) => s + x.n, 0)
 
   function pintar() {
-    const dif = contado() - (debe - 600)
+    const dif = falta()
+    const esEsa = dif === -SALIDA.n && !autorizada
     el.innerHTML = `
       <header class="dk-barra">
         <div class="dk-crece"><p class="dk-barra-t">${esc(negocio)} · corte de caja</p><p class="dk-barra-s">Turno de ${esc(m.personal[0])} · abrió a las ${haceMin(480)}</p></div>
@@ -178,9 +186,9 @@ function corte(el, { negocio, m, nicho, avisar }) {
         <section data-rueda>
           <p class="dk-sub">Lo que se vendió</p>
           <div class="dk-rejilla dk-rejilla--3 dk-mt">
-            ${[['Efectivo', vendido.efectivo], ['Tarjeta', vendido.tarjeta], ['Transferencia', vendido.transferencia]].map(([e, n]) => `<div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(n)}</p><p class="dk-cifra-e">${e}</p></div>`).join('')}
+            ${[['Efectivo', VENDIDO.efectivo], ['Tarjeta', VENDIDO.tarjeta], ['Transferencia', VENDIDO.transferencia]].map(([e, n]) => `<div class="dk-cifra"><p class="dk-cifra-n dk-num">${dinero(n)}</p><p class="dk-cifra-e">${e}</p></div>`).join('')}
           </div>
-          <div class="dk-tarjeta dk-tarjeta--acento dk-mt-g"><div class="dk-entre"><div><p class="dk-fuerte">Debe haber en caja</p><p class="dk-nota">Fondo ${dinero(fondo)} + efectivo ${dinero(vendido.efectivo)} − retiros ${dinero(600)}</p></div><span class="dk-titulo dk-titulo--g dk-num">${dinero(debe - 600)}</span></div></div>
+          <div class="dk-tarjeta dk-tarjeta--acento dk-mt-g"><div class="dk-entre"><div><p class="dk-fuerte">Debe haber en caja</p><p class="dk-nota">Fondo ${dinero(FONDO)} + efectivo ${dinero(VENDIDO.efectivo)} − salidas ${dinero(RETIRO + (autorizada ? SALIDA.n : 0))}</p></div><span class="dk-titulo dk-titulo--g dk-num">${dinero(debe())}</span></div></div>
           <p class="dk-sub dk-mt-g">Ya explicado, no hay que buscarlo</p>
           <div class="dk-lista dk-mt">
             ${MERMA.map((x) => `<div class="dk-fila"><div class="dk-crece"><p class="dk-fila-t">${esc(x.que)}</p><p class="dk-fila-s">Merma · ${esc(x.por.toLowerCase())}, se repitió sin cobrar</p></div><span class="dk-num dk-fuerte">${dinero(x.n)}</span></div>`).join('')}
@@ -189,6 +197,7 @@ function corte(el, { negocio, m, nicho, avisar }) {
           <p class="dk-nota dk-mt">La merma de hoy suma ${dinero(merma)}. Es producto, no dinero: no descuadra la caja.</p>
           <p class="dk-sub dk-mt-g">Movimientos del turno</p>
           <div class="dk-lista dk-mt">
+            <div class="dk-fila"><span class="dk-avatar dk-avatar--ch" style="background:${tono(m.personal[SALIDA.de])}">${esc(iniciales(m.personal[SALIDA.de]))}</span><div class="dk-crece"><p class="dk-fila-t">${esc(SALIDA.que)}</p><p class="dk-fila-s">${esc(m.personal[SALIDA.de])} · ${haceMin(128)}</p></div>${autorizada ? `<span class="dk-num dk-fuerte" style="color:var(--dk-mal)">− ${dinero(SALIDA.n)}</span>` : '<span class="dk-chip dk-chip--alerta">Por autorizar</span>'}</div>
             ${MOV.map((x) => `<div class="dk-fila"><span class="dk-avatar dk-avatar--ch" style="background:${tono(x.quien)}">${esc(iniciales(x.quien))}</span><div class="dk-crece"><p class="dk-fila-t">${esc(x.t)}</p><p class="dk-fila-s">${esc(x.quien)} · ${haceMin(x.h)}</p></div><span class="dk-num dk-fuerte" style="color:${x.n < 0 ? 'var(--dk-mal)' : 'inherit'}">${x.n < 0 ? '− ' : ''}${dinero(Math.abs(x.n))}</span></div>`).join('')}
           </div>
         </section>
@@ -199,7 +208,8 @@ function corte(el, { negocio, m, nicho, avisar }) {
           </div>
           <div class="dk-tarjeta dk-mt-g" style="background:${dif === 0 ? 'var(--dk-ok-f)' : 'var(--dk-mal-f)'};border-color:transparent">
             <div class="dk-entre"><span class="dk-fuerte">Contado</span><span class="dk-titulo dk-num">${dinero(contado())}</span></div>
-            <p class="dk-fuerte dk-mt" style="color:${dif === 0 ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${dif === 0 ? 'Cuadra, no falta ni sobra nada.' : dif < 0 ? `Faltan ${dinero(-dif)}. Conviene empezar por el último cobro en efectivo: ${dinero(MOV[MOV.length - 1].n)}, de ${esc(MOV[MOV.length - 1].quien)}, a las ${haceMin(MOV[MOV.length - 1].h)}` : `Sobran ${dinero(dif)}, debería revisar el último cobro.`}</p>
+            <p class="dk-fuerte dk-mt" style="color:${dif === 0 ? 'var(--dk-ok)' : 'var(--dk-mal)'}">${dif === 0 ? 'Cuadra, no falta ni sobra nada.' : esEsa ? `Faltan ${dinero(-dif)}. ${esc(m.personal[SALIDA.de])} anotó ${dinero(SALIDA.n)} de ${esc(SALIDA.que.toLowerCase())} y falta que usted lo autorice.` : dif < 0 ? `Faltan ${dinero(-dif)}. Conviene empezar por el último cobro en efectivo: ${dinero(MOV[MOV.length - 1].n)}, de ${esc(MOV[MOV.length - 1].quien)}, a las ${haceMin(MOV[MOV.length - 1].h)}` : `Sobran ${dinero(dif)}, debería revisar el último cobro.`}</p>
+            ${esEsa && !cerrado ? '<button class="dk-btn dk-btn--bloque dk-mt" data-autoriza>Autorizar la salida</button>' : ''}
           </div>
           <button class="dk-btn dk-btn--pri dk-btn--bloque dk-mt-g" data-cierra ${cerrado ? 'disabled' : ''}>${cerrado ? 'Turno cerrado' : 'Cerrar turno'}</button>
         </aside>
@@ -211,9 +221,14 @@ function corte(el, { negocio, m, nicho, avisar }) {
     cuenta[d] = Math.max(0, cuenta[d] + +b.dataset.d)
     pintar()
   })
+  toca(el, '[data-autoriza]', () => {
+    autorizada = true
+    pintar()
+    avisar(`Salida autorizada, le avisa a ${m.personal[SALIDA.de]}`)
+  })
   toca(el, '[data-cierra]', () => {
     cerrado = true
-    const dif = contado() - (debe - 600)
+    const dif = falta()
     avisar(dif === 0 ? `Turno cerrado por ${m.personal[0]} a las ${hora()}` : `Turno cerrado con una diferencia de ${dinero(Math.abs(dif))}, quedó anotada`)
     pintar()
   })

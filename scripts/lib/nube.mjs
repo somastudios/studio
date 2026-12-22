@@ -79,6 +79,7 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
   for (const r of columnas.rows) (tipos[r.t] ||= {})[r.c] = r.k
 
   const errores = []
+  const ocultas = new Set() // tablas que el servidor «todavía no tiene»: una migración sin aplicar
   const sql = async (q, v) => (await db.query(q, v)).rows
 
   /** Corre algo con el rol y la identidad de quien pide, como PostgREST. */
@@ -224,7 +225,7 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       if (ruta.startsWith('/rest/v1/rpc/')) return await llama(ruta.slice(13), cuerpo, quien)
       if (ruta.startsWith('/storage/')) return await archivos(metodo, ruta, crudo, quien)
       const t = ruta.startsWith('/rest/v1/') && ruta.slice(9)
-      if (t && !tipos[t]) return resp(404, { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache` })
+      if (t && (!tipos[t] || ocultas.has(t))) return resp(404, { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache` })
       if (t) return await (metodo === 'GET' || metodo === 'HEAD' ? lee(t, u, cabeceras, quien) : escribe(t, u, cuerpo, cabeceras, quien, metodo))
       errores.push(`sin atender: ${metodo} ${ruta}`)
       return resp(404, { message: 'la nube de mentira no sabe hacer eso' })
@@ -259,5 +260,5 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       srv.listen(0, '127.0.0.1', () => ok(`http://127.0.0.1:${srv.address().port}`))
     })
 
-  return { db, sql, como, atiende, engancha, sirve, errores, tipos }
+  return { db, sql, como, atiende, engancha, sirve, errores, tipos, ocultas }
 }

@@ -25,6 +25,23 @@ const nombresDe = (id) => {
 // lleva su versión: si un set se vuelve a renderizar, un teléfono no revuelve lo de antes con lo nuevo
 const direccion = (id, n) => `${RAIZ}${id}/${n}.webp?v=${SETS[id].v || 0}`
 
+// Dos piezas pueden traer algo de aire de la otra (las pilas de monedas van muy juntas). Cada una se
+// pinta nomás hasta la mitad de lo que comparten; si no, el aire de una le tapa la orilla a la otra.
+// `corte`: de dónde a dónde, a lo ancho de su propio recuadro.
+for (const s of Object.values(SETS)) {
+  const P = Object.entries(s.piezas).filter(([p]) => !s.luces?.includes(p))
+  for (const [p, x] of P) {
+    let [a, , b] = x.region
+    const [x0, y0, x1, y1] = x.region
+    for (const [q, { region: r }] of P)
+      if (q !== p && r[0] < x1 && r[2] > x0 && r[1] < y1 && r[3] > y0) {
+        if (r[0] > x0) b = Math.min(b, (x1 + r[0]) / 2)
+        else a = Math.max(a, (r[2] + x0) / 2)
+      }
+    x.corte = [(a - x0) / (x1 - x0), (b - x0) / (x1 - x0)]
+  }
+}
+
 const bajadas = new Map()
 function trae(id, n) {
   const ruta = direccion(id, n)
@@ -52,12 +69,12 @@ const VERT = 'attribute vec2 a;uniform vec4 r;varying vec2 v;void main(){v=a;gl_
 
 // Arma el cuadro: la foto y encima sus pedazos, con la orilla difuminada. El alfa lleva la profundidad.
 // Entre un cuadro y el que sigue puede ir mezclado, y lo que Blender marcó se pinta del color `ti`.
-const ARMA = `precision highp float;varying vec2 v;uniform sampler2D f,fp,c,cp,ct;uniform vec4 r,s,s2;uniform vec2 e;uniform float w,mz,ht;uniform vec3 ti;
+const ARMA = `precision highp float;varying vec2 v;uniform sampler2D f,fp,c,cp,ct;uniform vec4 r,s,s2;uniform vec2 e,co;uniform float w,mz,ht;uniform vec3 ti;
 vec4 toma(vec4 k){vec2 q=mix(k.xy,k.zw,v),x=clamp(q,k.xy+e,k.zw-e);vec3 a=texture2D(c,q).rgb;
 if(ht>0.)a=mix(a,a*ti,texture2D(ct,x).r);return vec4(a,texture2D(cp,x).r);}
 void main(){vec2 p=mix(r.xy,r.zw,v);vec4 b=vec4(texture2D(f,p).rgb,texture2D(fp,p).r);
 if(w>0.){vec4 n=toma(s);if(mz>0.)n=mix(n,toma(s2),mz);
-vec2 o=smoothstep(vec2(0.),vec2(.07),min(v,1.-v));b=mix(b,n,o.x*o.y*w);}gl_FragColor=b;}`
+vec2 u=vec2(mix(co.x,co.y,v.x),v.y),o=smoothstep(vec2(0.),vec2(.07),min(u,1.-u));b=mix(b,n,o.x*o.y*w);}gl_FragColor=b;}`
 
 // Una lámpara: se renderizó sola en lo oscuro y aquí se suma, del color y con la fuerza que toque.
 const SUMA = `precision highp float;varying vec2 v;uniform sampler2D c;uniform vec3 ti;
@@ -149,8 +166,8 @@ function pintorGL(lienzo, S, fotos) {
       for (const [id, x] of Object.entries(piezas)) {
         const t = P[id]
         if (!t || x.peso <= 0) continue
-        const { cols, filas, region } = S.piezas[id]
-        const celda = (i) => [(i % cols) / cols, Math.floor(i / cols) / filas, ((i % cols) + 1) / cols, (Math.floor(i / cols) + 1) / filas]
+        const { cols, filas, region: [x0, y0, x1, y1], corte: [a, b] } = S.piezas[id]
+        const celda = (i) => [((i % cols) + a) / cols, Math.floor(i / cols) / filas, ((i % cols) + b) / cols, (Math.floor(i / cols) + 1) / filas]
         pon(2, t.c)
         pon(3, t.p)
         if (t.t) pon(4, t.t)
@@ -159,7 +176,8 @@ function pintorGL(lienzo, S, fotos) {
         gl.uniform3f(arma.u.ti, ...(x.tinte || [1, 1, 1]))
         gl.uniform1f(arma.u.mz, x.mezcla)
         gl.uniform2f(arma.u.e, ...t.e)
-        gl.uniform4f(arma.u.r, ...region)
+        gl.uniform2f(arma.u.co, a, b)
+        gl.uniform4f(arma.u.r, x0 + (x1 - x0) * a, y0, x0 + (x1 - x0) * b, y1)
         gl.uniform4f(arma.u.s, ...celda(x.i))
         gl.uniform4f(arma.u.s2, ...celda(Math.min(S.piezas[id].n - 1, x.i + 1)))
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -224,10 +242,11 @@ function pintor2D(lienzo, S, fotos) {
       for (const [id, x] of Object.entries(piezas)) {
         const img = P[id]
         if (!img || x.peso <= 0) continue
-        const { cols, filas, region: r } = S.piezas[id]
+        const { cols, filas, region: r, corte: [a, b] } = S.piezas[id]
         const w = img.naturalWidth / cols
         const h = img.naturalHeight / filas
-        c.drawImage(img, (x.i % cols) * w, Math.floor(x.i / cols) * h, w, h, r[0], r[1], r[2] - r[0], r[3] - r[1])
+        const ancho = r[2] - r[0]
+        c.drawImage(img, ((x.i % cols) + a) * w, Math.floor(x.i / cols) * h, w * (b - a), h, r[0] + ancho * a, r[1], ancho * (b - a), r[3] - r[1])
       }
       for (const [id, l] of Object.entries(luces)) {
         const img = P[id]
@@ -504,17 +523,33 @@ export function montarSet(zona, id, { encuadres = {}, encuadre = 'todo', mece = 
       b.type = 'button'
       b.className = `es-toca ${redonda ? 'es-toca--redonda' : ''}`
       b.setAttribute('aria-label', nombre)
+      // lo que se alcanza con el dedo nunca mide menos de 44, aunque lo dibujado sea más chico
+      const dedo = document.createElement('i')
+      dedo.className = 'es-dedo'
+      b.append(dedo)
       const x = {
+        b,
+        alTocar,
         lugar() {
           const [x0, y0] = aPx(region[0], region[1], foco)
           const [x1, y1] = aPx(region[2], region[3], foco)
+          const falta = (n) => `${Math.min(0, (n - 46) / 2)}px`
           Object.assign(b.style, { left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px` })
+          dedo.style.inset = `${falta(y1 - y0)} ${falta(x1 - x0)}`
+          x.cx = (x0 + x1) / 2
+          x.cy = (y0 + y1) / 2
         },
       }
       zonas.push(x)
       zona.append(b)
       if (W) x.lugar()
-      b.addEventListener('click', alTocar)
+      // dos lugares pueden quedar pegados: gana el que tenga su centro más cerca del dedo
+      b.addEventListener('click', (e) => {
+        const r = zona.getBoundingClientRect()
+        const lejos = (z) => Math.hypot(z.cx - (e.clientX - r.left), z.cy - (e.clientY - r.top))
+        const otra = e.detail ? zonas.filter((z) => z.b.className === b.className && !z.b.hidden).reduce((a, z) => (lejos(z) < lejos(a) ? z : a), x) : x
+        otra.alTocar()
+      })
       return b
     },
     destruir() {

@@ -13,17 +13,22 @@ export default {
   },
 }
 
-function producto(el, { negocio, m, v }) {
-  // el costo de cada producto se arma con tres o cuatro insumos del negocio y algo de mano de obra
-  const cosas = m.productos.slice(0, 8).map((p, i) => {
+/** En qué se va el precio además de lo que se compra: no es lo mismo una cocina que una tienda. */
+const OTRO = { comida: 'Mano de obra y empaque', tiendas: 'Renta, luz y personal' }
+/** Lo que cuesta cada producto: tres insumos del negocio y una parte de lo que cuesta tener abierto. */
+export const costosDe = (m, nicho) =>
+  m.productos.slice(0, 8).map((p, i) => {
     const parte = [0.58, 0.31, 0.44, 0.72, 0.36, 0.49, 0.27, 0.63][i % 8]
     const total = Math.round(p.precio * parte)
     const ins = [0, 1, 2].map((k) => m.insumos[(i * 2 + k) % m.insumos.length].nombre)
     const reparto = [0.46, 0.27, 0.12]
     const lineas = ins.map((n, k) => [n, Math.round(total * reparto[k])])
-    lineas.push(['Mano de obra y empaque', total - lineas.reduce((s, x) => s + x[1], 0)])
+    lineas.push([OTRO[nicho?.familia] || 'Quien atiende y el local', total - lineas.reduce((s, x) => s + x[1], 0)])
     return { nombre: p.nombre, precio: p.precio, costo: total, lineas }
   })
+
+function producto(el, { negocio, m, v, nicho }) {
+  const cosas = costosDe(m, nicho)
   const margen = (c) => Math.round(((c.precio - c.costo) / c.precio) * 100)
   const color = (pct) => (pct < 35 ? 'var(--dk-mal)' : pct < 50 ? 'var(--dk-alerta)' : 'var(--dk-ok)')
   let sel = cosas.reduce((a, c, i) => (margen(c) < margen(cosas[a]) ? i : a), 0)

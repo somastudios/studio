@@ -292,6 +292,10 @@ function paraSubir(tabla, fila, campos) {
 
 // ── Subir ──
 
+/** ¿Al servidor le falta esa tabla completa? Pasa cuando la app ya la trae y la migración sigue sin
+ *  aplicarse: lo de esa tabla espera en la cola y todo lo demás sube y baja como siempre. */
+const sinTabla = (error) => error?.code === 'PGRST205' || error?.code === '42P01'
+
 /** Manda una tanda de filas de la misma tabla. Dice cuáles guardó el servidor, a cuáles les falta una
  *  columna allá y cuáles no aceptó, con el motivo. */
 async function manda(t, filas) {
@@ -303,6 +307,10 @@ async function manda(t, filas) {
     if (!error) {
       mideReloj(antes, data)
       data.forEach((x) => r.guardadas.add(x.id))
+      return r
+    }
+    if (sinTabla(error)) {
+      van.forEach((f) => r.faltan.add(f.id))
       return r
     }
     // Al servidor le falta una columna nueva (una migración sin aplicar): lo demás de la fila sube
@@ -392,6 +400,7 @@ async function trae(t) {
     let q = nube.sb.from(t).select('*').order('sincronizado', { ascending: true }).limit(PAGINA)
     if (desde) q = q.gte('sincronizado', desde)
     const { data, error } = await q
+    if (sinTabla(error)) return todas
     if (error) throw error
     todas.push(...data)
     const fin = data.at(-1)?.sincronizado

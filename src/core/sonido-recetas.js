@@ -300,6 +300,8 @@ export const SONIDOS = {
   vacia: { nivel: -21, partitura: [['nota', 78, 0, 0.6, { t60: 0.2 }], ['hilo', 62, 0.2, 0.9, { t60: 0.3, cae: -7 }], ['hilo', 57, 0.42, 1, { t60: 0.4, cae: -9 }]] },
   llena: { nivel: -21, partitura: [['nota', 69, 0, 0.6, { t60: 0.2 }], ['hilo', 62, 0.16, 0.9, { t60: 0.3, cae: 7 }], ['nota', 74, 0.36, 0.9, { t60: 0.5 }]] },
   gis: { nivel: -28, partitura: [['golpe', 95, 0, 0.5], ['aire', 96, 0, 1, { seg: 0.3, donde: 0.35 }], ['aire', 95, 0.17, 0.7, { seg: 0.24, donde: 0.4 }]] },
+  // una moneda sobre otra: la nota y, un poco desafinado, el canto del metal
+  moneda: { nivel: -23, partitura: [['nota', 88, 0, 1, { t60: 0.24 }], ['nota', 96, 0.002, 0.42, { t60: 0.13 }], ['nota', 103, 0.001, 0.2, { t60: 0.07 }], ['golpe', 98, 0, 0.5]] },
   cambia: { nivel: -31, partitura: [['aire', 74, 0, 1, { seg: 1, donde: 0.54 }], ['nota', 62, 0.5, 0.16, { t60: 0.4 }]] },
   toc: { nivel: -17, partitura: [['puerta', 57, 0, 1], ['puerta', 58, 0.18, 0.8]] },
   fachada: { nivel: -22, partitura: [['abre', 50, 0, 1, { seg: 0.95 }], ['golpe', 62, 0.93, 0.34], ['golpe', 61, 0.98, 0.26]] },

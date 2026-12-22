@@ -401,6 +401,23 @@ const casos = {
     await B.alDia()
   },
 
+  'Al servidor todavía le falta una tabla nueva': async () => {
+    nube.ocultas.add('servicios')
+    const n = await A.di('guardar', 'prospectos', { negocio: 'Con la tabla pendiente', etapa: 'nuevo' })
+    const s = await A.di('guardar', 'servicios', { tipo: 'dominio', nombre: 'fondalupe.com', costo: 329.99, moneda: 'MXN', cada: 12, vence: '2027-12-22' })
+    await A.sync()
+    const e = await A.estado()
+    cierto(!e.error && !e.despertando, `no lo toma como falla${e.error ? ': ' + e.error : ''}`)
+    cierto(!!(await enNube(n.id, 'negocio')), 'lo demás sí sube')
+    cierto(await A.di('porSubir', 'servicios', s.id), 'lo de esa tabla espera en la cola')
+    nube.ocultas.clear()
+    await A.alDia()
+    cierto((await nube.sql('select nombre from public.servicios where id = $1', [s.id]))[0]?.nombre === 'fondalupe.com', 'y sube solo cuando la tabla ya existe')
+    await A.di('borrar', 'servicios', s.id)
+    await A.di('borrar', 'prospectos', n.id)
+    await A.alDia()
+  },
+
   'La contraseña de un sistema': async () => {
     const s = (await A.di('lista', 'sistemas'))[0]
     const c = await A.di('guardar', 'credenciales', { sistema_id: s.id, prospecto_id: s.prospecto_id, etiqueta: 'Panel', usuario: 'admin' })

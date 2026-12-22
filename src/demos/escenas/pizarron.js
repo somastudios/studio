@@ -92,6 +92,16 @@ export default {
     }
 
     let veces = 0
+    let fin = null
+    const PIDE = 'Toque el frasco de lo que se acabó'
+    function reinicia() {
+      T.olvida()
+      insumos.forEach((x, j) => sin.has(x.nombre) && set.mueve(`frasco${orden[j]}`, 0, 0.8, { suave: true }))
+      sin.clear()
+      veces = 0
+      pinta()
+      T.dice(PIDE)
+    }
     function toca(j) {
       const x = insumos[j]
       const vacia = !sin.has(x.nombre)
@@ -112,6 +122,8 @@ export default {
         else T.dice(gente.length > 1 ? `A ${gente[0]} y a ${gente[1]} les llegó en el mismo momento` : 'A quien atiende le llegó en el mismo momento')
       })
       if (veces === 1) T.despues(5.4, () => veces === 1 && T.dice('Cuando llegue más, toque el frasco otra vez'))
+      fin?.kill()
+      if (veces > 1) fin = T.despues(5.6, () => T.acaba('Nadie regresa a la mesa a decir que ya no hay', reinicia))
     }
 
     if (muestra) {
@@ -123,7 +135,7 @@ export default {
         T.despues(13, vuelta)
       }
       set.listo.then(() => !T.cerrado && vuelta()).catch(() => {})
-    } else T.dice('Toque el frasco de lo que se acabó')
+    } else T.dice(PIDE)
     return T
   },
 }

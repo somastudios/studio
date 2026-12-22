@@ -186,7 +186,6 @@ export function promptDe({ p, hallazgos, propuesta, visitas, tipo = 'demo', marc
       '  - `herramientas/3d/`: los escenarios en Blender y cómo se empacan. `src/demos/escenas/`: el reproductor y las escenas que el cliente ya vio.',
       '  - `src/operacion/`: mesas, carta, tiempos, turnos, propinas y cierre, ya calculados y con sus pruebas.',
       '  - `src/demos/mod/`: las pantallas «Por dentro» de cada demo.',
-      esDemo ? '' : '  - `herramientas/sistema/`: el motor para varios teléfonos a la vez sobre Supabase, con sus reglas de acceso y sus pruebas.',
       '- Si tienes las skills de Soma, úsalas: `soma-code`, `soma-copywriting` para los textos y `soma-animation` para lo dibujado.',
       `- Trabaja en un repositorio nuevo y privado, «${repo}». Si no puedes crearlo, dímelo y lo creo yo.`,
     ),

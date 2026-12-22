@@ -2,11 +2,12 @@ import { haySet } from './set.js'
 import cocina from './cocina.js'
 import pizarron from './pizarron.js'
 import salon from './salon.js'
+import monedas from './monedas.js'
 
 // Qué pantalla abre con una escena en 3D. Lo que no está aquí abre directo con su pantalla.
 // { escena, y lo que cambia para esa vista }
 
-const ESCENAS = { cocina, pizarron, salon }
+const ESCENAS = { cocina, pizarron, salon, monedas }
 
 const VISTAS = {
   'comandero/mesas': { de: 'cocina' },
@@ -18,6 +19,10 @@ const VISTAS = {
   'salon/apoyo': { de: 'salon', modo: 'apoyo' },
   'comandero/solicitudes': { de: 'salon', modo: 'solicitudes' },
   'tareas/cierre': { de: 'salon', modo: 'cierre' },
+  'tablero/hoy': { de: 'monedas', modo: 'semana' },
+  'costos/producto': { de: 'monedas', modo: 'precio' },
+  'caja/corte': { de: 'monedas', modo: 'corte' },
+  'caja/propinas': { de: 'monedas', modo: 'propinas' },
 }
 
 /** La escena de una pantalla, o nada si no tiene o si a ese negocio le faltan datos para contarla. */

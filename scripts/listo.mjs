@@ -140,6 +140,8 @@ if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño',
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño · recibo', 'node', ['scripts/recibo.cjs', P]))
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño · propuesta', 'node', ['scripts/propuesta.cjs', P]))
 if (grupos.includes('demos')) for (let k = 0; k < NUCLEOS; k++) conNavegador.push(() => corre(`demos y giros · ${k + 1}/${NUCLEOS}`, 'node', ['scripts/humo.cjs', P, String(k), String(NUCLEOS)]))
+// las escenas en 3D, tocando lo que piden hasta el final: en laptop, en teléfono y sin movimiento
+if (grupos.includes('demos')) for (const s of ['cocina', 'pizarron', 'salon', 'monedas']) conNavegador.push(() => corre(`demos · en 3D, ${s}`, 'node', ['scripts/tresd.cjs', P, '--solo', s]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('configurador', 'node', ['scripts/configurador.cjs', P, join(dir, 'conf')]))
 // el CRM a clics, en teléfono y en laptop, y la copia que abre sin señal (usa lo recién compilado)
 if (grupos.includes('crm')) for (const t of ['cel', 'lap']) conNavegador.push(() => corre(`crm · a clics, ${t}`, 'node', ['scripts/crm-flujo.cjs', P, '--tam', t, '--juntos', '2']))
