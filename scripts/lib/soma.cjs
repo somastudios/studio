@@ -46,7 +46,7 @@ const FECHA_FIJA = new Date('2026-12-16T12:00:00').getTime()
  * `reloj: 'quieto'` lo detiene en una fecha fija: solo corre cuando se llama a `avanza`. Con eso
  * y `fotoFija`, la misma pantalla da la misma foto, pixel por pixel.
  */
-async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = true, ...mas } = {}) {
+async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = true, hora = 0, ...mas } = {}) {
   const p = await b.newPage({ viewport: { width: +ancho, height: +alto }, deviceScaleFactor: 1, hasTouch: +ancho < 700, ...mas })
   p.errores = []
   p.on('pageerror', (e) => p.errores.push('error: ' + e.message))
@@ -89,7 +89,7 @@ async function pagina(b, { ancho = 1440, alto = 810, nombre = 'Dalí', reloj = t
     })
     await p.clock.install({ time: FECHA_FIJA })
     await p.clock.pauseAt(FECHA_FIJA + 1000)
-  } else if (reloj) await p.clock.install()
+  } else if (reloj) await p.clock.install(hora ? { time: new Date().setHours(hora, 0, 0, 0) } : undefined)
   return p
 }
 

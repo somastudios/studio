@@ -16,7 +16,7 @@ const PASO = 150 // qué tan rápido caminan, en unidades por segundo
 export const deNoche = (h = new Date().getHours()) => h >= 19 || h < 6
 
 /** La caja donde va la fachada; adentro, lo que se le pasa a `montaFachada`. */
-export const cajaFachada = () => `<div class="ps-vista" data-theme="${deNoche() ? 'ink' : 'paper'}" aria-hidden="true"><div class="lamina"><div class="tv cine s0-intro cl-escena"></div></div></div>`
+export const cajaFachada = () => `<div class="ps-vista" data-theme="${deNoche() ? 'ink' : 'paper'}" aria-hidden="true"><div class="lamina"><div class="tv cine s0-intro cl-escena ${deNoche() ? 'de-noche' : ''}"></div></div></div>`
 
 /**
  * Monta la fachada en un <div> vacío. `gente` son todos los que podrían ir: [{ id }].

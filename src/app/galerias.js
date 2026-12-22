@@ -44,7 +44,7 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
 export function vistaCreditos() {
   const app = abrirApp({ tema: 'paper', titulo: 'Créditos de las fotos · Soma' })
   app.innerHTML = `
-    <div class="a-pagina">
+    <div class="a-pagina piel">
       <header class="a-cab">
         <div><h1 class="a-h1">Créditos de las fotos</h1>
           <p class="a-p" style="margin-top:10px;max-width:60ch">Las fotos de las demostraciones son de Wikimedia Commons y se usan con la licencia libre que les dio su autor. Aquí van recortadas y reducidas; cada una conserva su licencia.</p></div>

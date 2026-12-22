@@ -3,12 +3,14 @@
 // sección mide, cuadro por cuadro mientras dura la entrada y luego en reposo, cuánto se puede
 // desplazar la página hacia los lados. Cualquier cosa mayor a cero es un desborde.
 const { chromium } = require('playwright')
+const { enTandas } = require('./lib/soma.cjs')
 const RUTAS = ['/crm', '/crm/prospectos', '/crm/agenda', '/crm/cobranza', '/crm/sistemas', '/crm/ajustes', '/presala']
 ;(async () => {
   const [puerto, anchos = '320,360,390,412,768,1440'] = process.argv.slice(2)
   const b = await chromium.launch()
   let malos = 0
-  for (const ancho of anchos.split(',').map(Number)) {
+  // tres anchos a la vez: uno por uno tardaba más de dos minutos
+  await enTandas(anchos.split(',').map(Number), 3, async (ancho) => {
     const p = await b.newPage({ viewport: { width: ancho, height: ancho < 700 ? 780 : 900 }, isMobile: ancho < 700, hasTouch: ancho < 700 })
     await p.addInitScript(() => {
       localStorage.setItem('soma.local', '1')
@@ -76,7 +78,7 @@ const RUTAS = ['/crm', '/crm/prospectos', '/crm/agenda', '/crm/cobranza', '/crm/
       }
     }
     await p.close()
-  }
+  })
   console.log(malos ? `${malos} con desborde` : 'sin desplazamiento lateral en ningún ancho')
   await b.close()
 })()

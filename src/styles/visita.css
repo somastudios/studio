@@ -3325,7 +3325,8 @@ textarea.v-in {
   background: linear-gradient(180deg, var(--velo, #0b0b0f) calc(var(--techo, 60px) - 12px), transparent calc(var(--techo, 60px) + 8px));
 }
 
-[data-theme='paper'] .tv.cine.s0-intro {
+/* `.de-noche`: una fachada de noche dentro de una página de papel (src/interno/fachada.js). */
+[data-theme='paper'] .tv.cine.s0-intro:where(:not(.de-noche)) {
   background: none;
   --tinta: #050506;
   --lamina: #fbf9f3;
@@ -3335,77 +3336,77 @@ textarea.v-in {
   --rizo: rgb(239 236 228 / 0.5);
 }
 
-[data-theme='paper'] .s0-intro .s0i-lejos {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-lejos {
   --tinta: #cbc5b6;
   --lamina: #e9e5da;
 }
 
-[data-theme='paper'] .s0-intro .s0i-cerro {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-cerro {
   fill: #e6e1d5;
 }
 
-[data-theme='paper'] .s0-intro .s0i-casas {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-casas {
   --tinta: #a5a092;
   --lamina: #f1eee5;
 }
 
-[data-theme='paper'] .tv.cine.s0-intro .s0i-luz {
+[data-theme='paper'] .tv.cine.s0-intro:where(:not(.de-noche)) .s0i-luz {
   fill: #dcd7c9;
 }
 
-[data-theme='paper'] .s0-intro .s0i-suelo {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-suelo {
   fill: #dfdacd;
 }
 
-[data-theme='paper'] .s0-intro .s0i-piedras {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-piedras {
   --tinta: #bdb7a8;
 }
 
-[data-theme='paper'] .tv.cine.s0-intro .s0i-luna {
+[data-theme='paper'] .tv.cine.s0-intro:where(:not(.de-noche)) .s0i-luna {
   fill: #ffdc7a;
   stroke: var(--tinta);
 }
 
-[data-theme='paper'] .s0-intro .s0i-halo {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-halo {
   fill: rgb(255 214 92 / 0.22);
 }
 
-[data-theme='paper'] .s0-intro .s0i-estrella,
-[data-theme='paper'] .s0-intro .s0i-crater,
-[data-theme='paper'] .s0-intro .cono,
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-estrella,
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .s0i-crater,
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cono,
 [data-theme='ink'] .s0-intro .s0i-rayo {
   display: none;
 }
 
-[data-theme='paper'] .s0-intro .cl-fachada,
-[data-theme='paper'] .s0-intro .cl-calle,
-[data-theme='paper'] .s0-intro .cl-frente {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-fachada,
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-calle,
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-frente {
   --lamina: #fbf9f3;
 }
 
-[data-theme='paper'] .s0-intro .cl-muro {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-muro {
   fill: #f6f3ea;
 }
 
-[data-theme='paper'] .s0-intro .cl-cuarto {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-cuarto {
   fill: #d3cdbe;
 }
 
-[data-theme='paper'] .s0-intro [data-n='dentro'] {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) [data-n='dentro'] {
   --lamina: #e4dfd2;
   --tinta: #8d8879;
 }
 
-[data-theme='paper'] .s0-intro .cl-cono {
+[data-theme='paper'] .s0-intro:where(:not(.de-noche)) .cl-cono {
   fill: rgb(255 246 214 / 0.16);
 }
 
-[data-theme='paper'] .tv.cine.s0-intro .papel {
+[data-theme='paper'] .tv.cine.s0-intro:where(:not(.de-noche)) .papel {
   fill: #fff;
   stroke: var(--tinta);
 }
 
-[data-theme='paper'] .tv.cine.s0-intro .tintero {
+[data-theme='paper'] .tv.cine.s0-intro:where(:not(.de-noche)) .tintero {
   stroke: var(--tinta);
 }
 
