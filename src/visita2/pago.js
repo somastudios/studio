@@ -3,7 +3,7 @@ import { sonido } from '../core/sonido.js'
 import { capas, creaCalle, deMandil } from '../visita1/calle.js'
 import { brazoA, brazosDe, deSoma, habla, humea, losDeSoma, mirada, taza } from '../visita1/calle-gente.js'
 import { dueno } from '../visita1/cortos-giro.js'
-import { L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, celular, deCalle, dePie, entre, gato, manco, mueveGato, ondas, palomita, parado, ponCelular, raya, ruta, vive } from '../visita1/local-piezas.js'
+import { alguien, aMedias, brazo, cara, celular, deCalle, dePie, entre, gato, L, manco, mueveGato, ondas, PALMA, palomita, parado, PUNO, raya, ruta, SENALA, traeCel, VA, vive } from '../visita1/local-piezas.js'
 
 // «Formas de pago»: el dueño y los de Soma en una mesa, afuera de su negocio. Se ve pagar de cada
 // manera, una tras otra, y todas acaban igual: la tableta dice que sí, sale el recibo, el dueño lo
@@ -28,7 +28,7 @@ const [DUENO, PRIMERO, SEGUNDO] = [-52, 55, 95] // dónde está parado cada quie
 const TAPA = -42 // la mesa
 const TAB = [13, TAPA] // la tableta, parada en la mesa
 const PINCHO = [-17, TAPA]
-const TEL = [-50, -61] // su teléfono, cuando lo trae en la mano
+const TEL = [-61, -57] // su teléfono, cuando lo trae en la mano: lo ve él, así que se le ve la espalda
 const CRUCE = [3, -75] // donde el recibo cambia de manos
 
 // ═══════════════ Las cosas ═══════════════
@@ -106,12 +106,12 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
         G('pincho', T(P.suave([[-9, 0], [-7.4, -3], [7.4, -3], [9, 0]], true), { cls: 'ln cabello', amp: 0.12 }) + raya([L(0, -2.6, 0, -25, 3)], 'ln gordo', 0.1)) +
         [0, 1, 2].map((k) => G('pila' + k, T(P.suave([[-9, 1.2], [-4, -1.6], [3.6, -0.5], [8.8, -2.4], [9.3, 0.3], [3.6, 2], [-3.8, 1], [-8.4, 3.4]], true), { cls: 'ln papel', amp: 0.12 }))).join('') +
         tableta() +
-        celular('tel') +
         G('tarjeta', T(P.rect(-9, -5.8, 18, 11.6, 1.8), { cls: 'ln cabello', amp: 0.15 }) + raya([L(-8, -2, 8, -2, 3), L(-6, 2.4, -1, 2.4, 2)], 'ln fino rizo', 0.1)) +
         [0, 1, 2].map((k) => billete('bi' + k)).join('') +
         recibo('trae') +
         (van.length ? brazosDe('Ad', van[0]) + brazosDe('Ai', van[0]) : '') +
         brazo('qi') + brazo('qd') +
+        celular('tel') +
         G('ondas', ondas('on')) +
         [0, 1, 2, 3].map((k) => G('es' + k, `<circle class="lleno" r="${(2.8 - k * 0.5).toFixed(2)}"/>`)).join('') +
         G('moneda', T(P.circ(0, 0, 10, 16), { cls: 'ln papel', amp: 0.15 }) + raya([P.suave([[3.3, -3.4], [0, -5], [-3.3, -2.8], [0, 0], [3.3, 2.8], [0, 5], [-3.3, 3.4]]), L(0, -7, 0, 7, 2)], 'ln tintero', 0.1)) +
@@ -134,7 +134,7 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
   function pintaMoneda(q, m, s) {
     const vuela = m === 'transferencia' ? tramo(s, 1.22, CONFIRMA.transferencia) : 0
     const si = vuela > 0 && vuela < 1
-    const va = (p) => arco([TEL[0] + 6, TEL[1] - 8], pantalla, 56, p)
+    const va = (p) => arco([TEL[0] + 3, TEL[1] - 11], pantalla, 56, p)
     const [x, y] = va(vuela)
     pon(q('moneda'), { x, y, r: 14 * vuela, sx: Math.max(0.12, Math.abs(Math.cos(vuela * 11))) * mezcla(1, 0.7, tramo(vuela, 0.85, 1)), sy: mezcla(1, 0.7, tramo(vuela, 0.85, 1)), o: si ? 1 : 0 })
     for (const k of [0, 1, 2, 3]) {
@@ -153,7 +153,7 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
     pon(q('aviso'), { x, y, sx: 1 + 0.25 * salto(vuelve || va), o: si ? 1 : 0 })
     // el teléfono vibra al recibirlo, y otra vez cuando pasa la tarjeta
     const vibra = m === 'tarjeta' ? Math.max(campana(s, 1.18, 0.16), campana(s, 1.86, 0.16)) : 0
-    pon(q('ondas'), { x: TEL[0] + 7, y: TEL[1] - 12, r: -48, sx: 0.8, o: vibra })
+    pon(q('ondas'), { x: TEL[0] - 5, y: TEL[1] - 12, r: -140, sx: 0.8, o: vibra })
     return { ojo: si ? [x, y] : null, vibra }
   }
   function pintaRecibo(q, u) {
@@ -200,15 +200,17 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
     const gusto = entre(u, CLAVA + 0.02, CLAVA + 0.14, COLA - 0.7, COLA - 0.4)
     const manda = m === 'transferencia' ? entre(s, 1.12, 1.26, 1.5, 1.9) : 0
     const jala = m === 'transferencia' ? campana(s, 1.08, 0.12) : 0
+    // agacha la cabeza para ver la pantalla, hasta que sale la moneda o pasa la tarjeta
+    const leeTel = billetes ? 0 : m === 'transferencia' ? entre(s, 0.22, 0.45, 1.12, 1.3) : entre(s, 0.22, 0.45, 2.2, 2.5)
     const de = dePie(
       q,
       'q',
       { x: DUENO + 3 * Math.max(da, toma) - 2 * jala + 2 * manda, piso: 8, s: 0.43, r: 4 * Math.max(da, toma, 0.7 * manda) - 2 * jala + 2.6 * clava * tramo(u, 2.95, CLAVA) + 1.1 * Math.sin(t * 1.6), sube: 2.4 * campana(u, 2.93, 0.12) },
       {
         ...vive(t, 0),
-        gira: 2.5 * toma - 2 * lee,
-        dy: 1.6 * lee * Math.abs(Math.sin(u * 5)) + 2.4 * campana(u, CLAVA + 0.06, 0.12) + 1.8 * gusto * Math.abs(Math.sin((u - CLAVA) * 5)),
-        mira: mirada({ x: DUENO, y: -38, s: 0.43 }, ojos),
+        gira: 2.5 * toma - 2 * lee - 5 * leeTel,
+        dy: 2.4 * leeTel + 1.6 * lee * Math.abs(Math.sin(u * 5)) + 2.4 * campana(u, CLAVA + 0.06, 0.12) + 1.8 * gusto * Math.abs(Math.sin((u - CLAVA) * 5)),
+        mira: mirada({ x: DUENO, y: -38, s: 0.43 }, ojos).map((v, i) => v + leeTel * (i ? 1 : -1.8)),
         ...cara({ g: 0.5 + 0.45 * Math.max(lee, gusto), abre: habla(t, lee * 0.8) + 0.42 * gusto * campana(u, CLAVA + 0.4, 0.4), s: 0.3 * manda }),
         feliz: gusto,
       },
@@ -216,17 +218,20 @@ export function montaPago(cont, { giro = 'otro', familia = 'otro', icono = '', n
     // la izquierda: su teléfono
     const cuelga = suelto(de, -1)
     const tel = [mezcla(cuelga[0] + 2, TEL[0], conTel) + 1.4 * vibra * Math.sin(s * 90), mezcla(-34, TEL[1], conTel) - 1.6 * manda]
-    ponCelular(q, 'tel', { x: tel[0], y: tel[1], r: mezcla(24, -4, conTel) - 7 * jala + 8 * manda, s: 0.74, cara: 1, lado: -1, o: tramo(conTel, 0.02, 0.2) })
-    brazoA(q, 'qi', de, -1, [mezcla(cuelga[0], tel[0] - 3, conTel), mezcla(cuelga[1], tel[1] + 9, conTel)])
+    // el codo queda abajo y el antebrazo sube hasta el teléfono
+    const codo = [de.x - 31, de.y + mezcla(-2.6, 10.4, conTel)]
+    if (conTel > 0.06) traeCel(q, 'qi', 'tel', de, -1, { x: tel[0], y: tel[1], r: mezcla(26, 13, conTel) - 6 * jala + 7 * manda, s: 0.7, codo })
+    else (brazoA(q, 'qi', de, -1, cuelga), ve(q('tel'), 0))
     // la derecha: toca, manda, paga, toma el recibo, lo clava y dice que quedó
     let [x, y] = recargado(de, 1)
     let pose = PUNO
     const va = (p, a, b) => ([x, y] = [mezcla(x, a, p), mezcla(y, b, p)])
     if (conTel > 0 && m === 'transferencia') {
       const toca = entre(s, 0.36, 0.58, 1.0, 1.12)
-      va(toca, TEL[0] + 9, TEL[1] + 6 - 3.4 * (campana(s, 0.66, 0.07) + campana(s, 0.88, 0.07)))
-      va(jala, TEL[0] + 1, TEL[1] - 2)
-      va(manda, TEL[0] + 27, TEL[1] - 21)
+      const toque = campana(s, 0.66, 0.07) + campana(s, 0.88, 0.07)
+      va(toca, TEL[0] + 18 - 3 * toque, TEL[1] + 4 - toque)
+      va(jala, TEL[0] + 15, TEL[1] + 10)
+      va(manda, TEL[0] + 34, TEL[1] - 24)
       pose = manda > 0.1 ? { ...aMedias(PALMA, manda), i: 1, r: 34 * manda } : aMedias(SENALA, toca)
     }
     if (m === 'tarjeta') {

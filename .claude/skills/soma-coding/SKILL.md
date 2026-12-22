@@ -45,7 +45,8 @@ node scripts/ojo.cjs v2:sistema --propuesta '{"demo_url":"…"}'   la segunda vi
 node scripts/ojo.cjs mes mes:agenda mes:expediente --largo 1300  el CRM con un mes de trabajo inventado; `--largo` es el alto de la pantalla
 node scripts/ojo.cjs presala:nombre --hora 21                    a esa hora: de 7 a 6 las fachadas salen de noche
 node scripts/ojo.cjs para:problema=vacunas-se-pasan --giro veterinaria --t 0.5,2.5   la página del dueño con ese problema
-node scripts/manos.cjs 5180 <salida.png> [giro…]                 de cerca, las manos que sostienen un celular
+node scripts/manos.cjs 5180 <salida.png> [giro…]                 de cerca, la mano que voltea el celular y lo enseña al final
+node scripts/celulares.cjs 5180 <salida.png> [giro…]             de cerca, toda mano con celular en las escenas (los 22 giros en 25 s)
 node scripts/importa.mjs                                         arregla los import de todo `src`; Vite no avisa si falta uno
 ```
 

@@ -149,6 +149,11 @@ export const brazo = (n, s = 0.4, { tela = 'ln tapa', manga = '' } = {}) =>
   (manga ? T(D(Array.from({ length: 8 }, (_, i) => [i, i % 3])), { cls: manga, amp: 0.2, n: n + 's' }) : '') +
   G(n + 'm', `<g class="ps" transform="scale(${s})">${manoSvg(n + 'f')}</g>`)
 export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = null) {
+  const puno = q(n + 'm')
+  if (puno._cel) {
+    puno._cel = false
+    ve(puno, 1)
+  }
   let dx = mano[0] - hombro[0]
   let dy = mano[1] - hombro[1]
   let d = Math.hypot(dx, dy) || 0.01
@@ -160,8 +165,9 @@ export function dobla(q, n, hombro, mano, lado = 1, largo = 18, w = 7.6, pose = 
   }
   const m = [hombro[0] + dx, hombro[1] + dy]
   const h = Math.sqrt(largo * largo - (d * d) / 4)
-  // el punto que jala la curva: el doble de lejos que el codo, para que pase por él
-  const c = [hombro[0] + dx / 2 - (dy / d) * h * 1.7 * lado, hombro[1] + dy / 2 + (dx / d) * h * 1.7 * lado]
+  // el punto que jala la curva: el doble de lejos que el codo, para que pase por él. `lado` también
+  // puede ser ese punto, cuando el antebrazo tiene que subir desde un codo que queda abajo.
+  const c = Array.isArray(lado) ? lado : [hombro[0] + dx / 2 - (dy / d) * h * 1.7 * lado, hombro[1] + dy / 2 + (dx / d) * h * 1.7 * lado]
   const eje = Array.from({ length: 7 }, (_, i) => {
     const p = i / 6
     return [0, 1].map((j) => (1 - p) ** 2 * hombro[j] + 2 * p * (1 - p) * c[j] + p * p * m[j])
@@ -181,7 +187,12 @@ export const SENALA = { i: 1 }
 export const VA = { va: 1 }
 /** Entre el puño y una pose. */
 export const aMedias = (pose, p) => Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v * p]))
-export const verBrazo = (q, n, o) => ['a', 's', 'm'].forEach((x) => q(n + x) && ve(q(n + x), o))
+export const verBrazo = (q, n, o) => ['a', 's', 'm'].forEach((x) => q(n + x) && ve(q(n + x), q(n + x)._cel ? 0 : o))
+/** Lo que trae agarrado ya viene con su mano: la del brazo se esconde hasta que lo suelte. */
+export function sinPuno(q, n) {
+  q(n + 'm')._cel = true
+  ve(q(n + 'm'), 0)
+}
 /** Dónde queda el hombro de alguien de pie en (x, y), de tamaño `s` y girado `r` grados. */
 export function hombro(x, y, s, r, lado) {
   const g = (r * Math.PI) / 180
@@ -238,20 +249,23 @@ export const comanda = (n) => G(n, T(P.poli([[-7.5, 0], [7.5, 0], [7.5, 21], [4,
  *
  * La mano se dibuja como la de su lado derecho (la de la izquierda se voltea): de frente, el
  * pulgar sube por la orilla de adentro, las yemas asoman por la de afuera y abajo se ve la palma.
- * De espaldas son los dedos los que cruzan por atrás del aparato.
+ * De espaldas se ve el dorso: los dedos cruzan por atrás del aparato y el pulgar asoma por la
+ * orilla. Por eso el brazo llega sin mano, hasta el puño de la manga (`traeCel`, `ensena`).
  */
 export const TABLETA = [46, 32.6]
 /** Dónde queda la muñeca de quien lo enseña, contada desde el centro del aparato. */
 export const MUNECA = 24.6
 const yema = (y) => dedo([[12.4, y + 0.5], [10, y], [7.6, y - 0.5]], [5.4, 5.4, 5], true)
 const PALMA_ATRAS = () => T(P.suave([[-5.6, MUNECA], [-11.4, 21.6], [-14, 16.6], [-12.6, 8], [-6, 2], [6, 2], [9.4, 5], [11.2, 12], [9.4, 19.4], [5.6, MUNECA]], true), { cls: 'ln tapa', amp: 0.16 })
-const PUNO_ATRAS = () => T(P.rect(-7.4, MUNECA - 2.6, 14.8, 5.8, 2.2), { cls: 'ln tapa', amp: 0.15 })
+const MANGA = () => T(P.rect(-7.4, MUNECA - 2.6, 14.8, 5.8, 2.2), { cls: 'ln tapa', amp: 0.15 })
+const DORSO = () => T(P.suave([[-5.6, MUNECA], [-7.2, 19.6], [-6.4, 13.4], [2, 11], [12.6, 11.6], [14.4, 16], [10.2, 21], [5.6, MUNECA]], true), { cls: 'ln tapa', amp: 0.14 })
 export const celular = (n, final = false) => {
   const [w, h] = TABLETA
   const cuadro = (x, y) => P.rect(x, y, 7.4, 6.6, 0.9)
   return G(
     n,
-    G(n + 'a', PALMA_ATRAS() + PUNO_ATRAS()) +
+    G(n + 'a', PALMA_ATRAS()) +
+    G(n + 't', T(D(dedo([[11.6, 6.4], [13, 0.4], [10.6, -5.4]], [6, 5.8, 5.2], false), false), { cls: 'ln tapa', amp: 0.12 })) +
     G(
       n + 'f',
       T(P.rect(-9.5, -17, 19, 34, 3.6), { cls: 'ln tapa', amp: 0.15 }) +
@@ -269,7 +283,7 @@ export const celular = (n, final = false) => {
         T(D(dedo([[-10.9, 16.2], [-13, 10], [-11.8, 3.6], [-8.4, -1.8]], [6.2, 6.4, 6, 5.4], false), false), { cls: 'ln tapa', amp: 0.12 }) +
           T([8.6, 2.8, -3].map((y) => D(yema(y))), { cls: 'ln tapa', amp: 0.12 }),
       ) +
-      G(n + 'o', T([1, 6.7, 12.4].map((y) => D(dedo([[12.6, y + 1.4], [2, y + 0.6], [-8.4, y]], [5.8, 5.6, 5.2], true))), { cls: 'ln tapa', amp: 0.12 })) +
+      G(n + 'o', DORSO() + T([1, 6.7, 12.4].map((y) => D(dedo([[12.6, y + 1.4], [2, y + 0.6], [-8.4, y]], [5.8, 5.6, 5.2], true))), { cls: 'ln tapa', amp: 0.12 })) +
       (final
         ? G(
             n + 'b',
@@ -280,26 +294,44 @@ export const celular = (n, final = false) => {
               T(P.rect(11.6, 6, 6.4, 3.4, 1.5), { cls: 'azul', amp: 0.06 }) +
               G(n + 'bd', T(D(dedo([[-9.4, 20.6], [-9.6, 15.6], [-6.4, 10.6]], [6.6, 6.2, 5.6], false), false), { cls: 'ln tapa', amp: 0.12 })),
           )
-        : ''),
+        : '') +
+      G(n + 'u', MANGA()),
   )
 }
 /** `lado` es de qué mano está: 1 la que queda a la derecha de su cuerpo, −1 la de la izquierda y 0
  *  si nadie lo sostiene (en el buró). */
 export function ponCelular(q, n, { x, y, r = 0, s = 1, cara = 1, o = 1, lado = 1 }) {
-  const g = Math.abs(1 - 2 * cara)
+  const g = Math.max(0.17, Math.abs(1 - 2 * cara)) // de canto todavía tiene grueso
   const tableta = q(n + 'b') // solo la trae el que se enseña al final
   const deTableta = tableta && cara > 0.5 && sala.tableta
-  pon(q(n), { x, y, r, sx: s * Math.max(0.04, g) * (deTableta ? 0.9 : 1), sy: s * (deTableta ? 0.9 : 1), o })
-  ve(q(n + 'f'), deTableta ? 0 : 1)
-  if (tableta) ve(tableta, deTableta ? 1 : 0)
+  pon(q(n), { x, y, r, sx: s * (deTableta ? 0.9 : 1), o })
+  // gira nada más el aparato: la mano que lo voltea se queda entera
+  pon(q(n + 'f'), { sx: g, sy: 1, o: deTableta ? 0 : 1 })
+  if (tableta) pon(tableta, { sx: g, sy: 1, o: deTableta ? 1 : 0 })
   ve(q(n + 'c'), cara > 0.5 ? 1 : 0)
   ve(q(n + 'e'), cara > 0.5 ? 0 : 1)
-  for (const [m, si] of [['a', cara > 0.5], ['d', cara > 0.5 && !deTableta], ['o', cara <= 0.5], ['bd', deTableta]]) {
+  for (const [m, si] of [['a', cara > 0.5], ['u', true], ['t', cara <= 0.5], ['o', cara <= 0.5], ['d', cara > 0.5 && !deTableta], ['bd', deTableta]]) {
     const el = q(n + m)
     if (!el) continue
     ve(el, lado && si ? 1 : 0)
-    pon(el, { sx: lado || 1, sy: 1 })
+    pon(el, { sx: (lado || 1) / (m === 'bd' ? g : 1), sy: 1 })
   }
+}
+/** Dónde queda la muñeca de quien trae un celular en (x, y), de tamaño `s` y girado `r` grados. */
+export function enMuneca(x, y, s, r = 0) {
+  const [a, l] = [(r * Math.PI) / 180, MUNECA * s - 1]
+  return [x - Math.sin(a) * l, y + Math.cos(a) * l]
+}
+/** Alguien con su celular en la mano: coloca el aparato y dobla el brazo hasta su muñeca. La mano es
+ *  la del aparato, así que nunca salen dos. Con la mano abajo del hombro, el codo queda afuera. */
+export function traeCel(q, n, ph, de, lado, { x, y, s = 0.5, r = 0, cara = 0, o = 1, codo, largo } = {}) {
+  ponCelular(q, ph, { x, y, s, r, cara, lado, o })
+  const a = enMuneca(x, y, s, r)
+  const h = hombro(de.x, de.y, de.s, de.r, lado)
+  const cabe = Math.min(47 * de.s, Math.hypot(a[0] - h[0], a[1] - h[1]) * 0.6 + 4.4)
+  const m = mano(q, n, de, lado, a, PUNO, codo ?? lado * mezcla(-1, 1, tramo(h[1] - a[1], -3, 13)), largo ?? cabe)
+  if (o > 0) sinPuno(q, n)
+  return m
 }
 /** La palomita de Soma: azul, se escribe de un trazo. El origen es su centro. */
 export const palomita = (n, s = 1) => G(n, T(P.poli([[-8 * s, 0], [-2 * s, 6.4 * s], [9 * s, -7.6 * s]]), { cls: 'ln ln-azul tz grueso', amp: 0.2, n: n + 't' }))
@@ -412,6 +444,7 @@ export const JUSTO = -1
 /** Su mano va a `a`. `lado` es el hombro (−1 el de la izquierda, 1 el de la derecha) y `codo`, para dónde se dobla.
  *  `largo` también puede ser una función del largo justo. */
 export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo, w = 18 * de.s) {
+  q(n + 'm')._cel = false
   verBrazo(q, n, de.o)
   const h = hombro(de.x, de.y, de.s, de.r, lado)
   const d = Math.hypot(a[0] - h[0], a[1] - h[1])
@@ -423,23 +456,26 @@ export function mano(q, n, de, lado, a, pose = PUNO, codo = lado, largo, w = 18 
 }
 /** El final de todas las resueltas: el celular pasa de la mano a la cámara, dándose la vuelta.
  *  `de` y `a` son [x, y, tamaño] y `lado`, la mano que lo trae; devuelve dónde va, qué tan
- *  adelante y de qué tamaño, que es lo que pide `sostiene`. */
+ *  adelante, de qué tamaño y qué tan girado, que es lo que pide `sostiene`. */
 export function presenta(q, n, t, t0, de, a, r = 0, lado = 1) {
   const p = suave(tramo(t, t0, t0 + 0.42))
   const x = mezcla(de[0], a[0], p)
   const y = mezcla(de[1], a[1], p) - 10 * salto(p) + (p === 1 ? 0.8 * Math.sin(t * 2.4) : 0)
   const s = mezcla(de[2], a[2], rebota(tramo(t, t0, t0 + 0.55)))
-  ponCelular(q, n, { x, y, s, r: mezcla(r, 0, p) + 5 * salto(p), cara: tramo(t, t0 + 0.08, t0 + 0.34), lado })
-  return [x, y, p, s * (sala.tableta ? 0.9 : 1)]
+  const gira = mezcla(r, 0, p) + 5 * salto(p)
+  ponCelular(q, n, { x, y, s, r: gira, cara: tramo(t, t0 + 0.08, t0 + 0.34), lado })
+  return [x, y, p, s * (sala.tableta ? 0.9 : 1), gira]
 }
 // De la bolsa a la cámara: la muñeca queda debajo del aparato y el antebrazo se ensancha, porque
 // se está acercando a quien mira.
-const muneca = ([x, y, p, s]) => [x + mezcla(1, 0, p), y + mezcla(9, MUNECA * s - 1, p)]
+const muneca = ([x, y, , s, r]) => enMuneca(x, y, s, r)
 const cerca = (w, p) => (k) => w * (1 + 0.85 * p * k * k)
 /** El brazo de quien enseña el aparato. `h` es su hombro y `donde`, lo que devolvió `presenta`. */
 export function sostiene(q, n, h, donde, codo, largo, w = 7.6) {
   if (donde[2] === 1) sala.quien = h
-  return dobla(q, n, h, muneca(donde), codo, largo, cerca(w, donde[2]), PUNO)
+  const m = dobla(q, n, h, muneca(donde), codo, largo, cerca(w, donde[2]), PUNO)
+  sinPuno(q, n)
+  return m
 }
 /** Lo mismo, con la mano que lo sostiene: sale en `desde` y queda en `a`. `suple` es el brazo de ese
  *  mismo lado que traía hasta entonces: se quita justo cuando entra este. */
@@ -450,6 +486,7 @@ export function ensena(q, n, quien, lado, t, t0, de, a, { codo = lado, r = 0, de
   if (p === 1) sala.quien = hombro(quien.x, quien.y, quien.s, quien.r, lado)
   // `largo` puede ser [al empezar, al enseñarlo]: así el codo no le cuelga cuando lo trae cerca
   const m = mano(q, n + 'pm', quien, lado, muneca(donde), PUNO, codo, Array.isArray(largo) ? mezcla(...largo, p) : largo, cerca(18 * quien.s, p))
+  sinPuno(q, n + 'pm')
   if (t < desde) verBrazo(q, n + 'pm', 0)
   else if (suple) verBrazo(q, suple, 0)
   return m

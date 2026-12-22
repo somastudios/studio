@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { act, brazo, camina, celular, destello, dobla, hombro, L, manco, ondas, palomita, PALMA, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, sostiene, VA, verBrazo } from './local-piezas.js'
+import { act, brazo, camina, celular, destello, dobla, enMuneca, hombro, L, manco, ondas, PALMA, palomita, PIE, ponCelular, ponServido, presenta, PUNO, raya, sala, SENALA, servido, sinPuno, sostiene, VA, verBrazo } from './local-piezas.js'
 import { cuadra } from './local-comunes.js'
 
 // Las mismas escenas de `local-comida.js`, ya resueltas. Es la misma gente, en el mismo cuarto:
@@ -292,9 +292,13 @@ const agotado = {
     act(q, k + 'c', { gira: 3 * Math.sin(t * 3), mira: t < 1.5 ? [1.6, 2.6] : [3.6, 0], cejas: [-1, 0, -1, 0], boca: [0, 0.6, 0], feliz: t > 2 ? 1 : 0 })
     pon(s('ol'), { x: 430, y: 336, oy: -12 })
     const toque = golpe(t, marca, 0.25)
-    ponCelular(q, k + 'pc', { x: 368, y: 316 - 1.4 * toque, s: 0.72, r: -7, cara: 0, lado: -1, o: 1 - tramo(t, 1.75, 1.9) })
-    dobla(q, k + 'ci', [368, 334], cocineroVa > 0.02 ? [mezcla(364, 356, cocineroVa), mezcla(330, 300, cocineroVa)] : [366, 327], -1, 18, 7.6, cocineroVa > 0.3 ? VA : PUNO)
-    dobla(q, k + 'cd', [408, 334], [mezcla(384, 378, toque), 318 - 2 * toque], 1, 18, 7.6, { ...SENALA, r: -30 })
+    const enSuCel = { x: 356, y: 311 - 1.4 * toque, s: 0.7, r: -7 }
+    const mu = enMuneca(enSuCel.x, enSuCel.y, enSuCel.s, enSuCel.r)
+    ponCelular(q, k + 'pc', { ...enSuCel, cara: 0, lado: -1, o: t < 1.88 ? 1 : 0 })
+    dobla(q, k + 'ci', [368, 334], [mezcla(mu[0], 356, cocineroVa), mezcla(mu[1], 300, cocineroVa)], -1, mezcla(12, 18, cocineroVa), 7.6, cocineroVa > 0.3 ? VA : PUNO)
+    if (t < 1.88) sinPuno(q, k + 'ci')
+    // el otro brazo va casi derecho, por abajo de la barbilla
+    dobla(q, k + 'cd', [408, 334], [mezcla(379, 374, toque), 322 - 2 * toque], 1, mezcla(16, 18, toque), 7.6, { ...SENALA, r: -8 })
     verBrazo(q, k + 'ci', 1)
     verBrazo(q, k + 'cd', 1 - tramo(t, 1.75, 1.9))
     // el aviso cruza por la ventanita

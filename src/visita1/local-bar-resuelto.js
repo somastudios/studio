@@ -1,6 +1,6 @@
 import Trazo from '../core/trazo-vivo.js'
 import { AMIGOS, EN_MEDIO, PIDEN, SILLAS, VASOS, ponBotella, sopla } from './local-bar.js'
-import { aparato, brazo, busto, cara, celular, chispas, comanda, dePie, destello, dobla, ensena, guarda, L, llena, mano, ondas, PALMA, palomita, ponCelular, PUNO, raya, sala, SENALA, tubo, VA, vaso, vive } from './local-piezas.js'
+import { aparato, brazo, busto, cara, celular, chispas, comanda, dePie, destello, dobla, enMuneca, ensena, guarda, L, llena, mano, ondas, PALMA, palomita, ponCelular, PUNO, raya, sala, SENALA, traeCel, tubo, VA, vaso, vive } from './local-piezas.js'
 
 // Las escenas del bar, ya resueltas. Se escriben igual que las del restaurante
 // (`local-resuelto.js`): la misma gente, tres segundos, y al final alguien enseña el celular.
@@ -366,9 +366,10 @@ const sinInsumo = {
     const w = dePie(q, k + 'w', { x, lado: -1 }, { ...vive(t, 1), ...cara({ g: 0.9, abre: 0.25 * campana(t, 1.02, 0.14) }), gira: 3 * teclea, mira: t < 0.9 ? [2.4, 3] : t < 2.2 ? [3.6, 0.6] : [0, 0], feliz: t > 2.6 ? 1 : 0 })
     pon(s('di'), { x: x + 7, y: w.y - 9, sx: 1, o: 1 })
     const empuja = suave(tramo(t, 1.02, 1.16)) * (1 - suave(tramo(t, LLEGA, LLEGA + 0.25)))
-    const enCel = [x - 17, w.y - 24]
-    mano(q, k + 'wi', w, -1, [mezcla(enCel[0], x - 34, empuja), mezcla(enCel[1], w.y - 12, empuja)], PUNO, -1, 21)
-    ponCelular(q, k + 'ce', { x: enCel[0] - 1, y: enCel[1] - 9, s: 0.55, r: -10, cara: 0, lado: -1, o: 1 - tramo(t, 0.98, 1.04) })
+    const suCel = { x: x - 18, y: w.y - 27, s: 0.55, r: -10 }
+    const mu = enMuneca(suCel.x, suCel.y, suCel.s, suCel.r)
+    if (t < 1.02) traeCel(q, k + 'wi', k + 'ce', w, -1, suCel)
+    else (mano(q, k + 'wi', w, -1, [mezcla(mu[0], x - 34, empuja), mezcla(mu[1], w.y - 12, empuja)], PUNO, mezcla(1, -1, empuja), mezcla(9, 21, empuja)), ve(s('ce'), 0))
     mano(q, k + 'wd', w, 1, [x + 15, w.y - 3], PUNO, 1)
     ensena(q, k + 'z', w, -1, t, 2.3, [198, 306, 0.5], [174, 270, 1.4], { largo: [14, 21], suple: k + 'wi' })
   },

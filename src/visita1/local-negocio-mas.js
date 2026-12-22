@@ -1,5 +1,5 @@
 import Trazo from '../core/trazo-vivo.js'
-import { alguien, aMedias, aparato, brazo, busto, caja, calvo, cara, celular, clienta, deCalle, dePie, destello, dobla, duda, duermeZ, ensena, entre, fino, joven, JUSTO, L, mano, ondas, PALMA, palomita, parado, ponCelular, PUNO, raya, ruta, tubo, verBrazo, vive, zeta } from './local-piezas.js'
+import { alguien, aMedias, aparato, brazo, busto, caja, calvo, cara, celular, clienta, deCalle, dePie, destello, dobla, duda, duermeZ, ensena, entre, fino, joven, JUSTO, L, mano, ondas, PALMA, palomita, parado, PUNO, raya, ruta, traeCel, tubo, verBrazo, vive, zeta } from './local-piezas.js'
 import { ANAQUEL, cosa, en, ponAnaquel, ponReloj } from './local-negocio-cosas.js'
 import { arana, arco, chinos, deSalida, escritorio, galan, globo, godin, letra, mosca, polvo, ponArana, ponMosca, ponPolvo, rodadora, si, telarana } from './local-negocio-utiles.js'
 
@@ -129,7 +129,7 @@ export const cuela = (g) => {
       foco: [158, 291, 256],
       celu: [204, 252, 26.6, 47.6],
       quita: ['li', 'lp', 're', 'go0', 'go1', 'go2', 'go3', 'pl', 'plp0', 'plp1'],
-      svg: (k) => ondas(k + 'on') + planta(k + 'mt', false) + alguien(k + 'c', deCalle(hotel ? deSalida : joven), 0.4) + brazo(k + 'ci', 0.38) + brazo(k + 'cd', 0.38) + planta(k + 'px') + G(k + 'mo', T(P.circ(0, 0, 5.6, 10), { cls: 'ln papel', amp: 0.15 }) + letra('$', 0, 2.6, 7.4)) + globo(k + 'g0', letra(hotel ? 'Sin registro' : 'Venció ayer', 0, 2.5, 7), 54, 17, 1) + globo(k + 'g1', letra(hotel ? 'Registrada' : 'Al día', -6, 2.5, 7) + G(k + 'gk', palomita(k + 'gq', 0.42)), hotel ? 58 : 46, 17, 1) + celular(k + 'cp') + brazo(k + 'cb') + aparato(k + 'ze'),
+      svg: (k) => ondas(k + 'on') + planta(k + 'mt', false) + alguien(k + 'c', deCalle(hotel ? deSalida : joven), 0.4) + brazo(k + 'ci', 0.38) + brazo(k + 'cd', 0.38) + planta(k + 'px') + G(k + 'mo', T(P.circ(0, 0, 5.6, 10), { cls: 'ln papel', amp: 0.15 }) + letra('$', 0, 2.6, 7.4)) + globo(k + 'g0', letra(hotel ? 'Sin registro' : 'Venció ayer', 0, 2.5, 7), 54, 17, 1) + globo(k + 'g1', letra(hotel ? 'Registrada' : 'Al día', -6, 2.5, 7) + G(k + 'gk', palomita(k + 'gq', 0.42)), hotel ? 58 : 46, 17, 1) + brazo(k + 'cb') + celular(k + 'cp') + aparato(k + 'ze'),
       paso(q, t, k) {
         const s = (n) => q(k + n)
         ponReloj(q, 0)
@@ -148,8 +148,7 @@ export const cuela = (g) => {
         // él: lo ve en su celular
         const a = busto(q, k + 'a', { x: ATIENDE, y: 331 }, { ...vive(t, 5), ...cara({ g: 0.35 + 0.65 * tramo(t, 1.7, 1.9), s: 0.4 * golpe(t, suena, 0.4) }), mira: t < suena + 0.25 ? [-1.6, 3.2] : t < 2.3 ? [-3.8, 0.6] : [0, 0], gira: -4 * tramo(t, 0.5, 0.65) * (1 - tramo(t, 2.3, 2.5)) }, true)
         const cel = [a.x - 21 + 1.6 * Math.sin(t * 70) * golpe(t, suena, 0.4), a.y - 28]
-        mano(q, k + 'cb', a, -1, [cel[0], cel[1] + 7], PUNO, -1)
-        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.5, r: -8, cara: 0, lado: -1, o: t < 2.2 ? 1 : 0 })
+        traeCel(q, k + 'cb', k + 'cp', a, -1, { x: cel[0], y: cel[1], r: -8, o: t < 2.2 ? 1 : 0 })
         verBrazo(q, k + 'ai', 0)
         mano(q, k + 'ad', a, 1, [a.x + 21, 312], PUNO, 1, JUSTO)
         for (const i of [0, 1, 2]) {
@@ -280,9 +279,9 @@ export const entregas = (g) => ({
       const saluda = llego
       mano(q, k + 'ci', c, -1, [cx - 20 - 7 * Math.sin(t * 17) * anda, c.y - 4], PUNO, -1)
       const md = [mezcla(cel[0], cx + 34 + 3 * Math.sin(t * 13), saluda), mezcla(cel[1] + 5, c.y - 37, saluda)]
-      mano(q, k + 'cd', c, 1, md, aMedias(PALMA, saluda), 1)
+      if (t < 1) traeCel(q, k + 'cd', k + 'cp', c, 1, { x: cel[0], y: cel[1] - 3, r: 8, o })
+      else (mano(q, k + 'cd', c, 1, md, aMedias(PALMA, saluda), 1), ve(s('cp'), 0))
       if (!o) (verBrazo(q, k + 'ci', 0), verBrazo(q, k + 'cd', 0))
-      ponCelular(q, k + 'cp', { x: cel[0], y: cel[1] - 3, s: 0.46, r: 8, cara: 0, lado: 1, o: o && t < 1 ? 1 : 0 })
       // el camino se le pinta en el piso
       for (let i = 0; i < 6; i++) {
         const x = 88 - i * 17
@@ -768,8 +767,8 @@ export const falta = (g) => {
         const gozo = tramo(t, 1.75, 1.95)
         const a = dePie(q, k + 'a', { x: DUENO, s: 0.42 }, { ...vive(t, 3), ...cara({ g: 0.4 + 0.6 * gozo }), mira: t < 0.35 ? [2, 3] : t < 2.3 ? [3.9, -0.6] : [0, 0], gira: 4 * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.95 && t < 2.3 ? 1 : 0 })
         const cel = [a.x + 17, a.y - 21]
-        mano(q, k + 'ad', a, 1, t < 2.2 ? [cel[0] + 1, cel[1] + 6] : [a.x + 20, a.y - 3], PUNO, 1, JUSTO)
-        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.48, r: 8, cara: 0, lado: 1, o: t < 2.2 ? 1 : 0 })
+        if (t < 2.2) traeCel(q, k + 'ad', k + 'cp', a, 1, { x: cel[0], y: cel[1], r: 8 })
+        else (mano(q, k + 'ad', a, 1, [a.x + 20, a.y - 3], PUNO, 1, JUSTO), ve(s('cp'), 0))
         for (const i of [0, 1, 2]) {
           const w = tramo(t, 0.55 + i * 0.09, 1.0 + i * 0.09)
           pon(s('on' + i), { x: cel[0] + 8 + 34 * w, y: cel[1] - 4, sx: 0.7 + 1.2 * w, o: w > 0 && w < 1 ? 1 - w * w : 0 })
@@ -924,8 +923,7 @@ export const cotiza = (g) => {
         mano(q, k + 'cd', c, 1, [mezcla(c.x + 19, m0[0], recibe), mezcla(c.y - 4, m0[1], recibe)], PUNO, 1, JUSTO)
         const a = busto(q, k + 'a', { x: ATIENDE, y: 331 }, { ...vive(t, 5), ...cara({ g: 0.5 + 0.5 * gozo }), mira: t < toca + 0.15 ? [-1.8, 3.2] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: -3 * tramo(t, 0.6, 0.8) * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.7 && t < 2.3 ? 1 : 0 }, true)
         const cel = [a.x - 19, a.y - 26]
-        mano(q, k + 'cb', a, -1, [cel[0], cel[1] + 7], PUNO, -1, JUSTO)
-        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.5, r: -8, cara: 0, lado: -1, o: t < 2.2 ? 1 : 0 })
+        traeCel(q, k + 'cb', k + 'cp', a, -1, { x: cel[0], y: cel[1], r: -8, o: t < 2.2 ? 1 : 0 })
         verBrazo(q, k + 'ai', 0)
         const pica = entre(t, 0.2, 0.36, toca + 0.04, toca + 0.25)
         mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, cel[0] + 9, pica), mezcla(312, cel[1] - 1, pica)], pica > 0.4 ? { i: 1, r: -60 } : PUNO, 1, JUSTO)
@@ -1106,7 +1104,6 @@ export const busca = (g) => {
         const a = dePie(q, k + 'a', { x: X1, s: 0.42, r: 5 * toca * (1 - da) - 4 * da * (1 - tramo(t, 1.95, 2.15)), sube: 4 * toca * (1 - da) }, { ...vive(t, 3), ...cara({ g: 0.5 + 0.5 * tramo(t, 0.6, 0.8) }), mira: t < 0.4 ? [-2, 3] : t < 1.2 ? [3.6, -3.6] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: t > 0.4 && t < 1.2 ? 5 : -2 })
         // el celular le dice dónde
         const cel = [a.x - 18, a.y - 22]
-        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.48, r: -8, cara: 0, lado: -1, o: t < 1.2 ? 1 : 0 })
         const cae = acelera(tramo(t, 0.34, 0.56))
         pon(s('pi'), { x: AHI[0], y: AHI[1] - 25 - 26 * (1 - cae), sx: 1 + 0.2 * golpe(t, 0.56, 0.25), sy: 1 - 0.24 * golpe(t, 0.56, 0.25), o: t > 0.34 ? 1 - tramo(t, 1.05, 1.2) : 0 })
         // la toma y se la da
@@ -1119,8 +1116,8 @@ export const busca = (g) => {
         const conD = Math.min(toca, 1 - tramo(t, 1.25, 1.4))
         mano(q, k + 'ad', a, 1, [mezcla(a.x + 20, enMano[0] - 4, conD), mezcla(a.y - 3, enMano[1] - 7, conD)], PUNO, 1, JUSTO)
         const conI = tramo(t, 1.25, 1.4) * (1 - suelta)
-        const baseI = t < 1.2 ? [cel[0], cel[1] + 7] : [a.x - 20, a.y - 3]
-        mano(q, k + 'ai', a, -1, [mezcla(baseI[0], enMano[0] + 9, conI), mezcla(baseI[1], enMano[1] - 7, conI)], PUNO, -1, JUSTO)
+        if (t < 1.2) traeCel(q, k + 'ai', k + 'cp', a, -1, { x: cel[0], y: cel[1], r: -8 })
+        else (mano(q, k + 'ai', a, -1, [mezcla(a.x - 20, enMano[0] + 9, conI), mezcla(a.y - 3, enMano[1] - 7, conI)], PUNO, -1, JUSTO), ve(s('cp'), 0))
         mano(q, k + 'ci', c, -1, [cx - 19, c.y - 4], PUNO, -1)
         const pesca = tramo(t, 1.35, 1.65)
         mano(q, k + 'cd', c, 1, [mezcla(cx + 19, cx + 23, pesca), mezcla(c.y - 4, c.y - 17, pesca)], PUNO, 1, JUSTO)
@@ -1247,8 +1244,7 @@ export const selleva = (g) => {
         // les escribe la barbería: el contacto es suyo
         const a = busto(q, k + 'a', { x: ATIENDE, y: 331 }, { ...vive(t, 5), ...cara({ g: 0.5 + 0.5 * tramo(t, 1.1, 1.3) }), mira: t < toca + 0.15 ? [-1.8, 3.2] : t < 2.3 ? [-3.8, 0.4] : [0, 0], gira: -3 * tramo(t, 0.6, 0.8) * (1 - tramo(t, 2.3, 2.5)), feliz: t > 1.6 && t < 2.3 ? 1 : 0 }, true)
         const cel = [a.x - 19, a.y - 26]
-        mano(q, k + 'ai', a, -1, [cel[0], cel[1] + 7], PUNO, -1, JUSTO)
-        ponCelular(q, k + 'cp', { x: cel[0], y: cel[1], s: 0.5, r: -8, cara: 0, lado: -1, o: t < 2.2 ? 1 : 0 })
+        traeCel(q, k + 'ai', k + 'cp', a, -1, { x: cel[0], y: cel[1], r: -8, o: t < 2.2 ? 1 : 0 })
         const pica = entre(t, 0.02, 0.15, toca + 0.04, toca + 0.25)
         mano(q, k + 'ad', a, 1, [mezcla(a.x + 21, cel[0] + 9, pica), mezcla(312, cel[1] - 1, pica)], pica > 0.4 ? { i: 1, r: -60 } : PUNO, 1, JUSTO)
         for (const i of [0, 1, 2]) {
