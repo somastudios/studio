@@ -121,6 +121,8 @@ prueba('fuera de la comida el cierre no habla de cocina', () => {
     const r = P.plantilla(n).reglas
     cierto(r.cierre.length >= 5 && r.fondo.length >= 3, `${g}: cierre corto`)
     cierto(!/salser|campana|cristaler|botella|cava|comida/i.test(JSON.stringify([r.cierre, r.fondo, r.propina.motivos])), `${g}: el cierre habla de cocina`)
+    const corte = L.cortePropinas(P.plantilla(n), [{ mesero: P.conRol(P.plantilla(n), 'mesero')[0], mesa: '1', total: 1000, propina: 100 }])
+    cierto(corte.fondo > 0 && corte.repartido >= corte.fondo - 2, `${g}: el fondo de propinas no le toca a nadie`)
     const hay = new Set(P.plantilla(n).equipo.map((p) => p.rol))
     cierto(r.cierre.every((t) => hay.has(t.rol)), `${g}: una tarea va a un puesto que no hay`)
   }

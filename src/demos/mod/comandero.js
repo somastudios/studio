@@ -181,7 +181,7 @@ function mesas(el, { negocio, m, v, nicho, op, avisar }) {
             })
             .join('')}
         </div>
-        <p class="dk-nota dk-mt" style="text-align:center">Las suyas van primero. Las de alguien más se ven apagadas.</p>
+        <p class="dk-nota dk-mt" style="text-align:center">L${L.o}s suy${L.o}s van primero. L${L.o}s de alguien más se ven apagad${L.o}s.</p>
       </div>`
   }
 

@@ -119,7 +119,7 @@ const MOTIVOS = ['No traía efectivo', 'Se quejó del servicio', 'La comida tard
 // se deja para cuando hay poca gente. Primero manda el giro; si no tiene el suyo, su familia.
 const CIERRES = {
   cuidado: [
-    ['Barrer y trapear', 'Lavar y desinfectar la herramienta', 'Lavar y doblar toallas', 'Limpiar espejos y sillas', 'Anotar lo que se está acabando', 'Baños limpios y surtidos', 'Sacar la basura'],
+    ['Barrer y trapear', 'Desinfectar la herramienta', 'Lavar y doblar toallas', 'Limpiar espejos y sillas', 'Anotar lo que se está acabando', 'Baños limpios y surtidos', 'Sacar la basura'],
     ['Limpiar secadoras y máquinas por dentro', 'Acomodar la bodega de productos', 'Revisar caducidades de tintes y cremas', 'Lavar a fondo los lavabos'],
   ],
   gimnasio: [
@@ -173,6 +173,9 @@ const REGLAS = {
   reconocimientos: { puntualidad: true, apoyo: true, venta: true },
 }
 
+/** Quiénes se reparten el fondo de propinas en ese giro: los que no reciben propina directa. */
+export const delFondo = (nicho) => Object.keys(reglasDe(nicho).propina.fondo)
+
 /** Las reglas de arranque de un giro: en comida, las de un restaurante; en los demás, su propio cierre. */
 function reglasDe(nicho) {
   const r = JSON.parse(JSON.stringify(REGLAS))
@@ -180,6 +183,8 @@ function reglasDe(nicho) {
   const [cierre, fondo] = CIERRES[nicho?.id] || CIERRES[nicho?.familia] || CIERRES.otro
   r.cierre = [...cierre.map((tarea) => ({ tarea, rol: 'mesero' })), { tarea: 'Contar la caja', rol: 'caja' }]
   r.fondo = [...fondo]
+  // sin cocina ni barra, el fondo es de quien ayuda y de quien cobra
+  r.propina.fondo = { ayudante: 60, caja: 40 }
   r.propina.motivos = ['No traía efectivo', 'Se quejó del servicio', 'Tardamos de más', 'Hubo un problema', 'Otro']
   return r
 }
@@ -201,7 +206,7 @@ export function plantilla(nicho) {
   const nombres = m.personal?.length ? m.personal : ['Lupita', 'Chuy', 'Mariana', 'Toño']
   const insumos = (m.insumos || []).map((i) => ({ ...i }))
   const rolesBase = comida ? ['mesero', 'mesero', 'cocina', 'barra'] : ['mesero', 'mesero', 'mesero', 'caja']
-  const equipo = [...nombres.map((nombre, i) => ({ nombre, rol: rolesBase[i % rolesBase.length] })), ...(comida ? [{ nombre: 'Rosa', rol: 'ayudante' }] : []), { nombre: 'Don Memo', rol: 'encargado' }]
+  const equipo = [...nombres.map((nombre, i) => ({ nombre, rol: rolesBase[i % rolesBase.length] })), ...(comida ? [{ nombre: 'Rosa', rol: 'ayudante' }] : []), { nombre: comida ? 'Don Memo' : 'Lupe', rol: 'encargado' }]
   const meseros = equipo.filter((p) => p.rol === 'mesero').map((p) => p.nombre)
   const zonas = comida ? ['Salón', 'Terraza'] : ['Piso']
   const productos = m.productos || []

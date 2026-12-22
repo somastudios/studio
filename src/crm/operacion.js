@@ -4,7 +4,7 @@ import { alTocar } from '../app/vista.js'
 import { confirmar, aviso } from '../app/capas.js'
 import { esc } from '../app/util.js'
 import { nicho as nichoPorId } from '../content/nichos/index.js'
-import { operacionDe, paraGuardar, plantilla, llenarMesas, leerCarta, conRol, ROLES, FORMAS } from '../operacion/plantilla.js'
+import { conRol, delFondo, FORMAS, leerCarta, llenarMesas, operacionDe, paraGuardar, plantilla, ROLES } from '../operacion/plantilla.js'
 import { mapa, colorDe } from '../operacion/mapa.js'
 import { marco } from './marco.js'
 import { cab } from './vistas.js'
@@ -277,7 +277,7 @@ export function vistaOperacion({ id, consulta }) {
             <h2 class="op-ficha-t">Propinas</h2>
             ${regla('Propina sugerida', 'La que se le propone al cliente al cobrar.', cuenta('propina.sugerida', pr.sugerida, '%', 0, 30))}
             ${regla('Lo que aporta cada quien', `La parte de su venta que va al fondo de todos. ${L.Un} ${L.una} sin propina, con motivo, no cuenta.`, cuenta('propina.aporta', pr.aporta, '%', 0, 20))}
-            ${!comida ? '' : regla('Cómo se reparte el fondo', 'Entre quienes no reciben propina directa. Si hoy falta alguien, su parte se va a los demás.', `<div class="op-fondo">${['cocina', 'barra', 'ayudante'].map((k) => `<div><span>${ROLES.find((x) => x.id === k).plural}</span>${cuenta(`propina.fondo.${k}`, pr.fondo[k] ?? 0, '%', 0, 100)}</div>`).join('')}</div>`, true)}
+            ${regla('Cómo se reparte el fondo', 'Entre quienes no reciben propina directa. Si hoy falta alguien, su parte se va a los demás.', `<div class="op-fondo">${delFondo(nicho).map((k) => `<div><span>${ROLES.find((x) => x.id === k).plural}</span>${cuenta(`propina.fondo.${k}`, pr.fondo[k] ?? 0, '%', 0, 100)}</div>`).join('')}</div>`, true)}
             <label class="a-campo" style="margin-top:14px"><span>Motivos válidos para «sin propina», uno por renglón</span><textarea class="a-in" data-motivos rows="${renglones(pr.motivos)}">${esc((pr.motivos || []).join('\n'))}</textarea></label>
           </section>`}
           <section class="a-tarjeta">
