@@ -80,6 +80,7 @@ export async function pon({ pasos, sigue: letras, escena: datos, toca, minimo = 
     escena.ve(s.dataset.escena)
     const otro = secciones[secciones.indexOf(s) + 1]
     boton.classList.toggle('no', !otro)
+    raiz.classList.toggle('pa-final', !otro)
     boton.disabled = !otro
     if (otro) boton.querySelector('.rbtn-label').textContent = letras[id] || letras.sigue
   }

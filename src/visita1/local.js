@@ -1,6 +1,6 @@
 import gsap from 'gsap'
 import Trazo from '../core/trazo-vivo.js'
-import { esc } from '../app/util.js'
+import { esc, nombreLetrero } from '../app/util.js'
 import { sonido } from '../core/sonido.js'
 import { LOCALES } from './local-registro.js'
 import { TABLETA, destello, gato, mueveGato, recuerdaPoses, sala } from './local-piezas.js'
@@ -38,7 +38,7 @@ const viaje = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2)
 let montados = 0
 
 const medidas = (negocio) => {
-  const n = (negocio || 'Su negocio').toUpperCase().slice(0, 28)
+  const n = nombreLetrero(negocio || 'Su negocio').toUpperCase()
   const cuerpo = Math.min(42, 380 / (n.length * 0.46))
   return { n, cuerpo, w: Math.max(150, n.length * cuerpo * 0.46 + 52) }
 }

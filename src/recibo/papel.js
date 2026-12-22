@@ -74,7 +74,7 @@ function trazo(ctx, x0, x1, y, semilla = 1) {
 /** Acomoda todo sin pintar nada: { alto, y del monto, renglones ya partidos… }. */
 export function mide(ctx, r) {
   const util = ANCHO - MARGEN * 2
-  const texto = dinero(r.monto || 0)
+  const texto = r.texto || dinero(r.monto || 0)
   let cuerpo = 74
   letra(ctx, cuerpo, 750, { angosta: true })
   const w = ctx.measureText(texto).width

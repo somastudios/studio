@@ -100,7 +100,7 @@ node scripts/escenas.cjs <puerto> <carpeta> --giro bar [ya]   # todas las escena
 node scripts/importa.mjs   # deja al día los `import` de las escenas y avisa de lo que nadie declara (Vite no lo dice)
 node scripts/video.cjs <estado> <salida.mp4> --dur 12 --pasos "0.5:ArrowRight"   # graba un pedazo en video
 node scripts/para.cjs <puerto> [carpeta]   # la página del dueño: 10 casos en 5 tamaños
-node scripts/para-tarjeta.cjs [puerto]     # vuelve a sacar la imagen que arma WhatsApp con el enlace (public/para/tarjeta.png)
+node scripts/tarjetas.cjs [cual] [puerto]  # vuelve a sacar las imágenes que arma WhatsApp con un enlace: para, propuesta y recibo (public/<cual>/tarjeta.png)
 node scripts/portada.cjs <puerto> <carpeta> [negocio]   # la portada en sus dos tiempos y el cambio entre ellos
 ```
 

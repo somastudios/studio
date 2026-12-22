@@ -1,0 +1,186 @@
+import { store } from '../data/store.js'
+import { sesion } from '../app/sesion.js'
+import { dia, diasPara, dinero, fecha, mayus, relativo, sumaDias } from '../app/util.js'
+import { comoLlegar } from '../app/mapa.js'
+import { EN_PROCESO } from '../data/esquema.js'
+import { TIPOS_CITA } from './dialogos.js'
+import { estadoMembresia, nombreModalidad, requiereAtencion } from './cobranza.js'
+import { faltaRecibo } from './recibo.js'
+import { enlacePagina, mandada } from './pagina.js'
+import { faltaEnPropuesta, propuestaDe } from './propuesta.js'
+import { nombreDe, porHacer } from './tareas.js'
+
+// Qué toca hoy. Nadie lo apunta: sale de lo que ya está en el CRM (citas, membresías, propuestas,
+// visitas, pagos, sistemas y tareas), siempre con lo que hay que hacer a un toque.
+//
+//   { id, que, nivel, hora, p, t, d, acc, otra, de }
+//
+//   que     de qué se trata; decide su icono y su color
+//   nivel   0 se atrasó · 1 es para hoy · 2 puede esperar
+//   acc     la acción: { t, hace } la resuelve hoy.js, { t, ir } lleva a una pantalla, { t, url } sale
+//   de      de quién es: ids de los presentadores; vacío, de los dos
+
+const PESO = { visita: 0, cobro: 1, propuesta: 2, recibo: 3, confirmar: 4, pagina: 5, sistema: 6, tarea: 7, sigue: 8 }
+const SI = ['mensual', 'semestral', 'anual', 'contado', 'prueba']
+const hace = (iso) => (iso ? (Date.now() - new Date(iso)) / 864e5 : Infinity) // en días, con decimales
+const minuscula = (s) => (s ? s.charAt(0).toLowerCase() + s.slice(1) : '')
+const tipoDe = (c) => TIPOS_CITA.find(([k]) => k === c.tipo)?.[1] || 'Cita'
+
+/** Lo que alguien dejó para después, en este dispositivo: { id: 'AAAA-MM-DD' en que vuelve }. */
+const LUEGO = 'soma.luego'
+const luegos = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LUEGO)) || {}
+  } catch {
+    return {}
+  }
+}
+/** Lo quita de la lista hasta mañana. Una tarea se mueve de fecha para todos; lo demás, solo aquí. */
+export function dejaParaManana(x) {
+  const manana = dia(sumaDias(dia(), 1))
+  if (x.tarea) return void store.guardar('tareas', { id: x.tarea.id, para: manana })
+  const l = Object.fromEntries(Object.entries(luegos()).filter(([, d]) => d > dia()))
+  try {
+    localStorage.setItem(LUEGO, JSON.stringify({ ...l, [x.id]: manana }))
+  } catch {}
+}
+
+export function pendientes() {
+  const hoy = dia()
+  const ya = Date.now()
+  const salen = []
+  const prospectos = store.lista('prospectos')
+  const P = new Map(prospectos.map((p) => [p.id, p]))
+  const citas = store.lista('citas', (c) => c.estado !== 'cancelada' && c.estado !== 'hecha')
+  const avisos = store.lista('avisos')
+  const membresias = store.lista('membresias')
+  const ultimo = (pid, tipos, si) => avisos.filter((a) => a.prospecto_id === pid && tipos.includes(a.tipo) && (!si || si(a))).sort((a, b) => (b.enviado || '').localeCompare(a.enviado || ''))[0]
+  const avisado = (pid, tipos, dias, si) => {
+    const a = ultimo(pid, tipos, si)
+    return a && hace(a.enviado) < dias ? a : null
+  }
+  const pon = (x) => salen.push({ otra: null, hora: '', t: x.p?.negocio || 'Sin prospecto', de: x.p?.responsable ? [x.p.responsable] : [], ...x })
+
+  // ── Citas ──
+  for (const c of citas) {
+    const p = P.get(c.prospecto_id)
+    const de = [].concat(c.quien || []).filter(Boolean)
+    const base = { p, cita: c, ...(de.length ? { de } : {}) }
+    if (!c.inicio) {
+      if (p && hace(c.creado) > 1 && !avisado(p.id, ['cita', 'seguimiento'], 2)) pon({ ...base, id: `acordar:${c.id}`, que: 'confirmar', nivel: 1, d: `Falta acordar la fecha de su ${minuscula(tipoDe(c))}`, acc: { t: 'Escribirle', hace: 'escribir' }, otra: { t: 'Poner fecha', hace: 'cita' } })
+      continue
+    }
+    const d = dia(c.inicio)
+    const hora = fecha(c.inicio, 'hora')
+    const falta = (new Date(c.inicio) - ya) / 36e5
+    if (d < hoy) {
+      if (hace(c.inicio) < 15) pon({ ...base, id: `sin-marcar:${c.id}`, que: 'visita', nivel: 0, d: `${tipoDe(c)} ${relativo(c.inicio)}, sigue sin marcar`, acc: { t: 'Ya se hizo', hace: 'cita-hecha' }, otra: { t: 'Mover', hace: 'cita' } })
+    } else if (d === hoy) {
+      const mapa = p && comoLlegar(p)
+      const paso = falta < -((c.minutos || 45) / 60 + 0.75)
+      const acc = paso
+        ? { t: 'Ya se hizo', hace: 'cita-hecha' }
+        : c.tipo === 'visita2' && p
+          ? { t: 'Presentar', ir: `/visita2/${p.id}` }
+          : c.tipo === 'visita1'
+            ? { t: 'Presentar', ir: `/presala${p ? `?p=${p.id}` : ''}` }
+            : c.tipo === 'cobro' && p
+              ? { t: 'Cobrar', hace: 'pagar' }
+              : c.tipo === 'llamada' && p?.telefono
+                ? { t: 'Llamar', url: `tel:${p.telefono}` }
+                : { t: 'Ya se hizo', hace: 'cita-hecha' }
+      pon({ ...base, id: `cita:${c.id}`, que: 'visita', nivel: paso ? 0 : 1, hora: c.inicio, d: paso ? `${tipoDe(c)}, era a las ${hora}` : `${tipoDe(c)} a las ${hora}`, acc, otra: paso ? { t: 'Mover', hace: 'cita' } : mapa ? { t: 'Cómo llegar', url: mapa } : null })
+    } else if (falta <= 36 && c.estado === 'pendiente' && p) {
+      const a = avisado(p.id, ['cita'], 2)
+      pon({ ...base, id: `confirmar:${c.id}`, que: 'confirmar', nivel: a ? 2 : 1, d: a ? `Le preguntaste ${relativo(a.enviado)}, falta que conteste` : `Su cita es ${relativo(c.inicio)} a las ${hora}, falta confirmarla`, acc: a ? { t: 'Ya confirmó', hace: 'cita-confirmada' } : { t: 'Confirmarle', hace: 'confirmar' }, otra: a ? null : { t: 'Ya confirmó', hace: 'cita-confirmada' } })
+    }
+  }
+
+  // ── Lo que hay que cobrar ──
+  for (const m of membresias.filter(requiereAtencion)) {
+    const p = P.get(m.prospecto_id)
+    if (!p) continue
+    const e = estadoMembresia(m)
+    const vencida = e.id === 'vencida' || e.id === 'prueba_vencida'
+    const a = avisado(p.id, ['vencida', 'por_vencer'], 3, (x) => !x.membresia_id || x.membresia_id === m.id)
+    const que = m.modalidad === 'contado' ? 'Pago único' : m.modalidad === 'prueba' ? 'La prueba' : 'Su membresía'
+    // «Venció hace 2 días» → «Su membresía venció hace 2 días»; lo que no encaja se dice tal cual
+    const dice = /^(Venció|Vence)/.test(e.texto) ? `${que} ${minuscula(e.texto)}` : e.texto
+    pon({
+      id: `cobro:${m.id}`, que: 'cobro', p, membresia: m,
+      nivel: a ? 2 : vencida ? 0 : 1,
+      d: `${dice}${a ? `, le avisaste ${relativo(a.enviado)}` : m.monto ? ` · ${dinero(m.monto)}` : ''}`,
+      acc: a ? { t: 'Ya pagó', hace: 'pagar' } : { t: 'Avisarle', hace: 'avisar' },
+      otra: a ? { t: 'Avisarle', hace: 'avisar' } : { t: 'Ya pagó', hace: 'pagar' },
+    })
+  }
+  for (const g of store.lista('pagos', (g) => faltaRecibo(g) && hace(g.fecha || g.creado) < 31)) {
+    const p = P.get(g.prospecto_id)
+    if (p) pon({ id: `recibo:${g.id}`, que: 'recibo', nivel: 1, p, pago: g, d: `Pagó ${dinero(g.monto)}, falta mandarle su recibo`, acc: { t: 'Mandárselo', hace: 'recibo' } })
+  }
+
+  // ── Visitas y propuestas ──
+  const visitas = store.lista('visitas')
+  for (const v of visitas) {
+    const p = P.get(v.prospecto_id)
+    if (!p) continue
+    const d = hace(v.inicio)
+    if (v.estado === 'en_curso' && d > 1 / 12 && d < 15) pon({ id: `abierta:${v.id}`, que: 'visita', nivel: 0, p, d: `La visita de ${relativo(v.inicio)} quedó sin cerrar`.replace('de hace', 'de hace'), acc: { t: 'Cerrarla', ir: `/visita/${v.id}/cierre` } })
+  }
+  for (const p of prospectos.filter((x) => EN_PROCESO.includes(x.etapa || 'nuevo'))) {
+    const suyas = visitas.filter((v) => v.prospecto_id === p.id && v.estado !== 'en_curso')
+    if (suyas.some((v) => v.tipo !== 2 && hace(v.inicio) < 7) && !suyas.some((v) => v.tipo === 2) && !mandada(p) && enlacePagina(p)) pon({ id: `pagina:${p.id}`, que: 'pagina', nivel: 1, p, d: 'Falta mandarle su página con lo que platicaron', acc: { t: 'Mandársela', hace: 'pagina' } })
+    const q = propuestaDe(p.id)
+    const segunda = citas.filter((c) => c.prospecto_id === p.id && c.tipo === 'visita2' && c.inicio && dia(c.inicio) >= hoy).sort((a, b) => a.inicio.localeCompare(b.inicio))[0]
+    const faltaAlgo = faltaEnPropuesta(q)
+    if (segunda && diasPara(segunda.inicio) <= 4 && faltaAlgo) {
+      const n = diasPara(segunda.inicio)
+      pon({ id: `preparar:${p.id}`, que: 'propuesta', nivel: n <= 1 ? 1 : 2, p, propuesta: q, d: `La segunda visita es ${relativo(segunda.inicio)}. ${faltaAlgo}`.replace(/\.$/, ''), acc: { t: 'Prepararla', hace: 'preparar' } })
+    }
+    if (!q || q.estado === 'rechazada') continue
+    if (SI.includes(q.modalidad) && !membresias.some((m) => m.prospecto_id === p.id && m.estado !== 'cancelada')) pon({ id: `activar:${q.id}`, que: 'propuesta', nivel: 1, p, propuesta: q, d: `Dijo que sí: ${minuscula(nombreModalidad(q.modalidad))}`, acc: { t: 'Activarlo', hace: 'activar' } })
+    else if ((q.enviada || q.estado === 'presentada') && !q.respondida && hace(q.enviada || q.actualizado) >= 2) {
+      const a = avisado(p.id, ['sin_respuesta', 'seguimiento'], 3)
+      pon({ id: `respuesta:${q.id}`, que: 'propuesta', nivel: a ? 2 : 1, p, propuesta: q, d: a ? `Le preguntaste ${relativo(a.enviado)} por la propuesta` : `Tiene la propuesta desde ${relativo(q.enviada || q.actualizado)}`, acc: a ? { t: '¿Qué contestó?', hace: 'respuesta' } : { t: 'Preguntarle', hace: 'preguntar' }, otra: a ? null : { t: '¿Qué contestó?', hace: 'respuesta' } })
+    }
+  }
+
+  // ── Sistemas entregados que se quedaron callados ──
+  for (const s of store.lista('sistemas', (s) => s.estado === 'activo' && s.ultima_senal && hace(s.ultima_senal) > 3)) {
+    const p = P.get(s.prospecto_id)
+    pon({ id: `senal:${s.id}`, que: 'sistema', nivel: 1, p, t: p?.negocio || s.nombre, d: `Su sistema no da señal desde ${relativo(s.ultima_senal)}`, acc: { t: 'Revisarlo', ir: '/crm/sistemas' } })
+  }
+
+  // ── Tareas ──
+  for (const t of store.lista('tareas', porHacer)) {
+    const n = t.para ? diasPara(t.para) : 1
+    if (n > 2) continue
+    const p = P.get(t.prospecto_id)
+    pon({ id: `tarea:${t.id}`, que: 'tarea', nivel: n < 0 ? 0 : n === 0 ? 1 : 2, p, tarea: t, t: t.texto, d: [p?.negocio, n < 0 ? `era para ${relativo(t.para)}` : n > 0 && t.para ? relativo(t.para) : '', t.quien ? nombreDe(t.quien) : ''].filter(Boolean).join(' · '), de: t.quien ? [t.quien] : p?.responsable ? [p.responsable] : [], acc: { t: 'Listo', hace: 'tarea' } })
+  }
+
+  // ── Seguimiento: uno por negocio, y solo si no salió ya por otra cosa ──
+  const vistos = new Set(salen.filter((x) => x.que !== 'tarea').map((x) => x.p?.id))
+  const conCita = new Set(citas.filter((c) => !c.inicio || dia(c.inicio) >= hoy).map((c) => c.prospecto_id))
+  for (const p of prospectos) {
+    if (vistos.has(p.id)) continue
+    const en = p.etapa || 'nuevo'
+    if (p.proxima_fecha && !['cliente', 'perdido'].includes(en) && diasPara(p.proxima_fecha) <= 0) {
+      const n = diasPara(p.proxima_fecha)
+      pon({ id: `sigue:${p.id}`, que: 'sigue', nivel: n < -1 ? 0 : 1, p, d: `${mayus(p.proxima_accion || 'Darle seguimiento')}${n < 0 ? `, era para ${relativo(p.proxima_fecha)}` : ''}`, acc: p.telefono ? { t: 'Escribirle', hace: 'escribir' } : { t: 'Abrirlo', ir: `/crm/prospecto/${p.id}` } })
+    } else if (['visitado', 'demo', 'propuesta'].includes(en) && !p.proxima_fecha && !conCita.has(p.id) && diasPara(p.actualizado) <= -3)
+      pon({ id: `frio:${p.id}`, que: 'sigue', nivel: diasPara(p.actualizado) <= -7 ? 1 : 2, p, d: `Nadie lo ha buscado desde ${relativo(p.actualizado)}`, acc: p.telefono ? { t: 'Escribirle', hace: 'escribir' } : { t: 'Abrirlo', ir: `/crm/prospecto/${p.id}` } })
+  }
+
+  const luego = luegos()
+  return salen.filter((x) => !(luego[x.id] > hoy)).sort((a, b) => a.nivel - b.nivel || (a.hora || '9').localeCompare(b.hora || '9') || PESO[a.que] - PESO[b.que])
+}
+
+/** Quién está usando el CRM, si su nombre coincide con alguien del equipo. */
+export function yo() {
+  const n = (sesion.nombre || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  if (!n) return null
+  const plano = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return (store.ajuste('presentadores') || []).find((x) => n.startsWith(plano(x.nombre).split(' ')[0]) || plano(x.nombre).startsWith(n.split(' ')[0]))?.id || null
+}
+export const esMio = (x, id) => !id || !x.de.length || x.de.includes(id)

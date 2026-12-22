@@ -29,7 +29,7 @@ const dir = mkdtempSync(join(tmpdir(), 'listo-'))
 
 /** La huella del código que se prueba: cambia si cambia cualquier cosa que las comprobaciones miran. */
 function huella() {
-  const que = 'src scripts index.html para package.json package-lock.json vite.config.js vite.para.config.js public'
+  const que = 'src scripts index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js public'
   const h = createHash('sha1')
   try {
     h.update(execSync('git rev-parse HEAD', { encoding: 'utf8' }))
@@ -117,6 +117,8 @@ if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · su si
 if (grupos.includes('visita2')) conNavegador.push(() => corre('visita 2 · su sistema, teléfono', 'node', ['scripts/sistema.cjs', P, '--giro', 'restaurante,hotel,bar,escuela', '--tam', 'cel-chico']))
 if (grupos.includes('intro')) conNavegador.push(() => corre('intro', 'node', ['scripts/intro.cjs', P, join(dir, 'intro')]))
 if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño', 'node', ['scripts/para.cjs', P]))
+if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño · recibo', 'node', ['scripts/recibo.cjs', P]))
+if (grupos.includes('para')) conNavegador.push(() => corre('página del dueño · propuesta', 'node', ['scripts/propuesta.cjs', P]))
 if (grupos.includes('demos')) for (let k = 0; k < NUCLEOS; k++) conNavegador.push(() => corre(`demos y giros · ${k + 1}/${NUCLEOS}`, 'node', ['scripts/humo.cjs', P, String(k), String(NUCLEOS)]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('configurador', 'node', ['scripts/configurador.cjs', P, join(dir, 'conf')]))
 

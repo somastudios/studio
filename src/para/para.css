@@ -85,6 +85,12 @@
 }
 
 /* ── El texto ── */
+@property --pie {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 104px;
+}
+
 .pa-texto {
   position: absolute;
   inset: 0;
@@ -96,9 +102,16 @@
   touch-action: pan-y;
   outline: none;
   /* al subir, el texto se borra antes de llegar al botón y a la marca */
-  --m: linear-gradient(180deg, transparent 52px, #000 84px, #000 calc(100% - 104px), transparent calc(100% - 78px));
+  --m: linear-gradient(180deg, transparent 52px, #000 84px, #000 calc(100% - var(--pie)), transparent calc(100% - var(--pie) + 26px));
   -webkit-mask-image: var(--m);
   mask-image: var(--m);
+  --pie: 104px;
+  transition: --pie 0.4s;
+}
+
+/* en el último paso ya no hay botón: el texto llega hasta la orilla */
+.pa-final .pa-texto {
+  --pie: -26px;
 }
 
 .pa-texto::-webkit-scrollbar {
@@ -332,7 +345,7 @@ h1.pa-t {
   .pa-texto {
     padding-top: var(--suelo, 50%);
     /* arriba se borra donde empieza el dibujo; abajo, antes del botón */
-    --m: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 10px), #000 calc(var(--suelo, 50%) + 16px), #000 calc(100% - 86px), transparent calc(100% - 66px));
+    --m: linear-gradient(180deg, transparent calc(var(--suelo, 50%) - 10px), #000 calc(var(--suelo, 50%) + 16px), #000 calc(100% - var(--pie) + 18px), transparent calc(100% - var(--pie) + 38px));
   }
 
   /* la marca se lee aunque pase algo por atrás */

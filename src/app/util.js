@@ -121,6 +121,23 @@ export const plantilla = (s, datos = {}) => String(s ?? '').replace(/\{(\w+)\}/g
 /** El saludo según la hora: como te recibe alguien, no un sistema. */
 export const saludo = (d = new Date()) => (d.getHours() < 5 ? 'Buenas noches' : d.getHours() < 12 ? 'Buenos días' : d.getHours() < 19 ? 'Buenas tardes' : 'Buenas noches')
 
+// Con lo que empieza el nombre de casi cualquier negocio: dice qué es, no cómo se llama.
+const DE_GIRO = /^(restaurante?|restaurant|marisquer[ií]a|taquer[ií]a|tacos|cafeter[ií]a|caf[eé]|bar|cantina|cocina|econ[oó]mica|fonda|pizzer[ií]a|barber[ií]a|est[eé]tica|sal[oó]n|spa|cl[ií]nica|consultorio|dental|m[eé]dico|veterinaria|farmacia|abarrotes|carnicer[ií]a|ferreter[ií]a|papeler[ií]a|tienda|boutique|hotel|gimnasio|gym|escuela|colegio|instituto|academia|[oó]ptica|terraza|eventos)$/i
+const ENLACE = /^(y|e|de|del|la|las|el|los|&|-)$/i
+
+/** El nombre como cabe en un letrero: sin partir palabras y, si sobra, sin decir el giro. */
+export function nombreLetrero(nombre, max = 28) {
+  let l = String(nombre || '').trim().split(/\s+/)
+  const cabe = () => l.join(' ').length <= max
+  while (!cabe() && l.length > 1 && DE_GIRO.test(l[0])) {
+    l.shift()
+    while (l.length > 1 && /^(y|e|de|del|&|-)$/i.test(l[0])) l.shift()
+  }
+  while (!cabe() && l.length > 1) l.pop()
+  while (l.length > 1 && ENLACE.test(l.at(-1))) l.pop()
+  return l.join(' ').slice(0, max)
+}
+
 export const mayus = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '')
 
 export const duracion = (seg) => {

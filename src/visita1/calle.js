@@ -201,7 +201,8 @@ export function creaCalle(cont, { negocio, cuadro = () => [268, 322, 18], dibuja
     const z = z1 * acerca
     cam = [0, 0, z, v.x, (v.y0 + v.y1) / 2 + (alto / 2 - debajo) * z1 + tiembla * z]
     for (const el of fijas) desliza(el, 0, 0)
-    desliza(q('lejos'), 0, -118, 0.4)
+    // en vertical la torre de la iglesia caía justo sobre la luna: se queda detrás del edificio
+    desliza(q('lejos'), vertical() ? Math.max(0, Math.min(64, 302 - W / 2 / z1)) : 0, -118, 0.4)
     q('mundo')?.setAttribute('transform', `translate(${cam[3].toFixed(2)} ${cam[4].toFixed(2)}) scale(${z.toFixed(4)})`)
     // el cielo: en vertical, en el hueco que deja el edificio a la izquierda
     if (vertical()) pon(q('luna'), { x: Math.max(26 * z1, (W / 2 - (MURO + 6) * z1) / 2), y: v.y0 + 26 * z1, sx: z1 * 0.8 })

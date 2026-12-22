@@ -10,7 +10,7 @@ const ID = '4b1e2c3d-5a6f-4b7c-8d9e-0f1a2b3c4d5e'
 const en = (d) => new Date(Date.now() + d * 864e5).toISOString().slice(0, 10)
 const BASE = {
   id: ID, estado: 'presentada', titulo: 'Sistema para La Casona', resumen: 'Comandas en el celular de cada mesero, con la cocina y la barra viendo lo mismo.',
-  modulos: ['comandero', 'inventario'], incluye: ['Comandero en el celular', 'Mapa de mesas', 'Agotados en vivo', 'Corte del día'],
+  modulos: ['comandero', 'mesas-con-dueno', 'agotados-en-vivo'], incluye: ['Comandero en el celular', 'Mapa de mesas', 'Agotados en vivo', 'Corte del día'],
   demo_url: null, precio_contado: 18000, precio_mensual: 1500, desc_6: 10, desc_12: 20, prueba_dias: 7, mantenimiento: null, vigencia: en(12), modalidad: null,
   negocio: 'La Casona', nicho: 'restaurante', contacto: 'Rosa Pérez', soma: { whatsapp: '3411234567' },
 }
@@ -79,10 +79,11 @@ const CASOS = [
         const boton = document.querySelector('.pa-sigue')
         const q = boton.getBoundingClientRect()
         const hijos = [...s.children].filter((e) => !e.hidden).map((e) => e.getBoundingClientRect())
-        return { fondo: Math.max(...hijos.map((h) => h.bottom)), derecha: Math.max(...hijos.map((h) => h.right)), boton: boton.disabled ? null : [Math.round(q.left), Math.round(q.top)] }
+        return { fondo: Math.max(...hijos.map((h) => h.bottom)), derecha: Math.max(...hijos.map((h) => h.right)), boton: boton.disabled ? null : [Math.round(q.left), Math.round(q.top)], entera: document.querySelector('.pa').classList.contains('pa-final') }
       }, id)
       const tope = r.boton ? r.boton[1] : height
       if (r.fondo > tope + 1) mal(`«${id}» no cabe: le faltan ${Math.round(r.fondo - tope)} px`)
+      if (!r.boton && !r.entera) mal(`«${id}» sale borrado abajo`)
       if (r.derecha > width) mal(`«${id}» se sale por la derecha`)
       if (r.boton && lugar && String(lugar) !== String(r.boton)) mal(`el botón se movió de ${lugar} a ${r.boton}`)
       lugar ||= r.boton
