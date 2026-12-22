@@ -42,10 +42,15 @@ const medidas = (negocio) => {
 }
 /** Lo que mide de ancho el rótulo de ese negocio. */
 export const anchoRotulo = (negocio) => medidas(negocio).w
-/** El rótulo de focos del negocio, centrado en x = 300 y de y = −80 a −26. También sale en la despedida. */
-export function letrero(negocio, postes = true) {
+/** El rótulo de focos del negocio, centrado en x = 300 y de y = −80 a −26. También sale en la despedida.
+ *  Con `porPieza`, cada foco y cada letra se prende aparte: llevan `data-foco` (de 0 a 1, de izquierda a derecha) y `data-letra`. */
+export function letrero(negocio, postes = true, porPieza = false) {
   const { n, cuerpo, w } = medidas(negocio)
   const x = 300 - w / 2
+  const suelto = () => {
+    const k = Math.round(w / 15)
+    return Array.from({ length: (k + 1) * 2 }, (_, i) => `<circle class="lleno" data-foco="${((i >> 1) / k).toFixed(3)}" cx="${(x + (w * (i >> 1)) / k).toFixed(1)}" cy="${i % 2 ? -26 : -80}" r="2.1"/>`).join('')
+  }
   const focos = (par) => {
     const k = Math.round(w / 15)
     const fila = Array.from({ length: k + 1 }, (_, i) => i).filter((i) => (i % 2 === 0) === par)
@@ -54,9 +59,8 @@ export function letrero(negocio, postes = true) {
   return (
     (postes ? T([L(300 - w * 0.32, -26, 300 - w * 0.32, -8), L(300 + w * 0.32, -26, 300 + w * 0.32, -8)], { cls: 'ln', amp: 0.2 }) : '') +
     T(P.rect(x, -80, w, 54, 5), { cls: 'ln tapa gordo', amp: 0.3 }) +
-    G('focosA', focos(true)) +
-    G('focosB', focos(false)) +
-    `<text class="lo-nombre" x="300" y="${(-53 + cuerpo * 0.345).toFixed(1)}" font-size="${cuerpo.toFixed(1)}">${esc(n)}</text>`
+    (porPieza ? suelto() : G('focosA', focos(true)) + G('focosB', focos(false))) +
+    `<text class="lo-nombre" x="300" y="${(-53 + cuerpo * 0.345).toFixed(1)}" font-size="${cuerpo.toFixed(1)}">${porPieza ? [...n].map((c) => `<tspan data-letra>${esc(c)}</tspan>`).join('') : esc(n)}</text>`
   )
 }
 

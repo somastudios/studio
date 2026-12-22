@@ -11,13 +11,14 @@
 //   --tramos 0-2,2-5     en qué segundos medir, después de la tecla
 //   --giro barberia      y --negocio "…": de quién es la visita
 //   --van dali,alex      quiénes presentan
+//   --clic '[data-op]'    en vez de una tecla, tocar eso
 //
 // La vara: 45 cuadros por segundo o más con `--frena 4`, y ningún cuadro de más de 100 ms.
 const { TAM, navegador, pagina, ponEstado } = require('./lib/soma.cjs')
 
 const args = process.argv.slice(2)
 const estado = args[0]
-const o = { tam: 'lap,cel', frena: '4', tramos: '0-2,2-5,5-9', tecla: '', giro: 'restaurante', negocio: 'La Casona', van: '', puerto: '5180' }
+const o = { tam: 'lap,cel', frena: '4', tramos: '0-2,2-5,5-9', tecla: '', clic: '', giro: 'restaurante', negocio: 'La Casona', van: '', puerto: '5180' }
 for (let i = 1; i < args.length; i++) if (args[i].startsWith('--')) o[args[i].slice(2)] = args[++i]
 if (!estado || estado.startsWith('--')) {
   console.log('Falta la pantalla. Ejemplo: node scripts/fps.cjs v1:negocio --tecla ArrowRight')
@@ -45,6 +46,7 @@ if (!estado || estado.startsWith('--')) {
     })
     const t0 = await p.evaluate(() => performance.now())
     if (o.tecla) await p.keyboard.press(o.tecla)
+    if (o.clic) await p.evaluate((c) => document.querySelector(c).click(), o.clic)
     await p.waitForTimeout(hasta * 1000 + 200)
     const d = await p.evaluate(() => window.__d)
     for (const [a, z] of tramos) {

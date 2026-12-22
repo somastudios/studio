@@ -1,11 +1,11 @@
 import Trazo from '../core/trazo-vivo.js'
-import { PUNO, deCalle, hombro, joven, lim, mano, alguien, brazo } from './local-piezas.js'
+import { PUNO, deCalle, hombro, joven, lim, mano, alguien, brazo, raya } from './local-piezas.js'
 import { alex, dali } from './local-gente.js'
 
 // La gente de la calle: los de Soma con su ropa de siempre y cómo se les mueven los brazos. La usan
 // la llegada (llegada.js), el pago (visita2/pago.js) y la decisión (visita2/decision.js).
 
-const { mezcla, tramo } = Trazo
+const { P, T, G, mezcla, tramo, forma } = Trazo
 
 /** Cómo es cada quien de Soma: su cuerpo, la tela de su camisa y la de sus mangas. */
 const DE_SOMA = {
@@ -32,3 +32,13 @@ export const suelto = (de, lado) => [de.x + 20 * lado, -30]
 export const habla = (t, si) => si * (0.12 + 0.34 * Math.abs(Math.sin(t * 8.3)) * (0.6 + 0.4 * Math.sin(t * 3.1)))
 /** Hacia dónde ve alguien de pie para mirar ese punto. `lado` es −1 si va volteado. */
 export const mirada = (de, [x, y], lado = 1) => [lado * 3.4 * lim((x - de.x) / 26), 3.2 * lim((y - de.y + 114 * de.s) / 26)]
+
+/** Una taza que humea: el origen es su base. */
+export const taza = (n) =>
+  G(
+    n,
+    raya([P.suave([[4.2, -6.2], [8, -5.6], [7.2, -2.6], [3.8, -2.4]])], 'ln', 0.12) +
+      T(P.poli([[-5, -8], [5, -8], [3.9, 0], [-3.9, 0]], true), { cls: 'ln papel', amp: 0.15 }) +
+      [0, 1].map((i) => T(P.linea(i * 4 - 2, -10, i * 4 - 2, -20, 5), { cls: 'ln fino tenue', amp: 0.25, n: n + 'v' + i })).join(''),
+  )
+export const humea = (q, n, t) => [0, 1].forEach((i) => forma(q(n + 'v' + i), Array.from({ length: 5 }, (_, j) => [i * 4 - 2 + 1.5 * Math.sin(j * 1.5 - t * 3.4 + i * 2), -10.5 - j * 2.5])))

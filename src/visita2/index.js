@@ -1,3 +1,4 @@
+import gsap from 'gsap'
 import { montarDeck } from '../deck/montar.js'
 import { ir } from '../app/router.js'
 import { abrirCapa } from '../app/capas.js'
@@ -18,8 +19,9 @@ import { despedida, quienesVan } from '../visita1/cierre.js'
 import { conEspacios } from '../visita1/espacios.js'
 import { montaRepaso } from '../visita1/repaso.js'
 import { precioPlazo, calculaCompra, reglasCompra } from '../crm/cobranza.js'
-import { precioVivo, decisionVivo } from '../visita1/trazos-escenas.js'
+import { precioVivo } from '../visita1/trazos-escenas.js'
 import { ENTRA as PAGO_ENTRA, montaPago } from './pago.js'
+import { ENTRA as DECISION_ENTRA, montaDecision } from './decision.js'
 
 // La segunda visita: recordar lo que dijo, dejarle probar su sistema y, ahora sí, hablar de precio.
 
@@ -295,57 +297,68 @@ export function vistaVisita2({ id }) {
   // ── Su decisión ──
   const decision = escena({
     id: 'decision',
-    theme: 'paper',
+    theme: 'ink',
     title: V2.decision.nav,
-    pinta(el, { on, dot, deck }) {
+    pinta(el, { on, dot, deck, reduced }) {
       const T = V2.decision
       const pr = propuesta()
       const opciones = T.opciones.filter((o) => (o.id === 'contado' ? pr?.precio_contado : o.id === 'mensual' ? pr?.precio_mensual : o.id === 'prueba' ? pr?.prueba_dias : true))
-      let sel = pr?.modalidad || null
-      const SI = ['contado', 'mensual', 'prueba']
-      const cual = () => (!sel ? '' : SI.includes(sel) ? 'si' : 'pensar')
+      let sel = opciones.some((o) => o.id === pr?.modalidad) ? pr.modalidad : ''
+      const dias = pr?.prueba_dias || 7
+      const dice = () => (sel ? plantilla(T.listo[sel], { dias: dias === 1 ? '1 día' : `${dias} días` }) : T.intro)
+      const fila = (o) => `<li class="wg-item" data-op="${o.id}"><button type="button" class="wg-b" aria-pressed="false"><span class="wg-aro"><i class="wg-a"></i></span><span class="t-display wg-t">${esc(o.t)}</span></button></li>`
       el.innerHTML = `
-        <div class="scene-inner wx">
-          <header class="wx-cab">
-            <div class="wx-tv"><svg class="tv cine" viewBox="24 22 262 220" aria-hidden="true"></svg></div>
-            ${titular(T.titulo, 'wx-h')}
-            <p class="t-body wx-intro">${esc(T.intro)}</p>
-            <p class="wx-listo" aria-live="polite">${sel ? esc(T.listo[sel] || '') : ''}</p>
-          </header>
-          <ol class="wx-ops">
-            ${opciones.map((o, i) => `<li><button type="button" class="wx-op" data-op="${o.id}" aria-pressed="${sel === o.id}"><span class="wx-aro"><i class="wx-a"></i></span><span class="t-label wx-n">${pad(i + 1)}</span><span class="t-display wx-t">${esc(o.t)}</span></button></li>`).join('')}
-          </ol>
+        <div class="tv cine s0-intro cl-escena" aria-hidden="true"></div>
+        <div class="cl-velo cl-velo--cerca"></div>
+        <div class="scene-inner wg wg--deci">
+          <div class="wg-izq">
+            ${titular(T.titulo, 'wg-h')}
+            <p class="wg-intro" aria-live="polite">${esc(dice())}</p>
+            <ol class="wg-lista">${opciones.map(fila).join('')}</ol>
+          </div>
         </div>`
-      const svg = $(el, '.wx-tv svg')
-      const vivo = decisionVivo(svg, cual())
-      svg._vivo = vivo
-      const ancla = () => $(el, '.wx-op[aria-pressed="true"] .wx-a') || $(el, '.period')
-      const elige = (b) => {
-        sel = b.dataset.op
-        $$(el, '.wx-op').forEach((x) => x.setAttribute('aria-pressed', String(x === b)))
-        $(el, '.wx-listo').textContent = T.listo[sel] || ''
-        vivo.elige(cual())
+      const items = $$(el, '.wg-item')
+      const ancla = () => $(el, '.wg-item[data-viva] .wg-a') || $(el, '.period')
+      const prende = () => {
+        $(el, '.wg-lista').toggleAttribute('data-nada', !sel)
+        for (const x of items) {
+          x.toggleAttribute('data-viva', x.dataset.op === sel)
+          $(x, '.wg-b').setAttribute('aria-pressed', String(x.dataset.op === sel))
+        }
+      }
+      prende()
+      const reloj = { t: 0 }
+      const calle = montaDecision($(el, '.cl-escena'), { giro: nicho.id, familia: nicho.familia, icono: nicho.icono, negocio: E.negocio, dias, elegida: sel, reloj, reduced })
+      const encuadra = () => acomoda(el, $(el, '.wg-izq'), calle)
+      encuadra()
+      const elige = (id) => {
+        if (!id || id === sel) return
+        sel = id
+        prende()
+        calle.elige(id)
+        // lo que sigue se dice en el lugar de la introducción: nada se mueve
+        const p = $(el, '.wg-intro')
+        gsap.killTweensOf(p)
+        gsap.to(p, { autoAlpha: 0, duration: reduced ? 0 : 0.14, onComplete: () => ((p.textContent = dice()), gsap.to(p, { autoAlpha: 1, duration: reduced ? 0 : 0.35 })) })
         if (pr) store.guardar('propuestas', { id: pr.id, modalidad: sel, estado: 'presentada' })
         visita = store.guardar('visitas', { id: visita.id, datos: { ...(visita.datos || {}), decision: T.opciones.find((o) => o.id === sel)?.t } })
-        if (sel === 'pensar') store.guardar('prospectos', { id, proxima_accion: 'Dar seguimiento a la propuesta' })
+        if (sel === 'pensar') store.guardar('prospectos', { id: prospecto.id, proxima_accion: 'Dar seguimiento a la propuesta' })
         if (!deck.busy) dot.to(ancla(), { duration: 0.7, ease: 'expo.inOut' })
         dot.pulse(1.25)
       }
-      on('[data-op]', elige)
+      on('[data-op]', (x) => elige(x.dataset.op))
       // con las flechas ↑ ↓ se recorre la decisión sin tocar el ratón
       const tecla = (e) => {
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false
-        const bs = $$(el, '.wx-op')
-        const k = bs.findIndex((x) => x.getAttribute('aria-pressed') === 'true')
-        elige(bs[Math.max(0, Math.min(bs.length - 1, k + (e.key === 'ArrowDown' ? 1 : k < 0 ? 1 : -1)))])
+        const k = opciones.findIndex((o) => o.id === sel)
+        elige(opciones[Math.max(0, Math.min(opciones.length - 1, k + (e.key === 'ArrowDown' || k < 0 ? 1 : -1)))]?.id)
         return true
       }
       const tl = linea()
-      rise(tl, $$(el, '.wx-h .wi'), 0, { stagger: 0.08 })
-      fade(tl, [$(el, '.wx-intro'), $(el, '.wx-listo')], 0.4)
-      tl.fromTo($(el, '.wx-tv'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'expo.out' }, 0.2)
-      tl.fromTo($$(el, '.wx-op'), { autoAlpha: 0, x: 24 }, { autoAlpha: 1, x: 0, duration: 0.9, ease: 'expo.out', stagger: 0.1 }, 0.5)
-      return { tl, anchor: ancla, key: tecla }
+      tl.to(reloj, { t: DECISION_ENTRA, duration: DECISION_ENTRA, ease: 'none' }, 0)
+      rise(tl, $$(el, '.wg-h .wi'), 0, { stagger: 0.07 })
+      fade(tl, [$(el, '.wg-intro'), ...items], 0.35, { stagger: 0.09 })
+      return { tl, anchor: ancla, resize: encuadra, key: tecla }
     },
   })
 

@@ -250,12 +250,17 @@ export const V2 = {
     titulo: ['Su', 'decisión'],
     intro: 'Puede decidir hoy o tomarse unos días.',
     opciones: [
-      { id: 'contado', t: 'Lo quiero, en un solo pago' },
-      { id: 'mensual', t: 'Lo quiero, con Membresía Soma' },
+      { id: 'contado', t: 'Lo quiero en un solo pago' },
+      { id: 'mensual', t: 'Lo quiero con membresía' },
       { id: 'prueba', t: 'Quiero probarlo primero' },
       { id: 'pensar', t: 'Lo voy a pensar' },
     ],
-    listo: { contado: 'Prepararemos la entrega y le diremos cómo pagar.', mensual: 'Activaremos su membresía y le diremos cómo pagar.', prueba: 'Le daremos acceso y lo acompañaremos esos días.', pensar: 'Le escribiremos en unos días.' },
+    listo: {
+      contado: 'Empezaremos a preparar su entrega.',
+      mensual: 'Activaremos su membresía y empezaremos a preparar su entrega.',
+      prueba: 'Le daremos acceso por {dias} y estaremos al pendiente.',
+      pensar: 'Tómese su tiempo, le escribiremos en unos días.',
+    },
   },
   cierre: { nav: 'Gracias', gracias: 'Gracias', letrero: { hasta: 'Hasta', pronto: 'pronto' }, cuerpo: 'Seguiremos en contacto, puede escribirnos cuando quiera.', atendio: 'Lo atendió', atendieron: 'Lo atendieron', lema: 'We solve what holds you back.', terminar: 'Terminar' },
 }

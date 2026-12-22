@@ -1,7 +1,7 @@
 import Trazo from '../core/trazo-vivo.js'
 import { sonido } from '../core/sonido.js'
 import { capas, creaCalle, deMandil } from '../visita1/calle.js'
-import { brazoA, brazosDe, deSoma, habla, losDeSoma, mirada } from '../visita1/calle-gente.js'
+import { brazoA, brazosDe, deSoma, habla, humea, losDeSoma, mirada, taza } from '../visita1/calle-gente.js'
 import { dueno } from '../visita1/cortos-giro.js'
 import { L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, celular, deCalle, dePie, entre, gato, manco, mueveGato, ondas, palomita, parado, ponCelular, raya, ruta, vive } from '../visita1/local-piezas.js'
 
@@ -40,14 +40,6 @@ const recibo = (n) =>
       raya([L(-4.2, -8, 4.2, -8, 2), L(-4.2, -4.6, 1.6, -4.6, 2), L(-4.2, -1.2, 3, -1.2, 2)], 'ln fino tintero', 0.12) +
       T(P.poli([[-3, 5], [-0.7, 7.4], [3.6, 2]]), { cls: 'ln ln-azul', amp: 0.12 }),
   )
-const taza = (n) =>
-  G(
-    n,
-    raya([P.suave([[4.2, -6.2], [8, -5.6], [7.2, -2.6], [3.8, -2.4]])], 'ln', 0.12) +
-      T(P.poli([[-5, -8], [5, -8], [3.9, 0], [-3.9, 0]], true), { cls: 'ln papel', amp: 0.15 }) +
-      [0, 1].map((i) => T(P.linea(i * 4 - 2, -10, i * 4 - 2, -20, 5), { cls: 'ln fino tenue', amp: 0.25, n: n + 'v' + i })).join(''),
-  )
-const humea = (q, n, t) => [0, 1].forEach((i) => forma(q(n + 'v' + i), Array.from({ length: 5 }, (_, j) => [i * 4 - 2 + 1.5 * Math.sin(j * 1.5 - t * 3.4 + i * 2), -10.5 - j * 2.5])))
 const billete = (n) => G(n, T(P.rect(-9.5, -5, 19, 10, 1), { cls: 'ln papel', amp: 0.15 }) + raya([P.circ(0, 0, 2.6, 9), L(-6.8, -2, -6.8, 2, 2), L(6.8, -2, 6.8, 2, 2)], 'ln fino tintero', 0.1))
 const mesa = () =>
   G(

@@ -3715,11 +3715,12 @@ textarea.v-in {
 }
 
 /* arriba va el encabezado: ahí la calle se borra */
+.cl-velo--cerca::before,
 [data-theme='paper'] .cl-velo::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--velo) calc(var(--techo, 60px) - 12px), transparent calc(var(--techo, 60px) + 8px));
+  background: linear-gradient(180deg, var(--velo, #0b0b0f) calc(var(--techo, 60px) - 12px), transparent calc(var(--techo, 60px) + 8px));
 }
 
 [data-theme='paper'] .tv.cine.s0-intro {
@@ -4244,5 +4245,72 @@ textarea.v-in {
   .wg-t,
   .wg--tres .wg-t {
     font-size: calc(var(--u) * 3.6);
+  }
+}
+
+/* ───────── «Su decisión» (visita2/decision.js): el rótulo apagado y la palanca. Usa los renglones de arriba ───────── */
+.wg--deci .wg-h {
+  display: flex;
+  column-gap: 0.24em;
+  font-size: calc(var(--u) * 8.2);
+  white-space: nowrap;
+}
+
+/* dos renglones siempre: al contestar cambia el texto y nada se mueve */
+.wg--deci .wg-intro {
+  min-height: 2.44em;
+}
+
+.wg--deci .wg-lista {
+  gap: calc(var(--u) * 2.4);
+  margin-top: calc(var(--u) * 2);
+}
+
+.wg--deci .wg-t {
+  font-size: calc(var(--u) * 3.7);
+  white-space: nowrap;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  .cl-velo--cerca {
+    background: linear-gradient(90deg, var(--velo, #0b0b0f) 43%, color-mix(in srgb, var(--velo, #0b0b0f) 72%, transparent) 50%, transparent 57%);
+  }
+}
+
+.wg-lista[data-nada] .wg-item > * {
+  opacity: 1;
+}
+
+.s0-intro .de-penumbra {
+  fill: #0b0b0f;
+}
+
+.s0-intro [data-n='placa'] {
+  z-index: 3;
+}
+
+.s0-intro [data-n='apagon'] {
+  z-index: 6;
+}
+
+/* las letras apagadas se ven como tubos sin luz */
+.lo-nombre tspan {
+  stroke: var(--fg);
+  stroke-width: 0.9;
+  stroke-opacity: 0.42;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .wg--deci .wg-h {
+    font-size: calc(var(--u) * 6);
+  }
+
+  .wg--deci .wg-lista {
+    gap: calc(var(--u) * 1.9);
+    margin-top: calc(var(--u) * 1.4);
+  }
+
+  .wg--deci .wg-t {
+    font-size: calc(var(--u) * 3);
   }
 }
