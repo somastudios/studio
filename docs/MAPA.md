@@ -208,15 +208,16 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `08-alcances.js` | 115 | El alcance es cuántos anillos se construyen alrededor del punto: uno, dos o tres |  |
 | `09-siguiente.js` | 47 | Cierre: el punto vuelve a su anillo |  |
 
-### src/visita1 · 42 archivos, 15856 líneas
+### src/visita1 · 43 archivos, 16191 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `apertura.js` | 206 | Las tres primeras escenas de la visita: la portada con el nombre del negocio, el acuerdo (por qué no hay que ponerse en guardia)… | acuerdo, suele |
+| `azotea.js` | 728 | «La azotea»: el dibujo de «El siguiente paso» | montaAzotea |
 | `base.js` | 69 | Base de las escenas dinámicas | escena, tx, linea |
 | `calle.js` | 251 | La calle de su negocio: la fachada con su rótulo, los vecinos, el cerro, el cielo y la cámara | VANO, MURO, TECHO, quienAyuda, deMandil, capa, recorte, porLaPuerta, capas, creaCalle |
 | `cierre.js` | 340 | La segunda mitad de la visita: lo que no se dijo, hasta dónde quiere llegar, el expediente a la vista y la despedida | ronda, alcance, expediente, despedida |
-| `cita.js` | 266 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
+| `cita.js` | 286 | «El siguiente paso»: apartar la demostración, una pregunta a la vez | citaDe, agenda |
 | `cortina.js` | 475 | «La cortina»: la despedida | DURA, aLas, letreroDe, montaCortina |
 | `cortos-giro.js` | 326 | Los cortos del aro de la portada: uno por familia de giro | cocinero, tendera, barbero, doctora, recepcionista, dueno, FAMILIAS_CON_CORTO, hayCorto, cortoGiro |
 | `diagnostico.js` | 477 | El diagnóstico, una cosa a la vez | diagnostico |
@@ -241,7 +242,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `local-negocio-giros.js` | 98 | Los 18 giros que comparten escenas | arma |
 | `local-negocio-utiles.js` | 151 | Las piezas chicas que usan las escenas de `local-negocio.js`, y cómo se viste cada giro: quién atiende, quién se sienta y quién l… | viste, arco, si, globo, letra, hoja, arana, ponArana, telarana, mosca, ponMosca, rodadora, … (24) |
 | `local-negocio.js` | 1170 | Lo que le pasa a un negocio, sea del giro que sea: no contesta a tiempo, el que cotizó no vuelve, el de la cita no llega, se acab… | mensajes, novuelven, planton, fiado, seacabo, vacio, aviso, papeles, todoyo, doble |
-| `local-piezas.js` | 415 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (78) |
+| `local-piezas.js` | 418 | Las piezas con las que se arma un local por dentro (local.js): la gente, de pie o sentada, sus brazos y sus manos, y las cosas qu… | sala, CALMA, SORPRESA, recuerdaPoses, act, lim, pelo, fino, BIGOTE, clienta, calvo, joven, … (78) |
 | `local-registro.js` | 4 | Aquí quedan apuntados los locales de «Por dentro», uno por giro | LOCALES |
 | `local-resuelto.js` | 339 | Las mismas escenas de `local-comida.js`, ya resueltas | RESUELTAS |
 | `local-taqueria-resuelto.js` | 408 | La taquería, ya resuelta | RESUELTAS |
@@ -252,7 +253,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `reparto-trazo.js` | 149 | El reparto de trazo vivo: la persona de medio cuerpo que sale en los cortos y la función que la pone a actuar | CODO, muneca, CUERPO, bocaPts, persona, actua, gente, mezclaPose |
 | `repaso.js` | 97 | El repaso: de un lado lo que contó, un renglón por cosa, y del otro su local completo, vivo | montaRepaso |
 | `sugerencias.js` | 76 | Qué preguntar en «Antes de cerrar» | MIN_APRENDER, MIN_CIFRA, historial, ordenar, sugerir, ordenCartas |
-| `trazos-escenas.js` | 1780 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, citaViva, precioVivo, pagoVivo, decisionVivo |
+| `trazos-escenas.js` | 1364 | Los dibujos de trazo vivo de las demás escenas de la visita | sueleVivo, premisaVivo, metodoVivo, alcanceVivo, rondaVivo, urgeVivo, precioVivo, pagoVivo, decisionVivo |
 | `trazos.js` | 491 | El dibujo grande de «Antes de empezar» | parpadea, DUENO, acuerdoVivo |
 
 ### src/visita2 · 1 archivos, 309 líneas
@@ -278,7 +279,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `main.css` | 699 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
 | `operacion.css` | 458 | La operación de un negocio: el mapa de mesas (src/operacion/mapa.js) y el configurador del | `op-` `mp-` `es-` `a-` |
 | `scenes.css` | 2293 | Composición de cada escena | `s0-` `s4-` `s5-` `s3-` `s2-` `s8-` `s9-` `s6-` `s7-` `s0i-` `s1-` `t-` `is-` `s0p-` |
-| `visita.css` | 4118 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `vg-` `va-` `hud-` `wp-` `wx-` `vr-` `wd-` |
+| `visita.css` | 4145 | Escenas de las visitas | `vd-` `ve-` `vk-` `vl-` `vs-` `s0-` `cl-` `va-` `hud-` `wp-` `vg-` `wx-` `vr-` `wd-` |
 
 ## Guiones (`scripts/`)
 

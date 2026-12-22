@@ -149,7 +149,7 @@ const nadie = () => ({ x: 0, s: 1, fuera: 1 })
  *  · decide          'si', 'no' o ''; `decisor` es el nombre de esa otra persona
  *  · nombre, puesto  de con quién quedamos; `tel`, cuántos dígitos lleva
  *  · hecho           true si la cita ya está apartada
- * Devuelve { pon(campo, valor), mira(cual, seco), listo(), encuadra(suelo, techo), tarda }.
+ * Devuelve { pon(campo, valor), mira(cual, seco), listo(), encuadra(suelo, techo), tarda, hojas }.
  */
 export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
   // Con movimiento reducido todo pasa de golpe: se pinta el final.
@@ -486,7 +486,8 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
     pon(q('B'), { x: SEP * (0.4 + 0.6 * abre), y: -170 * (1 - acelera(llegaB)), sy: 1 - 0.13 * golpe(kd, 0.5, 0.3) * (dos ? 1 : 0), r: dos ? 4 * golpe(kd, 0.5, 0.45) * Math.sin((kd - 0.5) * 30) : 0, o: dos && llegaB > 0 ? 1 : 0 })
     ve(q('Bduda'), lonas.B?.texto ? 0 : 1)
     // la lona de la A: en «con quién quedamos» se abre en tres renglones
-    const filas = pieza === 'tar' ? suave(tramo(t - viaje.t, 0, 0.5)) : pieza === 'junto' ? 1 : 0
+    const conDatos = textos.puesto.trim() || S0.tel.v
+    const filas = pieza === 'tar' ? suave(tramo(t - viaje.t, 0, 0.5)) : pieza === 'junto' ? (conDatos ? 1 : 1 - suave(tramo(t - viaje.t, 0, 0.5))) : 0
     const nombra = (n, f) => {
       const o = lonas[n]
       if (!o) return
@@ -502,9 +503,11 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
     nombra('A', filas)
     nombra('B', 0)
     ve(q('Apue'), filas)
-    ve(q('Atel'), filas)
-    ve(q('Al0'), lonas.A?.texto ? 0 : filas)
-    ve(q('Al1'), lonas.A?.abajo ? 0 : filas)
+    // los renglones vacíos solo se ven mientras se llenan
+    const falta = pieza === 'tar' ? filas : 0
+    ve(q('Atel'), S0.tel.v ? filas : falta)
+    ve(q('Al0'), lonas.A?.texto ? 0 : falta)
+    ve(q('Al1'), lonas.A?.abajo ? 0 : falta)
     const kt = t - S0.tel.t
     const lleno = S0.tel.v >= 10 && S0.tel.antes < 10
     for (let i = 0; i < 10; i++) {
@@ -710,6 +713,10 @@ export function montaAzotea(cont, inicial = {}, { reduced = false } = {}) {
       const t = reloj0()
       viaje = seco ? { de: a, a, t: -99 } : t - viaje.t > 0.8 ? { de: camEn(t), a, t } : { ...viaje, a }
       paso(l.q, reduced ? 0 : ahora())
+    },
+    /** En qué segundo vuela cada hoja del último día que se eligió: para que suene. */
+    get hojas() {
+      return S0.dia.cola.map((_, i) => 0.24 + i * S0.dia.cada)
     },
     /** Lo que tarda en pasar lo último que se eligió, en milisegundos. */
     get tarda() {

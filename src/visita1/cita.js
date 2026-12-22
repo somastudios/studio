@@ -237,6 +237,7 @@ export const agenda = (E) =>
         vivo.pon('hora', selHora)
         vivo.pon('dia', selDia)
         sonido.toca('aro', { vol: 0.8, tono: 2 }) // cada respuesta, un escalón más arriba
+        if (!reduced) vivo.hojas.forEach((seg, i) => sonido.toca('toque', { en: seg, vol: 0.7, tono: i % 2 ? 2 : 0 }))
         luego(vivo.tarda)
       })
       on('[data-mensaje]', (b) => {
