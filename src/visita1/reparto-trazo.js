@@ -5,7 +5,7 @@ import Trazo from '../core/trazo-vivo.js'
 // Alex; otros personajes (el cocinero de cortos-giro.js) usan los mismos nombres de piezas para
 // que `actua` los mueva igual. Coordenadas de un cuadro de 320 × 200, con la cabeza en (150, 100).
 
-const { P, D, T, G, corre, capsula, circulo, mezcla, grados, salto, pon, ve, forma, ojo, manoSvg, dedos } = Trazo
+const { P, D, T, G, corre, capsula, mezcla, grados, salto, pon, ve, forma, ojo, manoSvg, dedos } = Trazo
 
 export const CODO = [219, 207]
 /** Dónde queda la muñeca: 0 es el puño en la barbilla y 1 el brazo en alto. */

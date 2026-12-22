@@ -1903,29 +1903,23 @@ button.pend-tx:hover b {
 }
 
 .busca .pros-busca {
-  display: grid;
-  align-items: center;
+  display: block;
   width: 100%;
+  max-width: none;
   margin-bottom: 14px;
 }
 
-.busca .pros-busca > * {
-  grid-area: 1 / 1;
-}
-
-.busca .pros-busca > .c-ico {
+.busca .pros-busca .c-ico {
   z-index: 1;
-  width: 21px;
-  height: 21px;
-  margin-left: 18px;
-  color: var(--fg-3);
-  pointer-events: none;
+  left: 18px;
 }
 
-.busca .pros-busca .a-in {
+.dlg .busca .pros-busca .a-in {
   width: 100%;
+  max-width: none;
   min-height: 54px;
   padding-left: 50px;
+  border-radius: 999px;
   font-size: 17px;
 }
 

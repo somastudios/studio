@@ -1,7 +1,7 @@
 import Trazo from '../core/trazo-vivo.js'
 import { actua, mezclaPose } from './reparto-trazo.js'
 import { dueno } from './cortos-giro.js'
-import { L, PALMA, PUNO, TALLE, aMedias, bola, brazo, deCuerpo, entre, gato, mano, manco, mueveGato, pierna, raya, ruta, tubo } from './local-piezas.js'
+import { aMedias, brazo, deCuerpo, entre, gato, L, manco, mano, mueveGato, PALMA, pierna, PUNO, raya, ruta, TALLE, tubo } from './local-piezas.js'
 import { P_CALLE, P_CERRO, P_FRENTE, P_PIEDRA, cerro, cuadra, dado, empedrado, maguey, picado } from './pueblo.js'
 
 // La intro de Soma: «Cuesta arriba». Un solo plano, sin cortes, que termina en el logo.

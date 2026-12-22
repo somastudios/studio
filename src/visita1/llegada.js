@@ -2,7 +2,7 @@ import Trazo from '../core/trazo-vivo.js'
 import { sonido } from '../core/sonido.js'
 import { esc } from '../app/util.js'
 import { dueno } from './cortos-giro.js'
-import { JUSTO, L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, deCalle, dePie, entre, gato, manco, mueveGato, parado, raya, vive } from './local-piezas.js'
+import { alguien, aMedias, brazo, cara, deCalle, dePie, entre, gato, JUSTO, L, manco, mueveGato, PALMA, parado, raya, SENALA, VA, vive } from './local-piezas.js'
 import { brazoA, brazosDe, deSoma, habla, losDeSoma, suelto } from './calle-gente.js'
 import { VANO, capa, capas, creaCalle, deMandil, porLaPuerta, quienAyuda } from './calle.js'
 
@@ -18,7 +18,7 @@ import { VANO, capa, capas, creaCalle, deMandil, porLaPuerta, quienAyuda } from 
 //   3.95  encarga   Le señala adentro a quien le ayuda, que contesta con el pulgar.
 //   4.60  platican  Desde aquí sigue sola: el dueño cuenta, uno apunta y el otro pone atención.
 
-const { P, T, G, tramo, mezcla, suave, frena, salto, golpe, campana, pon, ve, duerme } = Trazo
+const { P, T, G, tramo, mezcla, suave, frena, salto, golpe, campana, pon, ve } = Trazo
 
 /** Hasta aquí corre con la línea de tiempo de la lámina; después sigue sola. */
 export const DURA = 4.6

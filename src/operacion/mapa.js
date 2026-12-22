@@ -49,9 +49,12 @@ export function mapa(el, opciones) {
         .map((z) => {
           const ms = op.mesas.filter((m) => m.zona === z)
           if (!ms.length) return ''
-          const x = Math.min(...ms.map((m) => m.x))
+          // va encima de su mesa de más arriba (de la primera, si hay varias a esa altura), alineada
+          // con su orilla: así nunca queda debajo de una mesa, sin importar el tamaño del mapa
           const y = Math.min(...ms.map((m) => m.y))
-          return `<span class="mp-zona" style="left:${Math.max(2, x - 5)}%;top:${Math.max(1.5, y - 12.5)}%">${esc(z)}</span>`
+          const t = ms.filter((m) => m.y <= y + 3).sort((a, b) => a.x - b.x)[0]
+          const [w, h] = LADO[t.forma] || LADO.cuadrada
+          return `<span class="mp-zona" style="left:calc(${t.x}% - max(20px, var(--mp-u) * ${((w * k) / 2).toFixed(2)}));top:max(18px, calc(${y}% - max(23px, var(--mp-u) * ${((h * k) / 2).toFixed(2)}) - 7px))">${esc(z)}</span>`
         })
         .join('')}
       ${op.mesas

@@ -22,7 +22,7 @@ import { CUERPO, muneca, bocaPts, actua, gente } from './reparto-trazo.js'
 // expedientes; al recepcionista, llaves; a cualquier otro negocio, papelitos. `corto(persona,
 // cosa)` arma los tres planos con quien actúa y lo que se le junta.
 
-const { P, D, T, G, monta, rectPts, corre, capsula, circulo, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, brinco, sacude, pon, traza, ve, forma, camara, punto, corona, manoSvg } = Trazo
+const { P, D, T, G, monta, rectPts, corre, capsula, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, brinco, sacude, pon, traza, ve, forma, camara, punto, corona, manoSvg } = Trazo
 
 // ── El cocinero: las mismas piezas que la persona de la galería, con gorro y filipina ──
 export function cocinero(k) {

@@ -14,7 +14,7 @@ import { noCuadra } from './local-comunes.js'
 // (por dónde llega) dicen cómo la agarra el hilo cuando el cliente contesta que sí; `ata`, de dónde se ve agarrada con todo el local a la vista. `encima`
 // va delante de los muebles del cuarto. `cartel` es el segundo que se enseña si no hay movimiento.
 
-const { P, D, T, G, corre, madeja, tope, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, pon, traza, ve, forma } = Trazo
+const { P, D, T, G, madeja, tope, tramo, mezcla, suave, frena, acelera, rebota, salto, golpe, campana, pon, traza, ve, forma } = Trazo
 
 // ═══════════════ Los cuartos ═══════════════
 

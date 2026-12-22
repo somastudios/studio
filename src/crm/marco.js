@@ -297,10 +297,11 @@ const huella = (html) => html.replace(/ data-rot="[^"]*" transform="rotate\([^)]
 /**
  * Abre una sección. `pintar(destino)` dibuja el contenido; se llama ahora y cada vez que cambian
  * los datos (salvo que se esté escribiendo). `despues(main)` corre cada vez que el contenido
- * nuevo ya está en pantalla (para arrancar animaciones que viven ahí).
+ * nuevo ya está en pantalla (para arrancar animaciones que viven ahí). `quieto`: la vista lleva su
+ * propio estado y decide cuándo se repinta (para no interrumpir a quien escribe o arrastra).
  * Devuelve { main, repinta({ tab }), cerrar }.
  */
-export function marco(activa, pintar, { despues } = {}) {
+export function marco(activa, pintar, { despues, quieto = false } = {}) {
   let app = document.getElementById('app')
   let crm = document.body.dataset.modo === 'app' ? app.querySelector('.crm') : null
   const nuevo = !crm
@@ -408,7 +409,7 @@ export function marco(activa, pintar, { despues } = {}) {
     })
   }
   // La sincronización solo cambia el indicador; los datos que baje llegan como su propia tabla.
-  const off = store.alCambiar((tabla) => (tabla === '_sync' ? marcas() : repinta()))
+  const off = store.alCambiar((tabla) => (tabla === '_sync' || quieto ? marcas() : repinta()))
   return {
     main,
     repinta,

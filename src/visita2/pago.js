@@ -15,7 +15,7 @@ import { L, PALMA, PUNO, SENALA, VA, aMedias, alguien, brazo, cara, celular, deC
 //
 // `u` son los segundos desde que la tableta confirma: de ahí en adelante las tres son la misma.
 
-const { P, T, G, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, campana, pon, ve, forma, traza } = Trazo
+const { P, T, G, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, campana, pon, ve, traza } = Trazo
 
 /** Lo que entra con la línea de tiempo de la lámina; después sigue sola. */
 export const ENTRA = 1.1

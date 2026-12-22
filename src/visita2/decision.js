@@ -5,7 +5,7 @@ import { brazoA, habla, humea, mirada, taza } from '../visita1/calle-gente.js'
 import { dueno } from '../visita1/cortos-giro.js'
 import { audifonos, dona, godin } from '../visita1/local-gente.js'
 import { anchoRotulo, letrero } from '../visita1/local.js'
-import { L, PALMA, PUNO, SENALA, aMedias, alguien, brazo, cara, deCalle, dePie, destello, enFila, entre, gato, manco, mueveGato, parado, raya, ruta, vive } from '../visita1/local-piezas.js'
+import { alguien, aMedias, brazo, cara, deCalle, dePie, destello, enFila, entre, gato, L, manco, mueveGato, PALMA, parado, PUNO, raya, SENALA, vive } from '../visita1/local-piezas.js'
 
 // «Su decisión»: de noche, afuera de su negocio. El rótulo está apagado y el dueño ya tiene la mano
 // en la palanca. Nadie de Soma sale: la decisión es de él. Lo que elija, eso pasa:

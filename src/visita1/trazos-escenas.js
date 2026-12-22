@@ -1,6 +1,4 @@
 import Trazo from '../core/trazo-vivo.js'
-import { actua, mezclaPose } from './reparto-trazo.js'
-import { DUENO, parpadea } from './trazos.js'
 
 // Los dibujos de trazo vivo de las demás escenas de la visita. Cada función recibe un <svg>
 // vacío, lo echa a andar y devuelve con qué se le avisa de lo que pasa en la escena.

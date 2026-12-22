@@ -1,4 +1,4 @@
-import { esc, toca, hoja, hora, tono, iniciales } from '../kit.js'
+import { esc, hora, iniciales, toca, tono } from '../kit.js'
 
 // Expedientes.
 //   ficha    — tableta: todo el historial de una persona en una ficha, con lo que sigue.

@@ -1,4 +1,4 @@
-import { esc, toca, relojes, tono, iniciales } from '../kit.js'
+import { esc, relojes, toca } from '../kit.js'
 
 // Filas y turnos.
 //   turno    — teléfono del cliente: toma su turno, ve cuántos faltan y le avisan cuando le toca.

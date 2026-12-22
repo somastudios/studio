@@ -16,7 +16,7 @@ import { P_CALLE, P_CERRO, cerro, cuadra } from './pueblo.js'
 // Las capas quietas (el cerro, las casas, la azotea) se dibujan una vez y solo se deslizan; lo que
 // se mueve va en un solo <svg>, en unidades del mundo, con el piso en y = 0.
 
-const { P, D, T, G, monta, remuestra, corre, capsula, mezclaPts, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, campana, brinco, sacude, pon, traza, ve, forma, agita, corona, lapiz, manoLapiz } = Trazo
+const { P, D, T, G, monta, remuestra, corre, capsula, mezclaPts, tramo, mezcla, suave, frena, acelera, rebota, elastico, salto, golpe, brinco, sacude, pon, traza, ve, forma, agita, corona, lapiz, manoLapiz } = Trazo
 
 const ahora = () => performance.now() / 1000
 const modulo = (a, n) => ((a % n) + n) % n
