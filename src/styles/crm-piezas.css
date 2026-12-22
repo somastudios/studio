@@ -450,6 +450,382 @@ a.pend-tx:hover b {
   color: var(--fg-2);
 }
 
+/* ───────────────────────── El expediente ───────────────────────── */
+
+.crm .crm-miga {
+  margin-bottom: 14px;
+}
+
+.exp-quien {
+  max-width: 60ch;
+}
+
+/* Lo de todos los días, a un toque: llamar, escribir, llegar. */
+.exp-bs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exp-b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 0 19px 0 15px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbfaf6, #e6e2d8);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 0 rgb(5 5 6 / 0.1),
+    0 9px 16px -9px rgb(5 5 6 / 0.32);
+  font-size: 15px;
+  font-weight: 640;
+  text-decoration: none;
+  transition: transform 0.14s var(--ease-expo);
+}
+
+.exp-b:hover {
+  background: #fff;
+}
+
+.exp-b:active {
+  transform: translateY(2px);
+}
+
+.exp-b.es-falta {
+  color: var(--fg-3);
+}
+
+.exp-col {
+  display: grid;
+  gap: 34px;
+  min-width: 0;
+}
+
+.crm .hoy-lista-cab > .hoy-quien {
+  margin-left: auto;
+}
+
+.crm .hoy-lista-cab .a-h2 {
+  text-wrap: balance;
+}
+
+.crm .hoy-lista-cab .hoy-quien.a-chip {
+  flex: none;
+}
+
+/* En qué va: cinco pasos y el punto azul en el que está. */
+@property --n {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.camino {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-bottom: 30px;
+  padding: 15px 8px 11px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--sombra-suave);
+  --lado: 34px;
+}
+
+.camino-linea {
+  position: absolute;
+  left: calc(8px + (100% - 16px) * 0.1);
+  width: calc((100% - 16px) * 0.8);
+  top: calc(15px + var(--lado) / 2 - 2.5px);
+  height: 5px;
+  border-radius: 99px;
+  background: var(--fg-4);
+}
+
+.camino-linea i {
+  display: block;
+  width: calc(var(--n) * 25%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-ink);
+}
+
+.camino-paso {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-height: 66px;
+  color: var(--fg-2);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.camino-nodo {
+  display: grid;
+  place-items: center;
+  width: var(--lado);
+  height: var(--lado);
+  border-radius: 50%;
+  background: #f6f4ee;
+  box-shadow:
+    inset 0 0 0 4px #dcd8cd,
+    0 1px 1px rgb(5 5 6 / 0.08);
+  transition: transform 0.14s var(--ease-expo);
+}
+
+.camino-paso:hover .camino-nodo {
+  box-shadow: inset 0 0 0 4px var(--fg-3);
+}
+
+.camino-paso:active .camino-nodo {
+  transform: translateY(2px);
+}
+
+.camino-paso.es-hecho .camino-nodo {
+  background: var(--color-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+  color: var(--color-paper);
+}
+
+.camino-nodo .c-ico {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.6;
+}
+
+.camino-paso[aria-current] {
+  color: var(--fg);
+  font-weight: 750;
+  cursor: default;
+}
+
+.camino-paso[aria-current] .camino-nodo {
+  background: #fff;
+  box-shadow: inset 0 0 0 4.5px var(--color-ink);
+}
+
+.camino-punto {
+  position: absolute;
+  left: calc(8px + (100% - 16px) * (0.1 + var(--n) * 0.2));
+  top: calc(15px + var(--lado) / 2);
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--azul);
+  pointer-events: none;
+}
+
+.camino-alto {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 30px;
+  padding: 14px 16px 14px 14px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--sombra-suave);
+}
+
+.camino-alto > p {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+
+.camino-alto b {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.camino-alto p span {
+  color: var(--fg-2);
+}
+
+.pend--exp.pend--uno .pend-tx b {
+  text-wrap: balance;
+}
+
+.pend--exp:not(.pend--uno) {
+  padding-right: 13px;
+}
+
+/* Lo que dijo, en una sola tarjeta */
+.crm .crm-hallazgos {
+  padding: 4px 18px;
+}
+
+.crm .crm-hallazgos li {
+  gap: 3px;
+  padding: 15px 0;
+  border-bottom-color: rgb(5 5 6 / 0.08);
+}
+
+.crm .crm-hallazgos li:last-child {
+  border-bottom: 0;
+}
+
+.crm-gusto {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 3px;
+  font-size: 15px;
+  font-weight: 560;
+  color: #1450c4;
+}
+
+.crm-gusto .c-ico {
+  align-self: flex-start;
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  stroke-width: 2.6;
+}
+
+.crm .exp-tareas {
+  position: relative;
+  padding: 4px 16px;
+  overflow: hidden;
+}
+
+.crm .exp-tareas .crm-tarea + .crm-tarea {
+  border-top-color: rgb(5 5 6 / 0.08);
+}
+
+.exp-avance {
+  display: block;
+  height: 8px;
+  margin: 14px 0 8px;
+  border-radius: 99px;
+  background: var(--fg-4);
+}
+
+.exp-avance i {
+  display: block;
+  width: max(8px, calc(var(--k) * 100%));
+  height: 100%;
+  border-radius: inherit;
+  background: #17803d;
+}
+
+.exp-borrar {
+  color: var(--mal);
+}
+
+.dlg .crm-opciones .exp-borrar {
+  justify-content: center;
+  margin-top: 6px;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+/* La propuesta */
+.exp-resumen {
+  margin-top: 4px;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.exp-precios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+}
+
+.exp-precio {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 13px 16px 14px;
+  border: 1px solid rgb(255 255 255 / 0.9);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--papel-alto), #f1eee6);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    var(--sombra-suave);
+}
+
+.exp-precio span {
+  font-size: 14px;
+  color: var(--fg-2);
+}
+
+.exp-precio b {
+  font-size: 25px;
+  font-stretch: 84%;
+  font-weight: 780;
+  line-height: 1.1;
+}
+
+.exp-precio small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 650;
+}
+
+.exp-precio small .c-ico {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+
+.exp-precio.es-elegido {
+  border-color: transparent;
+  background: linear-gradient(165deg, #6a9dff, var(--color-blue) 60%);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 4px 0 #1848b4,
+    0 14px 18px -10px rgb(24 72 180 / 0.7);
+}
+
+.exp-precio.es-elegido span {
+  color: rgb(255 255 255 / 0.85);
+}
+
+.exp-incluye {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 9px 20px;
+  margin-top: 10px;
+}
+
+.exp-incluye li {
+  display: flex;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 560;
+  line-height: 1.3;
+}
+
+.exp-incluye .c-ico {
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  stroke-width: 2.6;
+  color: #17803d;
+}
+
 /* ───────────────────────── Antes de salir a vender ───────────────────────── */
 
 .alista {
@@ -1150,6 +1526,79 @@ a.pend-tx:hover b {
 
   .alista-acc .a-btn--pri {
     flex: 1;
+  }
+
+  .exp-bs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+    width: 100%;
+  }
+
+  .exp-b {
+    flex-direction: column;
+    gap: 5px;
+    min-height: 64px;
+    padding: 9px 2px 8px;
+    border-radius: 20px;
+    font-size: 12.5px;
+  }
+
+  .exp-b .c-ico {
+    width: 23px;
+    height: 23px;
+  }
+
+  .crm-cab .a-cab-acc:has(.exp-bs) {
+    display: block;
+  }
+
+  .camino {
+    padding: 13px 4px 9px;
+    margin-bottom: 26px;
+    border-radius: 24px;
+    --lado: 28px;
+  }
+
+  .camino-linea {
+    left: calc(4px + (100% - 8px) * 0.1);
+    width: calc((100% - 8px) * 0.8);
+    top: calc(13px + var(--lado) / 2 - 2.5px);
+  }
+
+  .camino-punto {
+    left: calc(4px + (100% - 8px) * (0.1 + var(--n) * 0.2));
+    top: calc(13px + var(--lado) / 2);
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+  }
+
+  .camino-paso {
+    gap: 7px;
+    min-height: 54px;
+    font-size: 12.5px;
+    font-stretch: 90%;
+  }
+
+  .camino-alto {
+    flex-wrap: wrap;
+  }
+
+  .camino-alto > p {
+    flex: 1 1 200px;
+  }
+
+  .exp-col {
+    gap: 28px;
+  }
+
+  .exp-precios {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .exp-precio b {
+    font-size: 22px;
   }
 
   /* El «+» al alcance del pulgar: lo que se hace en la calle, en una hoja. */

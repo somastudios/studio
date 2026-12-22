@@ -83,7 +83,7 @@ export async function anotarNegocio(inicio = {}) {
       const ponLugar = (l) => {
         lugar = l
         $('[data-lugar]').setAttribute('aria-pressed', String(!!l))
-        $('[data-lugar-tx]').textContent = l ? `Ubicación guardada, con ${l.precision} m de margen` : 'Guardar la ubicación'
+        $('[data-lugar-tx]').textContent = l ? (l.precision > 150 ? 'Ubicación aproximada' : 'Ubicación guardada') : 'Guardar la ubicación'
       }
       const ubica = async () => {
         $('[data-lugar-tx]').textContent = 'Buscando dónde estás…'

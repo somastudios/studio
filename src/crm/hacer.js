@@ -2,8 +2,8 @@ import { store } from '../data/store.js'
 import { ir } from '../app/router.js'
 import { aviso } from '../app/capas.js'
 import { mensaje, requiereAtencion } from './cobranza.js'
-import { avisar, dlgPago, editarCita, editarPropuesta } from './dialogos.js'
-import { activa, dlgRespuesta, enlacePropuesta, propuestaDe } from './propuesta.js'
+import { avisar, dlgPago, editarCita } from './dialogos.js'
+import { activa, dlgRespuesta, editarPropuesta, enlacePropuesta, propuestaDe } from './propuesta.js'
 import { dlgRecibo } from './recibo.js'
 import { mandarPagina } from './pagina.js'
 import { cambiaTarea } from './tareas.js'
@@ -31,6 +31,7 @@ const HACE = {
   recibo: (x) => dlgRecibo(x.pago),
   pagina: (x) => mandarPagina(x.p),
   cita: (x) => editarCita(x.cita),
+  agendar: (x) => editarCita(null, x.p.id),
   pagar: (x) => {
     const suyas = store.lista('membresias', { prospecto_id: x.p.id })
     return dlgPago({ prospecto: x.p, membresia: x.membresia || suyas.find(requiereAtencion) || suyas.find((m) => m.estado === 'activa') || null })

@@ -28,6 +28,8 @@ const D = {
   numeros: '<path d="M5 20V12M12 20V4M19 20v-5.5"/>',
   llave: '<circle cx="8" cy="14.6" r="4.2"/><path d="M11.1 11.6l8.2-8.1M16.2 6.6l2.6 2.6"/>',
   banco: '<path d="M4 9.4L12 4.2l8 5.2zM6.2 9.8v7M12 9.8v7M17.8 9.8v7M4 19.8h16"/>',
+  cerrar: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  lapiz: '<path d="M5 19l1-4L16.2 4.8a2 2 0 0 1 2.9 2.9L9 18l-4 1zM14.4 6.6l3 3"/>',
   puntos: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01"/>',
 }
 

@@ -203,6 +203,30 @@ export function pendientes() {
   return lista.sort(orden)
 }
 
+/** Lo que sigue con un negocio. Primero lo que ya toca; si no hay nada, lo que le falta según en qué va. */
+export function siguientePaso(p) {
+  const suyos = pendientes().filter((x) => x.p?.id === p.id)
+  const toca = suyos.filter((x) => x.que !== 'tarea' && x.que !== 'ruta')
+  if (toca.length) return toca.slice(0, 3)
+  const base = { id: `sigue:${p.id}`, nivel: 1, p, t: p.negocio, de: [], otra: null }
+  const cita = store.lista('citas', (c) => c.prospecto_id === p.id && !['cancelada', 'hecha'].includes(c.estado) && (!c.inicio || dia(c.inicio) >= dia())).sort((a, b) => (a.inicio || '9').localeCompare(b.inicio || '9'))[0]
+  if (cita) {
+    const cuando = cita.inicio ? `${fecha(cita.inicio, 'larga')} a las ${fecha(cita.inicio, 'hora')}` : 'falta acordar la fecha'
+    return [{ ...base, id: `cita:${cita.id}`, que: 'visita', cita, d: `${tipoDe(cita)}, ${cuando}`, s: cita.inicio ? `${mayus(relativo(cita.inicio))}${cita.lugar ? `, en ${cita.lugar}` : ''}${cita.estado === 'confirmada' ? ', ya confirmó' : ''}.` : '', acc: { t: cita.inicio ? 'Cambiarla' : 'Ponerle fecha', hace: 'cita' }, otra: cita.inicio && cita.estado !== 'confirmada' ? { t: 'Confirmarla', hace: 'confirmar' } : null }]
+  }
+  const en = p.etapa || 'nuevo'
+  if (p.proxima_accion && !['cliente', 'perdido'].includes(en)) return [{ ...base, que: 'sigue', d: mayus(p.proxima_accion), s: p.proxima_fecha ? `Está puesto para el ${fecha(p.proxima_fecha, 'larga')}.` : 'No tiene fecha, por eso no sale en «Para hoy».', acc: p.telefono ? { t: 'Escribirle', hace: 'escribir' } : null, otra: { t: 'Agendar', hace: 'agendar' } }]
+  if (en === 'nuevo') return [{ ...base, que: 'visita', d: 'Falta hacerle la primera visita', s: p.mejor_hora ? `La mejor hora para ir es ${minuscula(p.mejor_hora)}.` : '', acc: { t: 'Presentar', ir: `/presala?p=${p.id}` }, otra: { t: 'Agendar', hace: 'agendar' } }]
+  const q = propuestaDe(p.id)
+  if (en === 'visitado' || en === 'demo') {
+    const falta = faltaEnPropuesta(q)
+    return [falta ? { ...base, que: 'propuesta', propuesta: q, d: q ? falta.replace(/\.$/, '') : 'Falta preparar su propuesta', s: 'Con ella se arma sola la segunda visita.', acc: { t: q ? 'Completarla' : 'Prepararla', hace: 'preparar' }, otra: { t: 'Agendar', hace: 'agendar' } } : { ...base, que: 'visita', d: 'Su propuesta está lista, falta la segunda visita', acc: { t: 'Agendarla', hace: 'agendar' }, otra: { t: 'Presentar ahora', ir: `/visita2/${p.id}` } }]
+  }
+  if (en === 'propuesta' && q) return [{ ...base, que: 'propuesta', propuesta: q, d: q.modalidad === 'pensar' ? 'Está pensando la propuesta' : 'Tiene la propuesta, falta que conteste', acc: { t: '¿Qué contestó?', hace: 'respuesta' }, otra: p.telefono ? { t: 'Preguntarle', hace: 'preguntar' } : null }]
+  if (en === 'cliente') return [{ ...base, que: 'bien', d: 'No hay nada pendiente con este cliente', acc: null, otra: { t: 'Agendar una cita', hace: 'agendar' } }]
+  return [{ ...base, que: 'sigue', d: 'No tiene siguiente paso', acc: { t: 'Agendar', hace: 'agendar' } }]
+}
+
 // Desde dónde se mide lo que queda cerca. Lo pone la pantalla cuando ya hay permiso; no se guarda.
 let lugar = null
 export const estoyEn = (l) => (lugar = l?.lat ? l : null)

@@ -694,8 +694,8 @@ a.a-item:hover {
   max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
-  background: var(--color-paper);
+  border-radius: 28px;
+  background: linear-gradient(180deg, #f8f6f0, var(--color-paper) 180px);
   color: var(--color-ink);
   --bg: var(--color-paper);
   --fg: var(--color-ink);
@@ -735,7 +735,7 @@ a.a-item:hover {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px 20px 0;
+  padding: 20px 20px 0 24px;
 }
 
 .dlg-titulo {
@@ -765,7 +765,7 @@ a.a-item:hover {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 20px 20px;
+  padding: 16px 24px 22px;
 }
 
 .dlg-texto {
@@ -779,20 +779,27 @@ a.a-item:hover {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
-  padding: 14px 20px 18px;
+  padding: 14px 22px 20px;
   border-top: 1px solid var(--fg-4);
 }
 
 #avisos {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: 24px;
   z-index: 200;
   display: grid;
   justify-items: center;
   gap: 8px;
-  transform: translateX(-50%);
+  padding: 0 14px;
   pointer-events: none;
+}
+
+/* Con un diálogo abierto salen arriba: abajo taparían sus botones. */
+body:has(#capas > .capa-dialogo.entra) #avisos {
+  top: calc(14px + env(safe-area-inset-top));
+  bottom: auto !important;
 }
 
 .aviso {

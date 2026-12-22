@@ -1,5 +1,5 @@
-import { lienzo, punto, pon, raya, caja, linea, elipse, sombra, calca, frena, rebota, tramo, ahora, fraccion } from './pixel.js'
-import { W, H, DALI, ALEX, busto, golpe, destello, confeti, rotulo, dobla, montaje } from './reparto.js'
+import { ahora, caja, elipse, fraccion, linea, pon, punto, raya, rebota, sombra, tramo } from './pixel.js'
+import { ALEX, busto, confeti, DALI, destello, dobla, golpe, montaje, rotulo, W } from './reparto.js'
 
 // «Cayó el pago»: la película de la ficha de Cobrado. Llega la transferencia y llueven
 // billetes de 500.

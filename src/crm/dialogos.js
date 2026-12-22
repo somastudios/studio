@@ -3,19 +3,19 @@ import { store } from '../data/store.js'
 import { sesion, funcion, sb } from '../app/sesion.js'
 import { dialogo, confirmar, aviso, leerCampos } from '../app/capas.js'
 import { esc, dia, fecha, dinero, uid, copiar, enlaceWhatsApp, enlaceCorreo, ahora } from '../app/util.js'
-import { ETAPAS, MODALIDADES } from '../data/esquema.js'
+import { MODALIDADES, ORIGENES } from '../data/esquema.js'
 import { NICHOS } from '../content/nichos/index.js'
 import { SUPABASE_URL, FUNCIONES } from '../config.js'
 import { dlgRecibo } from './recibo.js'
-import { registrarPago, mensaje, tipoAviso, nombreModalidad, estadoMembresia, precioPlazo, montoModalidad, siguienteVencimiento, precioCompra, hacerloSuyo, reglasCompra } from './cobranza.js'
+import { estadoMembresia, hacerloSuyo, mensaje, montoModalidad, nombreModalidad, precioCompra, registrarPago, reglasCompra, siguienteVencimiento, tipoAviso } from './cobranza.js'
 
 // Los diálogos del CRM. Cada uno abre, guarda y resuelve; la vista de abajo se repinta sola
 // porque escucha los cambios del almacén.
 
-const campo = (etq, nombre, valor = '', extra = '') => `<label class="a-campo"><span>${etq}</span><input class="a-in" name="${nombre}" value="${esc(valor ?? '')}" ${extra} /></label>`
-const area = (etq, nombre, valor = '', filas = 3, ph = '') => `<label class="a-campo a-ancho"><span>${etq}</span><textarea class="a-in" name="${nombre}" rows="${filas}" placeholder="${esc(ph)}">${esc(valor ?? '')}</textarea></label>`
-const lista = (etq, nombre, opciones, valor) => `<label class="a-campo"><span>${etq}</span><select class="a-in" name="${nombre}">${opciones.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor ?? '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
-const GUARDAR = [
+export const campo = (etq, nombre, valor = '', extra = '') => `<label class="a-campo"><span>${etq}</span><input class="a-in" name="${nombre}" value="${esc(valor ?? '')}" ${extra} /></label>`
+export const area = (etq, nombre, valor = '', filas = 3, ph = '') => `<label class="a-campo a-ancho"><span>${etq}</span><textarea class="a-in" name="${nombre}" rows="${filas}" placeholder="${esc(ph)}">${esc(valor ?? '')}</textarea></label>`
+export const lista = (etq, nombre, opciones, valor) => `<label class="a-campo"><span>${etq}</span><select class="a-in" name="${nombre}">${opciones.map(([v, t]) => `<option value="${esc(v)}" ${String(v) === String(valor ?? '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`
+export const GUARDAR = [
   { id: 'no', texto: 'Cancelar' },
   { id: 'ok', texto: 'Guardar', pri: true },
 ]
@@ -29,28 +29,37 @@ export function qrSvg(texto) {
 
 // ───────────────────────── Prospecto ─────────────────────────
 
-export async function editarProspecto(p = null) {
+/** `campoInicial` deja el cursor en lo que faltaba (por ejemplo, su teléfono). */
+export async function editarProspecto(p = null, campoInicial = '') {
   const r = await dialogo({
-    titulo: p ? 'Editar prospecto' : 'Nuevo prospecto',
+    titulo: p ? 'Editar negocio' : 'Nuevo negocio',
     html: `<div class="a-campos a-campos--2">
       <div class="a-ancho">${campo('Negocio', 'negocio', p?.negocio, 'required autofocus')}</div>
       ${lista('Giro', 'nicho', [['', 'Sin definir'], ...NICHOS.map((n) => [n.id, n.nombre])], p?.nicho)}
-      ${lista('Etapa', 'etapa', ETAPAS.map((e) => [e.id, e.nombre]), p?.etapa || 'nuevo')}
-      ${campo('Contacto', 'contacto', p?.contacto)}
+      ${campo('Con quién hablamos', 'contacto', p?.contacto)}
       ${campo('Puesto', 'puesto', p?.puesto)}
       ${campo('WhatsApp', 'telefono', p?.telefono, 'inputmode="tel"')}
       ${campo('Correo', 'correo', p?.correo, 'type="email"')}
-      <div class="a-ancho">${campo('Dirección', 'direccion', p?.direccion)}</div>
-      ${campo('Siguiente paso', 'proxima_accion', p?.proxima_accion, 'placeholder="Qué sigue con este prospecto"')}
+      <div class="a-ancho">${campo('Dirección o seña', 'direccion', p?.direccion)}</div>
+      ${lista('Cómo llegamos a él', 'origen', [['', 'Sin anotar'], ...ORIGENES.map((o) => [o.id, o.nombre])], p?.origen)}
+      ${campo('Quién nos recomendó', 'recomendado_por', p?.recomendado_por)}
+      ${lista('Quién le da seguimiento', 'responsable', [['', 'Los dos'], ...(store.ajuste('presentadores') || []).map((x) => [x.id, x.nombre])], p?.responsable)}
+      ${campo('Mejor hora para ir', 'mejor_hora', p?.mejor_hora, 'placeholder="De 4 a 6 de la tarde"')}
+      <div class="a-ancho">${campo('Redes o página', 'redes', p?.redes, 'placeholder="Su Instagram, Facebook o página"')}</div>
+      ${campo('Siguiente paso', 'proxima_accion', p?.proxima_accion, 'placeholder="Qué sigue con este negocio"')}
       ${campo('Para cuándo', 'proxima_fecha', p?.proxima_fecha, 'type="date"')}
       ${area('Notas', 'notas', p?.notas, 3)}
     </div>`,
     acciones: GUARDAR,
+    alAbrir(dlg) {
+      if (campoInicial) dlg.querySelector(`[name="${campoInicial}"]`)?.focus()
+    },
     antesDeCerrar(id, dlg) {
       if (id !== 'ok') return
       const c = leerCampos(dlg)
       if (!c.negocio) return aviso('Falta el nombre del negocio.'), false
       c.telefono = c.telefono.replace(/\D/g, '')
+      for (const k of ['origen', 'responsable', 'recomendado_por', 'mejor_hora', 'redes', 'proxima_fecha']) c[k] ||= null
       return store.guardar('prospectos', { ...(p ? { id: p.id } : {}), ...c })
     },
   })
@@ -296,48 +305,6 @@ export async function editarMembresia(m, prospecto) {
       return fila
     },
   })
-  return r && r !== 'no' ? r : null
-}
-
-// ───────────────────────── Propuesta ─────────────────────────
-
-export async function editarPropuesta(p, prospecto) {
-  const r = await dialogo({
-    titulo: 'Propuesta para la segunda visita',
-    ancho: 640,
-    html: `<div class="a-campos a-campos--2">
-      <div class="a-ancho">${campo('Título', 'titulo', p?.titulo || `Sistema para ${prospecto.negocio}`)}</div>
-      ${area('Qué construimos', 'resumen', p?.resumen, 2, 'Una o dos frases que el cliente va a leer.')}
-      <div class="a-ancho">${campo('Enlace de la demo', 'demo_url', p?.demo_url, 'type="url" placeholder="https://…  (si se deja vacío, se muestran las demos del catálogo)"')}</div>
-      ${area('Qué incluye', 'incluye', (p?.incluye || []).join('\n'), 4, 'Una línea por punto.')}
-      ${campo('Pago único', 'precio_contado', p?.precio_contado ?? '', 'type="number" min="0" step="1"')}
-      ${campo('Membresía mensual', 'precio_mensual', p?.precio_mensual ?? '', 'type="number" min="0" step="1"')}
-      ${campo('Descuento a 6 meses (%)', 'desc_6', p?.desc_6 ?? '', 'type="number" min="0" max="90" step="1"')}
-      ${campo('Descuento a 12 meses (%)', 'desc_12', p?.desc_12 ?? '', 'type="number" min="0" max="90" step="1"')}
-      ${campo('Días de prueba', 'prueba_dias', p?.prueba_dias ?? '', 'type="number" min="0" step="1" placeholder="0 = no ofrecer prueba"')}
-      ${campo('Soporte y mantenimiento', 'mantenimiento', p?.mantenimiento, 'placeholder="Qué pasa después del pago único"')}
-      ${area('Notas internas', 'notas', p?.notas, 2, 'No se muestran al cliente.')}
-    </div>
-    <p class="a-ayuda" data-calculo style="margin-top:12px"></p>`,
-    acciones: GUARDAR,
-    alAbrir(dlg) {
-      const calc = () => {
-        const f = leerCampos(dlg)
-        if (!f.precio_mensual) return (dlg.querySelector('[data-calculo]').textContent = 'Aquí se calcula lo que verá el cliente con los precios que pongas.')
-        const a = precioPlazo(f, 6)
-        const b = precioPlazo(f, 12)
-        dlg.querySelector('[data-calculo]').textContent = `El cliente verá: ${dinero(f.precio_mensual)} al mes · 6 meses por ${dinero(a.total)}${a.ahorro ? ` (ahorra ${dinero(a.ahorro)})` : ''} · 12 meses por ${dinero(b.total)}${b.ahorro ? ` (ahorra ${dinero(b.ahorro)})` : ''}${f.precio_contado && f.precio_mensual ? ` · el pago único equivale a ${Math.round(f.precio_contado / f.precio_mensual)} mensualidades` : ''}.`
-      }
-      dlg.addEventListener('input', calc)
-      calc()
-    },
-    antesDeCerrar(id, dlg) {
-      if (id !== 'ok') return
-      const f = leerCampos(dlg)
-      return store.guardar('propuestas', { ...(p ? { id: p.id } : { prospecto_id: prospecto.id, estado: 'borrador' }), ...f, demo_url: f.demo_url || null, incluye: f.incluye.split('\n').map((x) => x.trim()).filter(Boolean), estado: p?.estado && p.estado !== 'borrador' ? p.estado : f.precio_contado || f.precio_mensual ? 'lista' : 'borrador' })
-    },
-  })
-  if (r && r !== 'no' && ['visitado', 'nuevo'].includes(prospecto.etapa)) store.guardar('prospectos', { id: prospecto.id, etapa: 'demo' })
   return r && r !== 'no' ? r : null
 }
 

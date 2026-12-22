@@ -1,5 +1,5 @@
-import { lienzo, punto, pon, raya, caja, linea, elipse, sombra, suave, frena, rebota, tramo, ahora, fraccion } from './pixel.js'
-import { W, H, ALEX, AGENTE, AGENTE_2, busto, nuca, mini, miniIzq, globo, golpe, destello, confeti, rotulo, rayosDeFoco, CORAZON, montaje } from './reparto.js'
+import { ahora, caja, elipse, frena, linea, pon, punto, raya, sombra, tramo } from './pixel.js'
+import { AGENTE, AGENTE_2, ALEX, busto, confeti, CORAZON, destello, globo, golpe, H, miniIzq, montaje, nuca, rayosDeFoco, rotulo, W } from './reparto.js'
 
 // «Los agentes»: la película de la ficha de Clientes. Los clientes llegan de traje y lentes
 // oscuros, exigen para ayer, y se van encantados.

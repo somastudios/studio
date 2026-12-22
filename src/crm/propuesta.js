@@ -1,10 +1,10 @@
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
-import { dialogo, aviso } from '../app/capas.js'
-import { ahora, dia, esc, relativo, sumaDias } from '../app/util.js'
+import { aviso, dialogo, leerCampos } from '../app/capas.js'
+import { ahora, dia, dinero, esc, relativo, sumaDias } from '../app/util.js'
 import { SOL } from '../content/soluciones.js'
-import { activarMembresia, base, mensaje, nombreModalidad } from './cobranza.js'
-import { avisar } from './dialogos.js'
+import { activarMembresia, base, mensaje, precioPlazo } from './cobranza.js'
+import { area, avisar, campo, GUARDAR } from './dialogos.js'
 import { creaEntrega } from './tareas.js'
 
 // La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué
@@ -15,13 +15,68 @@ export const enlacePropuesta = (q) => `${base()}propuesta/#${q.id}`
 /** La propuesta vigente de un negocio: la última que se le hizo. */
 export const propuestaDe = (prospecto_id) => store.lista('propuestas', { prospecto_id }).sort((a, b) => (b.creado || '').localeCompare(a.creado || ''))[0] || null
 
-/** Las soluciones que eligió o le interesaron en la visita: son las que podrá probar en su propuesta. */
-export function modulosDe(prospecto_id) {
+/** Las soluciones que eligió en la visita y, después, las que le interesaron. */
+function interesDe(prospecto_id) {
   const dijo = store.lista('hallazgos', { prospecto_id }).sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0))
-  const elegidas = dijo.map((h) => h.elegida)
-  const interesaron = dijo.flatMap((h) => (h.rutas || []).filter((r) => r.reaccion === 'interesa').map((r) => r.sol))
-  return [...new Set([...elegidas, ...interesaron])].filter((s) => SOL[s]?.demo).slice(0, 3)
+  return [...new Set([...dijo.map((h) => h.elegida), ...dijo.flatMap((h) => (h.rutas || []).filter((r) => r.reaccion === 'interesa').map((r) => r.sol))])].filter((s) => SOL[s]?.demo)
 }
+/** Las que podrá probar en su propuesta: tres cuando mucho. */
+export const modulosDe = (prospecto_id) => interesDe(prospecto_id).slice(0, 3)
+
+// ───────────────────────── Escribirla ─────────────────────────
+
+export async function editarPropuesta(p, prospecto) {
+  const dichas = [...new Set([...(p?.modulos || []), ...interesDe(prospecto.id)])].filter((s) => SOL[s]?.demo)
+  const prueba = p?.modulos?.length ? p.modulos : modulosDe(prospecto.id)
+  const r = await dialogo({
+    titulo: 'Propuesta para la segunda visita',
+    ancho: 640,
+    html: `<div class="a-campos a-campos--2">
+      <div class="a-ancho">${campo('Título', 'titulo', p?.titulo || `Sistema para ${prospecto.negocio}`)}</div>
+      ${area('Qué construimos', 'resumen', p?.resumen, 2, 'Una o dos frases que el cliente va a leer.')}
+      <div class="a-ancho">${campo('Enlace de la demo', 'demo_url', p?.demo_url, 'type="url" placeholder="https://…  (si se deja vacío, se muestran las demos del catálogo)"')}</div>
+      ${area('Qué incluye', 'incluye', (p?.incluye || prueba.map((s) => SOL[s].nombre)).join('\n'), 4, 'Una línea por punto.')}
+      ${dichas.length ? `<div class="a-ancho a-campo"><span>Qué puede probar en su propuesta, hasta tres</span><div class="prop-mod">${dichas.map((s) => `<label class="crm-opcion prop-op"><input type="checkbox" value="${s}" data-modulo ${prueba.includes(s) ? 'checked' : ''} /><span>${esc(SOL[s].nombre)}</span></label>`).join('')}</div></div>` : ''}
+      ${campo('Pago único', 'precio_contado', p?.precio_contado ?? '', 'type="number" min="0" step="1"')}
+      ${campo('Membresía mensual', 'precio_mensual', p?.precio_mensual ?? '', 'type="number" min="0" step="1"')}
+      ${campo('Descuento a 6 meses (%)', 'desc_6', p?.desc_6 ?? '', 'type="number" min="0" max="90" step="1"')}
+      ${campo('Descuento a 12 meses (%)', 'desc_12', p?.desc_12 ?? '', 'type="number" min="0" max="90" step="1"')}
+      ${campo('Días de prueba', 'prueba_dias', p?.prueba_dias ?? '', 'type="number" min="0" step="1" placeholder="0 = no ofrecer prueba"')}
+      ${campo('Precio vigente hasta', 'vigencia', p ? p.vigencia || '' : dia(sumaDias(dia(), 15)), 'type="date"')}
+      ${campo('Soporte y mantenimiento', 'mantenimiento', p?.mantenimiento, 'placeholder="Qué pasa después del pago único"')}
+      ${area('Notas internas', 'notas', p?.notas, 2, 'No se muestran al cliente.')}
+    </div>
+    <p class="a-ayuda" data-calculo style="margin-top:12px"></p>`,
+    acciones: GUARDAR,
+    alAbrir(dlg) {
+      const calc = () => {
+        const f = leerCampos(dlg)
+        if (!f.precio_mensual) return (dlg.querySelector('[data-calculo]').textContent = 'Aquí se calcula lo que verá el cliente con los precios que pongas.')
+        const a = precioPlazo(f, 6)
+        const b = precioPlazo(f, 12)
+        dlg.querySelector('[data-calculo]').textContent = `El cliente verá: ${dinero(f.precio_mensual)} al mes · 6 meses por ${dinero(a.total)}${a.ahorro ? ` (ahorra ${dinero(a.ahorro)})` : ''} · 12 meses por ${dinero(b.total)}${b.ahorro ? ` (ahorra ${dinero(b.ahorro)})` : ''}${f.precio_contado && f.precio_mensual ? ` · el pago único equivale a ${Math.round(f.precio_contado / f.precio_mensual)} mensualidades` : ''}.`
+      }
+      dlg.addEventListener('input', calc)
+      calc()
+      dlg.addEventListener('change', (e) => {
+        if (!e.target.matches('[data-modulo]') || dlg.querySelectorAll('[data-modulo]:checked').length <= 3) return
+        e.target.checked = false
+        aviso('Con tres basta, quita una para agregar otra.')
+      })
+    },
+    antesDeCerrar(id, dlg) {
+      if (id !== 'ok') return
+      const f = leerCampos(dlg)
+      f.vigencia ||= null
+      f.modulos = [...dlg.querySelectorAll('[data-modulo]:checked')].map((x) => x.value).slice(0, 3)
+      return store.guardar('propuestas', { ...(p ? { id: p.id } : { prospecto_id: prospecto.id, estado: 'borrador' }), ...f, demo_url: f.demo_url || null, incluye: f.incluye.split('\n').map((x) => x.trim()).filter(Boolean), estado: p?.estado && p.estado !== 'borrador' ? p.estado : f.precio_contado || f.precio_mensual ? 'lista' : 'borrador' })
+    },
+  })
+  if (r && r !== 'no' && ['visitado', 'nuevo'].includes(prospecto.etapa)) store.guardar('prospectos', { id: prospecto.id, etapa: 'demo' })
+  return r && r !== 'no' ? r : null
+}
+
+// ───────────────────────── Mandarla y anotar qué contestó ─────────────────────────
 
 /** Lo que falta para que se pueda mandar, o null si ya está. */
 export const faltaEnPropuesta = (q) => (!q ? 'Todavía no hay propuesta.' : !q.incluye?.length && !q.resumen ? 'Falta escribir qué incluye.' : !(Number(q.precio_contado) > 0) && !(Number(q.precio_mensual) > 0) ? 'Faltan los precios.' : null)

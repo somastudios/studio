@@ -1,7 +1,6 @@
 import gsap from 'gsap'
 import { store } from '../data/store.js'
 import { sesion } from '../app/sesion.js'
-import { ir } from '../app/router.js'
 import { alTocar } from '../app/vista.js'
 import { aviso } from '../app/capas.js'
 import { agrupar, deDia, dia, esc, fecha, mayus, relativo, saludo, sumaDias } from '../app/util.js'
@@ -12,6 +11,7 @@ import { cab, cabHoy, ficha, filaCita, acciones } from './vistas.js'
 import { resumenCobranza } from './cobranza.js'
 import { editarCita } from './dialogos.js'
 import { ico } from './iconos.js'
+import { filaPendiente } from './fila.js'
 import { dejaParaManana, esMio, pendientes, yo } from './pendientes.js'
 import { haz } from './hacer.js'
 import { instalar, pasos, saltar, tarjetaAlistar } from './alistar.js'
@@ -22,33 +22,6 @@ import { ubicame } from './ruta.js'
 
 const reducido = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const CUANTOS = 5
-
-// Cada clase de pendiente tiene su icono y su color, los mismos cuatro de las fichas.
-const ASPECTO = {
-  visita: ['agenda', 'azul'],
-  cobro: ['dinero', 'rojo'],
-  propuesta: ['propuesta', 'amarillo'],
-  recibo: ['recibo', 'verde'],
-  confirmar: ['mensaje', 'azul'],
-  pagina: ['pagina', 'azul'],
-  sistema: ['sistema', 'rojo'],
-  tarea: ['tarea', 'tinta'],
-  sigue: ['sigue', 'amarillo'],
-  ruta: ['ruta', 'verde'],
-}
-
-const boton = (a, clase, k) => (a.url ? `<a class="a-btn ${clase}" href="${esc(a.url)}" ${a.url.startsWith('tel:') ? '' : 'target="_blank" rel="noopener"'}>${esc(a.t)}</a>` : `<button type="button" class="a-btn ${clase}" data-haz="${k}">${esc(a.t)}</button>`)
-
-export const filaPendiente = (x, primera = false) => {
-  const [i, color] = ASPECTO[x.que]
-  const tx = `<b>${esc(x.t)}</b><span class="${x.nivel === 0 ? 'es-tarde' : ''}">${esc(x.d)}</span>`
-  return `<li class="pend ${primera ? 'pend--uno' : ''}" data-pend="${esc(x.id)}">
-    <span class="pend-ico pend-ico--${color}">${ico(i)}</span>
-    ${x.p ? `<a class="pend-tx" href="#/crm/prospecto/${x.p.id}">${tx}</a>` : `<p class="pend-tx">${tx}</p>`}
-    <div class="pend-acc">${boton(x.acc, primera ? 'a-btn--pri' : '', 'acc')}${x.otra ? boton(x.otra, 'a-btn--fantasma', 'otra') : ''}</div>
-    <button type="button" class="pend-luego" data-luego title="Dejar para mañana" aria-label="Dejar para mañana: ${esc(x.t)}">${ico('reloj')}</button>
-  </li>`
-}
 
 // lo que cuenta como «cosas de hoy»: salir a visitar es una invitación, no un pendiente
 const deHoy = (L) => L.filter((x) => x.nivel < 2 && x.que !== 'ruta')
@@ -242,4 +215,3 @@ export function vistaHoy() {
   }
 }
 
-export { ir }

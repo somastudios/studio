@@ -1,4 +1,4 @@
-import { lienzo, punto, pon, raya, caja, linea, elipse, sombra, calca, gira, frena, rebota, tramo, ahora, fraccion } from './pixel.js'
+import { ahora, caja, calca, elipse, fraccion, gira, lienzo, linea, pon, punto, raya, rebota, tramo } from './pixel.js'
 import { W, H, DALI, busto, golpe, destello, confeti, rotulo, dobla, rayosDeFoco, PALOMA, montaje } from './reparto.js'
 
 // «Se acerca el día»: la película de la ficha de Por cobrar. El plazo corre, Dalí avisa a
