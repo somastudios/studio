@@ -7,24 +7,36 @@ export function contexto(lienzo, opciones = {}) {
   return gl
 }
 
-/** Un programa con sus uniformes ya buscados: `p.u.tal`. */
+/**
+ * Un programa con sus uniformes: `p.u.tal`. Se manda a compilar y no se espera: el navegador los va haciendo todos a la
+ * vez en otro hilo. Los uniformes se buscan la primera vez que se usa alguno.
+ */
 export function programa(gl, vert, frag) {
-  const p = gl.createProgram()
+  const p = gl.createProgram(), partes = [], aparte = (gl.aparte ??= gl.getExtension('KHR_parallel_shader_compile'))
   for (const [t, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
     const s = gl.createShader(t)
     gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src)
     gl.compileShader(s)
     gl.attachShader(p, s)
-    if (import.meta.env.DEV && !gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s), src)
+    partes.push([s, src])
   }
   gl.linkProgram(p)
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'no enlazó')
-  const u = {}
-  for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) {
-    const n = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '')
-    u[n] = gl.getUniformLocation(p, n)
+  let ya = null
+  const busca = () => {
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) {
+      if (import.meta.env.DEV) for (const [s, src] of partes) gl.getShaderParameter(s, gl.COMPILE_STATUS) || console.error(gl.getShaderInfoLog(s), src)
+      throw new Error(gl.getProgramInfoLog(p) || 'no enlazó')
+    }
+    ya = {}
+    for (let i = (gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0) - 1; i >= 0; i--) {
+      const n = gl.getActiveUniform(p, i).name.replace(/\[0\]$/, '')
+      ya[n] = gl.getUniformLocation(p, n)
+    }
+    return ya
   }
-  return { p, u }
+  const q = { p, usado: () => !!ya, lista: () => !aparte || gl.getProgramParameter(p, aparte.COMPLETION_STATUS_KHR), u: new Proxy({}, { get: (_, n) => (ya || busca())[n] }) }
+  ;(gl.programas ||= []).push(q)
+  return q
 }
 
 export function textura(gl, { filtro = gl.LINEAR, repite = false, mip = false, ancla = 0 } = {}) {

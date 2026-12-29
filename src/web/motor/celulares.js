@@ -21,21 +21,11 @@ export function celular(m, marco, espalda, { funda = 0, roto = 0 } = {}) {
 
 const VERT = `
 layout(location=0) in vec4 caja;layout(location=1) in vec4 r0;layout(location=2) in vec4 r1;layout(location=3) in vec4 r2;layout(location=4) in vec4 med;layout(location=5) in vec4 rect;layout(location=6) in vec4 ex;layout(location=7) in vec4 ve;layout(location=8) in vec4 li;layout(location=9) in vec4 m0;layout(location=10) in vec4 m1;layout(location=11) in vec4 m2;layout(location=12) in vec4 m3;
-uniform vec2 tam;out vec2 q;flat out vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli,v0,v1,v2,v3;
-void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));vec2 p=mix(caja.xy,caja.zw,c);q=p;gl_Position=vec4(p.x/tam.x*2.-1.,1.-p.y/tam.y*2.,0.,1.);vr0=r0;vr1=r1;vr2=r2;vmed=med;vrect=rect;vex=ex;vve=ve;vli=li;v0=m0;v1=m1;v2=m2;v3=m3;}`
-
-const FRAG = `
-in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli,v0,v1,v2,v3;out vec4 sale;
-uniform vec2 tam,corre;uniform vec3 ojo,sol,pared;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio;uniform sampler2D atlas,propia;
-#define MED vmed.xyz
-#define ESQ vmed.w
-#define BIS vex.w
-#define ARO v1.z
-#define CAM floor(v3.w)
+uniform vec2 tam;out vec2 q;flat out vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli,v0,v1,v2,v3,visla;
 const float mm=${MM.toFixed(5)};
-float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
-float cuerpo(vec3 p){vec2 w=vec2(rr(p.xz,MED.xz,ESQ)+BIS,abs(p.y)-MED.y+BIS);return min(max(w.x,w.y),0.)+length(max(w,0.))-BIS;}
-float saca(float d2,float y,float alto,float b){vec2 w=vec2(d2+b,abs(y-MED.y)-alto+b);return min(max(w.x,w.y),0.)+length(max(w,0.))-b;}
+#define MED med.xyz
+#define ARO m1.z
+#define CAM floor(m3.w)
 // dónde van las cámaras: centro, medio tamaño y redondez de su isla (en milímetros, desde la orilla de arriba)
 void isla(out vec2 c,out vec2 s,out float r){
   float W=MED.x-(ARO>1.6*mm?ARO:0.),H=MED.z-(ARO>1.6*mm?ARO:0.),k=CAM;
@@ -49,18 +39,32 @@ void isla(out vec2 c,out vec2 s,out float r){
   else {s=vec2(5.4,5.4);r=5.4;c=vec2(W/mm-12.4,H/mm-12.);}
   c*=mm;s*=mm;r*=mm;
 }
+void main(){vec2 ic,is;float ir;isla(ic,is,ir);visla=vec4(ic,is);vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));vec2 p=mix(caja.xy,caja.zw,c);q=p;gl_Position=vec4(p.x/tam.x*2.-1.,1.-p.y/tam.y*2.,0.,1.);vr0=r0;vr1=r1;vr2=vec4(r2.xyz,ir);vmed=med;vrect=rect;vex=ex;vve=ve;vli=li;v0=m0;v1=m1;v2=m2;v3=m3;}`
+
+const FRAG = `
+in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli,v0,v1,v2,v3,visla;out vec4 sale;
+uniform vec2 tam,corre;uniform vec3 ojo,sol,pared;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio;uniform sampler2D atlas,propia;
+#define MED vmed.xyz
+#define ESQ vmed.w
+#define BIS vex.w
+#define ARO v1.z
+#define CAM floor(v3.w)
+const float mm=${MM.toFixed(5)};
+float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
+float cuerpo(vec3 p){vec2 w=vec2(rr(p.xz,MED.xz,ESQ)+BIS,abs(p.y)-MED.y+BIS);return min(max(w.x,w.y),0.)+length(max(w,0.))-BIS;}
+float saca(float d2,float y,float alto,float b){vec2 w=vec2(d2+b,abs(y-MED.y)-alto+b);return min(max(w.x,w.y),0.)+length(max(w,0.))-b;}
 float sd(vec3 p){
   float d=cuerpo(p);
-  if(p.y>MED.y*.4){vec2 c,s;float r;isla(c,s,r);
+  if(p.y>MED.y*.4){vec2 c=visla.xy;
     if(CAM>3.5&&CAM<4.5){for(int i=0;i<3;i++){float z=c.y+(1.-float(i))*16.2*mm;d=min(d,saca(length(p.xz-vec2(c.x,z))-6.3*mm,p.y,1.5*mm,.5*mm));}}
-    else d=min(d,saca(rr(p.xz-c,s,r),p.y,1.9*mm,1.1*mm));}
+    else d=min(d,saca(rr(p.xz-c,visla.zw,vr2.w),p.y,1.9*mm,1.1*mm));}
   if(vex.z>.6||fract(vex.z)>.1){ // los botones, nada más de cerca
     vec3 a=vec3(abs(p.x)-MED.x,p.y,p.z);
     float z=p.x>0.?abs(a.z-MED.z*.26)-MED.z*.10:min(abs(a.z-MED.z*.34),abs(a.z-MED.z*.16))-MED.z*.065;
     vec3 w=vec3(abs(a.x)-.55*mm,abs(a.y)-1.3*mm,z)+.35*mm;d=min(d,min(max(w.x,max(w.y,w.z)),0.)+length(max(w,0.))-.35*mm);}
   return d;
 }
-vec3 nor(vec3 p){vec2 e=vec2(.00022,-.00022);return normalize(e.xyy*sd(p+e.xyy)+e.yyx*sd(p+e.yyx)+e.yxy*sd(p+e.yxy)+e.xxx*sd(p+e.xxx));}
+vec3 nor(vec3 p){vec3 n=vec3(0);for(int i=0;i<4;i++){vec3 e=vec3((i+3)>>1&1,i>>1&1,i&1)*2.-1.;n+=e*sd(p+e*.00022);}return normalize(n);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.003,.997);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;
   // una página abierta en el celular: arriba la hora, abajo la barra del navegador, y en medio su video
@@ -102,9 +106,10 @@ vec2 estrella(vec2 u,out vec2 corre2){
   return vec2(min(raya,1.),smoothstep(5.,1.5,r));
 }
 vec3 metal(vec3 P,vec3 N,vec3 V,vec3 col,float ru){
-  if(ru>.66)return col*pareja(P,N)*1.1+ent(P,reflect(-V,N),.55)*.05; // funda de silicón
-  float F=pow(1.-max(0.,dot(N,V)),5.);return ent(P,reflect(-V,N),ru)*mix(col*1.05,vec3(1.),F*.6)+col*pareja(P,N)*.22;
+  bool si=ru>.66; // funda de silicón
+  float F=pow(1.-max(0.,dot(N,V)),5.);vec3 e=ent(P,reflect(-V,N),si?.55:ru),b=pareja(P,N);return si?col*b*1.1+e*.05:e*mix(col*1.05,vec3(1.),F*.6)+col*b*.22;
 }
+uniform float fino;
 float fina;
 vec4 mira(vec2 px){
   fina=1.;
@@ -114,9 +119,11 @@ vec4 mira(vec2 px){
   float t0=max(max(lo.x,lo.y),lo.z),t1=min(min(hi.x,hi.y),hi.z);if(t0>t1||t1<0.)return vec4(0);
   float B=dot(ojo,D),C=length(ojo-D*B),vis=1.;if(B<0.&&-B<t0)vis=smoothstep(1.-.7/f*-B,1.+.7/f*-B,C);
   if(vis<=0.){fina=0.;return vec4(0);}
-  t0=max(t0,0.);float t=t0;vec3 p=o+d*t;float s=sd(p),fi=max(3e-5,t0/f*.2);
-  for(int i=0;i<40&&s>fi;i++){t+=s;if(t>t1+1e-3)return vec4(0);p=o+d*t;s=sd(p);}
-  if(s>max(6e-4,t/f*.7))return vec4(0);
+  t0=max(t0,0.);float t=t0,s=1e3,fi=max(3e-5,t0/f*.2);vec3 p;
+  // si el rayo pasa rozando a menos de un pixel, ese punto es orilla: se pinta a medias y no queda en escalerita
+  float roza=1e3,tr=t;bool sale0=false;
+  for(int i=0;i<41;i++){p=o+d*t;s=sd(p);float q=s*f/max(t,1e-3);if(q<roza){roza=q;tr=t;}if(s<=fi)break;t+=s;if(t>t1+1e-3){sale0=true;break;}}
+  if(sale0||s>max(6e-4,t/f*.7)){if(roza>=1.)return vec4(0);t=tr;p=o+d*t;vis*=1.-roza;}
   vec3 P=vve.xyz+alMundo(p),V=-D;
   sombra=1.;if(estudio<.5){float bl=dot(vve.xyz,sol),ce=length(vve.xyz-sol*bl);sombra=bl>0.?1.:smoothstep(.97,1.03,ce);}
   float dg=rr(p.xz,MED.xz,ESQ),pxm=t/f;vec3 col;
@@ -146,7 +153,7 @@ vec4 mira(vec2 px){
     if(ds<-2.5*pxm&&mu>2.5*pxm&&v1.w<=0.)fina=0.;
   }else{
     vec3 n=nor(p),N=alMundo(n);
-    float is=1e3;vec2 c,s2;float r2;isla(c,s2,r2);is=rr(p.xz-c,s2,r2);
+    vec2 c=visla.xy,s2=visla.zw;float is=rr(p.xz-c,s2,vr2.w);
     if(n.y>.5&&p.y>MED.y-.2*mm||p.y>MED.y+.05*mm){
       // ── la espalda, y sus cámaras ──
       float ru=fract(v3.w);vec3 R=reflect(D,N);float F=.04+.96*pow(1.-max(0.,dot(N,V)),5.);
@@ -179,18 +186,25 @@ vec4 mira(vec2 px){
       // ── el marco, con sus líneas de antena ──
       vec3 c2=v2.rgb;float ru=v2.w;
       if(ru<.66&&vmed.z>0.){float z=abs(abs(p.z)-MED.z+17.*mm)/mm;c2=mix(c2,c2*.45+.02,smoothstep(.55,.35,z)*step(MED.x-BIS*1.05,abs(p.x)));}
-      col=metal(P,N,V,c2,ru);
+      col=metal(P,N,V,c2,ru<.66?min(.65,ru+.45*clamp(pxm/(1.6*mm)-.15,0.,1.)):ru); // de lejos el brillo se empareja: si no, la orilla titila
       if(p.y<-MED.y+BIS*1.2)col*=mix(.55,1.,smoothstep(0.,.35*mm,dg+ARO)); // la rayita donde se junta con el vidrio
     }
   }
   return vec4(col,1.)*vis*vve.w;
 }
 void main(){
+  // una muestra (o cuatro), y cuatro más nada más en las orillas. Todas pasan por el mismo renglón: si mira() se
+  // escribiera en varios lugares, el programa tardaría el triple en compilarse
   vec4 c=vec4(0);const vec2 o[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(.375,-.125),vec2(-.125,-.375));
-  float n=1.,orilla;
-  if(muestras<1.5){c=mira(q);orilla=fina;}else{n=4.;orilla=0.;for(int i=0;i<4;i++){c+=mira(q+o[i]);orilla=max(orilla,fina);}}
-  if(orilla>.5&&fract(vex.z)>.1){n+=4.;for(int i=0;i<4;i++)c+=mira(q+vec2(o[i].y,-o[i].x)*.7);}
-  c/=n;if(c.a+c.r+c.g+c.b<=.0005)discard;sale=c;
+  bool una=muestras<1.5;int n=una?1:4,van=n;float orilla=0.;
+  for(int i=0;i<8;i++){
+    if(i>=van)break;
+    vec2 e=i<n?(una?vec2(0):o[i]):vec2(o[i-n].y,-o[i-n].x)*.7;
+    c+=mira(q+e);
+    if(i<n)orilla=max(orilla,fina);
+    if(i==n-1&&orilla>.5&&fino>.5)van=n+4;
+  }
+  c/=float(van);if(c.a+c.r+c.g+c.b<=.0005)discard;sale=c;
 }`
 
 const F = 52
@@ -226,6 +240,18 @@ export async function creaCelulares(gl, base, { chico = false } = {}) {
   }
   return {
     celulares,
+    /** El rectángulo de la pantalla que un celular de frente tapa por completo, si es grande: [x0, y0, x1, y1], y `de` cuál. */
+    hueco(k, los) {
+      let mejor = null
+      for (const s of los) {
+        if (s.alfa < 1 || s.R[1][0] * (s.pos[0] - k.ojo[0]) + s.R[1][1] * (s.pos[1] - k.ojo[1]) + s.R[1][2] * (s.pos[2] - k.ojo[2]) <= 0) continue
+        const q = [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, z]) => proyecta(k, [0, 1, 2].map((i) => s.pos[i] + s.esc * ((x * s.w * 0.45 * s.R[0][i]) - (s.g / 2) * s.R[1][i] + z * s.h * 0.45 * s.R[2][i]))))
+        if (q.some((v) => v.z < 0.05)) continue
+        const x0 = Math.max(0, q[0].x, q[3].x), x1 = Math.min(k.W, q[1].x, q[2].x), y0 = Math.max(0, q[0].y, q[1].y), y1 = Math.min(k.H, q[2].y, q[3].y), a = (x1 - x0) * (y1 - y0)
+        if (x1 > x0 && y1 > y0 && a > 0.1 * k.W * k.H && (!mejor || a > mejor.a)) mejor = Object.assign([x0, y0, x1, y1], { de: s, a })
+      }
+      return mejor
+    },
     /** `los`: los que se pintan. Cada uno: pos, R, esc, luz, alfa, y si trae su propia imagen, `tex` o `propia` con `mez`. */
     pinta(k, los, o) {
       const ven = []
@@ -233,6 +259,9 @@ export async function creaCelulares(gl, base, { chico = false } = {}) {
         if (s.alfa <= 0) continue
         s.caja = caja(k, s)
         if (!s.caja) continue
+        // atrás de un celular que está enfrente no hace falta calcular a nadie
+        const h = o.hueco
+        if (h && s !== h.de && s.caja[0] > h[0] && s.caja[1] > h[1] && s.caja[2] < h[2] && s.caja[3] < h[3]) continue
         const v = resta(s.pos, k.ojo)
         s.z = -punto(v, k.atras)
         s.d = Math.hypot(...v)
@@ -257,6 +286,7 @@ export async function creaCelulares(gl, base, { chico = false } = {}) {
       gl.uniform1f(u.fuerza, o.luz)
       gl.uniform1f(u.cielo, o.cielo ?? 1)
       gl.uniform1f(u.muestras, o.muestras ?? 1)
+      gl.uniform1f(u.fino, o.fino ? 1 : 0) // las orillas con más muestras, cuando la cámara está quieta
       gl.uniform1f(u.estudio, o.estudio ? 1 : 0)
       gl.uniform3fv(u.pared, o.pared || [0, 0, 0])
       gl.enable(gl.BLEND)

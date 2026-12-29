@@ -3,10 +3,11 @@
 import { MAPA } from '../logo.js'
 import { abre, llena, PANTALLA, programa, textura } from './gl.js'
 import { luces, METAL } from './metal.js'
+import { proyecta } from './camara.js'
 
 /** Cuánto mide en el mundo un punto del dibujo, cuando el aro del logo mide `aro` de radio. */
 export const escala = (aro) => aro / MAPA.aro
-const [X0, Y0, X1, Y1] = MAPA.caja, [OX, OY] = MAPA.o
+const [X0, Y0, X1, Y1] = MAPA.caja, [OX, OY] = MAPA.o, A0 = X0 - OX, A1 = OY - Y1, B0 = X1 - OX, B1 = OY - Y0
 /** El centro del letrero completo, medido desde la O, en puntos del dibujo; y su ancho. */
 export const CENTRO = 526 - OX, ANCHO = 634
 
@@ -45,6 +46,13 @@ export async function creaLetras(gl, base) {
   return {
     /** `o`: aro (radio del anillo con el que se mide), barre, claro y alfa. */
     pinta(k, o) {
+      // la caja que ocupan en la pantalla; si alguna esquina queda atrás de la cámara, todo
+      const e = escala(o.aro), c = [A0 - 30, B0 + 30].flatMap((x) => [A1 - 40, B1 + 40].flatMap((y) => [-0.11, 0.11].map((z) => proyecta(k, [x * e, y * e, z])))), si = c.every((q) => q.z > 0.05)
+      const x0 = si ? Math.max(0, Math.floor(Math.min(...c.map((q) => q.x))) - 2) : 0, x1 = si ? Math.min(k.W, Math.ceil(Math.max(...c.map((q) => q.x))) + 2) : k.W
+      const y0 = si ? Math.max(0, Math.floor(Math.min(...c.map((q) => q.y))) - 2) : 0, y1 = si ? Math.min(k.H, Math.ceil(Math.max(...c.map((q) => q.y))) + 2) : k.H
+      if (x1 <= x0 || y1 <= y0) return
+      gl.enable(gl.SCISSOR_TEST)
+      gl.scissor(x0, Math.floor(k.H - y1), x1 - x0, Math.ceil(y1 - y0))
       gl.useProgram(p)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -64,6 +72,7 @@ export async function creaLetras(gl, base) {
       luces(gl, u, o)
       llena(gl)
       gl.disable(gl.BLEND)
+      gl.disable(gl.SCISSOR_TEST)
     },
   }
 }

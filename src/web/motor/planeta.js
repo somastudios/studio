@@ -8,7 +8,7 @@ export const PISO = -0.312
 const FRAG = `
 in vec2 v;out vec4 sale;
 uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche,canto;uniform vec4 plana;
-uniform sampler2D nubes,aire,bandas,colores;
+uniform sampler2D nubes,aire,bandas,brillos,suaves;
 const float PI=3.14159265,Ra=${RA},HR=${HR},HM=${HM};
 vec2 cruza(vec3 o,vec3 d,float r){float b=dot(o,d),h=b*b-dot(o,o)+r*r;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
 vec2 mapa(vec3 n){return vec2((atan(n.y,n.x)-giro)/(2.*PI),acos(clamp(n.z,-1.,1.))/PI);}
@@ -23,8 +23,7 @@ vec4 polvo(vec3 o,vec3 d){
   float mu=dot(d,sol),k=.66,fase=.25+.75*(1.-k*k)/pow(1.+k*k-2.*k*mu,1.5);
   float hay=cuanto/.34,a=clamp((cuanto*b.r/max(.12,abs(d.z))+b.g*1.15*hay)*.34,0.,.85);
   vec3 col=vec3(.80,.88,1.)*(E*.055*fase*ve)*a*cielo;
-  float g=(atan(p.x,-p.y)-gira)/(2.*PI)*CUANTOS,dy=r-radio;vec3 ll=vec3(0);
-  if(abs(dy)<.6)for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/CUANTOS;vec3 c=texelFetch(colores,ivec2(int(mod(j,CUANTOS)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.4)/.026)+.16*exp(-(dx*dx+dy*dy)/.14));}
+  float dy=r-radio;vec3 ll=abs(dy)<.6?texture(brillos,vec2((atan(p.x,-p.y)-gira)/(2.*PI),dy/1.2+.5)).rgb:vec3(0);
   return vec4(col+ll*luz*(.05*hay+.55*a),a);
 }
 void main(){
@@ -72,7 +71,7 @@ void main(){
     vec3 re=vec3(.30,.52,1.)*noche;
     agua+=mar/PI*re*max(0.,dot(n,rell));nu+=vec3(.88,.90,.94)/PI*re*max(0.,dot(m,rell)*.8+.2);
     // lo que alcanza a pintar el anillo en el lado de la noche
-    float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=vec3(0);for(int i=-3;i<=3;i++)an+=texture(colores,vec2(g+float(i)*.017+.5/CUANTOS,.5)).rgb;
+    float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=texture(suaves,vec2(g,.5)).rgb*7.;
     float la=1.-abs(n.z);nu+=an/7.*luz*.020*la*la;agua+=an/7.*luz*mar*.012*la*la;
     vec3 su=mix(agua,nu,ca);
     col=vec4((su*pasa+luzAire)*borde,borde);
@@ -87,6 +86,11 @@ void main(){
   sale=col*prende;
 }`
 
+// lo que cada pantalla le echa al polvo que tiene cerca, visto desde el anillo: no depende de cuánto haya girado
+const BRILLO = `in vec2 v;out vec4 s;uniform sampler2D colores;uniform float radio;const float PI=3.14159265;
+void main(){float g=v.x*CUANTOS,dy=(v.y-.5)*1.2;vec3 ll=vec3(0);
+for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/CUANTOS;vec3 c=texelFetch(colores,ivec2(int(mod(j,CUANTOS)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.4)/.026)+.16*exp(-(dx*dx+dy*dy)/.14));}
+s=vec4(ll,1);}`
 const medio = (() => {
   // cuánto aire hay entre un punto y el sol, para no calcularlo mil veces por cuadro
   const W = 128, H = 48, d = new Float32Array(W * H * 2)
@@ -126,7 +130,7 @@ function bandas() {
   return { N, d }
 }
 
-export function creaPlaneta(gl, { pasos = 16, colores }) {
+export function creaPlaneta(gl, { pasos = 16, colores, cuadro }) {
   const cuantos = colores.length / 4
   const { p, u } = programa(gl, PANTALLA, FRAG.replace('PASOS', pasos).replaceAll('CUANTOS', cuantos.toFixed(1)))
   const tN = textura(gl, { repite: true, mip: true })
@@ -140,6 +144,21 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
   gl.generateMipmap(gl.TEXTURE_2D)
   const tC = textura(gl, { repite: true })
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, cuantos, 1, 0, gl.RGBA, gl.FLOAT, colores)
+  const pB = programa(gl, PANTALLA, BRILLO.replaceAll('CUANTOS', cuantos.toFixed(1))), brillos = cuadro(cuantos * 16, 40), tS = textura(gl, { repite: true })
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, cuantos * 4, 1, 0, gl.RGBA, gl.FLOAT, null)
+  gl.bindTexture(gl.TEXTURE_2D, brillos.t)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+  const antes = new Float32Array(cuantos * 4).fill(-1), suaves = new Float32Array(cuantos * 16)
+  let radioAntes = -1, version = 0
+  /** El color de las pantallas alrededor, emparejado: lo que le llega al planeta de noche. */
+  const empareja = (c) => {
+    const n = cuantos * 4, lee = (x, q) => ((x = (((x * cuantos - 0.5) % cuantos) + cuantos) % cuantos), c[(Math.floor(x) % cuantos) * 4 + q] * (1 - (x % 1)) + c[((Math.floor(x) + 1) % cuantos) * 4 + q] * (x % 1))
+    for (let i = 0; i < n; i++) for (let q = 0; q < 3; q++) {
+      let s = 0
+      for (let j = -3; j <= 3; j++) s += lee((i + 0.5) / n + j * 0.017 + 0.5 / cuantos, q)
+      suaves[i * 4 + q] = s / 7
+    }
+  }
   return {
     async carga(url) {
       const im = await abre(url)
@@ -151,19 +170,37 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
       if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4)
       im.close?.()
     },
-    /** Qué tan prendida está cada pantalla cambia lo que le cae al polvo y a las nubes. */
-    colores(c) {
-      gl.activeTexture(gl.TEXTURE3)
+    /** Qué tan prendida está cada pantalla cambia lo que le cae al polvo y a las nubes. Devuelve en qué versión va: si es la misma, nada cambió. */
+    colores(c, radio) {
+      let igual = Math.abs(radio - radioAntes) < 1e-4
+      for (let i = 0; igual && i < c.length; i++) igual = Math.abs(c[i] - antes[i]) < 2e-3
+      if (igual) return version
+      antes.set(c)
+      radioAntes = radio
+      gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, tC)
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cuantos, 1, gl.RGBA, gl.FLOAT, c)
+      empareja(c)
+      gl.bindTexture(gl.TEXTURE_2D, tS)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cuantos * 4, 1, gl.RGBA, gl.FLOAT, suaves)
+      gl.bindTexture(gl.TEXTURE_2D, tC)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, brillos.f)
+      gl.viewport(0, 0, brillos.w, brillos.h)
+      gl.disable(gl.BLEND)
+      gl.useProgram(pB.p)
+      gl.uniform1i(pB.u.colores, 0)
+      gl.uniform1f(pB.u.radio, radio)
+      llena(gl)
+      return ++version
     },
     pinta(k, o) {
       gl.useProgram(p)
-      ;[tN, tA, tB, tC].forEach((t, i) => (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
+      ;[tN, tA, tB, brillos.t, tS].forEach((t, i) => (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
       gl.uniform1i(u.nubes, 0)
       gl.uniform1i(u.aire, 1)
       gl.uniform1i(u.bandas, 2)
-      gl.uniform1i(u.colores, 3)
+      gl.uniform1i(u.brillos, 3)
+      gl.uniform1i(u.suaves, 4)
       gl.uniform2f(u.tam, k.W, k.H)
       gl.uniform2f(u.corre, k.cx, k.cy)
       gl.uniform3fv(u.ojo, k.ojo)

@@ -9,6 +9,7 @@ import { ANILLO, creaPlacas, deFrente, TAM } from './motor/placas.js'
 import { creaFoto } from './motor/foto.js'
 import { creaVitrina } from './motor/vitrina.js'
 import { creaCable } from './motor/cable.js'
+import { aEscala, corrido, creaCapa } from './motor/capa.js'
 import { creaRevelado } from './motor/revela.js'
 import { creaSombra } from './motor/sombra.js'
 import { ANCHO, CENTRO, creaLetras, escala } from './motor/letras.js'
@@ -45,18 +46,18 @@ export const TIEMPOS = { voltea: 0.4, cae: 0.1, letrero: 0.7, noche: 1.15, muere
 const K0 = 1 / MAPA.punto, ARO0 = MAPA.aro * K0, ALTO0 = MAPA.trazo * K0, PEDAZO = ((VUELTA * (ARO0 + ALTO0 / 2)) / N) * 1.01
 export const AZUL_LUZ = [10, 75, 255].map((v) => (v / 255) ** 2.2 * 1.16)
 
-export async function creaEscena(lienzo, base, { chico = false, alCargar } = {}) {
+export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, alCargar } = {}) {
   const gl = contexto(lienzo)
   if (!gl) return null
   const revela = creaRevelado(gl)
   let van = 0
   const cuenta = (p) => p.then((x) => (alCargar?.(++van / 2), x))
-  const [celulares, letras] = await cuenta(Promise.all([creaCelulares(gl, base, { chico }), creaLetras(gl, base)]))
+  const [celulares, letras] = await cuenta(Promise.all([creaCelulares(gl, base, { chico: sobrio }), creaLetras(gl, base)]))
   const placas = creaPlacas(gl), sombra = creaSombra(gl), foto = creaFoto(gl)
   const vitrina = creaVitrina(gl), cable = creaCable(gl)
   const col = new Float32Array(N * 4)
-  const planeta = creaPlaneta(gl, { pasos: chico ? 11 : 16, colores: col })
-  await cuenta(planeta.carga(`${base}${chico ? 'nubes-c' : 'nubes'}.webp`))
+  const planeta = creaPlaneta(gl, { pasos: chico ? 11 : 16, colores: col, cuadro: revela.cuadro }), capa = creaCapa(gl, revela, planeta)
+  await cuenta(planeta.carga(`${base}${sobrio ? 'nubes-c' : 'nubes'}.webp`))
   const P = celulares.celulares, M = placas.metal(N)
 
   /** Antes de ser planeta es el punto de la O: apagado hasta que le cae la luz. */
@@ -76,6 +77,87 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
     gira: -0.44,
     mira: { x: 0, y: 0 },
     muestras: 1,
+    /**
+     * Cuánto tarda esta tarjeta en pintar el planeta: en nanosegundos por punto, con la misma toma de la portada pero en
+     * chiquito. Se mide mientras la pantalla que carga sigue puesta, y con eso se decide a cuántos puntos pintar.
+     */
+    mideFuerza() {
+      const k = aEscala(camara(E.portada(), E.W, E.H), 256 / max(E.W, E.H)), c = revela.cuadro(k.W, k.H), px = new Float32Array(4), b = new Uint8Array(4)
+      const o = { sol: [0.4, -0.7, 0.6], rell: [0, 0, 1], E: 24, giro: 2, luz: 1.25, gira: 0, radio: ANILLO, cuanto: 0.34, cielo: 1, prende: 1, noche: 0.2, canto: 1 }
+      const corre = (n) => {
+        const t = performance.now()
+        gl.bindFramebuffer(gl.FRAMEBUFFER, c.f)
+        gl.viewport(0, 0, k.W, k.H)
+        gl.enable(gl.BLEND) // sumando: si no, muchos teléfonos se saltan lo que va a quedar tapado y la medida sale de mentira
+        gl.blendFunc(gl.ONE, gl.ONE)
+        for (let i = 0; i < n; i++) planeta.pinta(k, o)
+        gl.disable(gl.BLEND)
+        revela.flota ? gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, px) : gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b)
+        return performance.now() - t
+      }
+      planeta.colores(col, ANILLO)
+      corre(1) // la primera compila: no cuenta
+      let n = 2, ms = corre(n)
+      while (ms < 7 && n < 128) (n *= ms < 2.5 ? 4 : 2), (ms = corre(n))
+      ms = min(ms, corre(n)) // la tarjeta tarda en despertar: se queda la mejor
+      gl.deleteTexture(c.t)
+      gl.deleteFramebuffer(c.f)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      return (E.fuerza = max(0.3, (ms * 1e6) / (n * k.W * k.H)))
+    },
+    /** A cuántos puntos conviene pintar un lienzo de `w` por `h`: que un cuadro quieto quepa en 12 ms. */
+    conviene: (w, h) => Math.sqrt(12e6 / (E.fuerza * 0.9 * w * h)),
+    /** Y ya con el lienzo a esa medida, a cuántos cuando la cámara corre. */
+    reparte() {
+      if (!E.fuerza) return
+      const R = 12e6 / (E.fuerza * E.W * E.H), s = Math.sqrt(max(0.2, (R - 0.35) / 1.4))
+      E.sMov = entre(s, 0.6, 1)
+      E.sPlaneta = entre(s, 0.42, 1)
+      E.muestras = E.fina && R > 1.6 ? 4 : 1
+    },
+    /** Avisa cuando la tarjeta de video ya acabó todo lo que se le pidió, sin detener la página mientras. */
+    acaba: () => new Promise((ya) => {
+      const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), hasta = performance.now() + 6000
+      gl.flush()
+      const mira = () => (gl.isContextLost() || performance.now() > hasta || gl.clientWaitSync(s, 0, 0) !== gl.TIMEOUT_EXPIRED ? (gl.deleteSync(s), ya()) : setTimeout(mira, 6))
+      mira()
+    }),
+    /**
+     * La primera vez que se usa un programa, la tarjeta de video se detiene a prepararlo. Aquí se estrenan todos, detrás
+     * de la pantalla que carga, para que ninguno lo haga a la vista.
+     */
+    async calienta() {
+      const hasta = performance.now() + 2500
+      while (!gl.programas.every((q) => q.lista()) && performance.now() < hasta) await new Promise((r) => setTimeout(r, 12))
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.bindVertexArray(null)
+      gl.enable(gl.SCISSOR_TEST)
+      gl.scissor(0, 0, 1, 1)
+      for (const q of gl.programas) if (!q.usado()) {
+        gl.useProgram(q.p)
+        q.u.nada // con esto se buscan sus uniformes
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
+      gl.disable(gl.SCISSOR_TEST)
+      // tres momentos de la entrada: el logo de metal, los pedazos volteándose y la portada
+      for (const t of [-1.2, 0.62, 4.6]) E.escena(t, 0, { cielo: 1, luz: 1, canto: 1 })
+      await E.acaba()
+    },
+    /** `exacto`: todo a detalle completo, para revisar. Si no, a cuántos puntos va cuando la cámara se mueve: la escena y el planeta. */
+    exacto: false,
+    sMov: chico ? 0.72 : 1,
+    sPlaneta: chico ? 0.5 : 0.75,
+    s: 1,
+    quieta: 9,
+    /** A cuántos puntos se pinta este cuadro: menos mientras la cámara corre, todos en cuanto se asienta. */
+    aCuanto(k) {
+      const m = E.kAntes && E.kAntes.W === k.W ? corrido(E.kAntes, k) : 0
+      E.kAntes = k
+      if (E.exacto) return 1
+      if (m > 1.6) (E.s = E.sMov), (E.quieta = 0)
+      else if (++E.quieta > 4) E.s = min(1, E.s + (1 - E.sMov) / 3 + 1e-3)
+      return E.s
+    },
     /** Lo que no es del anillo: los trabajos (cada uno con su `placa` y su `cel`) y otros celulares. */
     obras: [],
     otras: [],
@@ -88,6 +170,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       E.d = d
       E.alta = v > w
       revela.mide(E.W, E.H)
+      capa.mide(E.W, E.H)
     },
     /** La portada, acomodada para cada forma de pantalla. `f` va en anchos. */
     portada() {
@@ -258,8 +341,8 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       const noche = intro ? { ...port, cy: port.cy + 0.32 * H * (1 - E.sube(t)) } : port
       let c = intro ? E.cae(E.logo(E.alta ? 0.8 : 0.5, E.medio - 0.02 * E.V), noche, E.cayo(t), para) : port
       if (o.camara) c = o.camara(c, port)
-      const k = camara({ ...c, f: c.f }, W, H)
-      E.cam = k
+      const k1 = camara({ ...c, f: c.f }, W, H), S = E.aCuanto(k1), k = aEscala(k1, S)
+      E.cam = k1
 
       // ── la luz: el sol sale por la orilla del planeta ──
       // de noche está justo atrás: se ve el puro aro de aire, como en un eclipse
@@ -270,12 +353,14 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       const mundo = (q) => norma([0, 1, 2].map((i) => p0.der[i] * q[0] + p0.arr[i] * q[1] + p0.atras[i] * q[2]))
       const sol = o.sol || mundo(v), rell = mundo([-0.75, 0.25, 0.62])
       const cielo = max(0.5 * suave((t - T.cae - 0.36) / 0.5), suave(am / 0.6)) * (o.cielo ?? 1), luz = 1.25 * (o.luz ?? 1), I = o.sol ? 9 : 24
-      revela.empieza()
+      const hueco = o.sinAnillo || intro ? null : celulares.hueco(k1, P)
       if (!o.sinCielo) {
         P.forEach((s, i) => col.set([s.lin[0] * s.luz * s.alfa, s.lin[1] * s.luz * s.alfa, s.lin[2] * s.luz * s.alfa, 1], i * 4))
-        planeta.colores(col)
-        planeta.pinta(k, { sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 0.46) / 0.5), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o), canto: t > T.amanece ? o.canto || 0 : 0 })
+        const v = planeta.colores(col, P[0].radio)
+        capa.prepara(k1, { v, sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 0.46) / 0.5), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o), canto: t > T.amanece ? o.canto || 0 : 0 }, { exacto: E.exacto, escala: E.sPlaneta, hueco })
       }
+      revela.empieza(S)
+      if (!o.sinCielo) capa.copia()
       const los = o.sinAnillo ? [] : P
       // ── las letras del logo: al empezar y al terminar ──
       const barre = o.letras ? o.letras.barre : mezcla(-13, 30, entre((t + 0.1) / 0.85)), claro = o.letras ? o.letras.claro : mezcla(1.45, 1, suave(t / 0.4))
@@ -289,10 +374,14 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       // la sombra de cada celular en la pared, antes que él
       for (const s of chicos) {
         const p = proyecta(k, s.pos), esc = (k.f * s.esc) / p.z, w = (s.w / 2) * esc, h = (s.h / 2) * esc
-        if (p.z > 0.05) sombra(W, H, { x: p.x - h * 0.17, y: p.y + h * 0.13, w: w * max(0.3, abs(s.R[1][1])), h: h * 0.97, borra: h * 0.17, giro: -Math.atan2(s.R[2][0], s.R[2][2]), r: s.esq * esc, a: 0.46 * s.alfa })
+        if (p.z > 0.05) sombra(k.W, k.H, { x: p.x - h * 0.17, y: p.y + h * 0.13, w: w * max(0.3, abs(s.R[1][1])), h: h * 0.97, borra: h * 0.17, giro: -Math.atan2(s.R[2][0], s.R[2][2]), r: s.esq * esc, a: 0.46 * s.alfa })
       }
+      luces.fino = S === 1
+      if (hueco) luces.hueco = Object.assign(hueco.map((v) => v * (k.W / W)), { de: hueco.de })
       E.ven = celulares.pinta(k, [...los, ...E.otras, ...chicos], luces)
       E.ven.push(...grandes.filter((s) => s.caja))
+      // de regreso a la medida del lienzo: con eso se sabe dónde se tocó
+      if (S < 1) for (const s of E.ven) (s.caja = s.caja.map((v) => (v * W) / k.W)), (s.x *= W / k.W), (s.y *= W / k.W)
       revela.fin({ hora: reloj, grano: 0.02, brillo: o.brillo ?? 0.12, velo: o.velo || 0, vineta: o.vineta ?? 0.42, plano: o.plano || [0, 0, 0, 0] })
     },
     /** La placa que está bajo el dedo, o null. */

@@ -61,9 +61,8 @@ main, .nav { position: relative; z-index: 2; }
 main { pointer-events: none; overflow-x: clip; }
 main :is(a, button, input, form, #pago) { pointer-events: auto; }
 
-/* ── Las paradas: donde se detenga el dedo, la página se acomoda en algo completo ── */
-.parada { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; visibility: hidden; }
-html.iman { scroll-snap-type: y mandatory; }
+/* ── El dedo mueve la página con nuestro resorte, no con el del navegador (rueda.js). Con la página ampliada, como siempre ── */
+html.con-rueda:not(.acercada), html.con-rueda:not(.acercada) :is(body, #cielo, #ticket) { touch-action: pinch-zoom; }
 
 /* ── La letra ── */
 .gigante, .titulo, .cuenta b { font-family: 'Soma Orbita', 'Jost', sans-serif; font-weight: 400; letter-spacing: -.022em; }

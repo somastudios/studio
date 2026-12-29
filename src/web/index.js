@@ -1,6 +1,7 @@
 // La web de Soma, de la pantalla que carga al WhatsApp. Aquí se juntan el cielo (escena.js), a dónde va
 // la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
-import Lenis from 'lenis'
+import { creaRueda } from './rueda.js'
+import { abreFoto, adelanta, atiende, quePasen, semueve, turno } from './fila.js'
 import { viste } from './boton.js'
 import { amago, brasa, funde, prende } from './foco.js'
 import './estilo.css'
@@ -36,7 +37,9 @@ const prueba = import.meta.env.DEV && quiero.has('cuadros') // para grabarla cua
 const carga = $('#carga'), luz = $('#luz'), gira1 = $('i', luz), punta = $('b', luz)
 const visto = !!sessionStorage.getItem('soma-intro') || quieto || scrollY > innerHeight * 0.5 || !!location.hash
 const lienzo = $('#cielo')
-const escena = quieto ? Promise.resolve(null) : creaEscena(lienzo, BASE, { chico }).catch((e) => (import.meta.env.DEV && console.error(e), null))
+// en un teléfono, o en una compu de pantalla normal, bastan el mapa del planeta y las pantallas en chico
+const sobrio = chico || innerWidth * Math.min(devicePixelRatio || 1, 2) < 1760
+const escena = quieto ? Promise.resolve(null) : creaEscena(lienzo, BASE, { chico, sobrio }).catch((e) => (import.meta.env.DEV && console.error(e), null))
 
 // ── lo que el equipo cambió desde Studio: textos, teléfono y trabajos. Lo guardado sale al instante y lo
 // nuevo se trae para la próxima; la primera vez se espera tantito, que de todos modos está cargando ──
@@ -164,18 +167,37 @@ const pinta1 = (e, k) => {
 
 // de qué color es la pared de cada lugar, mientras llega su foto
 const PARED = { taqueria: [186, 24, 0], barberia: [214, 134, 22], abarrotes: [214, 122, 138], caja: [0, 92, 48], buro: [14, 14, 40] }
-/** Baja y sube la foto de un lugar. En el teléfono, a la medida que se va a ver. */
+/** Las paradas donde se usa cada cosa. Si se está ahí o a un paso, ya no espera su turno. */
+const yaToca = (cual) => () => {
+  const [a, b] = L.tramos?.[cual] || [0, 0], e = L.enParada ?? 0
+  return e >= a - 1 && e <= b + 1
+}
+/** Baja una foto, la abre a la medida a la que se va a ver y, cuando le toca, la sube. */
+const traeFoto = async (url, w, cual, ...como) => {
+  const im = await abreFoto(BASE + url, w ? { resizeWidth: Math.round(w), resizeQuality: 'high' } : {})
+  await turno(yaToca(cual))
+  const t = E.foto.sube(im, ...como)
+  t.ancho = im.width
+  im.close()
+  return t
+}
+/** A qué ancho se ve una foto que llena la pantalla. */
+const alLlenar = (Q) => Math.min(Q.w, Q.w * Math.max(E.W / Q.w, E.V / Q.h) * 1.03)
+const conCalma = (Q, fn) => (Q.va ||= fn().catch(() => void setTimeout(() => (Q.va = null), 4000)))
+const suelta = (Q, ks) => {
+  if (!Q.va || ks.some((k) => !Q[k])) return // todavía viene en camino
+  for (const k of ks) E.gl.deleteTexture(Q[k]), (Q[k] = null)
+  Q.va = null
+}
+/** La foto de un lugar y su profundidad. */
 function traeLugar(s) {
-  const L = s.lugares[innerHeight > innerWidth ? 'alta' : 'ancha']
-  return (L.va ||= (async () => {
-    const r = async (n, o) => createImageBitmap(await (await fetch(`${BASE}lugares/${n}.webp`)).blob(), { colorSpaceConversion: 'none', ...o })
-    const [a, b] = await Promise.all([r(L.id, chico ? { resizeWidth: 900, resizeQuality: 'high' } : {}), r(`${L.id}-p`)])
-    L.ancho = a.width
-    L.foto = E.foto.sube(a)
-    L.prof = E.foto.sube(b, true)
-    a.close()
-    b.close()
-  })().catch(() => void setTimeout(() => (L.va = null), 4000)))
+  const Q = s.lugares[innerHeight > innerWidth ? 'alta' : 'ancha'], i = sistemas.indexOf(s)
+  return conCalma(Q, async () => {
+    const [a, b] = await Promise.all([traeFoto(`lugares/${Q.id}.webp`, alLlenar(Q), `lugar${i}`, false, true), traeFoto(`lugares/${Q.id}-p.webp`, 0, `lugar${i}`, true)])
+    Q.ancho = a.ancho
+    Q.prof = b
+    Q.foto = a
+  })
 }
 const traeLugares = async () => {
   L.lugares = true
@@ -183,47 +205,76 @@ const traeLugares = async () => {
 }
 // los números de focos: la foto apagada, la prendida, el orden en que prende cada foco y su profundidad
 const feria = { ...FERIA, pared: [0, 0, 0], muesca: 0, mm: [0, 0, 0], esq: [[-9, -9], [-8, -9], [-8, -8], [-9, -8]], van: [0, 0, 0], fuerza: [0, 0, 0] }
-const traeFeria = () => (feria.va ||= (async () => {
-  const r = async (n, o) => createImageBitmap(await (await fetch(`${BASE}feria/${n}.webp`)).blob(), { colorSpaceConversion: 'none', ...o })
-  const o = chico ? { resizeWidth: 2000, resizeQuality: 'high' } : {}, [no, si, orden, prof] = await Promise.all([r('apagada', o), r('prendida', o), r('orden'), r('prof')])
-  feria.orden = E.foto.sube(orden, false, true)
-  feria.prof = E.foto.sube(prof, true)
-  feria.si = E.foto.sube(si)
-  feria.ancho = no.width
-  feria.foto = E.foto.sube(no)
-  for (const b of [no, si, orden, prof]) b.close()
-})().catch(() => void setTimeout(() => (feria.va = null), 4000)))
+const traeFeria = () => conCalma(feria, async () => {
+  const w = alLlenar(feria), [orden, prof, si, no] = await Promise.all([traeFoto('feria/orden.webp', 0, 'luego', false, true), traeFoto('feria/prof.webp', 0, 'luego', true), traeFoto('feria/prendida.webp', w, 'luego', false, true), traeFoto('feria/apagada.webp', w, 'luego', false, true)])
+  Object.assign(feria, { orden, prof, si, ancho: no.ancho, foto: no })
+})
 // la vitrina de los trabajos: la foto apagada, la prendida y su profundidad. Cada hueco tiene dueño: si en el panel se
 // esconde un trabajo, su hueco se queda a oscuras
 const vitrinas = Object.fromEntries(Object.entries(VITRINA).map(([k, q]) => [k, { ...q, fin: k === 'alta' ? '-alta' : '' }]))
 const HUECO = ['alvento', 'skullcat', 'fragante', 'intensity'].map((id) => TRABAJOS.findIndex((o) => o.id === id))
 const traeVitrina = () => {
-  const L = vitrinas[innerHeight > innerWidth ? 'alta' : 'ancha']
-  return (L.va ||= (async () => {
-    const r = async (n, o) => createImageBitmap(await (await fetch(`${BASE}vitrina/${n}${L.fin}.webp`)).blob(), { colorSpaceConversion: 'none', ...o })
-    const o = chico ? { resizeWidth: 900, resizeQuality: 'high' } : {}, [no, si, prof] = await Promise.all([r('apagada', o), r('prendida', o), r('prof')])
-    L.prof = E.foto.sube(prof, true)
-    L.no = E.foto.sube(no)
-    L.ancho = si.width
-    L.si = E.foto.sube(si)
-    for (const b of [no, si, prof]) b.close()
-  })().catch(() => void setTimeout(() => (L.va = null), 4000)))
+  const Q = vitrinas[innerHeight > innerWidth ? 'alta' : 'ancha']
+  return conCalma(Q, async () => {
+    const w = Math.min(Q.w, L.vitrina ? E.camaraVitrina(L.vitrina).s * Q.w * 1.04 : Q.w), [prof, no, si] = await Promise.all([traeFoto(`vitrina/prof${Q.fin}.webp`, 0, 'hechos', true), traeFoto(`vitrina/apagada${Q.fin}.webp`, w, 'hechos', false, true), traeFoto(`vitrina/prendida${Q.fin}.webp`, w, 'hechos', false, true)])
+    Object.assign(Q, { prof, no, ancho: si.ancho, si })
+  })
 }
-const traeCable = () => E.cable.trae(BASE, chico)
+const traeCable = () => {
+  const q = L.cabeza, d = E.d
+  return E.cable.trae(BASE, { cerebro: q.w * d * 1.02, aro: (q.d / 0.88) * d * 1.02, punto: ((q.d * 0.353) / 0.46) * d * 1.1 }, yaToca('que'))
+}
 // el letrero del final: la planta y la guirnalda que van sobre las letras
-const finales = { ancha: { ...FINAL.ancha }, alta: { ...FINAL.alta } }, traeFinal = () => E.cable.traeFinal(finales[E.alta ? 'alta' : 'ancha'], BASE, E.alta ? '-alta' : '', chico)
+const finales = { ancha: { ...FINAL.ancha }, alta: { ...FINAL.alta } }
+const traeFinal = () => {
+  const Q = finales[E.alta ? 'alta' : 'ancha'], [a, , b] = Q.caja
+  return E.cable.traeFinal(Q, BASE, E.alta ? '-alta' : '', (E.W * 0.88 * (b - a)) / 634, yaToca('pie'))
+}
+/** Todas, en el orden en que se van a ver: [en qué tramo se usan, cómo se traen, qué se suelta cuando ya quedaron lejos]. */
+const FOTOS = () => [
+  ['que', traeCable],
+  ...sistemas.map((s, i) => [`lugar${i}`, () => traeLugar(s), () => suelta(s.lugares[E.alta ? 'alta' : 'ancha'], ['foto', 'prof'])]),
+  ['giros', () => traeTicket()],
+  ['luego', traeFeria, () => suelta(feria, ['foto', 'si', 'orden', 'prof'])],
+  ['hechos', () => (carteles(), traeVitrina()), () => suelta(vitrinas[E.alta ? 'alta' : 'ancha'], ['no', 'si', 'prof'])],
+  ['pie', traeFinal, () => suelta(finales[E.alta ? 'alta' : 'ancha'], ['planta', 'lumbre', 'mapa'])],
+]
+/** Al llegar a una parada: se traen las que siguen, y en el teléfono se sueltan las que ya quedaron lejos. */
+function ordena() {
+  if (!L.tramos || G.modo || !L.fotos) return
+  const e = L.enParada ?? 0
+  for (const [cual, trae, deja] of FOTOS()) {
+    const [a, b] = L.tramos[cual], lejos = Math.max(a - e, e - b, 0)
+    if (lejos <= (chico ? 3 : 99)) trae()
+    else if (chico && lejos > 4) deja?.()
+  }
+}
+/** Si se gira el teléfono son otras fotos: las de antes se sueltan. */
+function sueltaGiradas() {
+  const q = E.alta ? 'ancha' : 'alta'
+  for (const s of sistemas) suelta(s.lugares[q], ['foto', 'prof'])
+  suelta(vitrinas[q], ['no', 'si', 'prof'])
+  suelta(finales[q], ['planta', 'lumbre', 'mapa'])
+}
 /** Lo que se está viendo se pide primero, aunque le tocara después. */
 const pide = (z) => {
+  if (z === 'que') traeCable()
   if (z === 'sistemas') for (const s of [sistemas[G.paso], sistemas[G.paso + 1]]) s && traeLugar(s)
   if (z === 'giros' || (z === 'sistemas' && G.paso > 2)) traeTicket()
   if (z === 'giros' || z === 'luego') traeFeria()
   if (z === 'luego' || z === 'hechos') traeVitrina(), carteles()
   if (z === 'pago' || z === 'contacto') traeFinal()
 }
+/** Los archivos se bajan todos desde el principio, en el orden en que se van a ver: abrirlos es lo que ocupa memoria, tenerlos no. */
+async function adelantaTodo() {
+  const o = E.alta ? '-alta' : '', l = [...['frente', 'frente-d', 'fondo', 'fondo-d', 'cerca', 'aro', 'aro-d', 'punto'].map((n) => `cerebro/${n}`), ...sistemas.flatMap((s) => [s.lugares[E.alta ? 'alta' : 'ancha'].id].flatMap((n) => [`lugares/${n}`, `lugares/${n}-p`])), ...['apagada', 'prendida', 'orden', 'prof'].map((n) => `feria/${n}`), ...['apagada', 'prendida', 'prof'].map((n) => `vitrina/${n}${o}`), ...['planta', 'lumbre', 'mapa'].map((n) => `final/${n}${o}`)]
+  for (let i = 0; i < l.length; i += 3) await Promise.all(l.slice(i, i + 3).map((n) => adelanta(`${BASE}${n}.webp`)))
+}
 // en qué celular va cada trabajo: que contraste con su pared
 const EN = { alvento: ['pixel', '#1f2125', '#292c31'], skullcat: ['ultra', '#6f6c68', '#8b8781'], fragante: ['base16', '#e4e5ea', '#f1f2f5'], intensity: ['pro17', '#d8622a', '#e26a2e'] }
 if (E) {
-  E.muestras = devicePixelRatio >= 1.75 ? 1 : 4
+  E.fina = devicePixelRatio < 1.75 // en pantallas de puntos grandes, las orillas llevan cuatro muestras
+  E.muestras = E.fina ? 4 : 1
   const alta = innerHeight > innerWidth
   // los trabajos: en compu, una placa con la página completa y un celular enfrente; en el teléfono, el puro celular
   const pantalla = (o, i, x, s) => {
@@ -253,14 +304,13 @@ if (E) {
   E.suya = { suya: true, ...celular('pro17', '#1f4fff', '#2a5cff'), pos: [0, 0, 0], R: deFrente(0), esc: 1, luz: 0, alfa: 0, lisa: 0, tex: textura(E.gl, { mip: true }), pix: 640 }
   pintaSuya(E.gl, E.suya.tex, ' ', ' ', ['#000', '#000'])
   E.otras = [E.suya]
-  vivas = sistemas.map((s) => creaViva(E.gl, s.ruta, { chico, forma: forma(LUGARES[s.lugar].modelo) }))
+  vivas = sistemas.map((s) => creaViva(E.gl, s.ruta, { forma: forma(LUGARES[s.lugar].modelo) }))
   // cada sistema en su lugar: la foto llega después, mientras tanto se ve su pared
   for (const s of sistemas) {
     const { modelo, ...fotos } = LUGARES[s.lugar], m = MODELOS[modelo], pared = PARED[s.lugar].map((v) => v / 255)
     s.lugares = Object.fromEntries(Object.entries(fotos).map(([k, f]) => [k, { ...f, id: s.lugar + (k === 'alta' ? '-alta' : ''), pared, muesca: m.muesca, mm: [m.w - 2 * m.aro - 2 * m.bisel[0], m.h - 2 * m.aro - m.bisel[1] - m.bisel[2], m.rp] }]))
   }
-  sistemas.forEach((s, i) => Object.assign(s, { tex: vivas[i].tex, pix: vivas[i].pix, viva: vivas[i] }))
-  vivas.forEach((v) => v.pinta(0))
+  sistemas.forEach((s, i) => Object.assign(s, { tex: vivas[i].tex, viva: vivas[i] }))
   G = creaGuion(E, { cerca: sistemas, trabajos: TRABAJOS })
 }
 
@@ -587,24 +637,23 @@ const huecosV = HUECO.map((i, k) => {
   $('.vitrina').append(e)
   return e
 })
-/** Las paradas: en el teléfono son marcas donde la página se pega sola; en compu, a donde la lleva el imán. */
-function ponParadas() {
-  L.paradas = G.paradas().map(Math.round)
-  if (!dedo) return
-  L.marcas ||= []
-  while (L.marcas.length < L.paradas.length) L.marcas.push($('main').appendChild(el('<i class="parada" aria-hidden="true"></i>')))
-  L.marcas.forEach((e, i) => ((e.style.display = i < L.paradas.length ? '' : 'none'), (e.style.top = `${L.paradas[i] || 0}px`)))
-}
+/** Las paradas: donde se queda la página al soltarla (rueda.js). */
+const ponParadas = () => ((L.paradas = G.paradas().map(Math.round)), G.modo || (L.tramos = G.tramos()))
 function mide() {
   vh = $('.fijo').offsetHeight || innerHeight // con la barra del navegador puesta: así nada brinca cuando se esconde
   if (!E) return
-  const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
+  const h0 = lienzo.clientHeight || innerHeight, d = densidad(innerWidth, h0)
   // la escena se acomoda en lo que se ve con la barra del navegador puesta, y en lo que dejan libre los textos
   const alto = (e) => e.getBoundingClientRect().top - e.closest('.fijo').getBoundingClientRect().top, sello = $('#contacto h2'), F = parseFloat(getComputedStyle(h1).fontSize)
-  E.mide(innerWidth, lienzo.clientHeight || innerHeight, d, vh)
+  E.mide(innerWidth, h0, d, vh)
+  E.reparte()
   const quedan = !G.modo // en el portafolio lo demás está escondido: no hay qué medir
   if (quedan) E.huecos = E.alta ? { portada: [h1.offsetTop + F * 0.62, alto(pieP) - 8].map((v) => v * d), cierre: [alto(sello) + sello.offsetHeight + 4, alto($('.fin')) - 8].map((v) => v * d) } : null
-  if (quedan) sistemas.forEach((s, i) => (s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0))
+  if (quedan) sistemas.forEach((s, i) => {
+    s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0
+    const Q = s.lugares[E.alta ? 'alta' : 'ancha'], [a, b] = Q.esq
+    vivas[i].mide(Math.hypot(b[0] - a[0], b[1] - a[1]) * E.foto.camara(Q, E.W, E.H, 0, E.V, Q.tope).s)
+  })
   L.paso = L.titulo = L.focos = 0
   if (quedan) acomodaCabeza()
   K?.mide()
@@ -643,7 +692,14 @@ function mide() {
   for (const c of caen) c.y = c.e.getBoundingClientRect().top + scrollY
   dichos[0].parentNode.style.setProperty('--w', `${((feria.numeros[1][0] - feria.numeros[0][0]) * s - 30).toFixed(1)}px`)
 }
-let calidad = 1
+/**
+ * A cuántos puntos se pinta por cada uno de la pantalla. Se decide midiendo lo que tarda la tarjeta de video de este
+ * aparato (E.mideFuerza): uno de gama alta va a todo detalle, y uno modesto con menos puntos, pero igual de fluido.
+ */
+const densidad = (w, h) => {
+  const tope = Math.min(devicePixelRatio || 1, prueba && chico ? 1.6 : 2)
+  return E.fuerza ? Math.max(Math.min(tope, 0.7), Math.min(tope, E.conviene(w, h))) : tope
+}
 
 // ── el ticket: todos los giros en un papel, y el último renglón para quien visita ──
 const lienzoT = $('#ticket')
@@ -864,6 +920,7 @@ const abre = (s) => (s.suya ? abreSuyo() : abreSistema({ ruta: s.ruta, titulo: s
 if (E) {
   addEventListener('pointermove', (e) => {
     E.meta = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 }
+    if (arrastra && rueda1?.eje === 'y') arrastra = null // el dedo va para abajo: eso mueve la página, no el anillo
     if (arrastra) {
       const dx = e.clientX - arrastra.x
       arrastra.x = e.clientX
@@ -879,7 +936,7 @@ if (E) {
   addEventListener('pointerup', (e) => {
     const d = arrastra?.d ?? 0
     suelta()
-    if (e.target !== lienzo || d > 8 || t < TIEMPOS.listo) return
+    if (e.target !== lienzo || d > 8 || rueda1?.eje || t < TIEMPOS.listo) return // si el dedo venía moviendo la página, no es un toque
     const s = E.toca(e.clientX, e.clientY)
     if (G.zona === 'sistemas') return enCelular(e) && abreCerca(G.paso)
     if (G.zona === 'trabajos') return s && (cuenta('trabajo'), open(TRABAJOS[s.obra].url, '_blank', 'noopener'))
@@ -992,16 +1049,15 @@ for (const a of $$('.boton')) viste(a, a.closest('.obra[data-i]') ? (oscura(TRAB
 for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
 
 // ── el scroll ──
-// En compu la rueda mueve la página poco a poco, y la escena va exactamente donde va la página: nunca se
-// despegan. En el teléfono la página la mueve el dedo, y la escena también va justo ahí.
-const rueda1 = E && !dedo && !quieto && !prueba ? new Lenis({ lerp: 0.12, wheelMultiplier: 0.95, prevent: (n) => !!n.closest?.('dialog') }) : null
-const corte = $('#corte')
+// A la página la mueve un resorte (rueda.js), con la rueda, el dedo o el teclado, y la escena va justo donde va ella.
+const rueda1 = E && !quieto && !prueba ? creaRueda({ paradas: () => L.paradas, alMover: (ahora) => (L.seMueve = ahora) }) : null
+const corte = $('#corte'), raiz = document.documentElement
 /** Pone la página en un punto, sin rodar. */
-const pone = (top) => (rueda1 ? (rueda1.resize(), rueda1.scrollTo(top, { immediate: true, force: true })) : scrollTo({ top, behavior: 'instant' }))
+const pone = (top) => (rueda1 ? rueda1.pone(top) : scrollTo({ top, behavior: 'instant' }))
 /** Va a un lugar: si está cerca, rodando; si está lejos, con un corte, para no pasar volando por todo. */
 function ve(top) {
   const lejos = Math.abs(top - scrollY) > vh * 2.5
-  if (!lejos) return rueda1 ? rueda1.scrollTo(top, { duration: 0.9 }) : scrollTo({ top, behavior: 'smooth' })
+  if (!lejos) return rueda1 ? rueda1.ve(top) : scrollTo({ top, behavior: 'smooth' })
   conCorte('#000', () => (pone(top), (L.brinco = true)))
 }
 /** Un corte: se tapa todo de un color, pasa lo que tenga que pasar y se destapa. */
@@ -1011,47 +1067,7 @@ function conCorte(color, fn) {
   setTimeout(() => (fn(), setTimeout(() => corte.classList.remove('si'), 90)), 190)
 }
 
-// ── el imán ──
-// Un dedazo, una idea: la página nunca se queda a la mitad de nada. En el teléfono la pega el navegador (las marcas de
-// ponParadas); en compu, cuando la rueda se detiene, se va a la parada que sigue hacia donde se iba.
-const raiz = document.documentElement
-const iman = (si) => raiz.classList.toggle('iman', si && !!E && dedo && !prueba && !raiz.classList.contains('con-ventana'))
-let movida = 0, hacia = 0
-const parada = (y, s) => {
-  const P = L.paradas, i = P.findIndex((p) => p > y + 1), b = P[i < 0 ? P.length - 1 : i], a = P[Math.max(0, (i < 0 ? P.length : i) - 1)], k = b > a ? (y - a) / (b - a) : 0
-  return k < 0.004 ? a : s > 0 ? (k > 0.08 ? b : a) : s < 0 ? (k < 0.92 ? a : b) : k > 0.5 ? b : a
-}
-/** En compu: si ya nadie mueve la rueda y quedó entre dos paradas, acaba el camino. */
-function acomoda(ahora) {
-  if (L.yAntes !== scrollY) (L.yAntes = scrollY), (L.yDesde = ahora)
-  if (raiz.classList.contains('con-ventana') || ahora - movida < 90) return
-  // sin rueda (la barra de al lado, buscar en la página, el teclado de un lector): si se quedó a la mitad, se va a la más cercana
-  if (!hacia && ahora - L.yDesde < 650) return
-  const meta = parada(scrollY, hacia), falta = Math.abs(meta - scrollY)
-  hacia = 0
-  if (falta > 2) rueda1.scrollTo(meta, { duration: 0.55 + 0.6 * Math.min(1, falta / vh), easing: (k) => 1 - (1 - k) ** 3.4 })
-}
-if (rueda1) {
-  addEventListener('wheel', (e) => {
-    if (e.ctrlKey || e.target.closest?.('dialog') || Math.abs(e.deltaY) < 4) return // los últimos suspiros del panel táctil no cuentan
-    movida = performance.now()
-    hacia = Math.sign(e.deltaY)
-  }, { passive: true })
-  // con el teclado, una tecla es una parada
-  addEventListener('keydown', (e) => {
-    if (e.target.closest?.('input, textarea, dialog, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return
-    const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !e.target.closest?.('button, a') ? (e.shiftKey ? -1 : 1) : 0)
-    if (!s) return
-    e.preventDefault()
-    const P = L.paradas, en = L.tecla && performance.now() - L.tecla[1] < 900 ? L.tecla[0] : scrollY, meta = s > 0 ? P.find((p) => p > en + 4) : P.findLast((p) => p < en - 4)
-    if (meta === undefined) return
-    L.tecla = [meta, performance.now()]
-    rueda1.scrollTo(meta, { duration: 1, easing: (k) => 1 - (1 - k) ** 3.4 })
-  })
-}
-// al escribir, el teclado del teléfono mueve la página: ahí el imán estorba
-addEventListener('focusin', (e) => e.target.matches?.('input, textarea') && iman(false))
-addEventListener('focusout', (e) => e.target.matches?.('input, textarea') && setTimeout(() => iman(true), 500))
+if (rueda1) rueda1.alla = ve
 
 // ── el portafolio: su propio lugar, con su propia dirección (#trabajos) ──
 // Se entra desde el menú, desde la vitrina o con el enlace; se sale con «Regresar», con Escape o con el botón de atrás.
@@ -1064,12 +1080,11 @@ function abreObras(i = 0, hueco = -1, empuja = true) {
   if (empuja) history.pushState({ obras: 1 }, '', '#trabajos')
   const cambia = () => {
     L.regreso = scrollY
-    iman(false)
     raiz.classList.add('en-obras')
     L.mete = null
     if (E) (G.modo = true), (G.llega = L.llega = 0), mide()
     pone(E ? i * G.largoObra : $$('.obra')[i].getBoundingClientRect().top + scrollY)
-    if (E) carteles(true), setTimeout(() => iman(true), 80)
+    if (E) carteles(true)
   }
   if (E && hueco >= 0 && G.zona === 'hechos') L.mete = { k: hueco, v: 0, va: 1, alFin: cambia }
   else if (E) conCorte(TRABAJOS[i].color, cambia)
@@ -1078,7 +1093,6 @@ function abreObras(i = 0, hueco = -1, empuja = true) {
 function cierraObras() {
   if (!enObras()) return
   const i = Math.min(TRABAJOS.length - 1, G?.obra ?? 0), k = HUECO.indexOf(i), cambia = () => {
-    iman(false)
     raiz.classList.remove('en-obras')
     if (E) (G.modo = false), mide()
     pone(L.regreso ?? (E ? G.s.hechos.a : $('#hechos').getBoundingClientRect().top + scrollY))
@@ -1086,7 +1100,6 @@ function cierraObras() {
     // de vuelta en la vitrina, la cámara sale de la pantalla del último que se vio
     if (k >= 0 && Math.abs(scrollY - G.s.hechos.a) < 4) L.mete = { k, v: 1, va: -1 }
     L.brinco = true
-    setTimeout(() => iman(true), 80)
   }
   E ? conCorte(TRABAJOS[i].color, cambia) : cambia()
 }
@@ -1105,6 +1118,11 @@ for (const a of $$('a[href^="#"]'))
 
 // ── andando ──
 if (E) {
+  if (!prueba) {
+    E.mide(innerWidth, innerHeight, Math.min(1, devicePixelRatio))
+    await E.calienta()
+    L.fuerza0 = E.mideFuerza()
+  }
   mide()
   let ancho0 = innerWidth, alto0 = innerHeight
   addEventListener('resize', () => {
@@ -1112,13 +1130,15 @@ if (E) {
     if (dedo && innerWidth === ancho0 && Math.abs(innerHeight - alto0) < 170) return
     ancho0 = innerWidth
     alto0 = innerHeight
+    const en = L.enParada || 0
     mide()
     L.duerme = false
-    if (L.lugares) traeLugares().then(traeVitrina) // si se giró, son otras fotos
-    if (!L.muda) pone(L.paradas[L.enParada || 0] ?? scrollY) // y se queda en la misma idea
+    if (!L.muda) pone(L.paradas[en] ?? scrollY) // se queda en la misma idea
+    sueltaGiradas() // y si se giró, son otras fotos
+    ordena()
   })
   document.body.classList.add('viva')
-  iman(true)
+  if (rueda1) raiz.classList.add('con-rueda')
 }
 // Un teléfono le puede quitar la memoria de video a la página que se queda atrás (al irse a WhatsApp, por ejemplo).
 // Al volver se carga otra vez donde iba, sin la intro; y si vuelve a pasar, sale la versión quieta.
@@ -1165,6 +1185,18 @@ const arranca = () => {
   cuenta('visita')
   pendiente()
 }
+/** Ya que acabó la intro: se afina el tamaño del lienzo y se van trayendo las fotos. */
+async function traeTodo() {
+  // la primera medida fue con la tarjeta de video dormida; ahora ya lleva rato trabajando
+  await turno()
+  const f = E.fuerza
+  L.fuerza0 = E.mideFuerza()
+  if (Math.abs(Math.log(L.fuerza0 / f)) > 0.3) mide()
+  L.fotos = true
+  if (navigator.connection?.saveData) return // quien ahorra datos baja cada foto cuando le toca
+  ordena()
+  adelantaTodo()
+}
 const irAlExpediente = () => {
   const id = location.hash.match(/^#expediente\/([\w-]{36})$/)?.[1]
   if (id) diagnostico({ expediente: id })
@@ -1173,45 +1205,57 @@ const irAlExpediente = () => {
 }
 addEventListener('hashchange', irAlExpediente)
 irAlExpediente()
+if (import.meta.env.DEV) Object.assign(window, { E, G, L, rueda1 }) // para revisarla
 if (E && !prueba) {
   arranca()
   // quien tenga prisa, que baje: la intro se apura sola
   const apura = () => t < TIEMPOS.listo && (prisa = 3.2)
   for (const ev of ['wheel', 'touchmove', 'keydown']) addEventListener(ev, apura, { passive: true })
-  let antes = performance.now(), lentos = 0, van = 0, van0 = 0
+  let antes = performance.now(), van0 = 0, junta = 0, cuento = 0, lentos = 0, periodo = 16.7
+  const ritmos = []
   const da = (ahora) => {
     requestAnimationFrame(da)
     const ms = ahora - antes
     antes = ahora
     if (L.perdida) return revive()
-    if (!listo || document.documentElement.classList.contains('con-ventana')) return
+    if (!listo || raiz.classList.contains('con-ventana')) return
     // se destapa cuando la escena ya va corriendo pareja
     if (!L.destapada && ((++van0 > 3 && ms < 40) || t > LOGO.suelta - 0.06)) (L.destapada = true), destapa()
+    // cada cuánto se repinta esta pantalla: hay de 60, de 120, y las que con ahorro de batería se quedan en 30
+    if (ritmos.length < 40 && ms > 3) ritmos.push(ms), ritmos.length === 40 && (periodo = Math.min(34, Math.max(6, [...ritmos].sort((a, b) => a - b)[8])))
     const dt = Math.min(0.05, ms / 1000)
-    rueda1?.raf(ahora), rueda1 && acomoda(ahora)
-    y = scrollY
+    rueda1.cuadro(dt, ahora)
+    y = rueda1.x
     // quien baja con todo apagado, lo prende
     if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
-    // ya con todo quieto, se bajan las fotos de los trabajos: así ninguno aparece apagado
-    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), navigator.connection?.saveData || traeCable().then(traeLugares).then(traeTicket).then(traeFeria).then(traeVitrina).then(() => carteles()).then(traeFinal) // quien ahorra datos baja cada foto cuando va a verla
+    const quieta = ahora - (L.seMueve || 0)
+    if (t < TIEMPOS.listo || arrastra || L.mete || quieta < 60) semueve(ahora)
+    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), traeTodo()
+    atiende(ahora)
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
-    // si el aparato no da, se pinta con menos puntos antes que ir a tirones (y se cambia antes de pintar: si
-    // no, ese cuadro se queda en negro)
+    // Si el aparato no da, se pinta con menos puntos antes que ir a tirones. En movimiento se nota poco y es al instante;
+    // el lienzo nada más se cambia de tamaño cuando ya está quieto (y antes de pintar: si no, ese cuadro sale en negro)
     if (ms < 200 && !G.duerme) {
-      lentos += ms > 24 ? 1 : 0
-      if (++van === 50) {
-        if (lentos > 22 && calidad > 0.5) (E.muestras > 1 && devicePixelRatio >= 1.25 ? (E.muestras = 1) : (calidad *= 0.8)), mide()
-        van = lentos = 0
+      lentos += ms > Math.max(20, periodo * 1.45)
+      if (++cuento === 24) {
+        if (lentos > 6 && E.fuerza < L.fuerza0 * 5) (E.fuerza *= 1 + Math.min(0.5, lentos / 40)), E.reparte(), (L.ajusta = true)
+        cuento = lentos = 0
       }
+      if (L.ajusta && quieta > 500 && t > TIEMPOS.listo && E.d - densidad(innerWidth, lienzo.clientHeight || innerHeight) > 0.12) (L.ajusta = false), mide()
     }
-    cuadro(L.brinco ? 1 : dt)
+    // en un teléfono muy modesto, si ya nadie toca nada, lo que se mueve solo va un cuadro sí y uno no: así no se calienta
+    junta += dt
+    if (E.fuerza > 32 && t > TIEMPOS.listo + 1 && Math.min(quieta, ahora - (L.toque || 0)) > 4500 && (L.par = !L.par)) return
+    cuadro(L.brinco ? 1 : junta)
+    junta = 0
     L.brinco = false
     // en qué parada va: si se gira el teléfono, ahí se queda
-    const e = L.paradas.findIndex((p) => Math.abs(p - y) < 6)
-    if (e >= 0) L.enParada = e
+    const e = L.paradas.reduce((a, p, i, P) => (Math.abs(p - y) < Math.abs(P[a] - y) ? i : a), 0)
+    if (L.enParada !== e) (L.enParada = e), ordena()
   }
+  addEventListener('pointerdown', () => (L.toque = performance.now()), { passive: true })
   requestAnimationFrame(da)
 } else if (E) {
   // para grabar y revisar: la página se pinta en el momento y el lugar que se le pida
@@ -1219,6 +1263,7 @@ if (E && !prueba) {
   document.body.classList.remove('cargando')
   carga.remove()
   window.G = G
+  E.exacto = !/ligero/.test(location.search)
   window.sistemas = sistemas
   window.E = E
   window.lanza = lanza
@@ -1230,12 +1275,12 @@ if (E && !prueba) {
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
-  window.desfasa = (dt, s, yy) => (scrollTo(0, s), (y = yy), cuadro(dt)) // la página ya llegó y la escena la alcanza
   window.L = L
   window.reloj = (tt) => ((t = tt), (reloj = tt))
   // cada video en el momento que le toca
-  window.antes = () => Promise.all(E.obras.flatMap((q) => [q.placa, q.cel]).filter((s) => s?.alfa > 0 && s.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
+  window.antes = () => Promise.all(E.obras.flatMap((q) => [q.placa, q.cel]).filter((s) => (s?.alfa > 0 || G.zona === 'hechos') && s?.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
   Object.assign(window, { abreObras, cierraObras, vitrinas })
+  quePasen()
   await Promise.all([traeCable(), traeTicket(), traeLugares(), traeFeria(), traeVitrina(), carteles(true), traeFinal()])
   document.title = 'listo'
 }

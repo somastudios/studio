@@ -14,6 +14,11 @@ in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli;out vec4 sale;
 uniform vec2 tam,corre;uniform vec3 ojo,sol;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio,barre,claro;uniform sampler2D atlas,propia;
 ${METAL}
 const float PI=3.14159265;
+#ifdef PURO_METAL
+#define SOMBRA vec4(0)
+#else
+#define SOMBRA sombraEnPared(D)
+#endif
 #define MED vmed.xyz
 #define ESQ vmed.w
 #define BIS vex.w
@@ -58,19 +63,20 @@ vec4 mira(vec2 px){
   vec3 w=ojo-vve.xyz;
   vec3 o=vec3(dot(vr0.xyz,w),dot(vr1.xyz,w),dot(vr2.xyz,w)),d=vec3(dot(vr0.xyz,D),dot(vr1.xyz,D),dot(vr2.xyz,D));
   vec3 iv=1./(d+vec3(1e-7)*(step(0.,d)*2.-1.)),a=(-MED-o)*iv,b=(MED-o)*iv,lo=min(a,b),hi=max(a,b);
-  float t0=max(max(lo.x,lo.y),lo.z),t1=min(min(hi.x,hi.y),hi.z);if(t0>t1||t1<0.)return sombraEnPared(D);
+  float t0=max(max(lo.x,lo.y),lo.z),t1=min(min(hi.x,hi.y),hi.z);if(t0>t1||t1<0.)return SOMBRA;
   // ¿lo tapa el planeta?
   float B=dot(ojo,D),C=length(ojo-D*B),vis=1.;if(B<0.&&-B<t0)vis=smoothstep(1.-.7/f*-B,1.+.7/f*-B,C);
   if(vis<=0.){fina=0.;return vec4(0);}
-  t0=max(t0,0.);float t=t0;vec3 p=o+d*t;float s=sd(p);
-  float fi=max(4e-5,t0/f*.2);for(int i=0;i<34&&s>fi;i++){t+=s;if(t>t1+1e-3)return sombraEnPared(D);p=o+d*t;s=sd(p);}
-  if(s>max(8e-4,t/f*.7))return sombraEnPared(D);
+  t0=max(t0,0.);float t=t0,s=1e3;vec3 p;bool fuera=false;
+  float fi=max(4e-5,t0/f*.2);for(int i=0;i<35;i++){p=o+d*t;s=sd(p);if(s<=fi)break;t+=s;if(t>t1+1e-3){fuera=true;break;}}
+  if(fuera||s>max(8e-4,t/f*.7))return SOMBRA;
   vec3 n=nor(p),col=vec3(0),pasa=vec3(1);
   // de metal: es opaca, no hay nada que ver adentro
-  float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;
+  if(vr2.w>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;
     // acostados, los pedazos se recortan en redondo: así el aro es un círculo y no 59 lados
     float re=abs(vr1.z)>.999?clamp(.5-(abs(length(P.xy)-length(vve.xy))-MED.z)*f/t,0.,1.):1.;
     return vec4(plata(P,nw,-D,barre,claro+vex.x,t/f),1.)*re*vis*vve.w;}
+#ifndef PURO_METAL
   vec3 sl=vec3(dot(vr0.xyz,sol),dot(vr1.xyz,sol),dot(vr2.xyz,sol));
   float co=max(0.,dot(n,-d)),Fr=.0387+.9613*pow(1.-co,5.);
   float ro=.07*clamp((.985-abs(n.y))/.185,0.,1.);
@@ -100,17 +106,25 @@ vec4 mira(vec2 px){
     d=reflect(d,n);pasa*=vec3(.985,.99,1.);
   }
   return vec4(col,al)*vis*vve.w;
+#endif
+  return vec4(0);
 }
 void main(){
   vec4 c=vec4(0);
   const vec2 o[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(.375,-.125),vec2(-.125,-.375));
   // la cara se mira una o cuatro veces; la orilla de las que están cerca, ocho más, que es donde el
-  // vidrio hace ruido
-  float n=1.,orilla;
-  if(muestras<1.5||estudio>.5){c=mira(q);orilla=fina;}
-  else{n=4.;orilla=0.;for(int i=0;i<4;i++){c+=mira(q+o[i]);orilla=max(orilla,fina);}}
-  if(orilla>.5&&(estudio>.5||fract(vex.z)>.1)){n+=8.;for(int i=0;i<4;i++){vec2 e=vec2(o[i].y,-o[i].x);c+=mira(q+e*.62)+mira(q+(n<10.?o[i]:e*1.2));}}
-  c/=n;
+  // vidrio hace ruido. Todas pasan por el mismo renglón, para que el programa se compile rápido
+  bool una=muestras<1.5||estudio>.5;int n=una?1:4,van=n;float orilla=0.;
+  for(int i=0;i<12;i++){
+    if(i>=van)break;
+    vec2 e=vec2(0);
+    if(i<n){if(!una)e=o[i];}
+    else{int j=i-n;vec2 a=o[j&3];e=vec2(a.y,-a.x);e=j<4?e*.62:una?a:e*1.2;}
+    c+=mira(q+e);
+    if(i<n)orilla=max(orilla,fina);
+    if(i==n-1&&orilla>.5&&(estudio>.5||fract(vex.z)>.1))van=n+8;
+  }
+  c/=float(van);
   if(c.a+c.r+c.g+c.b<=.0005)discard;
   sale=c;
 }`
@@ -131,7 +145,8 @@ export const deFrente = (a, x = 0, z = 0) => {
 }
 
 export function creaPlacas(gl) {
-  const { p, u } = programa(gl, VERT, FRAG)
+  const metal = programa(gl, VERT, '#define PURO_METAL\n' + FRAG)
+  let vidrio = null
   const atlas = textura(gl)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
   const vao = gl.createVertexArray(), b = gl.createBuffer(), MAX = 80, d = new Float32Array(MAX * F)
@@ -162,6 +177,8 @@ export function creaPlacas(gl) {
   }
 
   return {
+    /** El programa del vidrio es el más pesado de todos y nada más hace falta en el portafolio: se pide aparte. */
+    traeVidrio: () => (vidrio ||= programa(gl, VERT, FRAG)),
     /** Los pedazos de metal del aro. */
     metal: (n) => Array.from({ length: n }, (_, i) => ({ i, ...TAM, metal: 1, pos: [0, 0, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 0 })),
     /** `los`: las placas a pintar. Cada una: pos, R, esc, w/h/g/esq/bis/mete, rect o tex, luz y alfa. */
@@ -180,6 +197,7 @@ export function creaPlacas(gl) {
         ven.push(s)
       }
       ven.sort((x, y) => y.d - x.d)
+      const { p, u } = los.some((s) => !s.metal) ? this.traeVidrio() : metal
       gl.useProgram(p)
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, atlas)

@@ -215,19 +215,26 @@ const DIBUJA = {
 }
 
 /** Una pantalla viva: `pinta(k)` la dibuja y la sube a la tarjeta de video, solo si cambió. */
-export function creaViva(gl, ruta, { chico = false, forma = 2.16 } = {}) {
-  const c = document.createElement('canvas'), e = chico ? 0.6 : 1, alto = W * forma
-  c.width = Math.round(W * e)
-  c.height = Math.round(alto * e)
-  const x = c.getContext('2d'), T = pincel(x), tex = textura(gl, { mip: true })
-  let antes = -1
+export function creaViva(gl, ruta, { forma = 2.16 } = {}) {
+  const c = document.createElement('canvas'), alto = W * forma, x = c.getContext('2d'), T = pincel(x), tex = textura(gl)
+  let antes = -1, e = 0
   return {
     tex,
-    pix: c.width,
     lienzo: c,
+    /** `ancho`: cuántos puntos mide esa pantalla en el lienzo. Más grande nada más cuesta. */
+    mide(ancho) {
+      const q = entre((ancho * 1.3) / W, 0.3, 1)
+      if (Math.abs(q - e) < 0.02) return
+      e = q
+      c.width = Math.round(W * e)
+      c.height = Math.round(alto * e)
+      const k = antes
+      antes = -1
+      this.pinta(Math.max(0, k))
+    },
     pinta(k) {
       k = Math.round(entre(k) * 240) / 240
-      if (k === antes) return
+      if (k === antes || !e) return
       antes = k
       H = alto - TOPE - PIE
       x.setTransform(e, 0, 0, e, 0, TOPE * e)
@@ -236,7 +243,6 @@ export function creaViva(gl, ruta, { chico = false, forma = 2.16 } = {}) {
       gl.activeTexture(gl.TEXTURE1)
       gl.bindTexture(gl.TEXTURE_2D, tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
-      gl.generateMipmap(gl.TEXTURE_2D)
     },
   }
 }

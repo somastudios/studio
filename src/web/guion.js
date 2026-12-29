@@ -46,13 +46,25 @@ export function creaGuion(E, { cerca, trabajos }) {
    * Las paradas, de arriba abajo: donde se detenga el dedo, la página se acomoda en una de ellas. Cada una es una
    * idea completa. El portafolio tiene las suyas.
    */
-  G.paradas = () => {
+  const lista = () => {
     const { s, v } = G
-    if (G.modo) return [...trabajos.map((_, i) => i * G.largoObra), trabajos.length * G.largoObra]
     const n = cerca.length - 1, sobra = s.pago.alto - v, curva = (0.07 * E.W) / E.d
     // el papel: si no cabe en una pantalla, se para en su principio y en su final
     const pago = sobra < 0.42 * v ? [s.pago.a + sobra / 2] : [s.pago.a + curva * 1.1, s.pago.a + sobra - curva * 1.1]
-    return [0, s.que.a, s.que.b, ...cerca.map((_, i) => s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * i) / n), s.giros.a, s.giros.b, ...(E.alta ? [0, 0.5, 1] : [0]).map((k) => mezcla(s.luego.a, s.luego.b, k)), s.hechos.a, ...pago, s.contacto.a, s.pie.a]
+    return [
+      ['portada', 0], ['que', s.que.a], ['que', s.que.b],
+      ...cerca.map((_, i) => [`lugar${i}`, s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * i) / n]),
+      ['giros', s.giros.a], ['giros', s.giros.b],
+      ...(E.alta ? [0, 0.5, 1] : [0]).map((k) => ['luego', mezcla(s.luego.a, s.luego.b, k)]),
+      ['hechos', s.hechos.a], ...pago.map((y) => ['pago', y]), ['contacto', s.contacto.a], ['pie', s.pie.a],
+    ]
+  }
+  G.paradas = () => (G.modo ? [...trabajos, 0].map((_, i) => i * G.largoObra) : lista().map((q) => q[1]))
+  /** De qué parada a qué parada se ve cada cosa: con eso se sabe qué fotos traer y cuáles soltar. */
+  G.tramos = () => {
+    const t = {}
+    lista().forEach(([n], i) => (t[n] = [t[n]?.[0] ?? i, i]))
+    return t
   }
 
   /** Lee el scroll y devuelve lo que hay que pintar. */
@@ -124,7 +136,8 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.zona = 'giros'
       o.nada = true
       G.nace = tr(s.sistemas.b + 0.7 * v, s.giros.a - 0.04 * v)
-      G.baja = 0.5 - 0.5 * cos(reloj * 0.3)
+      // hasta donde acaban las letras: abajo está el pedazo en blanco donde va a caer el nombre
+      G.baja = (E.alta ? 0.5 : 0.61) * (0.5 - 0.5 * cos(reloj * 0.42))
       G.aleja = vaiven(tr(s.giros.a + 0.05 * v, s.giros.b - 0.03 * v))
       // al irse, se apaga la luz del mostrador
       G.noche = tr(s.giros.b + 0.04 * v, s.giros.b + 0.42 * v)

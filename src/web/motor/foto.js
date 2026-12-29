@@ -5,17 +5,17 @@ import { llena, PANTALLA, programa, textura } from './gl.js'
 import { cae, homografia } from '../perspectiva.js'
 
 const FRAG = `in vec2 v;out vec4 sale;
-uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
+uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform int pasos;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
 // un foco: jala de más al prender y se asienta. t: segundos desde que le tocó
 vec3 foco1(vec3 t){vec3 q=max(t,0.);return step(0.,t)*(1.-exp(-q*26.))*(1.+.55*exp(-q*7.));}
 float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
 void main(){
   vec2 p=(vec2(v.x,1.-v.y)*tam-vista.yz)/vista.x,q=p/dim;vec3 c=pared;
   if(hay>.5){
-    if(conprof>.5){
+    if(conprof>.5&&pasos>0){
       // recorre la profundidad de adelante hacia atrás hasta topar con algo; lo que está a la altura del celular no se mueve
-      const int N=10;vec2 a=q-corre*(1.-foco),n=corre/float(N);float h=1.,z=textureLod(prof,a,0.).r,ha=1.,za=z;
-      for(int i=0;i<N;i++){if(z>=h)break;ha=h;za=z;h-=1./float(N);a+=n;z=textureLod(prof,a,0.).r;}
+      float N=float(pasos);vec2 a=q-corre*(1.-foco),n=corre/N;float h=1.,z=textureLod(prof,a,0.).r,ha=1.,za=z;
+      for(int i=0;i<pasos;i++){if(z>=h)break;ha=h;za=z;h-=1./N;a+=n;z=textureLod(prof,a,0.).r;}
       float x=clamp((z-h)/max(1e-4,(z-h)+(ha-za)),0.,1.);q=a-n*x*step(h,z);
     }
     float lod=max(0.,borra);vec2 g=q*dim;
@@ -127,6 +127,7 @@ export function creaFoto(gl) {
       gl.uniform1f(u.hay, L.foto ? 1 : 0)
       gl.uniform1f(u.conprof, L.prof ? 1 : 0)
       gl.uniform2f(u.corre, corre[0], corre[1])
+      gl.uniform1i(u.pasos, cuantosPasos(L, cam, corre))
       const [cual, a, b] = L.si ? [4, CERO, CERO] : (L.foto && L.vivo && MUEVE[L.vivo.que](L.vivo, reloj)) || [0, CERO, CERO]
       gl.uniform1f(u.cual, cual)
       gl.uniform4fv(u.va, a)
@@ -160,6 +161,11 @@ export function creaFoto(gl) {
   return F
 }
 
+/** Cuántas veces hay que asomarse a la profundidad: si la foto se corre dos pixeles, con dos basta; si nada, ninguna. */
+export const cuantosPasos = (L, cam, [x, y]) => {
+  const px = Math.max(Math.abs(x) * L.w, Math.abs(y) * L.h) * cam.s
+  return px < 0.4 ? 0 : Math.min(10, Math.ceil(px / 2.5) + 2)
+}
 const CERO = [0, 0, 0, 0], NEGRO = [0, 0, 0, 1], medio = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], lejos = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
 /** En cada foto hay algo vivo. Blender dejó dicho dónde está (`p`); aquí se dice cómo se mueve. */
 const MUEVE = {
