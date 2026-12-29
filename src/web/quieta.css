@@ -1,0 +1,33 @@
+/* La página quieta: para quien no tiene gráficos 3D o pidió menos movimiento. Las mismas secciones, los
+   mismos colores y el mismo planeta, en hoja normal (quieta.js). */
+.quieta :is(#cielo, #titulo-falta, .nombre-obra, .fondos, .vueltas, .nohay, #etiqueta) { display: none; }
+.quieta .atras { position: absolute; height: 100svh; }
+.quieta .atras .planeta { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+.quieta main > .escena:is(#portada, #que, #sistemas, #trabajos, #giros, #falta, #contacto, #pie) { height: auto; }
+.quieta .escena .fijo { position: relative; height: auto; overflow: visible; padding-block: 15svh; }
+.quieta #portada .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); }
+.quieta .sello > svg:first-of-type, .quieta .flecha, .quieta .aro::after { animation: none; }
+
+.quieta #que { background: var(--azul); }
+.quieta #que .fijo { display: grid; gap: 13svh; }
+.quieta #que :is(.amano, .dice) { position: static; margin: 0; max-width: 12em; text-align: start; }
+.quieta #que .amano { max-width: none; }
+
+.quieta :is(#cerca, #obras) { display: block; padding: 0; }
+.quieta #cerca .paso, .quieta #obras .obra { position: static; visibility: visible; padding: 13svh var(--orilla); }
+.quieta .tele { display: block; justify-self: center; width: min(58vw, 19em); aspect-ratio: 256 / 444; border-radius: 17% / 10%; background-size: 1600% 400%; box-shadow: 0 0 0 7px rgb(255 255 255 / .1); }
+.quieta #obras .obra { background: var(--f); gap: 1.8em; }
+.quieta .obra h2 { position: static; width: auto; height: auto; clip-path: none; font: 400 min(19vw, 30svh)/.86 'Soma Orbita', sans-serif; letter-spacing: -.045em; }
+.quieta .obra img { display: block; width: min(100%, 72em); border-radius: clamp(14px, 1.6vw, 28px); }
+
+.quieta #giros { background: #ffc629; }
+.quieta #giros .muro { flex: none; height: 74svh; }
+.quieta #falta .fijo { min-height: 76svh; justify-content: center; }
+.quieta .falta h2.oculto { position: static; width: auto; height: auto; clip-path: none; font: 400 min(15vw, 24svh)/.9 'Soma Orbita', sans-serif; letter-spacing: -.035em; }
+.quieta #contacto .fijo { min-height: 90svh; gap: 3em; }
+.quieta #pie .fijo { min-height: 78svh; background: center 40% / cover no-repeat; }
+
+@media (max-aspect-ratio: 1/1) {
+  .quieta #cerca .paso { padding-block: 9svh; gap: 1.6em; }
+  .quieta .tele { order: -1; }
+}

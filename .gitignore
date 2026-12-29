@@ -4,6 +4,7 @@ node_modules/
 dist/para/
 dist/recibo/
 dist/propuesta/
+dist/web/
 dist/app/
 dist/sw.js
 __pycache__/

@@ -21,7 +21,6 @@ const chico = dedo && Math.min(innerWidth, innerHeight) < 700
 const BASE = './'
 const quiero = new URLSearchParams(location.search)
 const prueba = import.meta.env.DEV && quiero.has('cuadros') // para grabarla cuadro por cuadro
-document.documentElement.classList.toggle('quieto', quieto)
 
 // ── cargar ──
 const aro = $('#carga .llena'), carga = $('#carga')
@@ -31,7 +30,7 @@ const visto = !!sessionStorage.getItem('soma-intro') || quieto || scrollY > inne
 const inicio = performance.now()
 junta(0.12)
 const lienzo = $('#cielo')
-const escena = creaEscena(lienzo, BASE, { chico, alCargar: (k) => junta(0.12 + k * 0.78) }).catch((e) => (import.meta.env.DEV && console.error(e), null))
+const escena = quieto ? Promise.resolve(null) : creaEscena(lienzo, BASE, { chico, alCargar: (k) => junta(0.12 + k * 0.78) }).catch((e) => (import.meta.env.DEV && console.error(e), null))
 
 // ── lo que el equipo cambió desde Studio: textos, teléfono y trabajos. Lo guardado sale al instante y lo
 // nuevo se trae para la próxima; la primera vez se espera tantito, que de todos modos está cargando ──
@@ -53,6 +52,8 @@ for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML =
 // ── lo que se escribe solo: las secciones que salen de textos.js ──
 const sistemas = DE_CERCA.map((s) => ({ ...s }))
 const cerca = $('#cerca'), obras = $('#obras'), fondos = $('.fondos'), atras = $('.atras')
+cerca.replaceChildren() // en el archivo venían escritas, para quien no corre el programa (vite.web.config.js)
+obras.replaceChildren()
 sistemas.forEach((s, i) => {
   cerca.append(
     el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja">${s.queja}</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
@@ -90,9 +91,8 @@ function letrero(e) {
       antes = k
       e.style.visibility = k ? 'visible' : 'hidden'
       ls.forEach((l, i) => {
-        const q = quieto ? k : entre(k * 1.7 - (i / ls.length) * 0.7), r = 1 - frena(q, 3.2)
+        const q = entre(k * 1.7 - (i / ls.length) * 0.7), r = 1 - frena(q, 3.2)
         l.style.opacity = suave(q * 3).toFixed(3)
-        if (quieto) return
         l.style.setProperty('--o', (46 * r).toFixed(1))
         l.style.transform = r < 0.001 ? 'none' : `translate3d(0,${(0.3 * r * sube).toFixed(3)}em,0)`
       })
@@ -103,7 +103,6 @@ function letrero(e) {
 const cargadas = Promise.all([document.fonts.load('80px "Soma Orbita"'), document.fonts.load('600 20px "Jost"'), document.fonts.load('40px "A mano"')])
 await Promise.race([cargadas, new Promise((r) => setTimeout(r, 2500))])
 const E = await escena
-if (!E) document.documentElement.classList.add('sin-gl')
 
 // ── la escena ──
 let G, L = {}, vivas = [], reloj = 0, t = visto ? 30 : -1e6, y = scrollY, prisa = 1, giraVel = 0, arrastra = null, listo = false
@@ -119,7 +118,7 @@ const pinta1 = (e, k) => {
   for (const s of (e.subes ||= $$('.sube', e))) {
     const d = +(s.style.getPropertyValue('--d') || 0), q = entre(k * 1.35 - d * 0.12)
     s.style.opacity = suave(q * 1.4 - 0.2).toFixed(3)
-    s.style.transform = quieto ? 'none' : `translate3d(0,${((1 - frena(q, 2)) * 44).toFixed(1)}px,0)`
+    s.style.transform = `translate3d(0,${((1 - frena(q, 2)) * 44).toFixed(1)}px,0)`
   }
 }
 
@@ -172,7 +171,7 @@ function videos(i) {
     }
     if (!s.video) return
     const ve = s.alfa > 0
-    if (ve && s.video.paused && !prueba && !quieto) s.video.play().catch(() => {}) // con ahorro de batería se queda su foto
+    if (ve && s.video.paused && !prueba) s.video.play().catch(() => {}) // con ahorro de batería se queda su foto
     if (!ve && !s.video.paused) s.video.pause()
     if (ve && s.video.readyState >= 2 && !s.video.seeking) sube(s, s.video)
   })
@@ -183,7 +182,7 @@ const tituloFalta = letrero($('#titulo-falta')), nombres = $$('.nombre-obra').ma
 const luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
 // lo escrito a mano se va escribiendo, un renglón tras otro
 const amano = $$('#que .amano span').map((e) => aMano(e)), quejas = $$('.queja').map((e) => aMano(e, { junta: -30 }))
-const escribe = (k) => amano.forEach((pon, i) => pon(quieto ? +(k > i / 3) : k * 3 - i))
+const escribe = (k) => amano.forEach((pon, i) => pon(k * 3 - i))
 const dice = $$('.dice')
 const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .amano')
 // lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
@@ -219,17 +218,17 @@ const escribeYa = aMano($('.plumon'), { junta: -40 }), escribeMemoria = aMano($(
 const tacha = aMano($('.tacha'), { grueso: 46, trazos: [[[-90, -205], [780, -330, 2050, -445, 2920, -470, 3130, -474, 3020, -372, 2860, -338, 2000, -214, 1050, -150, 180, -92]]] })
 const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo'), pto = $('.pto')
 function titulo(t, fuera) {
-  const T = TIEMPOS, baja = suave(fuera / 0.34), s = quieto ? 1 : E.sube(t), q = (t - T.letrero) / 0.62
+  const T = TIEMPOS, baja = suave(fuera / 0.34), s = E.sube(t), q = (t - T.letrero) / 0.62
   // el letrero prende como tubo viejo: titubea, se queda a medias y vuelve a fallar justo antes de que lo tachen
-  const falla = quieto || q >= 2 ? 1 : q < 0 ? 0 : q < 1 ? [1, 0.1, 0, 0.7, 0.15, 1, 0.4, 0.9, 1][Math.floor(q * 9)] : t > T.tacha - 0.2 && t < T.tacha - 0.05 ? 0.45 : 1
-  const luz = quieto ? 1 : suave((t - T.amanece - 0.22) / 1.3), z = quieto ? 1 : 0.93 + 0.07 * frena((t - T.letrero) / 1.2, 2.6)
+  const falla = q >= 2 ? 1 : q < 0 ? 0 : q < 1 ? [1, 0.1, 0, 0.7, 0.15, 1, 0.4, 0.9, 1][Math.floor(q * 9)] : t > T.tacha - 0.2 && t < T.tacha - 0.05 ? 0.45 : 1
+  const luz = suave((t - T.amanece - 0.22) / 1.3), z = 0.93 + 0.07 * frena((t - T.letrero) / 1.2, 2.6)
   const v = `${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${falla}|${luz.toFixed(3)}`
   if (L.titulo === v) return
   L.titulo = v
   const paso = L.paso ||= parseFloat(getComputedStyle(h1).fontSize) * 0.86
   h1.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
-  h1.style.transform = quieto ? 'none' : `translate3d(0,${(paso * (1 - s) + baja * vh * 0.58).toFixed(2)}px,0) scale(${z.toFixed(5)})`
-  const no = quieto ? 0 : 1 - suave((t - T.amanece - 0.1) / 0.5), x = mezcla(114, -44, luz)
+  h1.style.transform = `translate3d(0,${(paso * (1 - s) + baja * vh * 0.58).toFixed(2)}px,0) scale(${z.toFixed(5)})`
+  const no = 1 - suave((t - T.amanece - 0.1) / 0.5), x = mezcla(114, -44, luz)
   nohay.style.visibility = no > 0 && falla ? 'visible' : 'hidden'
   nohay.style.opacity = no * falla
   nohay.style.transform = `translate3d(0,${(-0.4 * paso * s).toFixed(2)}px,0)`
@@ -253,8 +252,8 @@ const nace = (b, q) => {
 const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), sello = $('.sello'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
 function entrada(t, fuera) {
   titulo(t, fuera)
-  tacha(quieto ? 0 : (t - TIEMPOS.tacha) / 0.34)
-  escribeYa(Math.min(quieto ? 1 : (t - TIEMPOS.mano) / 0.72, (0.1 - fuera) / 0.05))
+  tacha((t - TIEMPOS.tacha) / 0.34)
+  escribeYa(Math.min((t - TIEMPOS.mano) / 0.72, (0.1 - fuera) / 0.05))
   const p = t - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s && fuera.toFixed(4)}`
   if (L.pie === w) return
   L.pie = w
@@ -262,17 +261,17 @@ function entrada(t, fuera) {
   pieP.style.visibility = s > 0 && p > 0 ? 'visible' : 'hidden'
   sello.style.visibility = s > 0 && p > -0.1 ? 'visible' : 'hidden'
   lema.forEach((e, i) => {
-    const q = quieto ? 1 : frena((p - i * 0.09) / 0.85, 3.6)
+    const q = frena((p - i * 0.09) / 0.85, 3.6)
     e.style.clipPath = q < 1 ? 'inset(-10% -20% 0 -5%)' : ''
     e.style.transform = q < 1 ? `translate3d(0,${((1 - q) * 105).toFixed(1)}%,0)` : ''
     e.style.opacity = suave(q * 3)
   })
-  escribeMemoria(quieto ? 1 : (p - 0.55) / 0.7)
+  escribeMemoria((p - 0.55) / 0.7)
   nace(botonP, (p - 0.4) / 0.95)
   ligaP.style.opacity = suave((p - 0.95) / 0.4)
   // el anillo del punto final sube con él y se abre dando la vuelta
   const g = frena((p + 0.1) / 1.2, 3)
-  sello.style.transform = quieto ? 'none' : `translate3d(0,${(E.alta ? 0 : (L.paso || 0) * (1 - E.sube(t)) + suave(fuera / 0.34) * vh * 0.58).toFixed(2)}px,0) rotate(${((1 - g) * -150).toFixed(1)}deg) scale(${(0.36 + 0.64 * g).toFixed(4)})`
+  sello.style.transform = `translate3d(0,${(E.alta ? 0 : (L.paso || 0) * (1 - E.sube(t)) + suave(fuera / 0.34) * vh * 0.58).toFixed(2)}px,0) rotate(${((1 - g) * -150).toFixed(1)}deg) scale(${(0.36 + 0.64 * g).toFixed(4)})`
   sello.style.opacity = s * suave((p + 0.1) / 0.3)
   nace(botonN, (p - 0.1) / 0.95)
   menu.forEach((e, i) => (e.style.opacity = suave((p - 0.35 - i * 0.07) / 0.4) || 0))
@@ -321,7 +320,7 @@ function armaMuro() {
 let turnoMuro = 0
 function muroVive() {
   if (dedo && ++turnoMuro % 2) return // en el teléfono, un cuadro sí y uno no
-  const h = quieto ? 0 : reloj, m = E?.meta, r = m && !dedo ? muro.getBoundingClientRect() : null
+  const h = reloj, m = E?.meta, r = m && !dedo ? muro.getBoundingClientRect() : null
   const mx = r ? ((m.x + 1) / 2) * innerWidth - r.left : -1e4, my = r ? ((m.y + 1) / 2) * innerHeight - r.top : -1e4, R = innerWidth * 0.15
   for (const l of letrasMuro) {
     const o = Math.sin(l.i * 1.25 + l.j * 2.3 + h * 0.85) * 0.5 + 0.5, q = Math.sin(l.i * 2.05 - l.j * 1.4 - h * 0.55) * 0.5 + 0.5
@@ -368,7 +367,7 @@ function cuadro(dt) {
   tituloFalta.pon(z === 'falta' && !puesto ? entre((G.sale - 0.45) / 0.5) * (1 - entre((y - G.s.falta.b) / (vh * 0.5))) : 0)
   if (z === 'falta' || z0 === 'falta') {
     const v = L.suya === undefined ? 0 : suave((reloj - L.suya - 5) / 0.5)
-    if (v !== L.yaV) (L.yaV = v), (yaEsta.style.opacity = v), (yaEsta.style.transform = quieto ? 'none' : `translate3d(0,${((1 - v) * 34).toFixed(1)}px,0)`)
+    if (v !== L.yaV) (L.yaV = v), (yaEsta.style.opacity = v), (yaEsta.style.transform = `translate3d(0,${((1 - v) * 34).toFixed(1)}px,0)`)
   }
   // ── qué es Soma ──
   if (z === 'que' || z0 === 'que') {
@@ -378,7 +377,7 @@ function cuadro(dt) {
     const s1 = 1 - suave((k - 0.36) / 0.06)
     hoja.style.opacity = s1.toFixed(3)
     hoja.style.visibility = s1 && k > 0 ? 'visible' : 'hidden'
-    hoja.style.transform = quieto ? 'none' : `scale(${(0.62 + 0.38 * s1).toFixed(3)}) rotate(${((1 - s1) * -9).toFixed(2)}deg)`
+    hoja.style.transform = `scale(${(0.62 + 0.38 * s1).toFixed(3)}) rotate(${((1 - s1) * -9).toFixed(2)}deg)`
     dice2.pon(Math.min((k - 0.4) / 0.1, 1 - (k - 0.67) / 0.06))
     gira(entre((k - 0.4) / 0.14) + entre((k - 0.63) / 0.15))
     dice3.pon(z === 'que' ? entre((k - 0.75) / 0.12) : 0)
@@ -388,7 +387,7 @@ function cuadro(dt) {
     // la queja se escribe a su paso, no de golpe
     const si = z === 'sistemas' && G.paso === i && G.sale > 0.62 && G.entra < 0.12 && G.cambio < 0.012
     const v = entre((e.q || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / 1.15 : -dt / 0.22))
-    if (v !== e.q) (e.q = v), quejas[i](quieto ? +(v > 0) : si ? v : v * 1.4)
+    if (v !== e.q) (e.q = v), quejas[i](si ? v : v * 1.4)
   })
   pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && G.entra < 0.12 && G.cambio < 0.012 ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
   if (z === 'sistemas') vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56))
@@ -511,6 +510,7 @@ function lanza(nombre) {
   yaEsta.hidden = false
   yaEsta.style.opacity = 0
   L.yaV = 0
+  if (!E) return (yaEsta.style.opacity = 1), ($('h2', yaEsta).textContent = nombre), abreSuyo()
   setTimeout(() => !yaEsta.hidden && $('.boton', yaEsta).focus({ preventScroll: true }), 5200)
 }
 const abreSuyo = () => L.su && abreSistema({ ...L.su, titulo: L.nombre, negocio: L.nombre })
@@ -550,7 +550,7 @@ for (const a of $$('a[href^="#"]'))
     const id = a.getAttribute('href').slice(1), s = G?.s[id]
     if (!s) return
     e.preventDefault()
-    scrollTo({ top: id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0), behavior: quieto ? 'auto' : 'smooth' })
+    scrollTo({ top: id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0), behavior: 'smooth' })
   })
 
 // ── andando ──
@@ -638,4 +638,13 @@ if (E && !prueba) {
   armaMuro()
   document.title = 'listo'
 }
-if (!E) (document.body.classList.remove('cargando'), carga.remove())
+if (!E) {
+  // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
+  const { quieta } = await import('./quieta.js')
+  for (const pon of [escribeYa, escribeMemoria, ...amano, ...quejas, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
+  pto.style.webkitTextFillColor = 'var(--azul)'
+  quieta({ base: BASE, sistemas, trabajos: TRABAJOS })
+  arranca()
+  otrasLetras.then(armaMuro)
+  addEventListener('resize', armaMuro)
+}

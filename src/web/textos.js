@@ -4,7 +4,7 @@
 // Cómo habla: ni de tú ni de usted. Las quejas van en boca del dueño, tal cual están en el banco de
 // preguntas de Studio, y lo demás dice lo que hace la cosa. Sin precios, sin plazos y sin promesas.
 
-export const CONTACTO = { whatsapp: '523411786711', instagram: 'somascale', sitio: 'https://somastudios.github.io/studio/' }
+export const CONTACTO = { whatsapp: '523411786711', instagram: 'somascale', correo: '', domicilio: '' }
 
 export const T = {
   'carga': 'No hay sistema.',

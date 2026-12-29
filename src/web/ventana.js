@@ -1,6 +1,6 @@
 // Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad.
 import './ventana.css'
-import { MENSAJE, pon, T as TX, wa } from './textos.js'
+import { CONTACTO, MENSAJE, pon, T as TX, wa } from './textos.js'
 import { cuenta } from './servidor.js'
 
 const STUDIO = '../'
@@ -40,15 +40,21 @@ export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
   cuenta('demo')
   const q = new URLSearchParams({ n: giro, ...(negocio ? { b: negocio } : {}) })
   const m = negocio ? pon(MENSAJE.negocio, { negocio }) : pon(MENSAJE.sistema, { sistema: titulo })
-  const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span>Quiero algo así</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${STUDIO}#/demo/${ruta}?${q}"></iframe></div>`)
+  const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span class="largo">Quiero algo así</span><span class="corto">Lo quiero</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${STUDIO}#/demo/${ruta}?${q}"></iframe></div>`)
   const f = v.querySelector('iframe')
-  f.addEventListener('load', () => setTimeout(() => v.classList.add('ya'), 350))
+  f.addEventListener('load', () => {
+    setTimeout(() => v.classList.add('ya'), 350)
+    // Escape también cierra cuando ya le picaron a la demo
+    f.contentWindow.addEventListener('keydown', (e) => e.key === 'Escape' && !e.defaultPrevented && cierra())
+  })
 }
 
 /** La pared: todos los sistemas prendidos al mismo tiempo, como teles en una tienda. */
 export function abrePared(P) {
   if (!P) return
-  const v = ventana('ventana--pared', 'Todos los sistemas', `${barra(`${P.length} sistemas`)}<ul class="pared">${P.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${seguro(s.t)}"><i style="background-position:${((i % 16) / 15) * 100}% ${(Math.floor(i / 16) / 3) * 100}%"></i><span>${seguro(s.t)}</span></button></li>`).join('')}</ul>`)
+  // la misma imagen que ya bajó el anillo
+  const atlas = new URL(matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700 ? 'pantallas-c.webp' : 'pantallas.webp', document.baseURI)
+  const v = ventana('ventana--pared', 'Todos los sistemas', `${barra(`${P.length} sistemas`)}<ul class="pared" style="--atlas:url('${atlas}')">${P.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${seguro(s.t)}"><i style="background-position:${((i % 16) / 15) * 100}% ${(Math.floor(i / 16) / 3) * 100}%"></i><span>${seguro(s.t)}</span></button></li>`).join('')}</ul>`)
   v.querySelector('.pared').addEventListener('click', (e) => {
     const b = e.target.closest('button')
     if (b) caja.close(), abreSistema({ ruta: P[+b.dataset.i].ruta, titulo: P[+b.dataset.i].t })
@@ -56,5 +62,5 @@ export function abrePared(P) {
 }
 
 export function abrePrivacidad() {
-  import('./privacidad.js').then((m) => ventana('ventana--texto', TX['pie.privacidad'], barra(TX['pie.privacidad']) + `<div class="lee">${m.AVISO}</div>`))
+  import('./privacidad.js').then((m) => ventana('ventana--texto', TX['pie.privacidad'], barra(TX['pie.privacidad']) + `<div class="lee">${m.aviso(CONTACTO)}</div>`))
 }

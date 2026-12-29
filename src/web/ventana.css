@@ -22,7 +22,7 @@
 /* la pared de pantallas */
 .pared { list-style: none; margin: 0; padding: 8px 26px 60px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 22px 16px; overscroll-behavior: contain; }
 .pared button { display: block; width: 100%; text-align: left; }
-.pared i { display: block; aspect-ratio: 256 / 444; border-radius: 17% / 10%; background: url('/public/web/pantallas.webp') 0 0 / 1600% 400%; box-shadow: 0 0 0 5px rgb(255 255 255 / .09); transition: transform .35s var(--llega), box-shadow .2s; }
+.pared i { display: block; aspect-ratio: 256 / 444; border-radius: 17% / 10%; background: var(--atlas) 0 0 / 1600% 400%; box-shadow: 0 0 0 5px rgb(255 255 255 / .09); transition: transform .35s var(--llega), box-shadow .2s; }
 .pared button:hover i, .pared button:focus-visible i { transform: translateY(-7px) scale(1.03); box-shadow: 0 0 0 5px #fff; }
 .pared span { display: block; margin-top: .7em; font-weight: 500; font-size: .98rem; line-height: 1.2; }
 
@@ -100,7 +100,10 @@
 .di-q h3 { font: 400 1.35rem/1 'Soma Orbita', sans-serif; letter-spacing: -.02em; margin-top: .9em; }
 .contado { margin: 0; padding: 0 0 0 1.1em; display: grid; gap: .35em; }
 
+.corto { display: none; }
 @media (max-aspect-ratio: 1/1) {
+  .largo { display: none; }
+  .corto { display: inline; }
   .ventana header { padding-left: 20px; }
   .ventana--sistema header h2 { font-size: 1.15rem; }
   .ventana--sistema header .boton span { font-size: .95rem; }
@@ -118,7 +121,7 @@
   .ops--chicas { max-height: none; align-content: end; }
   .ops--chicas .op { font-size: .98rem; padding-inline: 1.05em; min-height: 2.6em; }
   .di:has(.di-q--giro) .di-aro { width: 26vw; }
-  .di--ticket { padding-top: 0; grid-template-rows: auto auto; overflow: auto; align-content: start; }
+  .di--ticket { padding-top: 0; grid-template-rows: max-content max-content; overflow: auto; align-content: start; }
   .ranura { height: auto; max-height: none; width: min(86%, 21em); padding-bottom: 14px; }
   .papel { padding: 20px 20px 30px; }
   .papel .anillo { width: 34%; }
