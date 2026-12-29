@@ -162,9 +162,9 @@ try {
   await visita.evaluate(() => localStorage.clear())
   await visita.reload()
   await visita.waitForFunction(() => !document.querySelector('#carga'))
-  const pag = await visita.evaluate(() => ({ lema: document.querySelector('.lema').textContent, obras: [...document.querySelectorAll('.obra h2')].map((e) => e.textContent) }))
+  const pag = await visita.evaluate(() => ({ lema: document.querySelector('.lema').textContent, obras: [...document.querySelectorAll('.obra[data-i] h2')].map((e) => e.textContent), lista: document.querySelectorAll('.obra--todas li').length, huecos: document.querySelectorAll('.vitrina button:not([hidden])').length }))
   cierto(/de cabeza/.test(pag.lema), 'el texto nuevo ya sale en la página')
-  cierto(pag.obras.length === 3 && !pag.obras.includes('Fragante'), 'y el trabajo sin permiso del dueño ya no')
+  cierto(pag.obras.length === 3 && !pag.obras.includes('Fragante') && pag.lista === 3 && pag.huecos === 3, 'y el trabajo sin permiso del dueño ya no: ni en el portafolio, ni en la lista, ni en la vitrina')
 } catch (e) {
   if (fotos) for (const [i, p] of b.contexts().flatMap((c) => c.pages()).entries()) await p.screenshot({ path: join(fotos, `x-${i}.png`) }).catch(() => {})
   cierto(false, `se detuvo: ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('cajon.mjs')) || ''}`)

@@ -43,13 +43,14 @@
 .quieta .en-papel .sabila { visibility: visible; }
 .quieta #contacto .fijo { min-height: 90svh; gap: 3em; }
 .quieta #pie .fijo { min-height: 78svh; background: center 40% / cover no-repeat; }
+@media (max-aspect-ratio: 1/1) { .quieta #pie .fijo { min-height: 100svh; background-position: 50% 50%; } }
 
 @media (max-aspect-ratio: 1/1) {
   .quieta .atras .planeta { object-position: 50% 0; }
   .idea { grid-template-columns: 1fr; gap: 3svh; }
   .idea > img { width: 84vw; margin-inline: auto; }
   .aroq { width: 66vw; margin-inline: auto; }
-  .idea ul { columns: 2; gap: 1.2em; font-size: min(4vw, 2.3svh); }
+  .idea ul { columns: auto; font-size: min(4.5vw, 2.7svh); }
   /* aquí no tiene que caber en una pantalla: la foto va completa y el texto, abajo del celular */
   .quieta #cerca .paso { min-height: max(100svh, 126vw + 17rem); padding-block: 0 7svh; background-position: 50% 0; }
   /* parado no caben los tres a lo ancho: van arriba, y abajo lo que dice cada uno */

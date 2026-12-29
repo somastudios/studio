@@ -393,6 +393,7 @@ function acomodaCabeza() {
   } else (q.d = Math.min(W * 0.385, H * 0.7)), (q.ax = q.x), (q.ay = H * 0.52)
   for (const e of [enVueltas, detras]) e.style.setProperty('--cx', `${q.x.toFixed(1)}px`), e.style.setProperty('--cy', `${q.y.toFixed(1)}px`)
   L.cabeza = q
+  enVueltas.k = 0
 }
 dice2.pon(0)
 dice3.pon(0)
@@ -401,7 +402,8 @@ if (E) for (const pon of [...quejas, luego.pon, hechos.pon, fin.pon]) pon(0) // 
 function gira(k) {
   const si = k > 0
   if (enVueltas.si !== si) (enVueltas.si = si), (enVueltas.style.visibility = si ? 'visible' : 'hidden')
-  if (!si) return
+  if (!si || (k === 2 && enVueltas.k === 2)) return // ya en su renglón no se mueve nadie
+  enVueltas.k = k
   const e = frena(k, 2.6), { w } = L.cabeza, R = w * (E?.alta ? 0.55 : 0.5) * (1.7 - 0.7 * e), g = reloj * 0.36 + (1 - e) * 1.6
   for (const s of vueltas) {
     const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
@@ -705,7 +707,7 @@ function vitrina(z, dt, o) {
   videos(presenta >= 0 ? HUECO[presenta] : -1, true)
   const liso = [0, 1, 2, 3].map(() => [0, 0, 0, 0])
   if (m) {
-    m.v = entre(m.v + (m.va * dt) / 0.78)
+    m.v = entre(m.v + (m.va * (dt > 5 ? 9 : Math.min(dt, 0.05))) / 0.78) // al regresar hay un brinco, y aun así la cámara sale despacio
     liso[m.k] = [...enHex(TRABAJOS[HUECO[m.k]].color), suave((m.v - 0.34) / 0.4)]
     if (m.v === 1 && m.va > 0) return void (m.listo ||= (queueMicrotask(m.alFin), true)), (o.plano = [...enHex(TRABAJOS[HUECO[m.k]].color), 1])
     if (m.v === 0 && m.va < 0) L.mete = null

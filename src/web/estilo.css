@@ -121,7 +121,7 @@ html.iman { scroll-snap-type: y mandatory; }
 #que { height: 180svh; }
 #que .fijo { padding-top: 0; padding-bottom: 0; transform-origin: 0 0; }
 /* lo que preocupa flota suelto y chueco; lo que hace el sistema va derecho. Es la misma letra: cambia el orden */
-.dice { position: absolute; left: var(--orilla); width: max-content; max-width: min(47vw, 7.4em); font-family: 'Soma Orbita', sans-serif; font-size: min(6.5vw, 13.6svh); line-height: .95; letter-spacing: -.028em; text-wrap: balance; }
+.dice { position: absolute; left: var(--orilla); width: max-content; max-width: min(47vw, 7.4em); font-family: 'Soma Orbita', sans-serif; font-size: min(6.5vw, 12.5svh); line-height: .95; letter-spacing: -.028em; text-wrap: balance; }
 .w { display: inline-block; will-change: transform; }
 .dice--2 { top: 50%; translate: 0 -48%; }
 .dice--3 { top: 14svh; }
@@ -298,7 +298,7 @@ main footer > :not(.liga) { opacity: .82; }
   #luego { height: 250svh; }
   .cuenta li { left: var(--orilla); right: var(--orilla); width: auto; top: 73%; }
   .cuenta p { font-size: min(1.34rem, 5.6vw); max-width: 17em; }
-  #hechos .gigante { font-size: min(9.3vw, 5.2svh); line-height: .98; } /* la planta va a su derecha */
+  #hechos .gigante { font-size: min(9.3vw, 5.2svh); line-height: .98; max-width: 7.6em; } /* la planta va a su derecha */
   #hechos .fijo { padding-top: calc(max(14px, env(safe-area-inset-top)) + 4rem); }
   /* en el teléfono, cada forma de pago es un renglón: su foto y lo que dice */
   #pago { grid-template-columns: 1fr; padding-top: calc(8.5vw + 5.2rem); padding-bottom: calc(8.5vw + 2.6svh); gap: 1.4svh; }

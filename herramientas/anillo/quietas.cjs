@@ -11,7 +11,7 @@ const ESCONDE = '.atras, main, .nav, #etiqueta, #ticket { opacity: 0 !important 
 const TOMAS = [
   { n: 'h', w: 1296, h: 810, d: 1.5 },
   { n: 'v', w: 390, h: 844, d: 2 },
-  { n: 'c', w: 390, h: 664, d: 2, solo: true }, // un teléfono con las barras del navegador: nada más la portada
+  { n: 'c', w: 390, h: 664, d: 2, solo: true }, // un teléfono con las barras del navegador: lo que llena la pantalla
 ]
 const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
 
@@ -27,13 +27,13 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
   const fondos = async ({ n, w, h, d, solo }) => {
     const p = await abre(w, h, d)
     await p.addStyleTag({ content: ESCONDE })
-    for (const [cual, y] of [['portada', 0], ['pie', 1e6]].slice(0, solo ? 1 : 2)) {
+    for (const [cual, y] of [['portada', 0], ['pie', 1e6]]) {
       await p.evaluate((y) => window.pon(30, Math.min(y, document.documentElement.scrollHeight - innerHeight)), y)
       await cuadro(p)
       await p.screenshot({ path: path.join(SALE, `${cual}-${n}.png`), omitBackground: true })
     }
     // la vitrina, con las cuatro páginas en su pantalla y el nombre de cada quien
-    if (!solo) {
+    {
       const s = await p.addStyleTag({ content: 'main { opacity: 1 !important } main * { visibility: hidden !important } .vitrina, .vitrina * { visibility: visible !important }' })
       await p.evaluate(() => (window.pon(30, window.G.s.hechos.a), window.pon(30, window.G.s.hechos.a)))
       await cuadro(p)
@@ -43,8 +43,9 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
     // cada sistema en su lugar, con la pantalla ya completa
     for (let i = 0; !solo && i < (await p.evaluate(() => window.sistemas.length)); i++) {
       await p.evaluate((i) => {
-        const { a, b } = window.G.s.sistemas
-        window.pon(30, a + ((b - a) * (i + 0.55)) / window.sistemas.length)
+        const y = window.G.paradas().filter((q) => q >= window.G.s.sistemas.a - 2)[i]
+        window.pon(30, y)
+        window.pon(30, y)
       }, i)
       await cuadro(p)
       await p.screenshot({ path: path.join(SALE, `lugar-${i}-${n}.png`) })
@@ -59,6 +60,7 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
     await p.screenshot({ path: path.join(SALE, 'tarjeta.png') })
     await p.context().close()
   }
-  await Promise.all([...TOMAS.map(fondos), tarjeta()])
+  const solo = process.env.SOLO // SOLO=c vuelve a tomar nada más esas
+  await Promise.all([...TOMAS.filter((t) => !solo || t.n === solo).map(fondos), ...(solo ? [] : [tarjeta()])])
   await b.close()
 })()

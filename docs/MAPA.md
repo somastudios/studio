@@ -89,7 +89,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
 | `trazo.js` | 637 | Trazo vivo · el motor |  |
 
-### src/crm · 52 archivos, 10360 líneas
+### src/crm · 52 archivos, 10361 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `timbre.js` | 46 | Que este teléfono suene cuando alguien escribe en la web, aunque el CRM esté cerrado | comoSuena, prendeTimbre, apagaTimbre |
 | `vinetas.js` | 558 | Viñetas: la animación que encabeza cada sección del CRM | vineta, animaVinetas |
 | `vistas.js` | 57 | Las pantallas del CRM, menos el expediente y los ajustes (que tienen su propio archivo) | cab |
-| `web.js` | 350 | «Web»: lo que llega por la página pública (web/index.html) y lo que se ve en ella | VA, deLaWeb, sinAbrir, vistaWeb, pasaAProspectos, vistaExpedienteWeb |
+| `web.js` | 351 | «Web»: lo que llega por la página pública (web/index.html) y lo que se ve en ella | VA, deLaWeb, sinAbrir, vistaWeb, pasaAProspectos, vistaExpedienteWeb |
 
 ### src/data · 3 archivos, 1003 líneas
 
@@ -342,24 +342,25 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `precio.js` | 515 | «Cómo se paga»: de día, en la azotea de su negocio | ENTRA, montaPrecio |
 | `sistema.js` | 400 | «Su sistema»: una pieza a la vez, en su propio local y de noche | sistema |
 
-### src/web · 18 archivos, 3236 líneas
+### src/web · 19 archivos, 3673 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
+| `avance.js` | 47 | Cuánto falta del diagnóstico: el mismo cable del cerebro, que se va enrollando con cada respuesta hasta cerrar el aro de Soma | creaAvance |
 | `boton.js` | 97 | Los botones: porcelana de Blender (herramientas/anillo/boton.py) con un riel donde rueda una canica de luz | viste |
 | `cinetica.js` | 46 | Letras que se estiran: Archivo en seis versiones (angosta, normal y ancha, por delgada y gorda), con los mismos puntos en el mism… | AMARILLO, AIRE, mezclas, media, mide, traza, traeLetras |
-| `diagnostico.js` | 295 | El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla | abreDiagnostico |
-| `escena.js` | 293 | El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la cámara que va de una a otra | entre, mezcla, suave, frena, VUELTA, N, entrePosturas, LOGO, TIEMPOS, AZUL_LUZ, creaEscena |
+| `diagnostico.js` | 298 | El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla | abreDiagnostico |
+| `escena.js` | 317 | El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la cámara que va de una a otra | entre, mezcla, suave, frena, VUELTA, N, entrePosturas, LOGO, TIEMPOS, AZUL_LUZ, creaEscena |
 | `escribe.js` | 94 | Lo escrito a mano | aMano |
 | `foco.js` | 36 | Cómo prende y cómo se apaga una luz de verdad | foco, prende, titubea, amago, funde, brasa |
-| `guion.js` | 202 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
-| `index.js` | 946 | La web de Soma, de la pantalla que carga al WhatsApp |  |
+| `guion.js` | 235 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
+| `index.js` | 1254 | La web de Soma, de la pantalla que carga al WhatsApp |  |
 | `logo.js` | 8 | Sale de herramientas/anillo/logo.py | CAJA, TRAZO, logo, MAPA |
 | `perspectiva.js` | 17 | Pone algo plano de la página (un texto, una hoja) en un plano que se ve en perspectiva | homografia, cae, enCss |
 | `privacidad.js` | 20 | El aviso de privacidad de la web | aviso |
-| `quieta.js` | 41 | Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas | quieta |
+| `quieta.js` | 60 | Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas | quieta |
 | `servidor.js` | 104 | Lo que la web le pregunta y le manda al servidor | mio, guardaMio, manda, pendiente, ver, cuenta, panel, traePanel |
-| `textos.js` | 122 | Todo lo que dice la web de Soma | CONTACTO, T, MENSAJE, MURO, CUANTOS, DE_CERCA, TRABAJOS, pon, wa |
+| `textos.js` | 125 | Todo lo que dice la web de Soma | CONTACTO, T, MENSAJE, MURO, CUANTOS, DE_CERCA, TRABAJOS, pon, wa |
 | `ticket.js` | 330 | El ticket: empieza siendo un muro amarillo de letras que se estiran, la cámara se aleja y resulta que es papel saliendo de una im… | creaTicket |
 | `tira.js` | 222 | La tira del diagnóstico: cada cosa que se contesta se imprime en el ticket, en letras que llenan el ancho del papel | creaTira |
 | `ventana.js` | 69 | Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad | ventana, barra, seguro, abreSistema, abrePared, abrePrivacidad |
@@ -371,14 +372,15 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 |---|---|---|---|
 | `mano.js` | 5 | Sale de herramientas/anillo/mano.py: por dónde pasa la pluma en cada letra, en milésimas de em | GRUESO, LETRAS |
 
-### src/web/motor · 11 archivos, 1263 líneas
+### src/web/motor · 13 archivos, 1478 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
+| `cable.js` | 123 | El cable (herramientas/3d/cerebro.py): enredado es un cerebro; ordenado es el aro de Soma | creaCable |
 | `camara.js` | 34 | La cámara, con las mismas cuentas que en Blender (herramientas/anillo/escena.py): el planeta está en el centro del mundo y mide 1… | resta, suma, punto, cruz, norma, camara, proyecta |
 | `celulares.js` | 303 | Los celulares del anillo: doce modelos de los que trae la gente, con sus medidas en milímetros | celular, creaCelulares |
 | `formas.js` | 24 | Las medidas de los celulares del anillo, en milímetros | MM, M, forma |
-| `foto.js` | 186 | Un lugar de Blender (herramientas/3d/lugares.py) visto por la cámara de la página: la foto, el sistema funcionando en la pantalla… | creaFoto |
+| `foto.js` | 186 | Un lugar de Blender (herramientas/3d/lugares.py) visto por la cámara de la página: la foto, el sistema funcionando en la pantalla… | creaFoto, inversa |
 | `gl.js` | 52 | Lo mínimo para pintar con la tarjeta de video: programas, texturas y un cuadro que llena la pantalla | contexto, programa, textura, abre, abreBlob, PANTALLA, llena |
 | `letras.js` | 70 | La S, la M y la A del logo: metal de verdad, con su grueso y su bisel, flotando en el mismo plano que el anillo | escala, CENTRO, creaLetras |
 | `metal.js` | 42 | La plata del logo, igual para las letras y para el aro: cepillada, con una luz que la recorre | METAL, luces |
@@ -386,6 +388,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `planeta.js` | 181 | El planeta y el polvo de su anillo | PISO, creaPlaneta |
 | `revela.js` | 106 | El revelado: lo que se pinta va en luz de verdad (sin tope) y aquí se vuelve imagen, con el resplandor de un lente, la curva de u… | creaRevelado |
 | `sombra.js` | 25 | La sombra suave que deja un celular en la pared cuando está en el estudio | creaSombra |
+| `vitrina.js` | 92 | La vitrina de los trabajos (herramientas/3d/vitrina.py): una repisa con un hueco por trabajo | creaVitrina |
 
 ## Estilos (`src/styles/`)
 

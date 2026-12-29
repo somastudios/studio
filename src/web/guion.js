@@ -188,7 +188,8 @@ export function creaGuion(E, { cerca, trabajos }) {
   const enObras = (y, reloj) => {
     const o = { cielo: 1, luz: 1 }, ob = trabajos.length
     // en su parada cada trabajo va en 0.45: ya acabó de llegar y todavía no se va
-    const x = min(y / G.largoObra, ob) + 0.45 - (1 - G.llega) * 0.62, i = max(0, floor(x)), u = x - i
+    // recién abierto no hay de dónde venir: el que toca entra solo, sin que se asome el de antes
+    const va = min(y / G.largoObra, ob), i = G.llega < 1 ? Math.round(va) : floor(va + 0.45), u = va - i + 0.45 - (1 - G.llega) * 0.62
     G.zona = 'trabajos'
     G.paso = -1
     G.duerme = false

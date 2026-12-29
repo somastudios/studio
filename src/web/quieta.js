@@ -9,9 +9,10 @@ export async function quieta({ base, trabajos, feria }) {
   document.documentElement.classList.add('quieta')
   $('#giros .fijo').prepend($('#ticket'))
   const x = innerHeight > innerWidth ? 'v' : 'h'
-  // en un teléfono con las barras del navegador queda menos alto: esa portada tiene su propio encuadre
-  $('.atras').append(foto(`${base}portada-${x === 'v' && innerHeight < innerWidth * 2.03 ? 'c' : x}.webp`, 'planeta'))
-  $('#pie .fijo').style.backgroundImage = `url("${base}pie-${x}.webp")`
+  // en un teléfono con las barras del navegador queda menos alto: lo que llena la pantalla tiene su propio encuadre
+  const lleno = x === 'v' && innerHeight < innerWidth * 2.03 ? 'c' : x
+  $('.atras').append(foto(`${base}portada-${lleno}.webp`, 'planeta'))
+  $('#pie .fijo').style.backgroundImage = `url("${base}pie-${lleno}.webp")`
   $$('.obra[data-i]').forEach((e, i) => $('h2', e).after(foto(trabajos[i].foto || `${base}obras/${trabajos[i].id}-h.webp`)))
   // lo que da vueltas: el cerebro de cable junto a su frase, y ya en orden, el aro con su lista
   const junto = (e, ...mas) => {
@@ -25,7 +26,7 @@ export async function quieta({ base, trabajos, feria }) {
   junto($('.dice--2'), foto(`${base}cerebro/frente.webp`))
   junto($('.dice--3'), aro, lista)
   // y la vitrina, con sus cuatro pantallas prendidas
-  $('#hechos .fijo').style.backgroundImage = `url("${base}hechos-${x}.webp")`
+  $('#hechos .fijo').style.backgroundImage = `url("${base}hechos-${lleno}.webp")`
 
   // de qué color va lo de arriba, según lo que le pase por debajo
   const zonas = $$('main > section')
@@ -39,6 +40,10 @@ export async function quieta({ base, trabajos, feria }) {
   addEventListener('scroll', pinta, { passive: true })
   new MutationObserver(pinta).observe(document.documentElement, { attributeFilter: ['class'] }) // al entrar y salir del portafolio
   pinta()
+
+  // la sábila cuelga de en medio del botón
+  const s = $('.sabila'), b = $('.boton--nav').getBoundingClientRect()
+  s.style.setProperty('--sx', `${Math.min(innerWidth - s.offsetWidth - 4, b.left + b.width / 2 - s.offsetWidth / 2).toFixed(1)}px`)
 
   // cada sistema en su lugar, con su pantalla prendida (herramientas/anillo/quietas.cjs)
   $$('.paso').forEach((e, i) => (e.style.backgroundImage = `url("${base}lugar-${i}-${x}.webp")`))

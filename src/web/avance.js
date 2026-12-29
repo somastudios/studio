@@ -26,7 +26,8 @@ export function creaAvance(lienzo, base) {
   const x = lienzo.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
   let va = 0, meta = 0, corre = 0
   const pinta = ({ foto, mapa }) => {
-    const im = new ImageData(new Uint8ClampedArray(foto.data), LADO, LADO), q = im.data
+    const im = x.createImageData(LADO, LADO), q = im.data
+    q.set(foto.data)
     // lo que falta se ve apenas, como la marca que dejó el cable
     for (let i = 0; i < q.length; i += 4) if (mapa[i] / 255 > va) (q[i] = q[i + 1] = q[i + 2] = 255), (q[i + 3] = mapa[i + 1] ? 38 : 0)
     x.putImageData(im, 0, 0)
