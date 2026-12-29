@@ -428,7 +428,7 @@ function acomodaCabeza() {
   }
   // los renglones: en dos columnas, con su punto
   const libre = alta ? W - 2 * orilla : W * 0.49, esc = Math.min(1, libre / (an[0] + an[1] + 4 * em)), de = alta ? 0 : pie(dice3.e) + H * 0.075
-  const paso = Math.min(em * esc * 1.86, alta ? 99 : (H * 0.945 - de) / fil), arriba = alta ? H * 0.972 - fil * paso : de
+  const paso = Math.min(em * esc * 1.86, alta ? 99 : (H * 0.945 - de) / fil), arriba = alta ? H * 0.955 - fil * paso : de
   for (const s of vueltas) {
     const c = Math.floor(s.i / fil)
     s.esc = esc
@@ -775,6 +775,15 @@ function vitrina(z, dt, o) {
 
 // ── «Sigue abajo» ──
 const sigueB = $('.sigue')
+/** ¿Hay algo que leer o que picar donde saldría la flecha? Depende del teléfono y de lo que diga el texto, así que se mide. */
+function ocupado() {
+  const c = $('svg', sigueB).getBoundingClientRect(), r = document.createRange(), toca = (q) => q.right > c.left - 3 && q.left < c.right + 3 && q.bottom > c.top - 2 && q.top < c.bottom + 2
+  const seVe = (e) => {
+    for (; e; e = e.parentElement) if (((s) => s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.1)(getComputedStyle(e))) return false
+    return true
+  }
+  return $$(`main :is(a, button, p, h2, h3)${L.rueda === 2 ? ', main .vueltas span' : ''}`).some((e) => toca(e.getBoundingClientRect()) && (e.matches('a, button') || (r.selectNodeContents(e), [...r.getClientRects()].some(toca))) && seVe(e))
+}
 /** La flecha de abajo: sale cuando la página ya se detuvo y falta por ver. Las letras, la primera vez o si alguien se queda mucho rato. */
 function sigueAbajo(z, dt) {
   L.espera = Math.abs(y - (L.yAntes ?? y)) > 0.6 || arrastra || L.mete ? 0 : (L.espera || 0) + dt
@@ -782,7 +791,9 @@ function sigueAbajo(z, dt) {
   if (y > vh * 0.5) L.bajo = true
   // en el muro ya lo dice el papel, y en el último lugar ahí va un enlace
   const estorba = (z === 'giros' && (G.aleja < 0.5 || (L.suya === undefined && (K?.nombre || document.activeElement?.form === formulario)))) || (E.alta && z === 'sistemas' && G.paso === sistemas.length - 1) || y > L.paradas.at(-1) - 9
-  const si = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.bajo ? 1.1 : 0.4), dice = si && E.alta && (!L.bajo || (L.espera > 7 && dt < 0.5))
+  const quiere = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.bajo ? 1.1 : 0.4)
+  L.cabeF = quiere ? L.cabeF ?? !ocupado() : null
+  const si = !!L.cabeF, dice = si && E.alta && !G.modo && (!L.bajo || (L.espera > 7 && dt < 0.5))
   if (L.sigue !== si) sigueB.classList.toggle('si', (L.sigue = si))
   if (L.dice !== dice) sigueB.classList.toggle('letras', (L.dice = dice))
 }

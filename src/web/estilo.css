@@ -311,6 +311,7 @@ main footer > :not(.liga) { opacity: .82; }
   #cerca .botones { flex-wrap: nowrap; gap: 1em; }
   #cerca .liga { white-space: nowrap; font-size: .95em; }
   #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: min(1em, 2svh); }
+  #obras .pie-obra .boton { justify-self: start; } /* a su derecha va la flecha */
   #luego { height: 250svh; }
   .cuenta li { left: var(--orilla); right: var(--orilla); width: auto; top: 73%; }
   .cuenta p { font-size: min(1.34rem, 5.6vw); max-width: 17em; }

@@ -416,6 +416,23 @@ async function quieta(b, t) {
   await p.context().close()
 }
 
+/** (Corre en la página.) Lo que quedaría debajo de la flecha de «Sigue abajo»: botones, enlaces o renglones. */
+const pisa = () => {
+  const f = document.querySelector('.sigue')
+  if (!f.classList.contains('si')) return []
+  const cajas = [f.querySelector('svg'), ...(f.classList.contains('letras') ? [f.querySelector('span')] : [])].map((e) => e.getBoundingClientRect())
+  const seVe = (e) => {
+    for (let q = e; q; q = q.parentElement) if (((c) => c.visibility === 'hidden' || c.display === 'none' || +c.opacity < 0.1)(getComputedStyle(q))) return false
+    return true
+  }
+  return [...document.querySelectorAll('main :is(a, button, p, h2, h3), main .vueltas span')].filter((e) => {
+    if (!seVe(e)) return false
+    const r = document.createRange()
+    r.selectNodeContents(e)
+    return (e.matches('a, button') ? [e.getBoundingClientRect()] : [...r.getClientRects()]).some((q) => q.width && cajas.some((c) => q.right > c.left + 1 && q.left < c.right - 1 && q.bottom > c.top + 1 && q.top < c.bottom - 1))
+  }).map((e) => `la flecha pisa «${e.textContent.trim().slice(0, 24)}»`)
+}
+
 /** Un teléfono con las barras del navegador a la vista enseña menos alto que el lienzo: aun así, nada se encima con lo que se lee. */
 async function cabe(b, t) {
   for (const [w, v, h] of [[390, 664, 745], [360, 640, 640], [412, 780, 836], [320, 568, 568]]) {
@@ -427,6 +444,7 @@ async function cabe(b, t) {
     }).observe(document, { childList: true, subtree: true }), h)
     await p.goto(`${U}?cuadros`)
     await p.waitForFunction(() => document.title === 'listo')
+    await p.evaluate((f) => (window.pisa = eval(`(${f})`)), pisa.toString())
     const mal = await p.evaluate(() => {
       const { E, G, L, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
       const ve = (y) => (window.pon(20, y), window.pon(20, y))
@@ -462,7 +480,9 @@ async function cabe(b, t) {
       const q = R($$('.sabila img')[0]), h2 = document.createRange()
       h2.selectNodeContents($$('#pago h2')[0])
       if ([...h2.getClientRects()].some((r) => r.right > q.left + q.width * 0.12 && r.top < q.bottom - q.height * 0.12)) mal.push('la sábila tapa el título')
-            ve(G.paradas().at(-2))
+      // donde sale la flecha no hay nada que leer ni que picar (en la segunda, las palabras le pasan por atrás dando vueltas)
+      G.paradas().forEach((y, i) => i !== 1 && (ve(y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`))))
+      ve(G.paradas().at(-2))
       const c = celulares()
       queda('el cierre, abajo', Math.max(...c.map((q) => q[3])), R($$('.fin')[0]).top)
       queda('el cierre, arriba', R($$('#contacto h2')[0]).bottom, Math.min(...c.map((q) => q[1])))
@@ -478,6 +498,7 @@ async function cabe(b, t) {
         window.pon(20, i * G.largoObra)
         const de = q.cel.caja[3] / E.d - R(document.querySelectorAll('.pie-obra')[i]).top
         if (de > 3) mal.push(`${document.querySelectorAll('.nombre-obra')[i].textContent}: se encima ${Math.round(de)} px`)
+        mal.push(...window.pisa().map((q) => `${document.querySelectorAll('.nombre-obra')[i].textContent}: ${q}`))
       })
       window.pon(20, E.obras.length * G.largoObra)
       const e = document.querySelector('.obra--todas'), abajo = R(e.querySelector('.botones')).bottom, arriba = R(e.querySelector('h2')).top
