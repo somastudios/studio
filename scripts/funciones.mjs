@@ -1,8 +1,8 @@
-// Las seis funciones del servidor, las de verdad, contra un Postgres de verdad y un Stripe de mentira.
+// Las siete funciones del servidor, las de verdad, contra un Postgres de verdad y un Stripe de mentira.
 //   node scripts/funciones.mjs
 // Corren en Deno, igual que en Supabase, con las migraciones del repo (scripts/lib/nube.mjs). No toca
 // la base real ni la cuenta de Stripe. La primera vez npx baja Deno, después tarda unos segundos.
-import { createHmac } from 'node:crypto'
+import { createHmac, webcrypto } from 'node:crypto'
 import { spawn } from 'node:child_process'
 import http from 'node:http'
 import { fileURLToPath } from 'node:url'
@@ -99,6 +99,24 @@ const meses = (desde, n) => {
 let dali
 let negocio
 
+/** Un navegador de mentira que recibe avisos: sus llaves, y cómo abre lo que le llega (RFC 8291). */
+async function navegador() {
+  const { subtle } = webcrypto, k = await subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])
+  const publica = Buffer.from(await subtle.exportKey('raw', k.publicKey)), secreto = Buffer.from(webcrypto.getRandomValues(new Uint8Array(16)))
+  const deriva = async (sal, base, info, n) => Buffer.from(await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: sal, info }, await subtle.importKey('raw', base, 'HKDF', false, ['deriveBits']), n * 8))
+  return {
+    llaves: { p256dh: publica.toString('base64url'), auth: secreto.toString('base64url') },
+    async abre(c) {
+      const sal = c.subarray(0, 16), n = c[20], suya = c.subarray(21, 21 + n)
+      const comun = Buffer.from(await subtle.deriveBits({ name: 'ECDH', public: await subtle.importKey('raw', suya, { name: 'ECDH', namedCurve: 'P-256' }, false, []) }, k.privateKey, 256))
+      const base = await deriva(secreto, comun, Buffer.concat([Buffer.from('WebPush: info\0'), publica, suya]), 32)
+      const llave = await subtle.importKey('raw', await deriva(sal, base, Buffer.from('Content-Encoding: aes128gcm\0'), 16), 'AES-GCM', false, ['decrypt'])
+      const t = Buffer.from(await subtle.decrypt({ name: 'AES-GCM', iv: await deriva(sal, base, Buffer.from('Content-Encoding: nonce\0'), 12) }, llave, c.subarray(21 + n)))
+      return JSON.parse(t.subarray(0, t.lastIndexOf(2)).toString())
+    },
+  }
+}
+
 const casos = {
   'Las cuentas del equipo': async () => {
     const alta = (o) => llama('unirse', { nombre: 'Dalí', correo: 'dali@soma.mx', clave: 'clave-larga', codigo: 'soma-prueba', ...o })
@@ -110,6 +128,39 @@ const casos = {
     cierto((await alta()).j.error === 'existe', 'un correo que ya está lo dice')
     const x = await uno(`select id, email from auth.users where email = 'dali@soma.mx'`)
     dali = { authorization: `Bearer ${jwt({ sub: x.id, email: x.email, role: 'authenticated' })}` }
+  },
+
+  'El timbre de la web': async () => {
+    const llegaron = []
+    const servicio = http.createServer((q, r) => {
+      const p = []
+      q.on('data', (d) => p.push(d))
+      q.on('end', () => (llegaron.push({ ruta: q.url, cab: q.headers, cuerpo: Buffer.concat(p) }), r.writeHead(q.url === '/viejo' ? 410 : 201).end()))
+    })
+    await new Promise((ok) => servicio.listen(0, '127.0.0.1', ok))
+    const S = `http://127.0.0.1:${servicio.address().port}`
+    const timbre = (await uno(`select valor from privado.config where clave = 'web_timbre'`)).valor
+    const toca = (o, t = timbre) => llama('aviso-web', o, { 'x-timbre': t })
+    cierto((await toca({ id: 'x', negocio: 'Tacos' }, 'otro')).s === 403, 'con un timbre inventado no suena nada')
+    cierto((await llama('aviso-web', { accion: 'llave' })).s === 401, 'y sin sesión no da su llave')
+    const l1 = (await llama('aviso-web', { accion: 'llave' }, dali)).j.publica, l2 = (await llama('aviso-web', { accion: 'llave' }, dali)).j.publica
+    cierto(Buffer.from(l1, 'base64url').length === 65 && l1 === l2, 'la llave se crea una vez y es la misma siempre')
+    cierto((await toca({ id: 'x', negocio: 'Tacos' })).j.avisados === 0, 'sin teléfonos anotados no truena')
+    const mio = await navegador()
+    for (const e of ['/mio', '/viejo']) await sql('insert into public.web_telefonos (quien, endpoint, llaves) values ($1, $2, $3)', ['Dalí', S + e, JSON.stringify(mio.llaves)])
+    const r = await toca({ id: 'abc', negocio: 'Tacos El Güero', completo: true, telefono: '3411234567' })
+    const x = llegaron.find((q) => q.ruta === '/mio')
+    cierto(r.j.avisados === 1 && x, 'le llega al teléfono anotado')
+    const a = await mio.abre(x.cuerpo)
+    cierto(a.titulo === 'Tacos El Güero terminó su diagnóstico' && a.ruta === '#/crm/web/abc', 'el aviso se abre con las llaves de ese navegador y dice de quién es')
+    cierto(!JSON.stringify(a).includes('341') && !x.cuerpo.includes('Tacos'), 'va cifrado y no lleva el teléfono de nadie')
+    const [, t, k] = x.cab.authorization.match(/^vapid t=([^,]+), k=(.+)$/), [h, p, s] = t.split('.')
+    const jwk = await webcrypto.subtle.importKey('raw', Buffer.from(k, 'base64url'), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+    const buena = await webcrypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, jwk, Buffer.from(s, 'base64url'), Buffer.from(`${h}.${p}`))
+    cierto(buena && k === l1 && JSON.parse(Buffer.from(p, 'base64url')).aud === S, 'va firmado con la llave de Soma')
+    cierto((await sql('select endpoint from public.web_telefonos')).length === 1, 'un teléfono que ya no existe se borra de la lista')
+    cierto((await llama('aviso-web', { accion: 'prueba', endpoint: S + '/mio' }, dali)).j.ok && llegaron.length === 3, 'se puede mandar uno de prueba')
+    servicio.close()
   },
 
   'Claude en el CRM': async () => {

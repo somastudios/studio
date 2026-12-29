@@ -66,3 +66,35 @@ self.addEventListener('fetch', (e) => {
   else if (que.startsWith('app/')) e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request)))
   else if (que.startsWith('3d/')) e.respondWith(escena(e))
 })
+
+// Alguien escribió en la web: suena aunque el CRM esté cerrado (supabase/functions/aviso-web).
+self.addEventListener('push', (e) => {
+  let a = {}
+  try {
+    a = e.data.json()
+  } catch {}
+  e.waitUntil(
+    self.registration.showNotification(a.titulo || 'Alguien escribió en la web', {
+      body: a.texto || '',
+      tag: a.marca,
+      icon: './app/icono-192.png',
+      badge: './app/icono-192.png',
+      data: { ruta: a.ruta || '#/crm/web' },
+    }),
+  )
+})
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close()
+  const ruta = String(e.notification.data?.ruta || '').startsWith('#/crm') ? e.notification.data.ruta : '#/crm/web'
+  const a = new URL('./' + ruta, self.registration.scope).href
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (l) => {
+      // si el CRM ya está abierto, se usa esa ventana
+      const c = l.find((x) => new URL(x.url).pathname === new URL(self.registration.scope).pathname)
+      if (!c) return self.clients.openWindow(a)
+      await c.focus()
+      return c.navigate(a).catch(() => self.clients.openWindow(a))
+    }),
+  )
+})

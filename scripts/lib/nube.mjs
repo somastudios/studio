@@ -181,6 +181,12 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
     const r = await como(quien, (tx) => tx.query(devuelve ? enJson(`${q} returning ${vuelve}`) : q, val))
     return devuelve ? entrega(r.rows[0].j, cab, metodo === 'PATCH' ? 200 : 201) : resp(metodo === 'PATCH' ? 204 : 201)
   }
+  async function quita(t, u, quien) {
+    const { val, donde } = filtros(t, u)
+    if (!donde) return resp(400, { code: '21000', message: 'DELETE requires a WHERE clause' })
+    await como(quien, (tx) => tx.query(`delete from public."${t}"${donde}`, val))
+    return resp(204)
+  }
   async function llama(fn, cuerpo, quien) {
     const args = Object.entries(JSON.parse(cuerpo || '{}'))
     const r = await como(quien, (tx) => tx.query(`select public.${fn}(${args.map(([k], i) => `${k} := $${i + 1}`).join(', ')}) r`, args.map((x) => x[1])))
@@ -226,6 +232,7 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       if (ruta.startsWith('/storage/')) return await archivos(metodo, ruta, crudo, quien)
       const t = ruta.startsWith('/rest/v1/') && ruta.slice(9)
       if (t && (!tipos[t] || ocultas.has(t))) return resp(404, { code: 'PGRST205', message: `Could not find the table 'public.${t}' in the schema cache` })
+      if (t && metodo === 'DELETE') return await quita(t, u, quien)
       if (t) return await (metodo === 'GET' || metodo === 'HEAD' ? lee(t, u, cabeceras, quien) : escribe(t, u, cuerpo, cabeceras, quien, metodo))
       errores.push(`sin atender: ${metodo} ${ruta}`)
       return resp(404, { message: 'la nube de mentira no sabe hacer eso' })
