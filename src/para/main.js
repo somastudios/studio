@@ -40,7 +40,7 @@ function textos(d, nicho) {
   const hayFecha = !!cita?.inicio
   const tituloProblema = p ? txt(p.titulo, v) : d.titulo
   const dice = [
-    paso('hola', titulo(di(d.contacto ? T.hola.t : T.hola.sinNombre), 1) + parrafo(di(/ y |,/.test(d.quienes) ? T.hola.varios : T.hola.uno))),
+    paso('hola', titulo(di(d.contacto ? T.hola.t : T.hola.sinNombre), 1) + parrafo(di(!d.quienes ? T.hola.web : / y |,/.test(d.quienes) ? T.hola.varios : T.hola.uno))),
   ]
   if (tituloProblema) {
     dice.push(paso('pesa', `<p class="t-ceja">${otros.length ? T.pesa.k : T.pesa.solo}</p>` + titulo(tituloProblema) + (p?.senal ? parrafo(txt(p.senal, v)) : '')))

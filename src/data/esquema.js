@@ -55,6 +55,12 @@ export const ESQUEMA = {
   servicios: {
     cols: [...C, 'prospecto_id', 'tipo', 'nombre', 'proveedor', 'costo', 'moneda', 'cada', 'vence', 'auto', 'estado', 'notas', 'datos'],
   },
+  // Lo que llega por la página pública (src/web/). Lo que escribió quien vino solo lo cambia el servidor;
+  // el equipo pone en qué va, qué se le dice, su demo y su nota.
+  web_expedientes: {
+    cols: [...C, 'negocio', 'giro', 'giro_otro', 'contacto', 'telefono', 'completo', 'avance', 'datos', 'va', 'mensaje', 'demo', 'nota', 'prospecto_id'],
+    servidor: ['negocio', 'giro', 'giro_otro', 'contacto', 'telefono', 'completo', 'avance', 'datos'],
+  },
   ajustes: {
     cols: ['id', 'creado', 'actualizado', 'eliminado', 'valor'],
   },
@@ -68,7 +74,7 @@ export const SIN_TEXTO = new Set(
   `creado actualizado eliminado creado_por proxima_fecha prospecto_id visita_id sistema_id propuesta_id membresia_id secreto_id
    inicio fin fecha vence vigencia cubre_hasta para enviada enviado respondida recibo_enviado ultima_senal hecha
    graba a_medida por_mensaje auto audio_seg orden minutos ancho alto prueba_dias
-   precio_contado precio_mensual desc_6 desc_12 monto costo cada`.split(/\s+/),
+   precio_contado precio_mensual desc_6 desc_12 monto costo cada completo avance`.split(/\s+/),
 )
 
 /** Etapas del prospecto, en el orden en que avanza. */
@@ -89,6 +95,7 @@ export const EN_PROCESO = ['nuevo', 'visitado', 'demo', 'propuesta']
 export const ORIGENES = [
   { id: 'caminando', nombre: 'Pasamos por ahí' },
   { id: 'recomendado', nombre: 'Nos recomendaron' },
+  { id: 'web', nombre: 'Por nuestra página' },
   { id: 'redes', nombre: 'Redes o internet' },
   { id: 'conocido', nombre: 'Conocido' },
   { id: 'claude', nombre: 'Lo buscó Claude' },
@@ -149,7 +156,9 @@ export const AJUSTES_BASE = {
   // Lo que cuesta el dólar, para sumar en pesos lo que se paga en dólares.
   gastos: { dolar: 20 },
   // Lo que se quiere lograr: visitas por semana, clientes nuevos y dinero cobrado por mes. En 0, no se muestra.
-  metas: { visitas: 5, segundas: 2, clientes: 1, cobrado: 0 },
+  metas: { visitas: 5, segundas: 2, clientes: 1, cobrado: 0, web: 20 },
+  // Lo que se cambia de la página pública: textos, teléfono y trabajos (src/crm/web.js).
+  web: { textos: {}, contacto: {}, trabajos: null },
   // La lista de entrega: al vender un sistema, cada línea se vuelve un pendiente. El número entre
   // paréntesis son los días que hay para hacerla.
   entrega: [

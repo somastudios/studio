@@ -34,14 +34,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #titulo .impreso { display: inline-block; -webkit-background-clip: text; background-clip: text; padding: .14em .06em .2em; margin: -.14em -.06em -.2em; }
 /* el punto final es el de la O del logo: azul, y con su anillo de letras (.sello) */
 .pto { font-style: normal; margin-left: .06em; }
-/* el letrero de la ventanilla, un renglón arriba: alguien lo tacha y se va con la noche */
-.nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; }
-.nohay b { font-weight: inherit; color: rgb(70 76 94); }
-.tacha { position: absolute; left: 0; top: -.27em; line-height: 1; color: var(--naranja); }
+/* el letrero de la ventanilla, un renglón arriba: se funde, y alguien escribe en su lugar */
+.nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; color: rgb(70 76 94); }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
 .plumon { position: absolute; left: max(4.9vw, calc(50% - 79svh)); top: -.12em; font: 400 .375em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
 .pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; letter-spacing: 0; }
-.pluma text, .tinta path { font-family: 'A mano', cursive; fill: currentColor; }
+.pluma text { font-family: 'A mano', cursive; fill: currentColor; }
 .pluma mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .lema { font-size: clamp(1.28rem, 1.72vw, 1.95rem); line-height: 1.26; font-weight: 500; letter-spacing: -.006em; }
 .lema > span { display: block; width: max-content; max-width: 100%; }

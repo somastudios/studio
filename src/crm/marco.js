@@ -24,6 +24,7 @@ const SECCIONES = [
   { id: 'hoy', ruta: '/crm', nombre: 'Hoy', ico: 'crm-hoy' },
   { id: 'prospectos', ruta: '/crm/prospectos', nombre: 'Prospectos', ico: 'crm-prospectos' },
   { id: 'agenda', ruta: '/crm/agenda', nombre: 'Agenda', ico: 'crm-agenda' },
+  { id: 'web', ruta: '/crm/web', nombre: 'Web', ico: 'crm-web' },
   { id: 'cobranza', ruta: '/crm/cobranza', nombre: 'Cobranza', ico: 'crm-cobranza' },
   { id: 'sistemas', ruta: '/crm/sistemas', nombre: 'Sistemas', ico: 'crm-sistemas' },
   { id: 'ajustes', ruta: '/crm/ajustes', nombre: 'Ajustes', ico: 'crm-ajustes' },
@@ -89,7 +90,7 @@ function construir(app) {
         <a class="crm-nueva" href="#/presala"><span class="crm-nueva-aro"><svg viewBox="0 0 48 48" aria-hidden="true">${boil(P.circle(24, 24, 21.6, 14), { amp: 0.45, attrs: 'stroke-width="1.6"' })}${boil([P.line(24, 15, 24, 33, 3), P.line(15, 24, 33, 24, 3)], { amp: 0.3, attrs: 'stroke-width="2"' })}</svg></span><span>Nueva visita</span></a>
         <button type="button" class="crm-buscar" data-buscar>${ico('buscar')}<span>Buscar</span><kbd>${/mac/i.test(navigator.platform) ? '⌘' : 'Ctrl'} K</kbd></button>
         <ul class="crm-secciones">
-          ${SECCIONES.map((s) => `<li><a href="#${s.ruta}" data-seccion="${s.id}"><i class="crm-ancla"></i><span class="crm-ico">${icoNicho(s.ico)}</span><span class="crm-nombre">${s.nombre}</span>${s.id === 'cobranza' ? '<span class="crm-cuenta" data-cobrar hidden></span>' : ''}</a></li>`).join('')}
+          ${SECCIONES.map((s) => `<li><a href="#${s.ruta}" data-seccion="${s.id}"><i class="crm-ancla"></i><span class="crm-ico">${icoNicho(s.ico)}</span><span class="crm-nombre">${s.nombre}</span>${s.id === 'cobranza' ? '<span class="crm-cuenta" data-cobrar hidden></span>' : s.id === 'web' ? '<span class="crm-cuenta crm-cuenta--web" data-nuevos hidden></span>' : ''}</a></li>`).join('')}
         </ul>
         <i class="crm-punto" aria-hidden="true"><svg viewBox="-100 -100 200 200">${boil(P.circle(0, 0, 98.5, 30), { amp: 0.6, cls: 'dot-shape' })}</svg></i>
         <div class="crm-pie">
@@ -330,6 +331,9 @@ export function marco(activa, pintar, { despues, quieto = false } = {}) {
     const c = crm.querySelector('[data-cobrar]')
     pon(c, 'textContent', n ? String(n) : '')
     pon(c, 'hidden', !n)
+    const w = crm.querySelector('[data-nuevos]'), van = store.lista('web_expedientes', (x) => (x.va || 'nuevo') === 'nuevo' && !x.prospecto_id).length
+    pon(w, 'textContent', van ? String(van) : '')
+    pon(w, 'hidden', !van)
   }
   crm.marcas = marcas
 

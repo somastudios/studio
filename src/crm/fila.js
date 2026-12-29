@@ -16,6 +16,7 @@ export const ASPECTO = {
   renovar: ['dominio', 'amarillo'],
   tarea: ['tarea', 'tinta'],
   sigue: ['sigue', 'amarillo'],
+  web: ['mensaje', 'verde'],
   ruta: ['ruta', 'verde'],
   bien: ['listo', 'verde'],
 }

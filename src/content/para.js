@@ -9,6 +9,8 @@ export const PARA = {
     sinNombre: 'Hola',
     varios: 'Somos {quienes}, de Soma. Estuvimos en {negocio}, aquí está lo que nos contaron y cómo se resuelve.',
     uno: 'Soy {quienes}, de Soma. Estuve en {negocio}, aquí está lo que me contaron y cómo se resuelve.',
+    // quien hizo el diagnóstico en la página: nadie lo ha visitado
+    web: 'Somos Soma. Esto es lo que nos contó de {negocio} en la página, y cómo se resuelve.',
   },
   // el botón de abajo, siempre en el mismo lugar: dice qué sigue desde cada paso
   sigue: { hola: 'Empezar', pesa: 'Ver cómo se resuelve', resuelto: 'Siguiente', todo: 'Siguiente' },

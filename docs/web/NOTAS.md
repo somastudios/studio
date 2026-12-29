@@ -24,7 +24,7 @@ Y quien trae un problema hace lo que haría cualquiera allá arriba: avisar. «S
 
 ## La escena
 
-Negro. Un punto azul late en medio. Truena sin hacer ruido y de ahí sale todo: chispas, vidrio, pantallas prendidas que pasan volando junto a la cámara. Se van frenando. Algo las jala. Una por una caen en su órbita alrededor de un planeta azul, abren sus paneles y se ponen a trabajar: una apunta pedidos, otra acomoda citas, otra cuenta lo que hay en la bodega. El sol les pega de lado, blanco y duro. Abajo pasa un huracán. Alguien habla por la radio.
+Negro. El logo de Soma se llena conforme carga. La cámara cae por la O y del otro lado es de noche: un planeta en eclipse, un anillo de pantallas apagadas y, enorme, lo que todos hemos oído en una ventanilla: «No hay sistema.» Al letrero se le acaba la luz, alguien escribe «ya hay» en su lugar, y por eso amanece. Las pantallas se prenden de las de enfrente a las de atrás. Es un Saturno hecho de sistemas, y es la O del logo.
 
 ## Doce ideas
 
@@ -38,12 +38,50 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 
 ## Lo que ya no se mueve
 
-- **Frase:** es un planeta donde cada satélite es un sistema, y te puedes meter a cualquiera.
-- **Mundo:** la órbita de Soma. Sol duro, sombra negra, azul abajo. Nada de casas, nada de calle.
-- **Gesto:** entrar en órbita: llega volando, algo lo jala, se frena y se queda girando en su lugar. En chico el punto entra al aro del botón.
-- **Momento fuerte:** el trueno, y las pantallas cayendo en órbita hasta formar el aro del logo. El segundo: tocar una y estar adentro del sistema.
-- **Mensaje:** «mira esta página, es un planeta con satélites y cada uno es un sistema que sí funciona».
-- **Cierre:** falta un satélite, el de quien está leyendo. Se le pone nombre, se lanza, y queda girando con los demás. Y el mensaje de WhatsApp ya va escrito: «Soma, tenemos un problema:».
+- **Frase:** es un planeta con un anillo de pantallas, cada pantalla es un sistema y te puedes meter a cualquiera.
+- **Mundo:** la órbita de Soma. Un solo sol, sombra negra, azul por debajo. Nada de casas, nada de calle.
+- **Gesto:** girar alrededor de algo. En chico, el punto alrededor del aro del botón; en mediano, el texto alrededor del punto final; en grande, el anillo alrededor del planeta.
+- **Momento fuerte:** alguien escribe «ya hay» y amanece.
+- **Mensaje:** «mira esta página, entras y dice que no hay sistema».
+- **Cierre:** falta una pantalla en el anillo, la de quien está leyendo. Escribe el nombre de su negocio y se prende. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
+- **La letra:** lo que le preocupa a una persona va escrito a mano, con la tinta dispareja (Homemade Apple). Lo que dice el sistema va impreso (Soma Orbita, hecha para esto).
+
+## Treinta razones por las que algo es de buen gusto
+
+Alex pidió pensarlas para la intro (29 dic). Sirven para cualquier pieza: si una idea reprueba, se quita o se cambia.
+
+1. Se entiende sin que nadie la explique.
+2. Dice una sola cosa a la vez.
+3. No dice dos veces lo mismo.
+4. Cada cosa que pasa tiene un porqué, y se ve.
+5. El momento fuerte es uno.
+6. Antes del momento fuerte hay silencio.
+7. Dura lo que dura la idea.
+8. Empieza ya empezada, sin calentar.
+9. Siempre se sabe a dónde ver.
+10. Lo que se mueve es lo importante, lo demás espera.
+11. Lo grande pesa y lo chico es ágil.
+12. Nada se detiene en seco.
+13. Lo último de una parte es lo primero de la siguiente.
+14. Cualquier cuadro detenido sirve de póster.
+15. La luz viene de un solo lado.
+16. El color llega como premio, no de fondo.
+17. Hay contraste: enorme con chiquito, oscuro con prendido, impreso con mano.
+18. Aguanta que la vean de cerca.
+19. Nada se encima sin querer.
+20. Lo hecho a mano se nota hecho a mano.
+21. Da risa sin contar un chiste.
+22. Es de aquí y no parece postal.
+23. Solo le queda a esta marca.
+24. No presume cómo está hecha.
+25. No estorba: quien tiene prisa se la brinca.
+26. Se ve igual de bien en un celular.
+27. No enseña todo de una vez.
+28. Se puede ver diez veces sin cansar.
+29. Se puede quitar algo y sigue en pie, hasta que ya no.
+30. Dan ganas de enseñársela a alguien.
+
+Lo que reprobó en la intro: el tachón (2, 3 y 7), «No hay sistema.» en la carga y otra vez en grande (3), el vuelo del logo de casi dos segundos (7 y 8), la letra a mano redibujada con plumón limpio (20) y SISTEMA en metal, que era una transición bonita sin nadie adentro (1 y 21).
 
 ## Sus tres referencias, vistas completas (28 dic)
 
@@ -53,42 +91,28 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 
 De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color plano.** El círculo que crece y tapa la pantalla es el planeta.
 
-## Lo que pidió después (28 dic, ya con el planeta girando)
-
-Videos de Intensity, Alvento, Skullcat y Fragante, en el hero junto con los sistemas, y que «de repente pasen frente a la cámara». De ahí se baja.
-
-## El gancho
-
-Mientras carga dice **«No hay sistema.»**, lo que todo mexicano ha oído en una ventanilla. Truena, nace el planeta con todo girando, y el título queda: **«Ya hay sistema.»** La página termina con lo que dice quien visita: **«Soma, tenemos un problema.»**, que es también el mensaje de WhatsApp.
-
 ## El guion
 
 | | Qué se ve | Qué se lee |
 |---|---|---|
-| Carga | Negro, el punto azul en su aro. El aro se cierra conforme baja todo | No hay sistema. |
-| Trueno | Destello, pantallas que pasan volando junto a la cámara y caen en órbita | Ya hay sistema. |
-| Portada | El planeta con 59 sistemas girando. Cada tanto cruza uno grande: Intensity, Alvento, Skullcat, Fragante, con su video | Qué hace Soma, en una línea. WhatsApp |
-| Qué es Soma | El planeta se acerca hasta que su azul llena la pantalla. Color plano | Lo que da vueltas en la cabeza de quien tiene un negocio, y dónde lo pone Soma |
-| Los sistemas | De vuelta al espacio. Un satélite de foto gira con el dedo: de espaldas es oro, de frente es pantalla | La queja, tal cual la dice el dueño, y qué hace el sistema. Se puede probar |
+| Carga | El logo, su aro se llena | |
+| Noche | La cámara cae por la O. Eclipse, pantallas apagadas | No hay sistema. |
+| Portada | Amanece, se prenden las 59 pantallas | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
+| Qué es Soma | La cámara se mete a una pantalla azul. Color plano | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
+| Los sistemas | De vuelta en el anillo. Gira y se para en cinco; cada una hace su trabajo | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
 | Los trabajos | Color plano, uno por trabajo, con su video | Qué es y su enlace |
-| El suyo | Se escribe el nombre del negocio, se arma su satélite y sale disparado a la órbita | Su nombre en la pantalla, y el sistema se abre |
-| 3, 2, 1 | Blanco de traje, números enormes | Qué pasa después del sí, y cómo se paga |
-| Contacto | El planeta otra vez, de lejos: es el logo | Soma, tenemos un problema. |
+| Para quién | Un muro amarillo de giros, cada letra respira | Taquerías, barberías, ferreterías… y el que falta |
+| El suyo | Se escribe el nombre, su pantalla sale a la cámara, se prende y regresa al anillo | Ya está girando con los demás |
+| 3, 2, 1 | Blanco, números enormes | Qué pasa después y cómo se paga |
+| Contacto | El anillo visto desde arriba, y al final el logo completo | Soma, tenemos un problema. |
 
-**El movimiento de cámara es uno solo:** no hay cortes entre una escena y otra, se llega volando.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra.
 
 **Lo que no se dice en la página:** precios · «sin multa» (primero que lo vea un abogado) · «pruébelo gratis unos días» (Studio lo dice y Alex dijo que no es prueba: falta decidir) · en cuántas horas se contesta.
 
-## Lo que ya no se mueve de color
+## Cómo está hecha
 
-Negro de espacio · blanco frío de traje · azul de Soma, el del planeta · naranja de kapton, el de los paneles. Los colores vivos son de las pantallas.
-
-## Lo que estrena
-
-| Antes | Aquí |
-|---|---|
-| Web vieja: crema, verde, Bodoni, busto de mármol, 01 02 03 | Foto de misión: sol duro sobre negro, blanco de traje, azul del planeta |
-| Skullcat: se va la luz, papel, cuaderno, gato | Nada de luz que regresa ni papel que se para |
-| Fragante: adentro de un líquido | Afuera, sin gravedad |
-| Alvento e Intensity: tela, perchero | Máquinas con pantalla |
-| Studio: trazo vivo, sets de restaurante | Fotografía y una letra propia |
+- Blender (`herramientas/anillo/`) decide cómo se ve: planeta, atmósfera, acrílico, polvo, luz. La página lo pinta en vivo con su propio motor (`src/web/motor/`), sin librerías, y se ve igual.
+- La letra a mano se escribe trazo por trazo: `herramientas/anillo/mano.py` saca por dónde pasa la pluma en cada letra y `src/web/escribe.js` la destapa por ahí, más despacio en las curvas.
+- Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`).
+- Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.

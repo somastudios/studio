@@ -138,6 +138,10 @@ export function pendientes() {
     if (p) pon({ id: `recibo:${g.id}`, que: 'recibo', nivel: 1, p, pago: g, d: `Pagó ${dinero(g.monto)}, falta mandarle su recibo`, acc: { t: 'Mandárselo', hace: 'recibo' } })
   }
 
+  // ── Quien escribió en la página: entre más pronto se le conteste, mejor ──
+  for (const x of store.lista('web_expedientes', (x) => (x.va || 'nuevo') === 'nuevo' && !x.prospecto_id))
+    pon({ id: `web:${x.id}`, que: 'web', nivel: hace(x.creado) > 1 ? 0 : 1, p: null, t: x.negocio || 'Alguien', d: `${x.completo ? 'Hizo el diagnóstico en la página' : 'Dejó su WhatsApp en la página'} ${relativo(x.creado)}, nadie lo ha abierto`, acc: { t: 'Verlo', ir: `/crm/web/${x.id}` } })
+
   // ── Visitas y propuestas ──
   const visitas = store.lista('visitas')
   for (const v of visitas) {

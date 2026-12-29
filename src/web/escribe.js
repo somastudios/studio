@@ -3,7 +3,7 @@
 // despacio en las curvas, como escribe la gente. Ya escrita, queda la letra y nada más.
 import { ESPACIO, LETRAS } from './letra/mano.js'
 
-const { sin, hypot, max, min, cbrt, floor } = Math
+const { hypot, max, min, cbrt } = Math
 const DESTAPA = 150 // qué tan ancho destapa la pluma, en milésimas de em: el grueso de la tinta y su orilla
 let serie = 0
 
@@ -29,59 +29,37 @@ function anda(p, c) {
     // la mano frena en las curvas: su velocidad baja con la raíz cúbica de qué tan cerradas están
     T.push(T[i - 1] + l * cbrt(1 + k * 95))
   }
-  return { P, S, T }
-}
-
-const azar = (i) => ((s) => s - floor(s))(sin(i * 127.1 + 3.7) * 43758.5453)
-const ruido = (x) => ((i, f) => ((f = f * f * (3 - 2 * f)), azar(i) * (1 - f) + azar(i + 1) * f))(floor(x), x - floor(x))
-/** Un trazo que no es letra, con la misma tinta: orilla dispareja, y más grueso donde la pluma cae y da vuelta. */
-function tinta({ P, S }, g) {
-  const L = S[S.length - 1], n = floor(L / (g * 0.42)), A = [], B = []
-  let j = 1
-  const en = (s) => {
-    while (j < S.length - 1 && S[j] < s) j++
-    const m = (s - S[j - 1]) / (S[j] - S[j - 1] || 1)
-    return [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * m, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * m, P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]]
-  }
-  for (let i = 0; i <= n; i++) {
-    const [x, y, dx, dy] = en((i / n) * L), l = hypot(dx, dy) || 1, q = i / n
-    const punta = min(1, 0.35 + q * n * 0.4, 0.3 + (1 - q) * n * 0.3), w = (g / 2) * punta
-    const a = w * (0.74 + 0.5 * ruido(i * 0.55) + 0.14 * azar(i)), b = w * (0.74 + 0.5 * ruido(i * 0.55 + 40) + 0.14 * azar(i + 90))
-    A.push(`${(x - (dy / l) * a).toFixed(1)} ${(y + (dx / l) * a).toFixed(1)}`)
-    B.unshift(`${(x + (dy / l) * b).toFixed(1)} ${(y - (dx / l) * b).toFixed(1)}`)
-  }
-  return `M${A.join('L')}L${B.join('L')}Z`
+  return { S, T }
 }
 
 /**
  * Cambia el texto de `e` por el mismo texto, con la misma letra, listo para escribirse, y devuelve `pon(k)`:
  * 0 en blanco, 1 completo. `junta` es el espacio entre letras, en milésimas de em (el letter-spacing de
- * siempre). Con `trazos` ([[inicio, curvas], …]) dibuja eso, de `grueso`, en vez de letras.
+ * siempre).
  */
-export function aMano(e, { texto = e.textContent.trim(), junta = -20, trazos = null, grueso = 40 } = {}) {
+export function aMano(e, { texto = e.textContent.trim(), junta = -20 } = {}) {
   const todos = [], seguro = (s) => s.replace(/[&<>]/g, (z) => `&#${z.charCodeAt(0)};`), f = (v) => v.toFixed(1)
   let hora = 0
-  const palabras = (trazos ? ['~'] : texto.split(/\s+/)).map((w) => {
-    let x = 0, pasa = '', ve = ''
+  const palabras = texto.split(/\s+/).map((w) => {
+    let x = 0, pasa = ''
     const xs = [], id = `pluma-${++serie}`
     for (const l of w) {
-      const [av, ts] = trazos ? [1000, trazos] : LETRAS[l] || LETRAS[l.toLowerCase()] || [ESPACIO, []]
+      const [av, ts] = LETRAS[l] || LETRAS[l.toLowerCase()] || [ESPACIO, []]
       xs.push(x)
       for (const [p, cs] of ts) {
         const p0 = [p[0] + x, p[1]], n = cs.map((v, i) => (i % 2 ? v : v + x))
         const r = n.length ? anda(p0, n) : { S: [0, 1], T: [0, 40] }, L = r.S[r.S.length - 1]
         pasa += `<path d="M${f(p0[0])} ${f(p0[1])}${n.length ? `C${n.map(f).join(' ')}` : 'h.1'}"${n.length ? ` pathLength="${f(L)}" stroke-dasharray="${f(L)} ${f(L + 400)}"` : ''}/>`
-        if (trazos) ve += `<path d="${tinta(r, grueso)}"/>`
         todos.push({ S: r.S, T: r.T, L, de: hora, punto: !n.length })
         hora += r.T[r.T.length - 1] + 34
       }
       x += av + junta
     }
     hora += 110
-    ve ||= `<text x="${xs.join(' ')}" y="0" font-size="1000">${seguro(w)}</text>`
-    return `<svg class="pluma" viewBox="0 -1000 ${x} 1000" style="width:${(x / 1000).toFixed(3)}em"><mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-1500" width="${x + 3600}" height="2700"><g stroke-width="${trazos ? grueso * 2 : DESTAPA}">${pasa}</g></mask><g class="tinta" data-m="url(#${id})">${ve}</g></svg>`
+    const ve = `<text x="${xs.join(' ')}" y="0" font-size="1000">${seguro(w)}</text>`
+    return `<svg class="pluma" viewBox="0 -1000 ${x} 1000" style="width:${(x / 1000).toFixed(3)}em"><mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-1500" width="${x + 1000}" height="2700"><g stroke-width="${DESTAPA}">${pasa}</g></mask><g class="tinta" data-m="url(#${id})">${ve}</g></svg>`
   })
-  e.innerHTML = trazos ? palabras[0] : `<span class="oculto">${seguro(texto)}</span><span aria-hidden="true">${palabras.join(' ')}</span>`
+  e.innerHTML = `<span class="oculto">${seguro(texto)}</span><span aria-hidden="true">${palabras.join(' ')}</span>`
   const caminos = [...e.querySelectorAll('mask path')], tintas = [...e.querySelectorAll('.tinta')]
   hora -= 144
   let antes = -1, como = ''

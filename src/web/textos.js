@@ -7,7 +7,6 @@
 export const CONTACTO = { whatsapp: '523411786711', instagram: 'somascale', correo: '', domicilio: '' }
 
 export const T = {
-  'carga': 'No hay sistema.',
   'nav.sistemas': 'Sistemas',
   'nav.trabajos': 'Trabajos',
   'nav.diagnostico': 'Diagnóstico',

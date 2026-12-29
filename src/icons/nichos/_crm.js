@@ -10,6 +10,12 @@ const dientes = (cx, cy, r0, r1, n, giro = 0) =>
     return P.line(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0, cx + Math.cos(a) * r1, cy + Math.sin(a) * r1, 2)
   })
 
+const anillo = (cx, cy, rx, ry, giro) =>
+  Array.from({ length: 22 }, (_, i) => {
+    const a = (i / 22) * TAU, g = (giro * Math.PI) / 180, x = Math.cos(a) * rx, y = Math.sin(a) * ry
+    return [cx + x * Math.cos(g) - y * Math.sin(g), cy + x * Math.sin(g) + y * Math.cos(g)]
+  })
+
 export default {
   // Hoy: el sol que sale. Medio anillo sobre el horizonte, con sus rayos.
   'crm-hoy': {
@@ -35,6 +41,15 @@ export default {
       { f: [P.line(8, 12, 40, 12), P.line(40, 12, 40, 41), P.line(40, 41, 8, 41), P.line(8, 41, 8, 12), P.line(8, 20, 40, 20), P.line(16, 7, 16, 15, 2), P.line(32, 7, 32, 15, 2)] },
       { f: [P.circle(29.5, 31, 3.6, 8)], anim: 'late', origen: [29.5, 31] },
       { f: [P.line(14, 27, 20, 27, 2), P.line(14, 34, 20, 34, 2)] },
+    ],
+  },
+
+  // Web: un planeta con su anillo, y lo que le da vueltas.
+  'crm-web': {
+    partes: [
+      { f: [P.circle(24, 24, 9.5, 12)] },
+      { f: [{ pts: anillo(24, 24, 20, 6.4, -18), closed: true }], anim: 'flota', origen: [24, 24] },
+      { f: [P.circle(41, 13.5, 2.6, 7), P.circle(8.4, 35, 2, 6)], anim: 'parpadea', origen: [24, 24] },
     ],
   },
 
