@@ -1,6 +1,7 @@
 // Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad.
 import './ventana.css'
 import { MENSAJE, pon, T as TX, wa } from './textos.js'
+import { cuenta } from './servidor.js'
 
 const STUDIO = '../'
 let caja, regreso
@@ -36,6 +37,7 @@ export const seguro = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;'
 
 /** Un sistema del catálogo de Studio, funcionando, con el giro y el nombre de quien visita. */
 export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
+  cuenta('demo')
   const q = new URLSearchParams({ n: giro, ...(negocio ? { b: negocio } : {}) })
   const m = negocio ? pon(MENSAJE.negocio, { negocio }) : pon(MENSAJE.sistema, { sistema: titulo })
   const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span>Quiero algo así</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${STUDIO}#/demo/${ruta}?${q}"></iframe></div>`)

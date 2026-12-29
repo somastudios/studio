@@ -165,6 +165,8 @@ function escucha(e) {
   const copia = c.closest('[data-copia]')
   if (copia) navigator.clipboard?.writeText(enlace(d.id)).then(() => (copia.textContent = 'Enlace copiado'))
 }
+/** Lo manda con los títulos de lo que marcó, para que se entienda sin el banco de preguntas a la mano. */
+const mandalo = (o) => ((d.marcados = marcados().map((m) => m.t)), manda(d, o))
 function envia(e) {
   e.preventDefault()
   const f = e.target, q = pasos[paso]
@@ -184,7 +186,7 @@ function envia(e) {
   d.tel = n
   d.contacto = f.nombre.value.trim()
   cuenta('contacto')
-  manda(d) // desde aquí ya existe, aunque lo dejen a la mitad
+  mandalo() // desde aquí ya existe, aunque lo dejen a la mitad
   sigue()
 }
 function teclas(e) {
@@ -207,7 +209,7 @@ async function termina() {
   const hoja = caja.querySelector('.hoja')
   hoja.innerHTML = `<div class="di di--fin"><div class="di-aro girando">${anillo()}</div><div class="di-q"><h2>Mandando el expediente…</h2><p class="tarda"></p></div></div>`
   const tarda = hoja.querySelector('.tarda')
-  const llego = await manda(d, { alTardar: (i) => (tarda.textContent = i < 2 ? 'Está tardando más de lo normal, no hay que cerrar.' : 'La conexión anda mal, se sigue intentando.') })
+  const llego = await mandalo({ alTardar: (i) => (tarda.textContent = i < 2 ? 'Está tardando más de lo normal, no hay que cerrar.' : 'La conexión anda mal, se sigue intentando.') })
   if (!caja.open) return
   if (!llego) {
     const m = elPesado(), t = `Soma, no se pudo mandar mi diagnóstico. Es ${d.negocio}.${m ? ` Lo que más pesa: ${m.t}.` : ''}`
@@ -246,9 +248,10 @@ function monta() {
     addEventListener('keydown', teclas)
   }
 }
-export function abreDiagnostico({ negocio, expediente } = {}) {
-  cuenta('diagnostico')
+export function abreDiagnostico({ negocio, expediente, alCerrar } = {}) {
+  if (!expediente) cuenta('diagnostico')
   monta()
+  caja.addEventListener('close', () => alCerrar?.(), { once: true })
   d = mio()
   if (expediente) {
     d ||= { id: expediente }

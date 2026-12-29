@@ -39,10 +39,10 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .nohay b { font-weight: inherit; color: rgb(70 76 94); }
 .tacha { position: absolute; left: 0; top: -.27em; line-height: 1; color: var(--naranja); }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
-.plumon { position: absolute; left: calc(50% - 4.98em); top: -.42em; font-size: .39em; line-height: 1; rotate: -6deg; color: var(--naranja); }
-.pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; }
-.plumon .pluma + .pluma { margin-left: .4em; }
-.pluma path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+.plumon { position: absolute; left: max(4.9vw, calc(50% - 79svh)); top: -.12em; font: 400 .375em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
+.pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; letter-spacing: 0; }
+.pluma text, .tinta path { font-family: 'A mano', cursive; fill: currentColor; }
+.pluma mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
 .lema { font-size: clamp(1.28rem, 1.72vw, 1.95rem); line-height: 1.26; font-weight: 500; letter-spacing: -.006em; }
 .lema > span { display: block; width: max-content; max-width: 100%; }
 .lema em { display: inline-block; font: 400 1.14em/1.3 'A mano', cursive; letter-spacing: -.03em; white-space: nowrap; margin: -.2em 0; padding: 0 .3em .1em .1em; }
@@ -130,7 +130,7 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 #cerca p { max-width: 25em; font-size: 1.16em; text-wrap: pretty; }
 
 /* ── Los trabajos ── */
-#trabajos { height: calc(100svh + 4 * 130svh); }
+#trabajos { height: calc(100svh + var(--n, 4) * 130svh); }
 #obras .obra { align-content: end; color: var(--c); }
 #obras .pie-obra { display: flex; align-items: end; justify-content: space-between; gap: 1.4em; font-size: 1.12em; }
 #obras .pie-obra p { max-width: 19em; }
@@ -200,8 +200,7 @@ footer > :not(.liga) { opacity: .82; }
   :root { --f: min(23.8vw, 16svh); --ft: 15.6svh; }
   .nav nav { display: none; }
   .gigante { font-size: min(21.6vw, 19svh); }
-  .plumon { left: calc(50% - 3.3em); top: -.66em; font-size: .58em; }
-  .plumon .pluma + .pluma { margin-left: .16em; }
+  .plumon { left: 5vw; top: -.36em; font-size: .57em; }
   .lema { font-size: min(5.5vw, 3svh); }
   .sello { left: auto; top: auto; right: var(--orilla); bottom: max(3.4svh, env(safe-area-inset-bottom)); width: 92px; translate: 8px 6px; }
   #titulo-falta { font-size: min(20.4vw, 13svh); top: 10.6svh; white-space: nowrap; }

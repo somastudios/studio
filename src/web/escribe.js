@@ -1,8 +1,11 @@
-// Lo escrito a mano. Cada letra trae por dónde pasa la pluma (letra/mano.js), así que se escribe trazo por
-// trazo y más despacio en las curvas, como escribe la gente.
-import { ESPACIO, GRUESO, LETRAS } from './letra/mano.js'
+// Lo escrito a mano. Se ve con su letra de siempre, con todo y la tinta dispareja; lo que hace esto es que se
+// escriba: cada letra trae por dónde pasa la pluma (letra/mano.js) y ese recorrido la va destapando, más
+// despacio en las curvas, como escribe la gente. Ya escrita, queda la letra y nada más.
+import { ESPACIO, LETRAS } from './letra/mano.js'
 
-const { cos, sin, hypot, max, min, PI, cbrt } = Math
+const { sin, hypot, max, min, cbrt, floor } = Math
+const DESTAPA = 150 // qué tan ancho destapa la pluma, en milésimas de em: el grueso de la tinta y su orilla
+let serie = 0
 
 /** Una curva hecha puntos: cuánto lleva andado la pluma en cada uno y cuánto se ha tardado. */
 function anda(p, c) {
@@ -26,57 +29,80 @@ function anda(p, c) {
     // la mano frena en las curvas: su velocidad baja con la raíz cúbica de qué tan cerradas están
     T.push(T[i - 1] + l * cbrt(1 + k * 95))
   }
-  return { S, T }
+  return { P, S, T }
+}
+
+const azar = (i) => ((s) => s - floor(s))(sin(i * 127.1 + 3.7) * 43758.5453)
+const ruido = (x) => ((i, f) => ((f = f * f * (3 - 2 * f)), azar(i) * (1 - f) + azar(i + 1) * f))(floor(x), x - floor(x))
+/** Un trazo que no es letra, con la misma tinta: orilla dispareja, y más grueso donde la pluma cae y da vuelta. */
+function tinta({ P, S }, g) {
+  const L = S[S.length - 1], n = floor(L / (g * 0.42)), A = [], B = []
+  let j = 1
+  const en = (s) => {
+    while (j < S.length - 1 && S[j] < s) j++
+    const m = (s - S[j - 1]) / (S[j] - S[j - 1] || 1)
+    return [P[j - 1][0] + (P[j][0] - P[j - 1][0]) * m, P[j - 1][1] + (P[j][1] - P[j - 1][1]) * m, P[j][0] - P[j - 1][0], P[j][1] - P[j - 1][1]]
+  }
+  for (let i = 0; i <= n; i++) {
+    const [x, y, dx, dy] = en((i / n) * L), l = hypot(dx, dy) || 1, q = i / n
+    const punta = min(1, 0.35 + q * n * 0.4, 0.3 + (1 - q) * n * 0.3), w = (g / 2) * punta
+    const a = w * (0.74 + 0.5 * ruido(i * 0.55) + 0.14 * azar(i)), b = w * (0.74 + 0.5 * ruido(i * 0.55 + 40) + 0.14 * azar(i + 90))
+    A.push(`${(x - (dy / l) * a).toFixed(1)} ${(y + (dx / l) * a).toFixed(1)}`)
+    B.unshift(`${(x + (dy / l) * b).toFixed(1)} ${(y - (dx / l) * b).toFixed(1)}`)
+  }
+  return `M${A.join('L')}L${B.join('L')}Z`
 }
 
 /**
- * Cambia el texto de `e` por el mismo texto escrito a mano y devuelve `pon(k)`: 0 en blanco, 1 completo.
- * Con `trazos` ([[inicio, curvas], …], en milésimas de em) dibuja eso en vez de letras.
- * `grueso` va en milésimas de em. `punta` es la del plumón: qué tan chata (1 es redonda) y a cuántos grados.
+ * Cambia el texto de `e` por el mismo texto, con la misma letra, listo para escribirse, y devuelve `pon(k)`:
+ * 0 en blanco, 1 completo. `junta` es el espacio entre letras, en milésimas de em (el letter-spacing de
+ * siempre). Con `trazos` ([[inicio, curvas], …]) dibuja eso, de `grueso`, en vez de letras.
  */
-export function aMano(e, { texto = e.textContent.trim(), grueso = GRUESO, junta = -22, punta = [1, 0], trazos = null } = {}) {
-  const [q, g] = punta, a = (g * PI) / 180, c = cos(a), s = sin(a)
-  // la punta chata sale de escribir en un papel estirado y luego encogerlo
-  const M = [c * c + q * s * s, c * s * (1 - q), c * s * (1 - q), s * s + q * c * c], D = M[0] * M[3] - M[1] * M[2]
-  const alReves = (x, y) => [(M[3] * x - M[2] * y) / D, (M[0] * y - M[1] * x) / D]
-  const todos = []
+export function aMano(e, { texto = e.textContent.trim(), junta = -20, trazos = null, grueso = 40 } = {}) {
+  const todos = [], seguro = (s) => s.replace(/[&<>]/g, (z) => `&#${z.charCodeAt(0)};`), f = (v) => v.toFixed(1)
   let hora = 0
   const palabras = (trazos ? ['~'] : texto.split(/\s+/)).map((w) => {
-    let x = 0, html = ''
+    let x = 0, pasa = '', ve = ''
+    const xs = [], id = `pluma-${++serie}`
     for (const l of w) {
       const [av, ts] = trazos ? [1000, trazos] : LETRAS[l] || LETRAS[l.toLowerCase()] || [ESPACIO, []]
+      xs.push(x)
       for (const [p, cs] of ts) {
-        const p0 = alReves(p[0] + x, p[1]), n = []
-        for (let i = 0; i < cs.length; i += 2) n.push(...alReves(cs[i] + x, cs[i + 1]))
+        const p0 = [p[0] + x, p[1]], n = cs.map((v, i) => (i % 2 ? v : v + x))
         const r = n.length ? anda(p0, n) : { S: [0, 1], T: [0, 40] }, L = r.S[r.S.length - 1]
-        const f = (v) => v.toFixed(1)
-        html += `<path d="M${f(p0[0])} ${f(p0[1])}${n.length ? `C${n.map(f).join(' ')}` : 'h.1'}"${n.length ? ` pathLength="${f(L)}" stroke-dasharray="${f(L)} ${f(L + 400)}"` : ''}/>`
-        todos.push({ ...r, L, de: hora, punto: !n.length })
+        pasa += `<path d="M${f(p0[0])} ${f(p0[1])}${n.length ? `C${n.map(f).join(' ')}` : 'h.1'}"${n.length ? ` pathLength="${f(L)}" stroke-dasharray="${f(L)} ${f(L + 400)}"` : ''}/>`
+        if (trazos) ve += `<path d="${tinta(r, grueso)}"/>`
+        todos.push({ S: r.S, T: r.T, L, de: hora, punto: !n.length })
         hora += r.T[r.T.length - 1] + 34
       }
       x += av + junta
     }
     hora += 110
-    return `<svg class="pluma" viewBox="0 -1000 ${x} 1000" style="width:${(x / 1000).toFixed(3)}em"><g transform="matrix(${M.map((v) => v.toFixed(4)).join(' ')} 0 0)" stroke-width="${grueso}">${html}</g></svg>`
+    ve ||= `<text x="${xs.join(' ')}" y="0" font-size="1000">${seguro(w)}</text>`
+    return `<svg class="pluma" viewBox="0 -1000 ${x} 1000" style="width:${(x / 1000).toFixed(3)}em"><mask id="${id}" maskUnits="userSpaceOnUse" x="-500" y="-1500" width="${x + 3600}" height="2700"><g stroke-width="${trazos ? grueso * 2 : DESTAPA}">${pasa}</g></mask><g class="tinta" data-m="url(#${id})">${ve}</g></svg>`
   })
-  if (trazos) e.innerHTML = palabras[0]
-  else e.innerHTML = `<span class="oculto">${texto.replace(/[&<>]/g, (z) => `&#${z.charCodeAt(0)};`)}</span><span aria-hidden="true">${palabras.join(' ')}</span>`
-  const caminos = [...e.querySelectorAll('path')]
+  e.innerHTML = trazos ? palabras[0] : `<span class="oculto">${seguro(texto)}</span><span aria-hidden="true">${palabras.join(' ')}</span>`
+  const caminos = [...e.querySelectorAll('mask path')], tintas = [...e.querySelectorAll('.tinta')]
   hora -= 144
-  let antes = -1
+  let antes = -1, como = ''
   const pon = (k) => {
     k = max(0, min(1, k))
     if (k === antes) return
+    // en blanco no se ve, a medias la va destapando la pluma, y ya escrita no hay nada que tapar
+    const va = k === 0 ? 'nada' : k === 1 ? 'toda' : 'va'
+    if (va !== como)
+      for (const g of tintas) (g.style.visibility = va === 'nada' ? 'hidden' : ''), va === 'va' ? g.setAttribute('mask', g.dataset.m) : g.removeAttribute('mask')
+    como = va
     antes = k
+    if (k === 0 || k === 1) return
     const t = k * hora
     todos.forEach((o, i) => {
       const u = t - o.de, T = o.T
-      let v = k >= 1 ? o.L : 0
-      if (k < 1 && u > 0) {
+      let v = 0
+      if (u > 0) {
         let j = 1
         while (j < T.length - 1 && T[j] < u) j++
-        const m = max(0, min(1, (u - T[j - 1]) / (T[j] - T[j - 1] || 1)))
-        v = u >= T[T.length - 1] ? o.L : o.S[j - 1] + (o.S[j] - o.S[j - 1]) * m
+        v = u >= T[T.length - 1] ? o.L : o.S[j - 1] + (o.S[j] - o.S[j - 1]) * max(0, min(1, (u - T[j - 1]) / (T[j] - T[j - 1] || 1)))
       }
       if (o.v === v) return
       o.v = v
@@ -85,6 +111,5 @@ export function aMano(e, { texto = e.textContent.trim(), grueso = GRUESO, junta 
     })
   }
   pon(0)
-  /** Cuánto se tarda alguien en escribirlo, en segundos. */
-  return Object.assign(pon, { e, dura: hora / 5200 })
+  return pon
 }

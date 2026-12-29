@@ -12,6 +12,10 @@ export const T = {
   'nav.trabajos': 'Trabajos',
   'nav.diagnostico': 'Diagnóstico',
   'nav.whatsapp': 'WhatsApp',
+  'diagnostico.sigue': 'Seguir diagnóstico',
+  'diagnostico.sigue.largo': 'Seguir el diagnóstico',
+  'diagnostico.ya': 'Mi expediente',
+  'diagnostico.ya.largo': 'Ver mi expediente',
 
   // la última palabra va impresa y lo de antes, con plumón encima
   'portada.t': 'ya hay sistema.',

@@ -78,6 +78,7 @@ const limpio = (d) => ({
   respuestas: d.respuestas || {},
   matices: d.matices || {},
   propias: (d.propias || []).slice(0, 5).map((t) => corto(t, 300)),
+  marcados: (d.marcados || []).slice(0, 24).map((t) => corto(t, 140)),
   pesa: corto(d.pesa, 60),
   frecuencia: corto(d.frecuencia, 20),
   extras: Object.fromEntries(Object.entries(d.extras || {}).slice(0, 8).map(([k, v]) => [corto(k, 30), corto(v, 200)])),
