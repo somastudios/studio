@@ -45,11 +45,43 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 - **Mensaje:** «mira esta página, es un planeta con satélites y cada uno es un sistema que sí funciona».
 - **Cierre:** falta un satélite, el de quien está leyendo. Se le pone nombre, se lanza, y queda girando con los demás. Y el mensaje de WhatsApp ya va escrito: «Soma, tenemos un problema:».
 
-## Sus tres referencias
+## Sus tres referencias, vistas completas (28 dic)
 
-- **landonorris.com:** una idea fuerte ejecutada completa, y efectos que responden al dedo.
-- **messenger.abeto.co:** un planeta chiquito en 3D al que dan ganas de darle vueltas.
-- **dontboardme.com:** la limpieza al bajar. Una cosa a la vez, sin estorbos.
+- **landonorris.com.** El hero casi no trae texto: manda una sola imagen y responde al cursor. Dos neutros y un acento. Un botón («Store») que nunca se va. Una frase gigante que se prende al bajar. Las secciones se separan con curvas. Una pregunta partida en dos (On track / Off track).
+- **messenger.abeto.co.** El título está construido encima del planetita. Un solo botón.
+- **dontboardme.com.** Dos colores planos por sección, letra gigante, una idea por pantalla. Los círculos crecen hasta volverse la sección siguiente. La pelota te acompaña toda la página.
+
+De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color plano.** El círculo que crece y tapa la pantalla es el planeta.
+
+## Lo que pidió después (28 dic, ya con el planeta girando)
+
+Videos de Intensity, Alvento, Skullcat y Fragante, en el hero junto con los sistemas, y que «de repente pasen frente a la cámara». De ahí se baja.
+
+## El gancho
+
+Mientras carga dice **«No hay sistema.»**, lo que todo mexicano ha oído en una ventanilla. Truena, nace el planeta con todo girando, y el título queda: **«Ya hay sistema.»** La página termina con lo que dice quien visita: **«Soma, tenemos un problema.»**, que es también el mensaje de WhatsApp.
+
+## El guion
+
+| | Qué se ve | Qué se lee |
+|---|---|---|
+| Carga | Negro, el punto azul en su aro. El aro se cierra conforme baja todo | No hay sistema. |
+| Trueno | Destello, pantallas que pasan volando junto a la cámara y caen en órbita | Ya hay sistema. |
+| Portada | El planeta con 59 sistemas girando. Cada tanto cruza uno grande: Intensity, Alvento, Skullcat, Fragante, con su video | Qué hace Soma, en una línea. WhatsApp |
+| Qué es Soma | El planeta se acerca hasta que su azul llena la pantalla. Color plano | Lo que da vueltas en la cabeza de quien tiene un negocio, y dónde lo pone Soma |
+| Los sistemas | De vuelta al espacio. Un satélite de foto gira con el dedo: de espaldas es oro, de frente es pantalla | La queja, tal cual la dice el dueño, y qué hace el sistema. Se puede probar |
+| Los trabajos | Color plano, uno por trabajo, con su video | Qué es y su enlace |
+| El suyo | Se escribe el nombre del negocio, se arma su satélite y sale disparado a la órbita | Su nombre en la pantalla, y el sistema se abre |
+| 3, 2, 1 | Blanco de traje, números enormes | Qué pasa después del sí, y cómo se paga |
+| Contacto | El planeta otra vez, de lejos: es el logo | Soma, tenemos un problema. |
+
+**El movimiento de cámara es uno solo:** no hay cortes entre una escena y otra, se llega volando.
+
+**Lo que no se dice en la página:** precios · «sin multa» (primero que lo vea un abogado) · «pruébelo gratis unos días» (Studio lo dice y Alex dijo que no es prueba: falta decidir) · en cuántas horas se contesta.
+
+## Lo que ya no se mueve de color
+
+Negro de espacio · blanco frío de traje · azul de Soma, el del planeta · naranja de kapton, el de los paneles. Los colores vivos son de las pantallas.
 
 ## Lo que estrena
 

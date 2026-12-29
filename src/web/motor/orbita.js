@@ -76,7 +76,7 @@ void main(){
   if(mat==0){
     vec3 t=texture(atlas,vrect.xy+vuv*vrect.zw).rgb;
     vec3 g=vec3(.02)+fr*.0+(.04+.96*F)*(cielo(R,.05,aC,seno,azul)*.55)+vec3(1.,.97,.92)*pow(ref,700.)*5.*sombra;
-    g=pow(1.-exp(-g*1.55),vec3(1./2.2))*.55;
+    g=pow(1.-exp(-g*1.55),vec3(1./2.2))*.34;
     sal=t*vex.z*(.94+.06*smoothstep(0.,.10,min(min(vuv.x,1.-vuv.x),min(vuv.y,1.-vuv.y))*2.))+g*(1.-t*.6);
   }else if(mat==7){sal=mix(vec3(.05,.18,.55),vec3(.55,.76,1.),smoothstep(.0,.6,nv))*(.55+.45*vex.z)*1.1;}
   else{col=1.-exp(-col*1.55);sal=pow(col,vec3(1./2.2));}
@@ -85,6 +85,7 @@ void main(){
   sale=vec4(sal,1.)*alfa*vex.w;
 }`
 
+const YO = [1, 0, 0, 0, 1, 0, 0, 0, 1]
 const FLOTANTES = 4 * 5 // por satélite: tres renglones de matriz, su lugar en el atlas y sus extras
 
 export async function creaOrbita(gl, base, { chico = false } = {}) {
@@ -102,7 +103,8 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
   gl.bufferData(gl.ARRAY_BUFFER, new Uint8Array(bin, 4 + nc), gl.STATIC_DRAW)
   const indices = gl.createBuffer()
   const sats = lista.map((s, i) => ({ ...s, i, alta: s.forma === 'v' }))
-  const formas = cab.mallas.map((m, k) => {
+  const obras = [] // los trabajos: van aparte porque cada uno trae su video
+  const arma = (m, los, cuantos = los.length) => {
     const vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, datos)
@@ -113,8 +115,7 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
     pon(2, 3, gl.BYTE, true, 8)
     pon(3, 1, gl.UNSIGNED_BYTE, true, 11)
     pon(4, 2, gl.UNSIGNED_SHORT, true, 12)
-    const los = sats.filter((s) => s.alta === !!k)
-    const arreglo = new Float32Array(los.length * FLOTANTES)
+    const arreglo = new Float32Array(cuantos * FLOTANTES)
     const b = gl.createBuffer()
     gl.bindBuffer(gl.ARRAY_BUFFER, b)
     gl.bufferData(gl.ARRAY_BUFFER, arreglo.byteLength, gl.DYNAMIC_DRAW)
@@ -126,7 +127,9 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
     gl.bindVertexArray(null)
     return { m, vao, b, arreglo, los }
-  })
+  }
+  const formas = cab.mallas.map((m, k) => arma(m, sats.filter((s) => s.alta === !!k)))
+  const sueltos = cab.mallas.map((m) => arma(m, [], 1))
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices)
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(bin, 4 + nc), gl.STATIC_DRAW)
   const tAtlas = textura(gl, { mip: true })
@@ -141,6 +144,7 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
 
   return {
     sats,
+    obras,
     /**
      * `cam`: { lejos, alza, rueda, f, cx, cy } — f es la distancia focal en alturas de pantalla.
      * `donde(s)` llena s con { x, y, z, gy, gx, gz, tam, abre, luz, alfa } en el mundo del planeta.
@@ -150,18 +154,21 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
       // giro de la cámara: primero se alza y luego se ladea
       const V = [cr, -sr * ca, sr * sa, sr, cr * ca, -cr * sa, 0, sa, ca]
       const fx = (cam.f * 2 * H) / W, fy = cam.f * 2
-      for (const s of sats) {
-        donde(s)
+      for (const s of [...sats, ...obras]) {
+        if (s.alfa === 0 && !s.obra) { donde(s); if (s.alfa === 0) { s.prof = -1; continue } } else donde(s)
         const cy = Math.cos(s.gy), sy = Math.sin(s.gy), cx = Math.cos(s.gx || 0), sx = Math.sin(s.gx || 0), cz = Math.cos(s.gz || 0), sz = Math.sin(s.gz || 0)
         // giro propio: Y · X · Z
         const R = [cy * cz + sy * sx * sz, -cy * sz + sy * sx * cz, sy * cx, cx * sz, cx * cz, -sx, -sy * cz + cy * sx * sz, sy * sz + cy * sx * cz, cy * cx]
         const k = s.tam
         const M = (s.M ||= new Float32Array(12))
+        // `vista`: qué tanto se acomoda respecto a la cámara (1) y no al planeta (0). Lo que cruza enfrente va de uno a otro
+        const w = s.vista || 0, D = w >= 1 ? YO : V
         for (let r = 0; r < 3; r++) {
-          for (let c = 0; c < 3; c++) M[r * 4 + c] = (V[r * 3] * R[c] + V[r * 3 + 1] * R[3 + c] + V[r * 3 + 2] * R[6 + c]) * k
-          M[r * 4 + 3] = V[r * 3] * s.x + V[r * 3 + 1] * s.y + V[r * 3 + 2] * s.z
+          for (let c = 0; c < 3; c++) M[r * 4 + c] = (D[r * 3] * R[c] + D[r * 3 + 1] * R[3 + c] + D[r * 3 + 2] * R[6 + c]) * k
+          M[r * 4 + 3] = (V[r * 3] * s.x + V[r * 3 + 1] * s.y + V[r * 3 + 2] * s.z) * (1 - w)
         }
-        M[11] -= cam.lejos
+        M[11] -= cam.lejos * (1 - w)
+        if (w) (M[3] += s.vx * w), (M[7] += s.vy * w), (M[11] += s.vz * w)
         // la sombra del planeta: si el sol queda tapado, no le pega
         const [a, b, c] = [M[3], M[7], M[11] + cam.lejos]
         const al = a * SOL[0] + b * SOL[1] + c * SOL[2]
@@ -174,9 +181,7 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
         s.py = z > 0.05 ? (0.5 - (M[7] / z) * fy * 0.5 + cam.cy) * H : -1e5
         s.tpx = ((k * cam.f) / Math.max(0.05, z)) * H
         s.deFrente = -(M[10] * M[11] + M[2] * M[3] + M[6] * M[7]) / (k * Math.hypot(M[3], M[7], M[11]))
-        const d2 = a * a + b * b
-        s.tapado = M[11] < -cam.lejos && Math.hypot(s.px - (0.5 + cam.cx) * W, s.py - (0.5 + cam.cy) * H) < (cam.f * H) / Math.sqrt(cam.lejos ** 2 - 1)
-        void d2
+        s.tapado = !w && M[11] < -cam.lejos && Math.hypot(s.px - (0.5 + cam.cx) * W, s.py - (0.5 + cam.cy) * H) < (cam.f * H) / Math.sqrt(cam.lejos ** 2 - 1)
       }
       gl.enable(gl.DEPTH_TEST)
       gl.clear(gl.DEPTH_BUFFER_BIT)
@@ -216,6 +221,21 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
         gl.bindVertexArray(vao)
         gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, m.i, n)
       }
+      // los trabajos, uno por uno, con su propia pantalla
+      for (const s of obras) {
+        if (s.alfa === 0 || s.prof < 0.12 || !s.tex) continue
+        const { m, vao, b, arreglo } = sueltos[s.alta ? 1 : 0]
+        arreglo.set(s.M, 0)
+        arreglo.set([0, 0, 1, 1], 12)
+        arreglo.set([s.abre ?? 1, 1, s.luz ?? 1, s.alfa ?? 1], 16)
+        gl.bindBuffer(gl.ARRAY_BUFFER, b)
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, arreglo)
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D, s.tex)
+        gl.uniform4f(u.bis, ...m.bisagras[0], ...m.bisagras[1])
+        gl.bindVertexArray(vao)
+        gl.drawElementsInstanced(gl.TRIANGLES, m.ni, gl.UNSIGNED_SHORT, m.i, 1)
+      }
       gl.bindVertexArray(null)
       gl.disable(gl.DEPTH_TEST)
       gl.disable(gl.BLEND)
@@ -223,7 +243,7 @@ export async function creaOrbita(gl, base, { chico = false } = {}) {
     /** El satélite que está bajo el dedo, o null. */
     toca(x, y, holgura = 1.15) {
       let mejor = null
-      for (const s of sats) {
+      for (const s of [...obras, ...sats]) {
         if (s.tapado || s.prof < 0.2 || (s.alfa ?? 1) < 0.5) continue
         const w = s.tpx * (s.alta ? 0.44 : 0.86) * holgura, h = s.tpx * (s.alta ? 0.72 : 0.56) * holgura
         if (Math.abs(x - s.px) < w && Math.abs(y - s.py) < h && (!mejor || s.prof < mejor.prof)) mejor = s

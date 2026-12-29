@@ -1,36 +1,19 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba</title>
-<style>@font-face{font-family:J;font-weight:100 900;src:url(/web/_jost.woff2)}html,body{margin:0;background:#000;height:100%;overflow:hidden;color:#fff}canvas{position:fixed;inset:0;width:100%;height:100%}h1{position:fixed;margin:0;font:600 9.2vw/.92 J;letter-spacing:-.035em}@media(max-aspect-ratio:1/1){h1{font-size:15.4vw}}</style><canvas id="c"></canvas><h1 id="h">Soma, tenemos<br>un problema.</h1>
+<style>@font-face{font-family:A;font-weight:100 900;font-stretch:62% 125%;src:url(/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2)}html,body{margin:0;background:#000;height:100%;overflow:hidden;color:#fff;font-family:A}canvas{position:fixed;inset:0;width:100%;height:100%}
+h1{position:fixed;margin:0;left:3.4vw;top:13vh;font-weight:800;font-stretch:112%;font-size:9.6vw;line-height:.86;letter-spacing:-.055em;opacity:0}@media(max-aspect-ratio:1/1){h1{font-size:20.5vw;left:5vw;top:11vh}}p{position:fixed;left:0;right:0;text-align:center;top:calc(50% + 9vmin);font-size:max(15px,1.25vw);font-weight:600;margin:0}</style>
+<canvas id="c"></canvas><h1 id="h">Ya hay<br>sistema.</h1><p id="no">No hay sistema.</p>
 <script type="module">
-import { contexto } from '/src/web/motor/gl.js'
-import { creaPlaneta, radioPx } from '/src/web/motor/planeta.js'
-import { creaOrbita } from '/src/web/motor/orbita.js'
-const q = new URLSearchParams(location.search), c = document.getElementById('c'), k = devicePixelRatio
-c.width = innerWidth * k; c.height = innerHeight * k
-const gl = contexto(c, { preserveDrawingBuffer: true, antialias: true, depth: true }), P = creaPlaneta(gl)
-const [, O] = await Promise.all([P.carga('/web/nubes.webp'), creaOrbita(gl, '/web/')])
-const n = (x, d) => (q.has(x) ? +q.get(x) : d), W = c.width, H = c.height
-const alta = H > W
-const cam = { lejos: n('d', alta ? 5.2 : 5.2), alza: n('e', .22), rueda: n('ru', -.17), f: n('f', alta ? .86 : 1.42), cx: n('cx', alta ? 0 : .17), cy: n('cy', alta ? .10 : .10) }
-const N = O.sats.length
-// tres carriles: entre más lejos, más caben
-const carril = [[1.56, 14, .078, .17], [2.02, 19, .062, .165], [2.56, 26, .05, .165]]
-let i = 0
-carril.forEach(([r, m, v, k], j) => { for (let a = 0; a < m; a++, i++) { const s = O.sats[(i * 23) % N]; s.R = r; s.a0 = (a / m) * Math.PI * 2 + j * .22; s.v = v; s.k = k; s.f1 = i * 1.7 } })
-window.pinta = (t) => {
-  if (q.has('peli')) { const u = Math.min(1, t / 4.2), e = 1 - (1 - u) ** 3.2; cam.lejos = 3.05 + e * 2.15; cam.alza = .03 + e * .2; cam.rueda = -.42 + e * .25; cam.cx = -.05 + e * .13; cam.cy = .16 - e * .08 }
-  gl.viewport(0, 0, W, H)
-  P.pinta({ x: (0.5 + cam.cx) * W, y: (0.5 + cam.cy) * H, radio: radioPx(cam, H), giro: n('g', .42) - t * .006, ladeo: cam.alza + n('l', .1), rueda: cam.rueda }, W, H, t)
-  O.pinta(cam, W, H, (s) => {
-    const a = s.a0 - t * s.v
-    s.x = Math.sin(a) * s.R; s.z = Math.cos(a) * s.R; s.y = Math.sin(t * .4 + s.f1) * .012
-    s.gy = a; s.gx = Math.sin(t * .5 + s.f1 * 2) * .05; s.gz = Math.sin(t * .37 + s.f1) * .06
-    s.tam = s.k; s.abre = 1; s.luz = 1; s.alfa = 1
-  }, t)
-}
-document.getElementById('h').style.cssText += alta ? 'left:5vw;top:7vh' : 'left:3.4vw;top:12vh'
-if (q.has('sin')) document.getElementById('h').remove()
+import { creaEscena, frena, suave } from '/src/web/escena.js'
+const q = new URLSearchParams(location.search), n = (x, d) => (q.has(x) ? +q.get(x) : d)
+const alta = innerHeight > innerWidth, x = alta ? 'v' : 'h'
+const obras = ['alvento', 'skullcat', 'fragante', 'intensity'].filter((o) => !(q.get('no') || '').includes(o)).map((o) => ({ id: o, alta, src: `/web/obras/${o}-${x}.mp4`, cartel: `/web/obras/${o}-${x}.webp` }))
+const E = await creaEscena(document.getElementById('c'), '/web/', { obras })
+window.alMomento = async (t0) => { E.pinta(t0 - n('antes', 1.4), t0); await E.alMomento(); }
+E.mide(innerWidth, innerHeight, n('dpr', devicePixelRatio))
 await document.fonts.ready
+const h = document.getElementById('h'), no = document.getElementById('no')
+window.E = E
+window.pinta = (t0) => { const t = t0 - n('antes', 1.4); E.pinta(t, t0); no.style.opacity = t < -.05 ? (t0 % .9 < .62 ? 1 : .25) : 0; const k = (t - 1.75) / .8; h.style.opacity = suave(k * 1.6); h.style.transform = `translateY(${(1 - frena(k, 4)) * 9}vh)` }
 pinta(n('t', 0))
-if (q.has('va')) { const t0 = performance.now(); const v = () => { pinta((performance.now() - t0) / 1000); requestAnimationFrame(v) }; v() }
 document.title = 'listo'
 </script></html>
