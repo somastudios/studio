@@ -1,7 +1,7 @@
 // Lo mínimo para pintar con la tarjeta de video: programas, texturas y un cuadro que llena la pantalla.
 
 export function contexto(lienzo, opciones = {}) {
-  const gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, ...opciones })
+  const gl = lienzo.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false, ...opciones })
   if (!gl) return null
   gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE)
   return gl

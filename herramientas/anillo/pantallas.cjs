@@ -1,10 +1,12 @@
 // Las pantallas de los satélites: una por sistema del catálogo de Studio, con una sola cosa enorme.
-//   node herramientas/orbita/pantallas.cjs <carpeta de salida>
-// Deja una imagen por sistema y lista.json. `atlas.py` las junta en una sola textura.
+//   node herramientas/anillo/pantallas.cjs <carpeta de salida>
+// Deja una imagen por sistema y lista.json. `atlas.py` las junta en una sola imagen para la página.
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
 const SALE = process.argv[2]
+// `--paradas`: todas verticales y al doble de tamaño, para el anillo de Blender
+const PARADAS = process.argv.includes('--paradas')
 const RAIZ = path.join(__dirname, '../..')
 fs.mkdirSync(SALE, { recursive: true })
 
@@ -58,15 +60,15 @@ const P = [
   ['inventario/movimientos', 'v', 'hueso', 'Entraron', n('+24', 3.6) + '<div class="ba"></div>'],
   ['inventario/compras', 'h', 'celeste', 'Hay que pedir', lista([['Leche', '12'], ['Azúcar', '3'], ['Vasos', '200']])],
   ['inventario/caducidades', 'v', 'rojo', 'Vence en', n('3', 6.6, 'margin:-.1em 0 -.05em') + '<p class="g">días</p>'],
-  ['inventario/merma', 'v', 'vino', 'Se echó a perder', n('−2 kg', 2.5)],
-  ['caja/venta', 'h', 'hueso', 'Total', `<div class="te">${n('$101', 2.9)}<div>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<i>${k}</i>`).join('')}</div></div>`],
-  ['caja/corte', 'h', 'verde', 'La caja', n('Cuadra', 3.5)],
+  ['inventario/merma', 'v', 'rojo', 'Se echó a perder', n('−2 kg', 2.5)],
+  ['caja/venta', 'h', 'hueso', 'Total', `<div class="te">${n('$101', 2.9)}<div>${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((k) => `<i>${k}</i>`).join('')}</div></div>`, n('$101', 3.6)],
+  ['caja/corte', 'h', 'verde', 'La caja', n('Cuadra', 3.5), n('Cuadra', 2.62)],
   ['caja/fiado', 'v', 'hueso', 'Me deben', n('$1,240', 2.15) + lista([['Lourdes', '$50'], ['Taller', '$125'], ['Beto', '$25']])],
   ['caja/link', 'v', 'celeste', 'Pagado', n('$480', 2.9)],
   ['seguimiento/embudo', 'h', 'morado', 'Preguntaron', '<div class="em"><i>38</i><i>17</i><i>9</i></div>'],
   ['seguimiento/clientes', 'v', 'rosa', 'Clientes', `<div class="av">${['RM', 'JL', 'PC', 'AN', 'DG', 'TS'].map((k) => `<i>${k}</i>`).join('')}</div>`],
   ['lealtad/reactivar', 'v', 'negro', 'No han vuelto', n('34', 5.4, 'color:#ff8fb8')],
-  ['lealtad/tarjeta', 'v', 'vino', 'Le faltan 3', `<div class="sl">${[1, 1, 1, 1, 1, 0, 0, 0].map((k) => `<i class="${k ? 'si' : ''}"></i>`).join('')}</div>`],
+  ['lealtad/tarjeta', 'v', 'azul', 'Le faltan 3', `<div class="sl">${[1, 1, 1, 1, 1, 0, 0, 0].map((k) => `<i class="${k ? 'si' : ''}"></i>`).join('')}</div>`],
   ['lealtad/promos', 'h', 'rosa', 'Martes', n('2 × 1', 4.4)],
   ['whatsapp/auto', 'v', 'verde', '', burbujas(['el', '¿Siguen abiertos?'], ['yo', 'Sí, hasta las 12'], ['el', 'Voy para allá'])],
   ['whatsapp/pedido', 'v', 'hueso', '', burbujas(['el', 'Quiero dos de asada'], ['yo', 'Van dos de asada, $136'], ['el', 'Va']) ],
@@ -87,7 +89,7 @@ const P = [
   ['tareas/proceso', 'h', 'naranja', 'Cómo viaja un pedido', '<div class="ps"><i>1</i><s></s><i>2</i><s></s><i>3</i></div>'],
   ['entregas/tablero', 'h', 'azul', 'En camino', fichas([['<b>#319</b>', 'Llega 12:40'], ['<b>#322</b>', 'Llega 1:05'], ['<b>#324</b>', 'Llega 1:30']])],
   ['entregas/rastreo', 'v', 'menta', 'Llega 12:40', mapa],
-  ['cotizador/cotizar', 'h', 'vino', 'Cotización', n('$2,016', 3.7)],
+  ['cotizador/cotizar', 'h', 'rosa', 'Cotización', n('$2,016', 3.7), n('$2,016', 2.75)],
   ['ordenes/orden', 'h', 'amarillo', 'Orden 220', '<div class="av2"><i class="si"></i><i class="si"></i><i></i><i></i></div><p class="g">En proceso</p>'],
   ['expediente/ficha', 'v', 'celeste', 'Expediente', '<div class="fc"><i></i><u></u><u></u><u style="width:60%"></u></div>'],
   ['expediente/formatos', 'v', 'hueso', 'Firme aquí', '<svg viewBox="0 0 300 160" class="ll"><path d="M14 112c30-70 52-92 58-70s-38 84-20 86 34-62 46-60-10 44 4 44 24-44 34-42-8 40 6 38 22-34 34-32-2 26 12 24 34-22 58-28 40 2 40 2" fill="none" stroke="#0a4bff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 146h280" stroke="#1212102e" stroke-width="7"/></svg>'],
@@ -120,16 +122,21 @@ const CSS = `*{margin:0;box-sizing:border-box}body{width:var(--w);height:var(--h
 .ps{display:flex;align-items:center;padding-bottom:26px}.ps i{width:142px;height:142px;border-radius:50%;background:#fff;color:var(--b);font:400 86px/136px A;text-align:center;font-style:normal;flex:none}.ps s{height:16px;flex:1;background:#fff}
 .av2{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}.av2 i{height:94px;border-radius:22px;background:#17120a2e}.av2 .si{background:var(--f)}
 .fc i{display:block;width:210px;height:210px;border-radius:50%;background:var(--f);margin-bottom:22px}.fc u{display:block;height:42px;border-radius:14px;background:color-mix(in srgb,var(--f) 30%,transparent);margin-top:14px}
-.me{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;height:250px}.me i{border-radius:18px;border:7px solid #ffffff4d}.me .si{background:#8fe5c1;border-color:#8fe5c1}`
+.me{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;height:250px}.me i{border-radius:18px;border:7px solid #ffffff4d}.me .si{background:#8fe5c1;border-color:#8fe5c1}
+.v .fi{grid-template-columns:1fr;height:auto;gap:14px}.v .fi div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:18px 24px 24px;font-size:35px}.v .fi b{font-size:66px}.v .fi p:first-child{flex:1 0 100%}
+.v .ta p{font-size:57px}.v .ta .no:after{right:-8px;left:-8px}.v .ps{flex-direction:column;padding:0;align-items:flex-start}.v .ps i{width:136px;height:136px;font-size:82px;line-height:128px}.v .ps s{width:16px;height:30px;flex:none;margin-left:60px}
+.v .pr i{aspect-ratio:1.86}.v .pr svg{width:46%}.v .si2 b{font-size:77px}.v .si2{padding:92px 30px 0}.v .su i{font-size:33px!important;padding:24px 15px}`
 ;(async () => {
-  const f = fs.readFileSync(path.join(RAIZ, 'public/web/soma-orbita.woff2')).toString('base64')
+  const f = fs.readFileSync(path.join(RAIZ, 'src/web/letra/soma-orbita.woff2')).toString('base64')
   const b = await chromium.launch()
   const cola = P.map((x, i) => [i, x])
   await Promise.all([0, 1, 2, 3].map(async () => {
-    const p = await b.newPage()
+    const p = await b.newPage({ deviceScaleFactor: PARADAS ? 2 : 1 })
     await p.setContent(`<style>@font-face{font-family:A;src:url(data:font/woff2;base64,${f})}${CSS}</style><body><div id="z"></div>`)
     while (cola.length) {
-      const [, [ruta, forma, color, letrero, html]] = cola.shift()
+      const [, [ruta, suya, color, letrero, acostada, parada]] = cola.shift()
+      const forma = PARADAS ? 'v' : suya
+      const html = (PARADAS && parada) || acostada
       const [w, h] = forma === 'h' ? [640, 400] : [400, 694]
       await p.setViewportSize({ width: w, height: h })
       await p.evaluate(async ([w, h, c, forma, letrero, html]) => {

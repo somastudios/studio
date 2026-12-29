@@ -1,19 +1,29 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba</title>
-<style>@font-face{font-family:A;font-weight:100 900;font-stretch:62% 125%;src:url(/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2)}html,body{margin:0;background:#000;height:100%;overflow:hidden;color:#fff;font-family:A}canvas{position:fixed;inset:0;width:100%;height:100%}
-h1{position:fixed;margin:0;left:3.4vw;top:13vh;font-weight:800;font-stretch:112%;font-size:9.6vw;line-height:.86;letter-spacing:-.055em;opacity:0}@media(max-aspect-ratio:1/1){h1{font-size:20.5vw;left:5vw;top:11vh}}p{position:fixed;left:0;right:0;text-align:center;top:calc(50% + 9vmin);font-size:max(15px,1.25vw);font-weight:600;margin:0}</style>
-<canvas id="c"></canvas><h1 id="h">Ya hay<br>sistema.</h1><p id="no">No hay sistema.</p>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>prueba</title><style>html,body{margin:0;background:#000;height:100%;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style><canvas id="c"></canvas>
 <script type="module">
-import { creaEscena, frena, suave } from '/src/web/escena.js'
-const q = new URLSearchParams(location.search), n = (x, d) => (q.has(x) ? +q.get(x) : d)
-const alta = innerHeight > innerWidth, x = alta ? 'v' : 'h'
-const obras = ['alvento', 'skullcat', 'fragante', 'intensity'].filter((o) => !(q.get('no') || '').includes(o)).map((o) => ({ id: o, alta, src: `/web/obras/${o}-${x}.mp4`, cartel: `/web/obras/${o}-${x}.webp` }))
-const E = await creaEscena(document.getElementById('c'), '/web/', { obras })
-window.alMomento = async (t0) => { E.pinta(t0 - n('antes', 1.4), t0); await E.alMomento(); }
-E.mide(innerWidth, innerHeight, n('dpr', devicePixelRatio))
-await document.fonts.ready
-const h = document.getElementById('h'), no = document.getElementById('no')
-window.E = E
-window.pinta = (t0) => { const t = t0 - n('antes', 1.4); E.pinta(t, t0); no.style.opacity = t < -.05 ? (t0 % .9 < .62 ? 1 : .25) : 0; const k = (t - 1.75) / .8; h.style.opacity = suave(k * 1.6); h.style.transform = `translateY(${(1 - frena(k, 4)) * 9}vh)` }
-pinta(n('t', 0))
+// La misma toma que una foto de Blender, para ponerlas una junto a la otra
+import { contexto } from '/src/web/motor/gl.js'
+import { camara, norma } from '/src/web/motor/camara.js'
+import { creaPlaneta } from '/src/web/motor/planeta.js'
+import { ANILLO, creaPlacas, deFrente } from '/src/web/motor/placas.js'
+import { creaRevelado } from '/src/web/motor/revela.js'
+const o = { lejos: 6.55, alza: 9.5, rueda: 13, rumbo: 0, mm: 50, corre: [-0.05, 0.042], sol: [112, 26], E: 24, luz: 1.25, exp: 0.85, gira: -0.44, giro: 2.0, cuanto: 0.34, muestras: 1, ...JSON.parse(new URLSearchParams(location.search).get('o') || '{}') }
+const gl = contexto(document.getElementById('c'), { preserveDrawingBuffer: true }), W = (gl.canvas.width = innerWidth * devicePixelRatio), H = (gl.canvas.height = innerHeight * devicePixelRatio), M = Math.max(W, H)
+const R = creaRevelado(gl), P = await creaPlacas(gl, '/web/')
+const col = new Float32Array(59 * 4); P.placas.forEach((s, i) => col.set([...s.lin, 1], i * 4))
+const T = creaPlaneta(gl, { pasos: 16, colores: col })
+await T.carga('/web/nubes.webp')
+R.mide(W, H)
+const k = camara({ ...o, f: (o.mm / 36) * M, cx: -o.corre[0] * M, cy: o.corre[1] * M }, W, H)
+const [a, b] = o.sol.map((x) => (x * Math.PI) / 180), ve = [Math.sin(a) * Math.cos(b), Math.sin(b), Math.cos(a) * Math.cos(b)]
+const mundo = (v) => norma([0, 1, 2].map((i) => k.der[i] * v[0] + k.arr[i] * v[1] + k.atras[i] * v[2]))
+const sol = mundo(ve), rell = mundo([-0.75, 0.25, 0.62])
+P.placas.forEach((s, i) => { const g = o.gira + (2 * Math.PI * i) / 59; s.pos = [ANILLO * Math.sin(g), -ANILLO * Math.cos(g), 0]; s.R = deFrente(g) })
+const t0 = performance.now()
+R.empieza()
+T.pinta(k, { sol, rell, E: o.E, giro: o.giro, luz: o.luz, gira: o.gira, radio: ANILLO, cuanto: o.cuanto, cielo: 1, prende: 1, noche: o.E * 0.012 })
+P.pinta(k, P.placas, { sol, E: o.E, luz: o.luz, muestras: o.muestras })
+R.fin({ exposicion: o.exp })
+gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4))
+window.ms = Math.round(performance.now() - t0)
 document.title = 'listo'
 </script></html>

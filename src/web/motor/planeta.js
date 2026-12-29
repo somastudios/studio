@@ -1,117 +1,174 @@
-// El planeta azul. De lejos es el punto del logo de Soma; de cerca tiene mar, huracanes y atmósfera.
-// Es una esfera de verdad: gira, y el sol le pega desde el mismo lado que a la esquina.
+// El planeta y el polvo de su anillo. Es la misma cuenta que hace Blender: un mar que refleja, nubes de
+// foto de satélite con su relieve y su sombra, y la atmósfera calculada rayo por rayo.
 import { abre, llena, PANTALLA, programa, textura } from './gl.js'
+
+const RA = 1.045, HR = 0.0068, HM = 0.0024 // hasta dónde llega el aire, y qué tan rápido se adelgaza
+export const PISO = -0.161
 
 const FRAG = `
 in vec2 v;out vec4 sale;
-uniform vec2 tam,centro;uniform float radio,giro,ladeo,rueda,foto,hora,polvo,velo;uniform vec3 sol;uniform sampler2D nubes;uniform vec4 trueno;uniform vec3 fondo;
-const float PI=3.14159265;
-float azar(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-// de un punto de la esfera a su lugar en el mapa
-vec2 mapa(vec3 n){float cr=cos(rueda),sr=sin(rueda);n.xy=mat2(cr,-sr,sr,cr)*n.xy;float c=cos(ladeo),s=sin(ladeo);n=vec3(n.x,c*n.y+s*n.z,-s*n.y+c*n.z);return vec2(atan(n.x,n.z)/(2.*PI)+.5+giro,acos(clamp(n.y,-1.,1.))/PI);}
-vec3 cielo(float d){return mix(vec3(.02,.10,.52),vec3(.30,.60,1.),d);}
+uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche;
+uniform sampler2D nubes,aire,bandas,colores;
+const float PI=3.14159265,Ra=${RA},HR=${HR},HM=${HM};
+vec2 cruza(vec3 o,vec3 d,float r){float b=dot(o,d),h=b*b-dot(o,o)+r*r;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
+vec2 mapa(vec3 n){return vec2((atan(n.y,n.x)-giro)/(2.*PI),acos(clamp(n.z,-1.,1.))/PI);}
+float nube(vec3 n,float k){return textureLod(nubes,mapa(n),k).r;}
+float tapa(float t){return smoothstep(.02,.62,t)*.98;}
+// el polvo: bandas, hilos finos y la luz que le cae de cada pantalla
+vec4 polvo(vec3 o,vec3 d){
+  float t=(${PISO}-o.z)/d.z;if(t<=0.)return vec4(0);
+  vec3 p=o+d*t;float r=length(p.xy);if(r<1.38||r>2.95)return vec4(0);
+  vec2 b=texture(bandas,vec2((r-1.38)/1.57,.5)).rg;
+  float bl=dot(p,sol),q=sqrt(max(0.,dot(p,p)-bl*bl)),ve=bl>0.?1.:smoothstep(.985,1.02,q);
+  float mu=dot(d,sol),k=.66,fase=.25+.75*(1.-k*k)/pow(1.+k*k-2.*k*mu,1.5);
+  float a=clamp((cuanto*b.r/max(.12,abs(d.z))+b.g*1.15)*.34,0.,.85);
+  vec3 col=vec3(.80,.88,1.)*(E*.055*fase*ve)*a*cielo;
+  float g=(atan(p.x,-p.y)-gira)/(2.*PI)*59.,dy=r-radio;vec3 ll=vec3(0);
+  if(abs(dy)<.6)for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/59.;vec3 c=texelFetch(colores,ivec2(int(mod(j,59.)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.55)/.0085)+.16*exp(-(dx*dx+dy*dy)/.06));}
+  return vec4(col+ll*luz*(.05+.55*a),a);
+}
 void main(){
-  vec2 p=(v*tam-centro)/radio;float r=length(p);vec3 col=fondo;
-  float px=1./radio;
-  if(r<1.+px){
-    float z=sqrt(max(0.,1.-r*r));vec3 n=vec3(p,z);
-    float l=dot(n,sol);
-    // las derivadas truenan en la costura del mapa: el nivel se saca de qué tan de lado se ve
-    vec2 q=mapa(n);float nivel=log2(max(1.,float(textureSize(nubes,0).x)*px/(2.*PI)/max(z,.10)));
-    vec3 t=textureLod(nubes,q,nivel).rgb;
-    // el mismo mapa, tantito hacia el sol: lo que haya ahí le hace sombra a esto
-    vec3 haciaSol=normalize(sol-n*l*.7);
-    float s1=textureLod(nubes,mapa(normalize(n+haciaSol*.012)),nivel).g,s2=textureLod(nubes,mapa(normalize(n+haciaSol*.030)),nivel+.7).g;
-    float dia=smoothstep(-.10,.42,l),luz=clamp(l*1.15+.04,0.,1.);
-    vec3 mar=mix(vec3(.002,.012,.066),vec3(.006,.046,.185),t.b);
-    vec3 h=normalize(sol+vec3(0,0,1));float br=max(0.,dot(n,h));
-    float brillo=(pow(br,42.)*.34+pow(br,320.)*.85);
-    float sombraMar=1.-.62*smoothstep(.15,.8,s2);
-    vec3 abajo=mar*(luz*1.55*sombraMar+.03)+vec3(1.,.93,.80)*brillo*luz*sombraMar;
-    float relieve=clamp((t.g-s1)*3.1-(s2-t.g)*.9,-1.,1.);
-    float tapa=smoothstep(.02,.92,t.r);
-    vec3 nube=mix(vec3(.30,.44,.72),vec3(1.12,1.09,1.04),clamp(.60+relieve*.80+t.g*.20,0.,1.))*(luz*1.75+.012);
-    vec3 suelo=mix(abajo,nube,tapa);
-    // el aire: entre más de lado se ve, más azul
-    float aire=pow(1.-z,2.6);
-    suelo=mix(suelo,cielo(aire)*luz*1.35,clamp(aire*.90+.045,0.,1.)*dia);
-    // donde se mete el sol, una raya cálida
-    suelo+=vec3(.62,.24,.05)*exp(-pow((l-.045)/.040,2.))*(.02+.16*tapa);
-    suelo*=mix(.0,1.,smoothstep(-.16,.10,l));
-    col=mix(vec3(.020,.215,1.),suelo,foto);
-    col*=1.-smoothstep(1.-px,1.+px,r)*(1.-foto);
+  vec3 d=normalize(base*vec3((v.x-.5)*tam.x-corre.x,(v.y-.5)*tam.y+corre.y,-f));vec3 o=ojo;
+  vec4 col=vec4(0);
+  vec2 s=cruza(o,d,1.),A=cruza(o,d,Ra);
+  float px=1./f;bool toca=s.x>0.&&s.x<1e8;
+  vec4 po=polvo(o,d);float tp=d.z!=0.?(${PISO}-o.z)/d.z:1e9;
+  vec3 luzAire=vec3(0),pasa=vec3(1);
+  if(A.y>0.&&A.x<1e8){
+    // el aire: se camina por dentro y se junta la luz que rebota hacia acá
+    float t0=max(A.x,0.),t1=toca?s.x:A.y;
+    const int N=PASOS;float ds=(t1-t0)/float(N);
+    vec3 bR=vec3(.046,.108,.265)/HR*vec3(.62,.86,1.12);float bM=.022/HM,oR=0.,oM=0.;vec3 sR=vec3(0),sM=vec3(0);
+    for(int i=0;i<N;i++){
+      vec3 p=o+d*(t0+ds*(float(i)+.5));float r=length(p),h=max(0.,r-1.),dR=exp(-h/HR)*ds,dM=exp(-h/HM)*ds;oR+=dR;oM+=dM;
+      float bl=dot(p,sol),q=sqrt(max(0.,r*r-bl*bl)),ve=bl>0.?1.:smoothstep(.997,1.004,q);
+      if(ve>0.){vec2 a=texture(aire,vec2((bl/r+.35)/1.35,sqrt(h/(Ra-1.)))).rg;vec3 T=exp(-(bR*(oR+a.r)+bM*1.1*(oM+a.g)))*ve;sR+=T*dR;sM+=T*dM;}
+    }
+    float mu=dot(d,sol),k=.78,fR=3./(16.*PI)*(1.+mu*mu),fM=3./(8.*PI)*((1.-k*k)*(1.+mu*mu))/((2.+k*k)*pow(1.+k*k-2.*k*mu,1.5));
+    luzAire=E*cielo*(sR*bR*fR+sM*bM*fM);pasa=exp(-(bR*oR+bM*1.1*oM));
   }
-  // la rayita de atmósfera que se ve desde afuera
-  if(foto>.001&&r>1.-px*2.){
-    vec3 n=vec3(p/max(r,1e-4),0.);float l=dot(n,sol);float dia=smoothstep(-.24,.30,l);
-    float a=(r-1.)/.0145;
-    vec3 aire=vec3(.62,.84,1.)*exp(-max(a,0.)*2.6)*.95+vec3(.10,.38,1.)*exp(-max(a,0.)*.80)*.62+vec3(.02,.10,.55)*exp(-max(a,0.)*.24)*.10;
-    col=mix(col,col+aire*dia,smoothstep(1.-px,1.+px*1.5,r)*foto);
-  }
-  // el trueno: destello, y una onda que se abre. trueno = (qué tanto deslumbra, radio de la onda, su fuerza, calor)
-  if(trueno.x+trueno.z>.001){
-    float q=length((v-.5)*vec2(tam.x/tam.y,1.)-(centro/tam-.5)*vec2(tam.x/tam.y,1.));
-    float ang=atan(p.y,p.x);
-    float rayos=.72+.28*sin(ang*13.+sin(ang*5.)*2.)*sin(ang*7.+1.3);
-    // blanco en el centro, azul alrededor, y el calor nada más en la orilla de los rayos
-    vec3 frio=vec3(.20,.42,1.);
-    col+=trueno.x*(vec3(1.)*exp(-q*q*22.)*4.2+frio*exp(-q*4.2)*2.1*rayos+vec3(1.,.42,.10)*exp(-q*6.5)*trueno.w*(1.4-rayos)*2.2+frio*exp(-q*1.5)*.16*trueno.x);
-    float o=(q-trueno.y)/(.012+trueno.y*.05);
-    col+=trueno.z*(vec3(.55,.76,1.)*exp(-o*o)*.9+vec3(.12,.30,1.)*exp(-max(0.,-o)*.30)*step(o,0.)*.22);
-  }
-  col*=1.-velo;
-  col=1.-exp(-col*1.55);
-  col=pow(col,vec3(1./2.2));
-  col=mix(col,vec3(.039,.294,1.),(1.-foto)*step(r,1.)); // sin foto, el azul exacto del punto
-  col+=(azar(v*tam+fract(hora)*61.)-.5)*polvo;
-  sale=vec4(col,1.);
+  // la orilla del planeta, suave
+  float cerca=length(cross(o,d)),lado=dot(o,d)<0.?1.:0.;
+  float borde=clamp((1.-cerca)/(px*max(1.,-dot(o,d)))+.5,0.,1.)*lado;
+  if(borde>0.){
+    float t=toca?s.x:-dot(o,d);vec3 n=normalize(o+d*t);vec3 V=-d;float nv=max(.04,dot(n,V)),nl=dot(n,sol);
+    vec2 q=mapa(n);vec2 T=vec2(textureSize(nubes,0));
+    float k=max(0.,log2(T.x/(2.*PI)*t*px/mix(1.,sqrt(nv),.7)));
+    float c=textureLod(nubes,q,k).r;
+    // el relieve de las nubes sale de qué tan rápido cambia el mapa
+    float e=exp2(k)/T.x,ey=exp2(k)/T.y,cl=max(.08,length(n.xy));
+    float gu=(textureLod(nubes,q+vec2(e,0),k).r-textureLod(nubes,q-vec2(e,0),k).r)/(2.*e)/(2.*PI*cl);
+    float gv=(textureLod(nubes,q+vec2(0,ey),k).r-textureLod(nubes,q-vec2(0,ey),k).r)/(2.*ey)/PI;
+    vec3 tu=vec3(-n.y,n.x,0.)/cl,tv=cross(n,tu)*-1.;
+    vec3 m=normalize(n-.85*.012*(tu*gu+tv*gv));
+    float ca=tapa(c);
+    // la sombra de las nubes sobre el mar
+    float som=1.-tapa(nube(normalize(n+(sol-n*nl)/max(nl,.06)*.0032),k));
+    vec3 S=vec3(1.,.97,.93)*E*cielo;
+    vec3 H=normalize(sol+V);float nh=max(0.,dot(n,H)),a2=.0625,D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),nl0=max(0.,nl);
+    float kk=.28,G=1./((nl0*(1.-kk)+kk)*(nv*(1.-kk)+kk))*.25,F=.016+.984*pow(1.-max(0.,dot(H,V)),5.);
+    vec3 agua=(mar/PI*nl0+D*G*F*nl0)*S*som;
+    vec3 nu=vec3(.88,.90,.94)/PI*max(0.,dot(m,sol))*smoothstep(-.02,.06,nl)*S;
+    vec3 re=vec3(.30,.52,1.)*noche;
+    agua+=mar/PI*re*max(0.,dot(n,rell));nu+=vec3(.88,.90,.94)/PI*re*max(0.,dot(m,rell)*.8+.2);
+    // lo que alcanza a pintar el anillo en el lado de la noche
+    float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=vec3(0);for(int i=-3;i<=3;i++)an+=texture(colores,vec2(g+float(i)*.017+.5/59.,.5)).rgb;
+    float la=1.-abs(n.z);nu+=an/7.*luz*.050*la*la;agua+=an/7.*luz*mar*.02*la*la;
+    vec3 su=mix(agua,nu,ca);
+    col=vec4((su*pasa+luzAire)*borde,borde);
+    if(borde<1.)col+=vec4(luzAire*(1.-borde),(1.-dot(pasa,vec3(.333)))*(1.-borde));
+  }else col=vec4(luzAire,1.-dot(pasa,vec3(.333)));
+  // el polvo va detrás o delante, según a cuál se llega primero
+  if(po.a+po.r+po.b>0.){float tpl=borde>0.?-dot(o,d):1e9;col=tp<tpl?vec4(po.rgb+col.rgb*(1.-po.a),po.a+col.a*(1.-po.a)):vec4(col.rgb+po.rgb*(1.-col.a),col.a+po.a*(1.-col.a));}
+  sale=col*prende;
 }`
 
-/** Cuántos pixeles mide el radio del planeta, visto desde esa cámara. */
-export const radioPx = (cam, H) => (cam.f * H) / Math.sqrt(cam.lejos ** 2 - 1)
+const medio = (() => {
+  // cuánto aire hay entre un punto y el sol, para no calcularlo mil veces por cuadro
+  const W = 128, H = 48, d = new Float32Array(W * H * 2)
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const c = (i / (W - 1)) * 1.35 - 0.35, h = (j / (H - 1)) ** 2 * (RA - 1), r = 1 + h
+      const b = r * c, t = -b + Math.sqrt(Math.max(0, b * b - r * r + RA * RA)), n = 60
+      let a = 0, m = 0
+      for (let k = 0; k < n; k++) {
+        const s = ((k + 0.5) / n) * t, q = Math.max(0, Math.sqrt(r * r + 2 * r * c * s + s * s) - 1)
+        a += (Math.exp(-q / HR) * t) / n
+        m += (Math.exp(-q / HM) * t) / n
+      }
+      d.set([Math.min(a, 60), Math.min(m, 60)], (j * W + i) * 2)
+    }
+  return { W, H, d }
+})
 
-export function creaPlaneta(gl) {
-  const { p, u } = programa(gl, PANTALLA, FRAG)
-  const t = textura(gl, { repite: true, mip: true })
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([20, 20, 128, 255]))
+/** Las bandas del polvo, iguales siempre: salen de una semilla. */
+function bandas() {
+  const N = 2048, d = new Uint8Array(N * 2)
+  const az = (i) => ((s) => s - Math.floor(s))(Math.sin(i * 127.1 + 11.7) * 43758.5453)
+  const ru = (x) => ((i, f) => ((f = f * f * (3 - 2 * f)), az(i) * (1 - f) + az(i + 1) * f))(Math.floor(x), x - Math.floor(x))
+  const su = (a, b, x) => ((x = Math.max(0, Math.min(1, (x - a) / (b - a)))), x * x * (3 - 2 * x))
+  const hr = [1.52, 1.66, 1.79, 1.905, 2.225, 2.31, 2.44, 2.6, 2.79], hf = [0.3, 0.55, 0.35, 0.95, 1, 0.4, 0.62, 0.34, 0.22]
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1), r = 1.38 + 1.57 * t
+    let b = 0.44 * ru(r * 9) + 0.3 * ru(r * 31 + 7) + 0.18 * ru(r * 110 + 3) + 0.08 * ru(r * 330)
+    b = 0.12 + 0.88 * su(0.2, 0.86, b) ** 1.4
+    b *= 0.42 * (1 - 0.86 * Math.exp(-(((r - 2.36) / 0.022) ** 2)) - 0.5 * Math.exp(-(((r - 1.74) / 0.012) ** 2)))
+    b *= su(0, 0.22, t) * (1 - su(0.62, 1, t))
+    let h = 0
+    hr.forEach((q, k) => (h += hf[k] * (Math.exp(-(((r - q) / 0.0032) ** 2)) + 0.16 * Math.exp(-(((r - q) / 0.016) ** 2)))))
+    d[i * 2] = Math.min(255, b * 255)
+    d[i * 2 + 1] = Math.min(255, h * 200)
+  }
+  return { N, d }
+}
+
+export function creaPlaneta(gl, { pasos = 16, colores }) {
+  const { p, u } = programa(gl, PANTALLA, FRAG.replace('PASOS', pasos))
+  const tN = textura(gl, { repite: true, mip: true })
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]))
   gl.generateMipmap(gl.TEXTURE_2D)
+  const tA = textura(gl), m = medio()
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, m.W, m.H, 0, gl.RG, gl.FLOAT, m.d)
+  const tB = textura(gl, { mip: true }), b = bandas()
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, b.N, 1, 0, gl.RG, gl.UNSIGNED_BYTE, b.d)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  const tC = textura(gl, { repite: true })
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 59, 1, 0, gl.RGBA, gl.FLOAT, colores)
   return {
-    lista: false,
     async carga(url) {
       const im = await abre(url)
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      im.close?.()
-      this.lista = true
-    },
-    /** `e`: { x, y, radio } en pixeles del lienzo, con y hacia abajo; `foto`: 0 es el punto, 1 el planeta. */
-    pinta(e, W, H, hora) {
-      gl.useProgram(p)
       gl.activeTexture(gl.TEXTURE0)
-      gl.bindTexture(gl.TEXTURE_2D, t)
-      gl.uniform2f(u.tam, W, H)
-      gl.uniform2f(u.centro, e.x, H - e.y)
-      gl.uniform1f(u.radio, Math.max(0.5, e.radio))
-      gl.uniform1f(u.giro, e.giro || 0)
-      gl.uniform1f(u.ladeo, e.ladeo ?? 0.9)
-      gl.uniform1f(u.rueda, e.rueda || 0)
-      gl.uniform1f(u.foto, this.lista ? (e.foto ?? 1) : Math.min(e.foto ?? 1, 0))
-      gl.uniform1f(u.hora, hora || 0)
-      gl.uniform1f(u.polvo, e.polvo ?? 0.022)
-      gl.uniform1f(u.velo, e.velo || 0)
-      gl.uniform3fv(u.sol, e.sol || SOL)
-      gl.uniform4f(u.trueno, ...(e.trueno || [0, 0, 0, 0]))
-      gl.uniform3f(u.fondo, ...(e.fondo || [0, 0, 0]))
+      gl.bindTexture(gl.TEXTURE_2D, tN)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im)
+      gl.generateMipmap(gl.TEXTURE_2D)
+      const an = gl.getExtension('EXT_texture_filter_anisotropic')
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4)
+      im.close?.()
+    },
+    /** Qué tan prendida está cada pantalla cambia lo que le cae al polvo y a las nubes. */
+    colores(c) {
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, tC)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 59, 1, gl.RGBA, gl.FLOAT, c)
+    },
+    pinta(k, o) {
+      gl.useProgram(p)
+      ;[tN, tA, tB, tC].forEach((t, i) => (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
       gl.uniform1i(u.nubes, 0)
+      gl.uniform1i(u.aire, 1)
+      gl.uniform1i(u.bandas, 2)
+      gl.uniform1i(u.colores, 3)
+      gl.uniform2f(u.tam, k.W, k.H)
+      gl.uniform2f(u.corre, k.cx, k.cy)
+      gl.uniform3fv(u.ojo, k.ojo)
+      gl.uniformMatrix3fv(u.base, false, [...k.der, ...k.arr, ...k.atras])
+      gl.uniform1f(u.f, k.f)
+      gl.uniform3fv(u.sol, o.sol)
+      gl.uniform3fv(u.rell, o.rell)
+      gl.uniform3fv(u.mar, o.mar || [0.002, 0.04, 0.34])
+      for (const x of ['E', 'giro', 'luz', 'gira', 'radio', 'cuanto', 'cielo', 'prende', 'noche']) gl.uniform1f(u[x], o[x])
       llena(gl)
     },
   }
 }
-
-const norma = (a) => {
-  const l = Math.hypot(...a)
-  return a.map((x) => x / l)
-}
-/** De dónde viene el sol, visto desde la cámara: derecha, arriba y un poco de frente. Es el mismo de Blender. */
-export const SOL = norma([0.78, 0.46, 0.36])
