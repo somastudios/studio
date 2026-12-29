@@ -175,7 +175,7 @@ async function caminos(b, t) {
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
   const asoma = await p.evaluate(() => [...document.querySelectorAll('.penas > span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #contacto h2')].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)))
   cierto(!asoma.length, `${n}: recién abierta, nada de lo que sigue se asoma${asoma.length ? `: ${asoma.join(' | ')}` : ''}`)
-  const mal = await p.evaluate((ancho) => {
+  const mal = await p.evaluate(([ancho, cel]) => {
     const { s } = window.G, v = innerHeight, fin = document.documentElement.scrollHeight - v, mal = []
     /** Todo lo que se está leyendo, con su lugar. */
     const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .penas > span, .dice, .queja, .paso p, .obra .pie-obra p, .falta h2, .cuenta p, #luego h2, #contacto h2, .nombre-obra')]
@@ -190,9 +190,11 @@ async function caminos(b, t) {
     const largo = (s.sistemas.b - s.sistemas.a) / 5, obra = (s.trabajos.b - s.trabajos.a) / window.E.obras.length
     // el primero, con la página recién abierta: ahí se asomaban textos que todavía no tocaban
     const puntos = [s.portada.b + v * 0.4, 0, s.portada.b * 0.5, s.que.a + v * 0.2, s.que.a + v * 0.9, s.que.b, s.sistemas.a + largo * 0.3, s.sistemas.a + largo * 1.3, s.sistemas.a + largo * 4.4, s.trabajos.a + obra * 0.45, s.trabajos.a + obra * 3.45, s.giros.a, s.giros.b, s.luego.a + v * 0.1, s.luego.b, s.pago.a + v * 0.12, s.pago.a + v * 0.5, s.contacto.b, fin]
+    const van = cel ? [0, s.que.a + v * 0.2, s.que.a + v * 0.9, s.sistemas.a + largo * 0.3, s.trabajos.a + obra * 0.45, s.giros.b, s.luego.b, s.pago.a + v * 0.5, s.contacto.b, fin] : []
+    // lo que debe decir cada lugar se anota antes que nada: si la página ya trae algo pegado, la respuesta saldría mal también
+    const debe = new Map([...puntos, ...van].map((y) => (window.pon(30, y), [y, [lee(), document.body.className]])))
     for (const y of puntos) {
-      window.pon(30, y)
-      const brinco = lee(), clases = document.body.className
+      const [brinco, clases] = debe.get(y)
       for (const [como, de] of [['bajando', Math.max(0, y - v * 1.1)], ['subiendo', Math.min(fin, y + v * 1.1)]]) {
         window.pon(30, de)
         for (let i = 1; i <= 9; i++) {
@@ -207,8 +209,21 @@ async function caminos(b, t) {
         if (document.body.className !== clases) mal.push(`${(y / v).toFixed(2)} ${como}: arriba quedó «${document.body.className}» en vez de «${clases}»`)
       }
     }
+    // y se baja despacio hasta un lugar y de ahí un brinco a cualquier otro: tocar arriba en un iPhone, el menú, la barra de al lado
+    const asienta = (y, n) => { for (let i = 0; i < n; i++) window.paso(0.3, y) }
+    van.forEach((de, i) => van.forEach((a, j) => {
+      if (i === j) return
+      const antes = Math.max(0, de - v * 1.1)
+      window.pon(30, antes)
+      for (let q = 1; q <= 6; q++) window.paso(1 / 20, antes + ((de - antes) * q) / 6)
+      asienta(de, 2)
+      window.paso(1 / 30, a)
+      asienta(a, 5)
+      const asi = lee(), era = debe.get(a)[0]
+      if (asi !== era) mal.push(`de ${(de / v).toFixed(2)} a ${(a / v).toFixed(2)} de un brinco: «${asi}» en vez de «${era}»`)
+    }))
     return mal
-  }, Math.round(t.ancho * 0.5))
+  }, [Math.round(t.ancho * 0.5), !!t.cel])
   cierto(!mal.length, `${n}: se llegue como se llegue, se lee lo mismo${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
   await p.context().close()
 }

@@ -297,7 +297,7 @@ const dichos = $$('.cuenta li'), luego = letrero($('#luego .gigante')), fin = le
 // lo que preocupa: suelto; lo que dice el dueño: llega suelto y se endereza
 const penas = $$('#que .penas > span').map((e, i) => sueltas(e, 3 + i * 11)), quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9))
 const dice = $$('.dice')
-const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .penas')
+const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .penas'), azul = $('#que .fijo')
 // lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
 const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
   const e = el(`<span><i></i>${t}</span>`)
@@ -529,7 +529,8 @@ function cuadro(dt) {
   // ── lo de atrás ──
   entrada(t, z === 'portada' ? G.k : 1)
   // ── qué es Soma ──
-  if (z === 'que' || z0 === 'que' || (z === 'sistemas' && G.sale < 1)) {
+  // también al cambiar de zona, sea cual sea: de un brinco se puede llegar de cualquier parte
+  if (z === 'que' || z !== z0 || (z === 'sistemas' && G.sale < 1)) {
     // tres ideas, una por pantalla: se prende, da vueltas y se acomoda
     const k = z === 'que' ? G.k : y < G.s.que.b ? 0 : 1
     penas.forEach((pon, i) => pon(entre((k - 0.02 - i * 0.085) / 0.1), 1))
@@ -571,12 +572,13 @@ function cuadro(dt) {
   if (y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
   // ── ¿y después?: se prende un número y con él lo que dice ──
   if (z === 'luego' || z0 === 'luego') {
+    const dl = z === 'luego' ? dt : 9 // si ya se fue, de una vez
     luego.pon(entre((y - G.s.luego.a + vh * 0.5) / (vh * 0.42)) * (1 - entre((y - G.s.luego.b + vh * 0.04) / (vh * 0.08)))) // se desarma antes de llegar al logo
     for (let i = 0; i < 3; i++) {
       const si = z === 'luego' && i < G.prendidos
-      feria.van[i] = si ? (dt > 0.5 ? 9 : feria.van[i] + dt) : feria.fuerza[i] ? feria.van[i] : 0
-      feria.fuerza[i] = si ? 1 : dt > 0.5 ? 0 : Math.max(0, feria.fuerza[i] - dt / 0.22)
-      muelle(dichos[i], si && y < G.s.luego.b + vh * 0.03 && (!E.alta || Math.abs(G.van - i) < 0.12) ? 1 : 0, dt, 5) // al irse la sección se van primero: si no, pasarían encima de los números
+      feria.van[i] = si ? (dl > 0.5 ? 9 : feria.van[i] + dl) : feria.fuerza[i] ? feria.van[i] : 0
+      feria.fuerza[i] = si ? 1 : dl > 0.5 ? 0 : Math.max(0, feria.fuerza[i] - dl / 0.22)
+      muelle(dichos[i], si && y < G.s.luego.b + vh * 0.03 && (!E.alta || Math.abs(G.van - i) < 0.12) ? 1 : 0, dl, 5) // al irse la sección se van primero: si no, pasarían encima de los números
     }
     if (z === 'luego') o.feria = { L: feria, x: mezcla(feria.numeros[0][0] + feria.numeros[0][1], feria.numeros[2][0] + feria.numeros[2][1], G.van / 2) / 2, van: feria.van, fuerza: feria.fuerza, luz: G.luz }
   }
@@ -598,20 +600,18 @@ function cuadro(dt) {
   if (L.luces) o.luces = L.luces
   E.pinta(t, reloj, o)
   // lo que se leía estaba en la pantalla de un celular: la cámara se aleja y se ve que ahí estaba
-  const leia = z === 'sistemas' && G.sale < 1
-  if (leia || L.leia) {
-    L.leia = leia
-    const c = $('#que .fijo')
-    if (leia) {
-      let m = ''
-      if (E.lugar) {
-        const L = sistemas[0].lugares[E.alta ? 'alta' : 'ancha'], a = E.foto.camara(L, E.W, E.H, 1), q = E.lugar.s / a.s
-        m = `translate3d(${((E.lugar.ox - a.ox * q) / E.d).toFixed(2)}px,${((E.lugar.oy - a.oy * q) / E.d).toFixed(2)}px,0) scale(${q.toFixed(5)})`
-      }
-      c.style.transform = `translate3d(0,${(y - G.s.que.b).toFixed(2)}px,0) ${m}`
-      c.style.opacity = 1 - suave((G.sale - 0.4) / 0.14)
-    } else (c.style.transform = ''), (c.style.opacity = z === 'sistemas' ? 0 : '')
-  }
+  // cómo queda lo dice el lugar donde va la página: si dependiera de lo que pasó antes, al subir de un brinco se quedaba vacía
+  const leia = z === 'sistemas' && G.sale < 1, como = leia ? 'sale' : z === 'sistemas' ? '0' : ''
+  if (leia) {
+    let m = ''
+    if (E.lugar) {
+      const S = sistemas[0].lugares[E.alta ? 'alta' : 'ancha'], a = E.foto.camara(S, E.W, E.H, 1), q = E.lugar.s / a.s
+      m = `translate3d(${((E.lugar.ox - a.ox * q) / E.d).toFixed(2)}px,${((E.lugar.oy - a.oy * q) / E.d).toFixed(2)}px,0) scale(${q.toFixed(5)})`
+    }
+    azul.style.transform = `translate3d(0,${(y - G.s.que.b).toFixed(2)}px,0) ${m}`
+    azul.style.opacity = 1 - suave((G.sale - 0.4) / 0.14)
+  } else if (L.leia !== como) (azul.style.transform = ''), (azul.style.opacity = como)
+  L.leia = como
   marca(z)
 }
 
