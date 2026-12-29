@@ -1,5 +1,6 @@
 // La web de Soma, de la pantalla que carga al WhatsApp. Aquí se juntan el cielo (escena.js), a dónde va
 // la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
+import { viste } from './boton.js'
 import { amago, brasa, funde, prende } from './foco.js'
 import './estilo.css'
 import { creaEscena, entre, frena, LOGO, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
@@ -495,7 +496,7 @@ function cuadro(dt) {
   L.duerme = G.duerme
   const ponP = o.placas
   o.placas = (P, r) => (ponP?.(P, r), laSuya(z))
-  if (t < 1) punto(t)
+  if (t < 1 || prueba) punto(t)
   if (L.luces) o.luces = L.luces
   E.pinta(t, reloj, o)
   // ── de qué color va lo de arriba ──
@@ -645,6 +646,7 @@ const mensaje = (de) => {
   if (de === 'nav' && G?.zona === 'sistemas') return pon(MENSAJE.sistema, { sistema: E.P.find((p) => p.ruta === sistemas[G.paso].ruta).t })
   return MENSAJE.problema
 }
+for (const a of $$('.boton[data-wa]')) viste(a, { dos: a.matches('.boton--nav'), quieto })
 for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
 
 // ── ir a una sección, sin perderse el viaje ──

@@ -1,6 +1,7 @@
 // El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla. El
 // avance es el anillo de Soma, cada respuesta prende una pantalla. A la mitad se pide el WhatsApp y
 // desde ahí el expediente ya existe; al final sale un ticket, y solo cuando de veras llegó.
+import { viste } from './boton.js'
 import { NICHOS, nicho } from '../content/nichos/index.js'
 import { adivinaGiro } from '../content/adivina.js'
 import { SOL } from '../content/soluciones.js'
@@ -246,6 +247,8 @@ function monta() {
     caja.addEventListener('click', (e) => caja.classList.contains('ventana--diagnostico') && escucha(e))
     caja.addEventListener('submit', (e) => caja.classList.contains('ventana--diagnostico') && envia(e))
     addEventListener('keydown', teclas)
+    // los de WhatsApp que van saliendo también son de porcelana
+    new MutationObserver(() => caja.querySelectorAll('a.boton[href*="wa.me"]:not(.boton--wa)').forEach((a) => viste(a, { quieto: matchMedia('(prefers-reduced-motion: reduce)').matches }))).observe(caja, { childList: true, subtree: true })
   }
 }
 export function abreDiagnostico({ negocio, expediente, alCerrar } = {}) {

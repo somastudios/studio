@@ -1,0 +1,41 @@
+/* El botón de WhatsApp, de porcelana. Todo se mide en altos de botón (--h), igual que en Blender. */
+
+.boton.boton--wa { --h: 3.7em; position: relative; isolation: isolate; gap: 0; height: var(--h); min-height: 0; padding: 0 1.6em 0 calc(var(--h) * 1.03); background: none; box-shadow: none; transition: padding .5s var(--llega), color .25s; }
+.boton.boton--wa:active { transform: none; box-shadow: none; }
+.boton.boton--wa.boton--nav { --h: 2.95em; padding-right: 1.25em; }
+
+/* el cuerpo: las puntas se quedan como salieron y lo de en medio se estira a lo que mida el texto */
+.cu { position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 0 solid transparent;
+  border-image: none 130 219 130 325 fill / calc(var(--h) * .677) calc(var(--h) * 1.14) calc(var(--h) * .677) calc(var(--h) * 1.69) / calc(var(--h) * .2) calc(var(--h) * .34) calc(var(--h) * .5) calc(var(--h) * .34) stretch;
+  border-style: solid; }
+/* al cambiar de uno a otro siempre hay uno entero abajo: el nuevo aparece encima y hasta entonces se va el otro */
+.cu.h, .cu.n { opacity: 0; transition: opacity .09s; }
+.aprieta .cu.b.h { opacity: 1; }
+.aprieta .cu.b:not(.h) { opacity: 0; transition: opacity 0s .09s; }
+.claro .boton--nav .cu.b { opacity: 0; transition: opacity 0s .2s; }
+.claro .boton--nav .cu.n:not(.h) { opacity: 1; transition: opacity .2s; }
+.claro .boton--nav.aprieta .cu.n.h { opacity: 1; }
+.claro .boton--nav.aprieta .cu.n:not(.h) { opacity: 0; transition: opacity 0s .09s; }
+
+/* el riel, visto con la misma inclinación que el cuerpo; adentro, la foto de la luz */
+.riel { position: absolute; left: calc(var(--h) * .56); top: 50%; width: 0; height: 0; transform: scaleY(.956); transition: translate .13s, filter .4s; }
+.canica { position: absolute; width: calc(var(--h) * .96); height: calc(var(--h) * .96); margin: calc(var(--h) * -.48); border-radius: 50%; background: var(--l) 0 0 / 1100% 100%; rotate: 48deg; will-change: rotate; }
+.claro .boton--nav .canica { background-image: var(--ln, var(--l)); }
+/* encima, de azul Soma a verde WhatsApp */
+.boton--wa:is(.va, .aprieta, .mandado) .riel { filter: hue-rotate(-84deg) saturate(1.15) brightness(1.12); }
+
+.boton--wa > span { transition: translate .13s; }
+.boton--wa.aprieta :is(.riel, .visto), .boton--wa.aprieta > span { translate: 0 calc(var(--h) * .05); }
+
+/* las dos palomitas: primero una, luego la otra, y ya que llegó, azules */
+.visto { width: 0; margin-left: 0; color: #9aa0ad; transition: width .5s var(--llega), margin .5s var(--llega), color .3s .62s, translate .13s; }
+.visto svg { display: block; width: 1.5em; overflow: visible; }
+.visto path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .2s ease-out .16s, opacity .01s .16s; }
+.visto path + path { transition-delay: .36s; }
+.mandado .visto { width: 1.5em; margin-left: .55em; color: #0a7bff; }
+.mandado .visto path { stroke-dashoffset: 0; opacity: 1; }
+.boton--nav .visto { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boton--wa, .boton--wa * { transition: none !important; }
+}

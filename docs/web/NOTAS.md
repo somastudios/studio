@@ -40,12 +40,12 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 
 - **Frase:** es un planeta con un anillo de pantallas, cada pantalla es un sistema y te puedes meter a cualquiera.
 - **Mundo:** la órbita de Soma. Un solo sol, sombra negra, azul por debajo. Nada de casas, nada de calle.
-- **Gesto:** girar alrededor de algo. En chico, el punto alrededor del aro del botón; en mediano, el texto alrededor del punto final; en grande, el anillo alrededor del planeta.
+- **Gesto:** girar alrededor de algo y caer al centro. En chico, la canica en el riel del botón; en mediano, la luz que le da la vuelta a la O del logo; en grande, el anillo alrededor del planeta.
 - **Momento fuerte:** alguien escribe «ya hay» y amanece.
 - **Mensaje:** «mira esta página, entras y dice que no hay sistema».
 - **Cierre:** falta una pantalla en el anillo, la de quien está leyendo. Escribe el nombre de su negocio y se prende. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
 - **Los dos puntos de «sistema.»:** el de la i es la luna, con la misma luz que el planeta, y le crece al amanecer. El del final es azul, es el punto de la O de Soma, y es el apagador: se le pica y otra vez no hay sistema. Al pasarle encima se le cierra el aro.
-- **La letra:** lo que le preocupa a una persona va escrito a mano, con la tinta dispareja (Homemade Apple). Lo que dice el sistema va impreso (Soma Orbita, hecha para esto).
+- **La letra:** a mano, con la tinta dispareja (Homemade Apple), nada más en la portada: «ya hay» y «de memoria.». A Alex no le gusta la letra pegada para explicar. Todo lo demás va en Soma Orbita, y el contraste lo da el orden: lo que preocupa flota suelto y chueco, y lo que hace el sistema queda derecho y en renglones. Lo que dice el dueño va entre «comillas» naranjas.
 
 ## Treinta razones por las que algo es de buen gusto
 
@@ -96,10 +96,10 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 
 | | Qué se ve | Qué se lee |
 |---|---|---|
-| Carga | Prenden la S, la M y, a la segunda, la A. Se cierra el aro y se prende su punto | |
+| Carga | El logo de metal, a oscuras. Una luz le da la vuelta a la O y alumbra la M y la S cuando les pasa cerca; cae al centro, prende el punto azul, y la claridad se abre hasta la A, que titubea | |
 | Noche | La cámara cae por la O. Eclipse, pantallas apagadas. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
 | Portada | Amanece, se prenden las 59 pantallas | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
-| Qué es Soma | La cámara se mete a una pantalla azul. Color plano | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
+| Qué es Soma | La cámara se mete a una pantalla azul. Color plano. Lo pendiente flota, luego gira alrededor de la frase, y cada cosa vuela a su renglón | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
 | Los sistemas | De vuelta en el anillo. Gira y se para en cinco; cada una hace su trabajo | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
 | Los trabajos | Color plano, uno por trabajo, con su video | Qué es y su enlace |
 | Para quién | Un muro amarillo de giros, cada letra respira | Taquerías, barberías, ferreterías… y el que falta |
@@ -117,7 +117,8 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 
 - Prende de golpe y se apaga despacio, porque se queda caliente. Eso separa un parpadeo bonito de un estrobo.
 - Lo de antes titubea; lo que hace Soma prende a la primera. Por eso las 59 pantallas, la de quien visita y las del diagnóstico entran limpias, y el letrero de «No hay sistema.» no.
-- En cada letrero falla un solo tubo: la A al cargar, y la hache cuando alguien apaga el sistema con la bola.
+- En cada letrero falla un solo tubo: la A del logo, y la hache cuando alguien apaga el sistema con la bola.
+- La luz siempre tiene dueño. Las letras del logo no prenden porque sí: se aclaran porque algo les pasa cerca.
 - Nadie da más de dos golpes seguidos, y entre uno y otro no se llega a negro.
 - Una luz alumbra lo que tiene cerca: la brasa le pega a la palabra de abajo, a la luna y al anillo.
 
@@ -125,6 +126,9 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 
 - Blender (`herramientas/anillo/`) decide cómo se ve: planeta, atmósfera, acrílico, polvo, luz. La página lo pinta en vivo con su propio motor (`src/web/motor/`), sin librerías, y se ve igual.
 - La luna sale del mapa y el relieve de la NASA (vienen en el paquete `globe.gl`), en Blender, en 24 fases (`luna.py`). Las nubes del planeta vienen en `three-globe`. Falta confirmar el crédito de las dos.
+- El logo que carga son dos fotos de la escena (12 KB entre las dos) y una luz en CSS, para que gire parejo aunque el teléfono esté ocupado. En cuanto hay escena, la misma luz sigue adentro, en el mismo punto, y el metal la refleja de verdad (`motor/metal.js`).
+- El botón de WhatsApp es porcelana de Blender (`boton.py`): un riel de esmalte negro donde rueda una canica de luz. El riel es redondo, así que la canica es una sola foto que gira; no hay cuadros que bajar. Encima se acelera y se pone verde; al picarle se hunde y la canica cae al centro; al soltar se pintan las dos palomitas. No lleva el logo de WhatsApp porque sus reglas no dejan modificarlo.
+- Los trabajos son vidrio frente a una pared: contra un color claro el canto oscurece y le echa sombra a la pared.
 - La letra a mano se escribe trazo por trazo: `herramientas/anillo/mano.py` saca por dónde pasa la pluma en cada letra y `src/web/escribe.js` la destapa por ahí, más despacio en las curvas.
 - Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`).
 - Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.
