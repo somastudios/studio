@@ -38,6 +38,7 @@ class Set:
         os.makedirs(self.dir, exist_ok=True)
         self.datos = {'ancho': self.W, 'alto': self.H, 'piezas': {}}
         self.quietos = {}
+        self.rango, self.fino = None, 4  # la profundidad: entre qué distancias, y cada cuántos pixeles
         s = self.s = bpy.context.scene
         s.render.engine = 'CYCLES'
         s.cycles.device = 'CPU'
@@ -271,8 +272,10 @@ class Set:
         a = caja()
         d.lens *= min((donde[2] - donde[0]) / (a[2] - a[0]), (donde[3] - donde[1]) / (a[3] - a[1]))
         a = caja()
-        d.shift_x = (a[0] + a[2] - donde[0] - donde[2]) / 2
-        d.shift_y = (donde[1] + donde[3] - a[1] - a[3]) / 2 * self.H / self.W
+        # Blender mide lo que se corre el cuadro en partes de su lado más largo
+        m = max(self.W, self.H)
+        d.shift_x = (a[0] + a[2] - donde[0] - donde[2]) / 2 * self.W / m
+        d.shift_y = (donde[1] + donde[3] - a[1] - a[3]) / 2 * self.H / m
         return caja()
 
     # ── De 3D a la pantalla ──
@@ -338,14 +341,15 @@ class Set:
                 z[j, i] = 1 / max(0.1, (p - o).dot(eje)) if si else 0
         q = self.datos.setdefault('prof', {})
         if not region:
-            q['cerca'], q['lejos'] = float(z.max()), float(np.percentile(z, 1))
+            # `rango`: de qué distancia a qué distancia importa; lo demás se aplana
+            q['cerca'], q['lejos'] = [1 / v for v in self.rango] if self.rango else (float(z.max()), float(np.percentile(z, 1)))
         n = np.clip((z - q['lejos']) / (q['cerca'] - q['lejos']), 0, 1)
         Image.fromarray((n * 255).round().astype('u1')).save(os.path.join(self.dir, nombre + '.png'))
 
     def foto(self, nombre='foto', muestras=None):
         t = time.time()
         if PROF:
-            return self._prof(nombre + '-p')
+            return self._prof(nombre + '-p', paso=self.fino)
         self._render(os.path.join(self.dir, nombre + '.png'), muestras or self.muestras)
         print(f'[{self.nombre}] {nombre} {self.W}x{self.H} en {time.time() - t:.0f} s', flush=True)
 

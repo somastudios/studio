@@ -1,0 +1,179 @@
+// Un lugar de Blender (herramientas/3d/lugares.py) visto por la cámara de la página: la foto, el sistema
+// funcionando en la pantalla del celular, y la profundidad, que hace que lo de adelante se recorra más que lo de
+// atrás cuando se mueve el cursor. La pantalla se suma encima del vidrio: así se le siguen viendo los reflejos.
+import { llena, PANTALLA, programa, textura } from './gl.js'
+import { cae, homografia } from '../perspectiva.js'
+
+const FRAG = `in vec2 v;out vec4 sale;
+uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
+// un foco: jala de más al prender y se asienta. t: segundos desde que le tocó
+vec3 foco1(vec3 t){vec3 q=max(t,0.);return step(0.,t)*(1.-exp(-q*26.))*(1.+.55*exp(-q*7.));}
+float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
+void main(){
+  vec2 p=(vec2(v.x,1.-v.y)*tam-vista.yz)/vista.x,q=p/dim;vec3 c=pared;float tapa=0.;
+  if(hay>.5){
+    if(conprof>.5){
+      // recorre la profundidad de adelante hacia atrás hasta topar con algo; lo que está a la altura del celular no se mueve
+      const int N=10;vec2 a=q-corre*(1.-foco),n=corre/float(N);float h=1.,z=textureLod(prof,a,0.).r,ha=1.,za=z;
+      for(int i=0;i<N;i++){if(z>=h)break;ha=h;za=z;h-=1./float(N);a+=n;z=textureLod(prof,a,0.).r;}
+      float x=clamp((z-h)/max(1e-4,(z-h)+(ha-za)),0.,1.);q=a-n*x*step(h,z);
+    }
+    float lod=max(0.,-log2(vista.x)-.6);vec2 g=q*dim;
+    // el último huevo tiembla: se ladea alrededor de donde está sentado
+    if(cual>2.5){vec2 e=(g-va.zw)/vb.xy;float an=-vb.z*(1.-smoothstep(.75,1.25,length(e)));g=va.xy+mat2(cos(an),sin(an),-sin(an),cos(an))*(g-va.xy);}
+    c=textureLod(foto,clamp(g/dim,.0008,.9992),lod).rgb;
+    if(conprof>.5&&cual<3.5){
+      // ¿hay algo enfrente de la pantalla? Lo dice la profundidad; la orilla exacta la da la foto, que ahí es negra
+      vec2 e=vec2(3.,0.)/dim;float z=max(textureLod(prof,q,0.).r,max(max(textureLod(prof,q+e.xy,0.).r,textureLod(prof,q-e.xy,0.).r),max(textureLod(prof,q+e.yx,0.).r,textureLod(prof,q-e.yx,0.).r)));
+      tapa=smoothstep(.010,.022,z-dot(pl,vec3(q,1.)))*smoothstep(.05,.14,max(c.r,max(c.g,c.b)));
+    }
+    if(cual>3.5){
+      // los números de la fiesta: cada pedacito de foto prende cuando prende el foco que le queda más cerca
+      vec3 m=textureLod(orden,g/dim,0.).rgb,b=textureLod(viva,clamp(g/dim,.0008,.9992),lod).rgb,w=vec3(m.g,m.b,max(0.,1.-m.g-m.b));
+      vec3 k=foco1(van-m.r*.72)*fv,ya=smoothstep(1.1,2.2,van);
+      // y ya prendidos, una lucecita les sigue dando la vuelta
+      k*=1.+ya*.13*pow(max(0.,cos((m.r*2.-tt*.34)*6.2832)),6.);
+      float i=dot(w,k);c=sqrt(max(vec3(0.),mix(c*c,b*b,i)))*luz;
+      // arriba va el título y abajo el texto: ahí, más oscuro
+      float y=v.y;c*=1.-.62*smoothstep(.70,1.,y)-.30*smoothstep(.26,0.,y);
+    }else if(cual>.5&&cual<1.5){
+      // el poste gira: en una hélice, girar es lo mismo que subir. Se mezclan dos vueltas para que nunca se acabe
+      vec2 e=va.zw-va.xy;float l=length(e);e/=l;vec2 n=vec2(-e.y,e.x);float t=dot(g-va.xy,e)/l,s=dot(g-va.xy,n)/mix(vb.x,vb.y,t);
+      // abajo se ve la curva del cilindro: de frente las franjas llegan más abajo que en las orillas
+      float b0=-.034*sqrt(max(0.,1.-s*s*1.62)),m=smoothstep(1.,.93,abs(s))*smoothstep(b0,b0+.005,t)*smoothstep(.974,.962,t);
+      if(m>0.){
+        float A=t+vb.z*vb.w,B=A-vb.z,k=mix(mix(1.-vb.w,0.,smoothstep(.89,.958,A)),1.,smoothstep(b0+.07,b0+.006,B));
+        vec3 x=textureLod(foto,(va.xy+e*A*l+n*s*mix(vb.x,vb.y,A))/dim,lod).rgb,y=textureLod(foto,(va.xy+e*B*l+n*s*mix(vb.x,vb.y,B))/dim,lod).rgb;
+        c=mix(c,mix(y,x,k),m);
+      }
+    }else if(cual>1.5&&cual<2.5){
+      // el segundero, con su sombrita
+      vec2 b=va.zw-va.xy,a=g-va.xy,o=a-vb.yz;float bb=dot(b,b),d=length(a-b*clamp(dot(a,b)/bb,0.,1.))-vb.x,ds=length(o-b*clamp(dot(o,b)/bb,0.,1.))-vb.x;
+      c*=1.-.3*smoothstep(vb.x*2.6,-vb.x,ds);
+      c=mix(c,vec3(.80,.045,.035),clamp(.5-d*vista.x,0.,1.));
+    }
+  }
+  // la pantalla: en milímetros, con sus esquinas redondas y su muesca
+  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.);
+  if(en>0.){
+    float arr=u.y*mm.y,k=1e3;
+    if(muesca>.5&&muesca<1.5)k=rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
+    else if(muesca>1.5&&muesca<2.5)k=rr(vec2(m.x,arr),vec2(15.6,6.),3.);
+    else if(muesca>2.5&&muesca<3.5)k=length(vec2(m.x,arr-4.6))-1.75;
+    else if(muesca>3.5&&muesca<4.5)k=min(length(vec2(m.x,arr-2.6))-2.1,rr(vec2(m.x,arr),vec2(2.1,2.6),0.));
+    vec3 x=mix(texture(viva,clamp(u,.002,.998)).rgb,liso.rgb,liso.a);
+    en*=mix(clamp(.5+k/w,0.,1.),1.,step(.999,liso.a));
+    // si algo tapa el celular (un limón, por ejemplo), ahí no hay pantalla
+    en*=mix(1.-tapa,1.,step(.999,liso.a));
+    c=mix(c,x+c*(1.-x)*.8,en);
+  }
+  sale=vec4(mix(c,plano.rgb,plano.a),1.);
+}`
+
+export function creaFoto(gl) {
+  const { p, u } = programa(gl, PANTALLA, FRAG)
+  /** `chica`: un solo color (la profundidad); `plana`: sin versiones borrosas (el orden de los focos). */
+  const sube = (img, chica, plana) => {
+    const t = textura(gl, { mip: !chica && !plana })
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, t)
+    if (chica) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, img)
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img), plana || gl.generateMipmap(gl.TEXTURE_2D)
+    return t
+  }
+  const F = {
+    sube,
+    /**
+     * Dónde está la cámara. `L`: el lugar (w, h, esq: las esquinas de la pantalla en pixeles de la foto, de arriba a
+     * la izquierda y como el reloj). `pega`: 0 la foto completa, 1 pegada a la pantalla.
+     */
+    camara(L, W, H, pega) {
+      const alta = H > W, [a, b, c, d] = L.esq, x0 = Math.max(a[0], d[0]), x1 = Math.min(b[0], c[0]), y0 = Math.max(a[1], b[1]), y1 = Math.min(c[1], d[1])
+      const w = x1 - x0, h = y1 - y0, s0 = Math.max(W / L.w, H / L.h) * (alta ? 1 : 1.02)
+      // pegada: que quepa entre la muesca y la orilla de abajo
+      const s1 = Math.max(W / (w * 0.95), H / (h * 0.86)), P = [(x0 + x1) / 2, y0 + h * 0.52]
+      // parada (una tableta), el celular se sube lo necesario para que abajo quepa el texto
+      const c0 = [Math.min(L.w - W / s0 / 2, Math.max(W / s0 / 2, L.w / 2 + (alta ? 0 : L.w * 0.02))), Math.min(L.h - H / s0 / 2, Math.max(H / s0 / 2, alta ? y1 - (0.62 - 0.5) * (H / s0) : L.h / 2))]
+      const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * pega), v = 1 - pega * pega * (3 - 2 * pega)
+      return { s, ox: W / 2 + v * (P[0] - c0[0]) * s0 - P[0] * s, oy: H / 2 + v * (P[1] - c0[1]) * s0 - P[1] * s, s1, P }
+    },
+    /** `L.foto`, `L.prof`: texturas ya subidas; `viva`: la textura del sistema; `liso` y `plano`: [r, g, b, cuánto]. */
+    pinta(L, W, H, { cam, viva, liso, plano, corre, reloj }) {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.viewport(0, 0, W, H)
+      gl.disable(gl.BLEND)
+      gl.useProgram(p)
+      ;[L.foto, L.prof, viva].forEach((t, i) => t && (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
+      gl.uniform1i(u.foto, 0)
+      gl.uniform1i(u.prof, 1)
+      gl.uniform1i(u.viva, 2)
+      gl.uniform2f(u.tam, W, H)
+      gl.uniform2f(u.dim, L.w, L.h)
+      gl.uniform3f(u.vista, cam.s, cam.ox, cam.oy)
+      gl.uniform3fv(u.pared, L.pared)
+      gl.uniform3f(u.mm, ...L.mm)
+      gl.uniform4fv(u.liso, liso)
+      gl.uniform4fv(u.plano, plano)
+      gl.uniformMatrix3fv(u.H, false, (L.inversa ||= inversa(homografia(1, 1, L.esq))))
+      gl.uniform1f(u.foco, L.foco)
+      gl.uniform3fv(u.pl, L.pl || [0, 0, 9])
+      gl.uniform1f(u.muesca, L.muesca)
+      gl.uniform1f(u.hay, L.foto ? 1 : 0)
+      gl.uniform1f(u.conprof, L.prof ? 1 : 0)
+      gl.uniform2f(u.corre, corre[0], corre[1])
+      const [cual, a, b] = L.si ? [4, CERO, CERO] : (L.foto && L.vivo && MUEVE[L.vivo.que](L.vivo, reloj)) || [0, CERO, CERO]
+      gl.uniform1f(u.cual, cual)
+      gl.uniform4fv(u.va, a)
+      gl.uniform4fv(u.vb, b)
+      gl.bindVertexArray(null)
+      llena(gl)
+    },
+    /** Los números de focos. `x`: qué punto de la foto va en medio, de 0 a 1. `van`: cuántos segundos lleva prendido cada uno. */
+    feria(L, W, H, { x, van, fuerza, luz, corre, reloj }) {
+      const s = Math.max(W / L.w, H / L.h) * 1.02, a = W / s / 2, b = H / s / 2, c = [Math.min(L.w - a, Math.max(a, x * L.w)), L.h / 2]
+      const cam = { s, ox: W / 2 - c[0] * s, oy: H / 2 - c[1] * s }
+      gl.useProgram(p)
+      gl.activeTexture(gl.TEXTURE3)
+      gl.bindTexture(gl.TEXTURE_2D, L.orden)
+      gl.uniform1i(u.orden, 3)
+      gl.uniform3fv(u.van, van)
+      gl.uniform3fv(u.fv, fuerza)
+      gl.uniform1f(u.luz, luz)
+      gl.uniform1f(u.tt, reloj)
+      F.pinta(L, W, H, { cam, viva: L.si, liso: CERO, plano: L.foto ? CERO : NEGRO, corre, reloj })
+      return cam
+    },
+    /** ¿El punto (en pixeles del lienzo) cae en la pantalla del celular? */
+    toca(L, cam, x, y) {
+      const m = (L.inversa ||= inversa(homografia(1, 1, L.esq))), q = [(x - cam.ox) / cam.s, (y - cam.oy) / cam.s], z = m[2] * q[0] + m[5] * q[1] + m[8]
+      const a = (m[0] * q[0] + m[3] * q[1] + m[6]) / z, b = (m[1] * q[0] + m[4] * q[1] + m[7]) / z
+      return a > -0.04 && a < 1.04 && b > -0.03 && b < 1.03
+    },
+    cae,
+  }
+  return F
+}
+
+const CERO = [0, 0, 0, 0], NEGRO = [0, 0, 0, 1], medio = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], lejos = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+/** En cada foto hay algo vivo. Blender dejó dicho dónde está (`p`); aquí se dice cómo se mueve. */
+const MUEVE = {
+  // el poste del barbero: la sexta parte de su alto es una vuelta completa de las franjas
+  poste: ({ p: [a, b, c, d] }, r) => [1, [...medio(a, b), ...medio(c, d)], [lejos(a, b) / 2, lejos(c, d) / 2, 1 / 6, (r * 0.42) % 1]],
+  // el segundero camina a saltitos y se pasa tantito en cada uno
+  reloj: (v, r) => {
+    v.h ||= homografia(1, 1, v.p)
+    const s = Math.floor(r), t = r - s, k = ((s + 1 - Math.exp(-t * 24) * Math.cos(t * 46)) / 60) * 2 * Math.PI, pt = (q) => cae(v.h, 0.5 + 0.5 * q * Math.sin(k), 0.5 - 0.5 * q * Math.cos(k)), u = lejos(v.p[0], v.p[1])
+    return [2, [...pt(-0.17), ...pt(0.63)], [u * 0.0062, u * 0.016, u * 0.022, 0]]
+  },
+  // el último huevo: cada tanto le da un escalofrío
+  huevo: ({ p: [a, b, punta, asiento] }, r) => {
+    const t = (r + 1.2) % 3.4, A = lejos(a, b) / 2, B = lejos(punta, asiento) / 2
+    return [3, [...asiento, ...medio(punta, asiento)], [A * 1.25, B * 1.2, 0.115 * Math.exp(-t * 2.3) * Math.sin(t * 34) * Math.min(1, t * 14), 0]]
+  },
+}
+
+/** La inversa de la homografía, por columnas, como la quiere la tarjeta de video. */
+function inversa([a, b, c, d, e, f, g, h]) {
+  const A = e - f * h, B = c * h - b, C = b * f - c * e, D = f * g - d, E = a - c * g, F = c * d - a * f, G = d * h - e * g, I = b * g - a * h, J = a * e - b * d, k = 1 / (a * A + b * D + c * G)
+  return new Float32Array([A * k, D * k, G * k, B * k, E * k, I * k, C * k, F * k, J * k])
+}

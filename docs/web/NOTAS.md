@@ -100,15 +100,16 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | Noche | La cámara cae por la O. Eclipse, celulares apagados. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
 | Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
 | Qué es Soma | La cámara se mete a un celular azul. Color plano. Lo pendiente flota, luego gira alrededor de la frase, y cada cosa vuela a su renglón | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
-| Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular. El anillo gira y se para en cinco, cada uno trabajando | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
+| Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular recargado en el servilletero de una taquería. De ahí se entra en su pantalla y se sale por la de otro: una barbería, una tienda, una caja, el buró del dueño a las 10:30. Cada lugar de un solo color, con el sistema trabajando adentro de la foto | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
 | Los trabajos | Color plano, uno por trabajo: la página en grande y su versión de celular enfrente, en video (en teléfono, el puro celular) | Qué es y su enlace |
 | Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Taquerías, barberías, ferreterías… Falta uno. |
 | El suyo | El nombre se imprime conforme se escribe; se corta y el ticket vuela hasta enfrente | Ya no falta ninguno |
 | Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
-| 3, 2, 1 | Blanco, números enormes | Qué pasa después y cómo se paga |
+| ¿Y después? | Se apaga la luz del mostrador. Una cortina de flecos morada y tres números gigantes de focos, como los de las fiestas. Prenden foco por foco: 3, 2, 1 (en teléfono la cámara va de uno al otro) | Qué pasa después del mensaje; cada número alumbra lo suyo |
+| Cómo se paga | El papel blanco sube y tapa todo | Por mes, o de una sola vez |
 | Contacto | El anillo visto desde arriba, y al final el logo completo | Soma, tenemos un problema. |
 
-La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide casi 20 pantallas (19.5 en compu y 19.8 en teléfono); antes eran 31.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide unas 20 pantallas; en la primera versión eran 31.
 
 ## La segunda vuelta (29 dic)
 
@@ -122,6 +123,24 @@ Alex: «me gusta 2/3, aún siento que falta buen gusto», «necesito que haya mo
 - **De noche se lee.** Mientras se cuenta un sistema, los demás celulares nada más enseñan la orilla.
 
 **Lo que no se dice en la página:** precios · «sin multa» (primero que lo vea un abogado) · «pruébelo gratis unos días» (Studio lo dice y Alex dijo que no es prueba: falta decidir) · en cuántas horas se contesta.
+
+## La tercera vuelta (29 dic)
+
+Alex: «quiero que revises que no haya bugs de scroll», «sigue puliendo hasta que sea perfecto», «haz más material visual y escenas fotorrealistas en Blender». Lo que se decidió:
+
+- **Los problemas pasan en lugares.** Los celulares de los sistemas flotaban en lo oscuro; ahora están donde de verdad se quedan: contra el servilletero, junto a la brocha, frente a la leche, en la caja, en el buró. Quien tiene ese negocio reconoce lo que hay alrededor.
+- **Un color por lugar** y una sola luz para todos, como una campaña. El color de la pantalla de cada celular es la puerta al siguiente.
+- **Los objetos cuentan algo.** La calculadora marca lo mismo que el corte. En la charola queda un huevo. El reloj dice 10:30, la hora a la que llega el reporte.
+- **En cada foto hay algo vivo:** el poste del barbero gira, el segundero camina, el último huevo tiembla. Lo demás se mueve apenas, con el cursor y con el scroll, porque cada foto trae su profundidad.
+- **¿Y después? es una fiesta.** Los números de focos los conoce cualquiera que haya ido a unos quince años, y aquí hacen la cuenta regresiva.
+- **Lo que no quedó:** un bolillo que salió caracol de mar. Se cambió por jitomates.
+
+**Los bugs que había,** cada uno con su prueba en `scripts/pagina.cjs`:
+
+- Al abrir la página se asomaban textos de la sección que sigue, y al bajar se iban y volvían a entrar.
+- Al girar el teléfono en los trabajos, la página tronaba.
+- Si el teléfono le quita la memoria de video a la página (al irse a WhatsApp, por ejemplo), se quedaba en negro. Ahora regresa a donde iba, y si vuelve a pasar sale la versión quieta.
+- La palabra gigante de la portada se quedaba pegada si un cuadro caía justo en el último pixel.
 
 ## Las luces
 
@@ -146,5 +165,7 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 - El ticket y la tira del diagnóstico (`ticket.js`, `tira.js`) se dibujan en un lienzo encima de la foto. Las letras (`cinetica.js`) son Archivo en seis versiones con los mismos puntos: se mezclan en vivo y cada letra tiene el ancho que quiera. `mostrador_hojas.py` deja el papel del amarillo exacto y saca la escena sin papel, para cuando se corta.
 - Los renglones del ticket se turnan: en cada cuadro solo se vuelve a dibujar la cuarta parte, y con la cámara quieta solo se repinta el papel.
 - Cada botón se arma de una pieza en su propio lienzo (`boton.js`): con `border-image` se le veía una rayita en pantallas de densidad rara, como las de muchos Android.
+- Los lugares salen de `herramientas/3d/lugares.py` y los números de `feria.py`; la utilería es de `cosas.py`. Los materiales tienen lo que tienen de cerca (los poros del limón, la piedra del molcajete, tres mil pelos en la brocha) y salen de la forma misma, no de fotos. `lugares_hojas.py` y `feria_hojas.py` los dejan listos para la página.
+- El visor (`motor/foto.js`) pinta la foto, le suma la pantalla del sistema en su lugar y recorre la profundidad. El poste gira porque en una hélice girar es lo mismo que subir. De los números hay dos fotos, apagada y prendida, y un mapa que dice cuándo prende cada foco: con eso se mezclan pedacito por pedacito.
 - Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`). Sus fotos y la tarjeta que sale al compartir se sacan de la escena con `herramientas/anillo/quietas.cjs`.
 - Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.

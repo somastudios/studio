@@ -14,7 +14,7 @@ for f in sorted(glob.glob(os.path.join(DE, '*.png'))):
         im.convert('RGB').save(s, quality=88, optimize=True, progressive=True)
     else:
         s = os.path.join(A, n + '.webp')
-        if n.startswith('sistema'):
-            im = im.crop(im.getbbox())
+        if n.startswith('lugar'):
+            im = im.convert('RGB')
         im.save(s, quality=80, method=6)
     print(n, im.size, os.path.getsize(s) // 1024, 'KB')

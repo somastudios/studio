@@ -14,25 +14,6 @@ const TOMAS = [
 ]
 const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
 
-/** Un sistema solo, en su celular y con luz de estudio. Corre dentro de la página. */
-function retrata(i) {
-  const { E, sistemas } = window, s = sistemas[i], c = E.P.find((q) => q.ruta === s.ruta)
-  s.viva.pinta(0.97)
-  E.pinta(30, 0, {
-    sinCielo: true,
-    vineta: 0,
-    brillo: 0.02,
-    pared: [0.02, 0.03, 0.06],
-    sol: [0.62, -0.62, 0.48],
-    placas: (P) =>
-      P.forEach((q) => {
-        q.alfa = q === c ? 1 : 0
-        if (q === c) Object.assign(q, { pos: [0, -4, 0], R: [[0.94, 0.34, 0], [-0.34, 0.94, 0], [0, 0, 1]], propia: s.tex, pix: s.pix, mez: 1, esc: 1 })
-      }),
-    camara: () => ({ lejos: (c.h * 1000) / (0.86 * E.H), rumbo: 0, alza: 3, rueda: 4, f: 1000, cx: 0, cy: 0, mira: [0, -4, 0] }),
-  })
-}
-
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const abre = async (w, h, d) => {
@@ -50,15 +31,14 @@ function retrata(i) {
       await cuadro(p)
       await p.screenshot({ path: path.join(SALE, `${cual}-${n}.png`), omitBackground: true })
     }
-    await p.context().close()
-  }
-  const sistemas = async () => {
-    const p = await abre(420, 860, 1.4)
-    await p.addStyleTag({ content: ESCONDE })
-    const n = await p.evaluate(() => window.sistemas.length)
-    for (let i = 0; i < n; i++) {
-      await p.evaluate(retrata, i)
-      await p.screenshot({ path: path.join(SALE, `sistema-${i}.png`), omitBackground: true })
+    // cada sistema en su lugar, con la pantalla ya completa
+    for (let i = 0; i < (await p.evaluate(() => window.sistemas.length)); i++) {
+      await p.evaluate((i) => {
+        const { a, b } = window.G.s.sistemas
+        window.pon(30, a + ((b - a) * (i + 0.55)) / window.sistemas.length)
+      }, i)
+      await cuadro(p)
+      await p.screenshot({ path: path.join(SALE, `lugar-${i}-${n}.png`) })
     }
     await p.context().close()
   }
@@ -70,6 +50,6 @@ function retrata(i) {
     await p.screenshot({ path: path.join(SALE, 'tarjeta.png') })
     await p.context().close()
   }
-  await Promise.all([...TOMAS.map(fondos), sistemas(), tarjeta()])
+  await Promise.all([...TOMAS.map(fondos), tarjeta()])
   await b.close()
 })()

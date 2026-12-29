@@ -6,6 +6,7 @@ import { camara, norma, proyecta } from './motor/camara.js'
 import { creaPlaneta } from './motor/planeta.js'
 import { creaCelulares } from './motor/celulares.js'
 import { ANILLO, creaPlacas, deFrente, TAM } from './motor/placas.js'
+import { creaFoto } from './motor/foto.js'
 import { creaRevelado } from './motor/revela.js'
 import { creaSombra } from './motor/sombra.js'
 import { ANCHO, CENTRO, creaLetras } from './motor/letras.js'
@@ -49,7 +50,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
   let van = 0
   const cuenta = (p) => p.then((x) => (alCargar?.(++van / 2), x))
   const [celulares, letras] = await cuenta(Promise.all([creaCelulares(gl, base, { chico }), creaLetras(gl, base)]))
-  const placas = creaPlacas(gl), sombra = creaSombra(gl)
+  const placas = creaPlacas(gl), sombra = creaSombra(gl), foto = creaFoto(gl)
   const col = new Float32Array(N * 4)
   const planeta = creaPlaneta(gl, { pasos: chico ? 11 : 16, colores: col })
   await cuenta(planeta.carga(`${base}${chico ? 'nubes-c' : 'nubes'}.webp`))
@@ -150,17 +151,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       m.esq = mezcla(0.004, 0.05, k)
       m.bis = mezcla(0.0035, TAM.bis, k)
     },
-    /**
-     * Lo que se estaba leyendo con la cámara pegada a un celular, ahora que se ve desde `c`: las cuatro
-     * esquinas de la página sobre su pantalla, en pixeles de la página.
-     */
-    sobre(s, a, f, c = E.cam) {
-      const q = E.adentro(s, a, f), d = q.lejos - (s.g * s.esc) / 2, w = (E.W / 2 / f) * d, h = (E.H / 2 / f) * d
-      return [[-w, h], [w, h], [w, -h], [-w, -h]].map(([x, z]) => {
-        const p = proyecta(c, q.mira.map((v, i) => v + x * s.R[0][i] + z * s.R[2][i] - (s.g / 2) * s.esc * s.R[1][i]))
-        return [p.x / E.d, p.y / E.d]
-      })
-    },
+    foto,
     /** Pegada a un celular, hasta que su pantalla tapa todo. `a` es su ángulo en el anillo. */
     adentro(s, a, f) {
       // de alto, nada más lo que queda libre entre la muesca de arriba y la orilla de abajo
@@ -175,10 +166,28 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
      */
     pinta(t, reloj, o = {}) {
       const { W, H } = E
+      E.lugar = null
+      if (o.lugar && !(o.plano?.[3] >= 1)) {
+        // un lugar de Blender: ahí no hay planeta ni anillo que calcular
+        const { L, pega } = o.lugar, m = 1 - pega
+        E.ven = []
+        E.cam = null
+        E.lugar = foto.camara(L, W, H, pega)
+        // lo de cerca se recorre más que lo de atrás: con el cursor, con el scroll y tantito solo, que nunca está quieta
+        const corre = [(E.mira.x * 0.011 + sin(reloj * 0.41) * 0.0026) * m, (E.mira.y * 0.007 + sin(reloj * 0.33 + 1) * 0.0018 + (o.lugar.u - 0.3) * 0.016) * m]
+        foto.pinta(L, W, H, { cam: E.lugar, viva: o.lugar.viva, liso: o.lugar.liso, plano: o.plano || [0, 0, 0, 0], corre, reloj })
+        return
+      }
+      if (o.feria) {
+        E.ven = []
+        E.cam = null
+        E.feria = foto.feria(o.feria.L, W, H, { ...o.feria, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
+        return
+      }
       if (o.nada || o.plano?.[3] >= 1) {
         // puro color: no hay nada que calcular
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.clearColor(...(o.nada ? [0, 0, 0, 0] : o.plano))
+        gl.clearColor(...(o.nada ? [0, 0, 0, o.negro ? 1 : 0] : o.plano))
         gl.clear(gl.COLOR_BUFFER_BIT)
         E.ven = []
         E.cam = null // no se pintó nada: no hay desde dónde ver

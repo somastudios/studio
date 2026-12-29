@@ -28,8 +28,9 @@ export async function creaTicket(lienzo, base, filas) {
     return T
   }
   T.mide = (d = min(devicePixelRatio || 1, 2)) => {
-    const f = (T.f = T.fotos[innerHeight > innerWidth ? 'alta' : 'ancha'])
-    if (!f?.img) return T.trae()
+    const f = T.fotos[innerHeight > innerWidth ? 'alta' : 'ancha']
+    if (!f?.img) return T.trae() // mientras, se queda la de antes
+    T.f = f
     T.alta = innerHeight > innerWidth
     T.d = d
     T.W = innerWidth

@@ -98,13 +98,14 @@ export const MURO = [
 /** Cuántos sistemas hay en total: los que trae public/web/pantallas.json. */
 export const CUANTOS = 59
 
-/** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. */
+/** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. Cada uno pasa en su
+ *  `lugar` (herramientas/3d/lugares.py); `tinta` y `acento` son del texto y `fondo`, el color de su pantalla. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
-  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
-  { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
-  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
-  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', ruta: 'whatsapp/reporte', giro: 'general', d: 'Lo que se vendió, quién vino y qué falta llega al celular al terminar el día, esté donde esté el dueño.' },
+  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
+  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
+  { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
+  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
+  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Lo que se vendió, quién vino y qué falta llega al celular al terminar el día, esté donde esté el dueño.' },
 ]
 
 /** Los trabajos. En el panel se agregan, se ordenan y se esconden. */

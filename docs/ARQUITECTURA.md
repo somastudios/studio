@@ -219,11 +219,11 @@ Estas dos sí se leen del servidor, porque llevan precios y pagos. El enlace tra
 La que ve cualquiera, en `/web/`. Va aparte de la app, la compila `vite.web.config.js` al final de `vite build` y queda en `dist/web/` (no se sube al repo). La idea, las decisiones y las treinta razones de buen gusto están en `docs/web/NOTAS.md`.
 
 - **Tres capas:** atrás la letra gigante y los colores planos (`.atras`), en medio los lienzos (`#cielo` con el planeta y los celulares, `#ticket` con el mostrador), y enfrente lo que se lee y se toca. Por eso el planeta le pasa por enfrente a las letras.
-- **Quién hace qué** en `src/web/`: `escena.js` pinta un momento (el planeta, el anillo, la luz y la cámara), `guion.js` decide a dónde va la cámara según lo que se ha bajado, `index.js` junta todo y acomoda lo que se lee, `ticket.js` es la sección de los giros, `tira.js` el ticket del diagnóstico (`diagnostico.js`), y `motor/` son los shaders (`celulares.js` y sus medidas en `formas.js`). La única librería es Lenis, para la rueda del mouse en compu.
+- **Quién hace qué** en `src/web/`: `escena.js` pinta un momento (el planeta, el anillo, la luz y la cámara), `guion.js` decide a dónde va la cámara según lo que se ha bajado, `index.js` junta todo y acomoda lo que se lee, `ticket.js` es la sección de los giros, `tira.js` el ticket del diagnóstico (`diagnostico.js`), y `motor/` son los shaders (`celulares.js` y sus medidas en `formas.js`; `foto.js` para las fotos de Blender con profundidad: los lugares de los sistemas y los números de focos). La única librería es Lenis, para la rueda del mouse en compu.
 - **Los textos** están en `textos.js`. En el HTML llevan `data-t` para que el panel los pueda cambiar; lo que va entre `*asteriscos*` sale escrito a mano (`escribe.js`).
 - **Sin 3D o con «reducir movimiento»** sale la misma página quieta (`quieta.js`).
 - **Para revisarla cuadro por cuadro** en desarrollo: `/web/?cuadros` deja `window.pon(segundo, pixeles)`.
-- **Lo que se hizo con Blender y Python** vive en `herramientas/anillo/`: el planeta, las pantallas de los celulares, las letras que se estiran, los botones, la letra Soma Orbita, el logo de metal, por dónde pasa la pluma en la letra a mano y las fases de la luna. El mostrador y la impresora salen de `herramientas/3d/mostrador.py`.
+- **Lo que se hizo con Blender y Python** vive en `herramientas/anillo/`: el planeta, las pantallas de los celulares, las letras que se estiran, los botones, la letra Soma Orbita, el logo de metal, por dónde pasa la pluma en la letra a mano y las fases de la luna. En `herramientas/3d/`: el mostrador y la impresora (`mostrador.py`), los cinco lugares (`lugares.py`), los números de focos (`feria.py`) y la utilería que comparten (`cosas.py`).
 
 ### Lo que llega de ella
 

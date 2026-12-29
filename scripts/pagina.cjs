@@ -1,14 +1,14 @@
 // La página pública (web/index.html), como la usa la gente, en laptop y en teléfono: carga, entra, prueba un
 // sistema del anillo, apaga y prende con la bola, baja hasta el final y pone el nombre de su negocio.
 // Y otra vez quieta, sin 3D. No toca el servidor de verdad.
-//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta] [carpeta-de-fotos]
+//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta|scroll] [carpeta-de-fotos]
 // La entrada completa la ve el teléfono; la laptop llega como quien ya vino, que no la vuelve a ver.
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require('playwright')
 
 const [puerto = '5180', ...mas] = process.argv.slice(2)
-const cual = ['laptop', 'telefono', 'quieta'].includes(mas[0]) ? mas.shift() : ''
+const cual = ['laptop', 'telefono', 'quieta', 'scroll'].includes(mas[0]) ? mas.shift() : ''
 const fotos = mas[0]
 if (fotos) fs.mkdirSync(fotos, { recursive: true })
 const U = `http://localhost:${puerto}/web/`
@@ -108,10 +108,15 @@ async function viva(b, t) {
   cierto(/b=Tacos/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: con el nombre de su negocio se abre su sistema`)
   await p.click('dialog [data-cierra]')
   await p.waitForFunction(() => !document.querySelector('dialog').open)
+  // ¿y después?: el 3, el 2 y el 1 se prenden con lo que dice cada uno
+  await ve('luego', 0.99)
+  await p.waitForFunction((n) => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === n, t.cel ? 1 : 3, { timeout: 45000 })
+  cierto(/Se instala/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
+  await p.foto('5-luego')
   await ve('contacto', 0.8)
   await p.dispatchEvent('#contacto [data-wa]', 'pointerdown')
   cierto(/wa\.me\/52\d{10}\?text=Soma/.test(await p.getAttribute('#contacto [data-wa]', 'href')), `${n}: el WhatsApp ya lleva el mensaje escrito`)
-  await p.foto('5-contacto')
+  await p.foto('6-contacto')
   await p.context().close()
 }
 
@@ -154,6 +159,82 @@ async function titulo(b, t) {
     return mal
   })
   cierto(!quedo.length, `${n}: «sistema.» se va al bajar${quedo.length ? `, menos en ${quedo.join(', ')}` : ''}`)
+  await p.context().close()
+}
+
+/** Se llegue como se llegue a un punto (de un brinco, bajando o subiendo), se lee lo mismo y lo demás ya se fue. */
+async function caminos(b, t) {
+  const p = await abre(b, { ...t, ancho: Math.round(t.ancho * 0.5), alto: Math.round(t.alto * 0.5) }), n = t.nombre
+  await p.goto(`${U}?cuadros`)
+  await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
+  const mal = await p.evaluate(() => {
+    const { s } = window.G, v = innerHeight, fin = document.documentElement.scrollHeight - v, mal = []
+    /** Todo lo que se está leyendo, con su lugar. */
+    const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .penas > span, .dice, .queja, .paso p, .obra .pie-obra p, .falta h2, .cuenta p, #luego h2, #contacto h2, .nombre-obra')]
+      .filter((e) => {
+        const r = e.getBoundingClientRect()
+        if (r.bottom < 4 || r.top > v - 4 || getComputedStyle(e).visibility !== 'visible') return false
+        for (let q = e; q && q !== document.body; q = q.parentElement) if (+getComputedStyle(q).opacity < 0.3) return false
+        return true
+      })
+      .map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40))
+      .join(' | ')
+    const largo = (s.sistemas.b - s.sistemas.a) / 5, obra = (s.trabajos.b - s.trabajos.a) / window.E.obras.length
+    // el primero, con la página recién abierta: ahí se asomaban textos que todavía no tocaban
+    const puntos = [s.portada.b + v * 0.4, 0, s.portada.b * 0.5, s.que.a + v * 0.2, s.que.a + v * 0.9, s.que.b, s.sistemas.a + largo * 0.3, s.sistemas.a + largo * 1.3, s.sistemas.a + largo * 4.4, s.trabajos.a + obra * 0.45, s.trabajos.a + obra * 3.45, s.giros.a, s.giros.b, s.luego.a + v * 0.1, s.luego.b, s.pago.a + v * 0.3, s.contacto.b, fin]
+    for (const y of puntos) {
+      window.pon(30, y)
+      const brinco = lee()
+      for (const [como, de] of [['bajando', Math.max(0, y - v * 1.1)], ['subiendo', Math.min(fin, y + v * 1.1)]]) {
+        window.pon(30, de)
+        for (let i = 1; i <= 9; i++) window.paso(1 / 20, de + ((y - de) * i) / 9)
+        for (let i = 0; i < 7; i++) window.paso(0.3, y)
+        const asi = lee()
+        if (asi !== brinco) mal.push(`${(y / v).toFixed(2)} ${como}: «${asi}» en vez de «${brinco}»`)
+      }
+    }
+    return mal
+  })
+  cierto(!mal.length, `${n}: se llegue como se llegue, se lee lo mismo${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+  await p.context().close()
+}
+
+/** Girar el teléfono a media página: cambian las fotos y la composición, y nada truena. */
+async function gira(b, t) {
+  const p = await abre(b, t), n = t.nombre, antes = fallas.length
+  await p.goto(`${U}?cuadros`)
+  await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
+  const recorre = () => p.evaluate(() => {
+    const { s } = window.G, mal = []
+    for (const id of ['portada', 'que', 'sistemas', 'trabajos', 'giros', 'luego', 'pago', 'contacto', 'pie']) window.pon(30, s[id].a + 4), window.pon(30, (s[id].a + s[id].b) / 2)
+    window.pon(30, s.trabajos.a + 0.4 * ((s.trabajos.b - s.trabajos.a) / 4))
+    if (!window.E.obras.some((o) => o.cel.alfa > 0)) mal.push('no se ve ningún trabajo')
+    if (document.documentElement.scrollWidth > innerWidth + 1 && getComputedStyle(document.body).overflowX !== 'clip') mal.push('se mueve de lado')
+    return mal
+  })
+  const mal = await recorre()
+  for (const [w, h] of [[t.alto, t.ancho], [t.ancho, t.alto]]) {
+    await p.setViewportSize({ width: w, height: h })
+    await p.waitForFunction((k) => window.sistemas.every((s) => s.lugares[k].foto), w > h ? 'ancha' : 'alta', { timeout: 40000 })
+    mal.push(...(await recorre()))
+  }
+  cierto(!mal.length && fallas.length === antes, `${n}: aguanta que lo giren${mal.length ? `: ${mal.join(', ')}` : ''}`)
+  await p.context().close()
+}
+
+/** Irse a WhatsApp y volver: si el teléfono le quitó la memoria de video, la página regresa a donde iba. */
+async function vuelve(b, t) {
+  const p = await abre(b, t), n = t.nombre
+  await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
+  await p.goto(U)
+  await p.waitForSelector('#carga', { state: 'detached' })
+  await p.waitForFunction(() => document.body.classList.contains('viva'))
+  await p.evaluate(() => scrollTo(0, document.querySelector('#luego').offsetTop + innerHeight * 0.3))
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.cuenta li')).visibility === 'visible', null, { timeout: 45000 })
+  const y = await p.evaluate(() => scrollY)
+  await Promise.all([p.waitForEvent('load'), p.evaluate(() => document.querySelector('#cielo').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())])
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.cuenta li')).visibility === 'visible', null, { timeout: 45000 })
+  cierto(Math.abs((await p.evaluate(() => scrollY)) - y) < 3, `${n}: si pierde la memoria de video, vuelve a donde iba`)
   await p.context().close()
 }
 
@@ -201,14 +282,14 @@ async function quieta(b, t) {
   await p.click('.falta button[type="submit"]')
   await p.click('[data-abrir-suyo]')
   cierto(/b=Barber/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: también abre su sistema`)
-  await p.foto('6-quieta')
+  await p.foto('9-quieta')
   await p.context().close()
 }
 
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [titulo, LAP]] }
+  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [titulo, LAP]], scroll: [[caminos, CEL], [gira, CEL], [gira, LAP]] }
   await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)
