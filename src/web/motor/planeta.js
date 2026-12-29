@@ -7,7 +7,7 @@ export const PISO = -0.161
 
 const FRAG = `
 in vec2 v;out vec4 sale;
-uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche;uniform vec4 plana;
+uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche,canto;uniform vec4 plana;
 uniform sampler2D nubes,aire,bandas,colores;
 const float PI=3.14159265,Ra=${RA},HR=${HR},HM=${HM};
 vec2 cruza(vec3 o,vec3 d,float r){float b=dot(o,d),h=b*b-dot(o,o)+r*r;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
@@ -82,6 +82,8 @@ void main(){
   if(plana.a>0.)col=mix(col,vec4(plana.rgb*borde,borde),plana.a);
   // el polvo va detrás o delante, según a cuál se llega primero
   if(po.a+po.r+po.b>0.){float tpl=borde>0.?-dot(o,d):1e9;col=tp<tpl?vec4(po.rgb+col.rgb*(1.-po.a),po.a+col.a*(1.-po.a)):vec4(col.rgb+po.rgb*(1.-col.a),col.a+po.a*(1.-col.a));}
+  // el disco como horizonte: en su lugar no se ve lo que va detrás del lienzo
+  if(canto>0.&&tp>0.){float r=length((o+d*tp).xy),an=2.*px*tp/max(.05,abs(d.z));col.a=max(col.a,canto*smoothstep(2.95+an,2.95-an,r));}
   sale=col*prende;
 }`
 
@@ -170,7 +172,7 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
       gl.uniform3fv(u.rell, o.rell)
       gl.uniform3fv(u.mar, o.mar || [0.002, 0.04, 0.34])
       gl.uniform4fv(u.plana, o.plana || [0, 0, 0, 0])
-      for (const x of ['E', 'giro', 'luz', 'gira', 'radio', 'cuanto', 'cielo', 'prende', 'noche']) gl.uniform1f(u[x], o[x])
+      for (const x of ['E', 'giro', 'luz', 'gira', 'radio', 'cuanto', 'cielo', 'prende', 'noche', 'canto']) gl.uniform1f(u[x], o[x])
       llena(gl)
     },
   }

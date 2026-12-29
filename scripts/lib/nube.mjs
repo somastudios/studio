@@ -231,7 +231,9 @@ export async function crearNube({ codigo = 'soma-prueba', tardanza = 0 } = {}) {
       return resp(404, { message: 'la nube de mentira no sabe hacer eso' })
     } catch (e) {
       errores.push(`${metodo} ${ruta}: ${e.code || ''} ${e.message}`)
-      return resp(e.code === '42501' ? 403 : 400, { code: e.code || 'XX000', message: e.message, details: e.detail || null, hint: null })
+      // como PostgREST: un error PT429 sale como 429
+      const pt = /^PT(\d{3})$/.exec(e.code || '')
+      return resp(pt ? +pt[1] : e.code === '42501' ? 403 : 400, { code: e.code || 'XX000', message: e.message, details: e.detail || null, hint: null })
     }
   }
 

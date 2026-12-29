@@ -29,7 +29,7 @@ export function entrePosturas(a, b, k) {
 }
 
 /** Cuándo pasa cada cosa de la intro, en segundos. */
-export const TIEMPOS = { punto: 0.42, voltea: 0.66, cae: 0.62, llega: 4.05, amanece: 1.95, titulo: 3.15, pie: 3.9, listo: 4.4 }
+export const TIEMPOS = { punto: 0.38, voltea: 0.56, cae: 0.5, llega: 3.75, amanece: 1.75, titulo: 2.42, mano: 3.62, pie: 3.42, listo: 4.7 }
 // En el logo el planeta es el punto de la O, y el anillo es su aro: así de grande tiene que ser.
 const K0 = 1 / MAPA.punto, ARO0 = MAPA.aro * K0, ALTO0 = MAPA.trazo * K0
 export const AZUL_LUZ = [10, 75, 255].map((v) => (v / 255) ** 2.2 * 1.16)
@@ -76,9 +76,9 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
     /** La portada, acomodada para cada forma de pantalla. `f` va en anchos. */
     portada() {
       const { W, H } = E
-      if (E.alta) return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f: 1.94 * min(W, H * 0.56), cx: 0.02 * W, cy: -0.035 * H, mira: [0, 0, 0] }
+      if (E.alta) return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f: 1.94 * min(W, H * 0.56), cx: 0.02 * W, cy: -0.062 * H, mira: [0, 0, 0] }
       const w = min(W, H * 1.85)
-      return { lejos: 6.55, rumbo: 0, alza: 9.5, rueda: 13, f: 1.389 * w, cx: 0.05 * w, cy: 0.042 * w, mira: [0, 0, 0] }
+      return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.098 * w, cy: 0.098 * w, mira: [0, 0, 0] }
     },
     /** El logo completo, visto desde arriba: tan lejos que se ve plano. `cabe` es qué parte del ancho ocupa. */
     logo(cabe, cy = 0) {
@@ -183,12 +183,12 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       if (!o.sinCielo) {
         P.forEach((s, i) => col.set([s.lin[0] * s.luz * s.alfa, s.lin[1] * s.luz * s.alfa, s.lin[2] * s.luz * s.alfa, 1], i * 4))
         planeta.colores(col)
-        planeta.pinta(k, { sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 1.05) / 1.3), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o) })
+        planeta.pinta(k, { sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 1.05) / 1.3), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o), canto: o.canto || 0 })
       }
       const los = o.sinAnillo ? [] : P
       // ── las letras del logo: al empezar y al terminar ──
       const barre = o.letras ? o.letras.barre : mezcla(-13, 30, entre((t + 0.15) / 1.5)), claro = o.letras ? o.letras.claro : mezcla(0.3, 1, suave((t + 0.05) / 0.5))
-      const ven = o.letras ? o.letras.alfa : intro ? 1 - suave((t - T.cae - 2.2) / 0.5) : 0
+      const ven = o.letras ? o.letras.alfa : intro ? 1 - suave((t - T.cae - 1.85) / 0.4) : 0
       if (ven > 0) letras.pinta(k, { aro: P[0].radio, barre, claro, alfa: ven })
       E.ven = placas.pinta(k, [...los, ...E.otras.filter((s) => s.alfa > 0)], { sol, E: I, luz, cielo: o.sinCielo ? 1 : cielo, estudio: o.sinCielo, muestras: E.muestras, barre, claro })
       revela.fin({ hora: reloj, grano: 0.02, velo: o.velo || 0, vineta: o.vineta ?? 0.42, plano: o.plano || [0, 0, 0, 0] })

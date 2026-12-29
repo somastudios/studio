@@ -13,8 +13,10 @@ export const T = {
   'nav.diagnostico': 'Diagnóstico',
   'nav.whatsapp': 'WhatsApp',
 
-  'portada.t': 'Ya hay sistema.',
-  'portada.d': 'Soma hace páginas y sistemas para negocios. Cada pantalla que gira es uno, y todas se abren.',
+  // la última palabra va impresa y lo de antes, con plumón encima
+  'portada.t': 'ya hay sistema.',
+  // un renglón por línea; lo que va entre asteriscos se escribe a mano
+  'portada.d': 'Páginas y sistemas\npara negocios que todavía\nse llevan *de memoria.*',
   'portada.si': 'Mandar WhatsApp',
   'portada.no': 'Verlo con mi negocio',
   'portada.baja': 'bajar para entrar al anillo',

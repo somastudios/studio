@@ -66,6 +66,7 @@ export function creaGuion(E, { cerca, trabajos }) {
     if (y < s.portada.b + 0.45 * v) {
       // ── la portada, y el clavado a la pantalla azul ──
       G.zona = 'portada'
+      o.canto = 1
       const d = tr(0.1 * v, s.portada.b + 0.36 * v)
       G.k = d
       E.gira = mezcla(G.libre, cercano(giroDe(azul), G.libre - 0.6), vaiven(d * 1.18))
