@@ -4,7 +4,7 @@
 import { NICHOS, nicho } from '../content/nichos/index.js'
 import { adivinaGiro } from '../content/adivina.js'
 import { SOL } from '../content/soluciones.js'
-import { abreSistema, barra, seguro, ventana } from './ventana.js'
+import { abreSistema, seguro, ventana } from './ventana.js'
 import { MENSAJE, wa } from './textos.js'
 import { cuenta, guardaMio, manda, mio, ver } from './servidor.js'
 

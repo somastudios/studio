@@ -11,8 +11,8 @@
 
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { display: grid; gap: 13svh; }
-.quieta #que :is(.amano, .dice) { position: static; margin: 0; max-width: 12em; text-align: start; }
-.quieta #que .amano { max-width: none; }
+.quieta #que :is(.penas, .dice) { position: static; margin: 0; max-width: 12em; text-align: start; }
+.quieta #que .penas { max-width: none; }
 
 .quieta :is(#cerca, #obras) { display: block; padding: 0; }
 .quieta #cerca .paso, .quieta #obras .obra { position: static; visibility: visible; padding: 13svh var(--orilla); }

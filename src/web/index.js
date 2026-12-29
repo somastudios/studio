@@ -7,7 +7,7 @@ import { creaGuion } from './guion.js'
 import { creaViva, pintaSuya } from './vivas.js'
 import { aMano } from './escribe.js'
 import { textura } from './motor/gl.js'
-import { ANILLO, deFrente, TAM } from './motor/placas.js'
+import { deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, DE_CERCA, MENSAJE, MURO, MURO_CEL, pon, T as TX, TRABAJOS, wa } from './textos.js'
 import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
 import { adivinaGiro } from '../content/adivina.js'
@@ -48,7 +48,7 @@ const enHtml = (v, renglones) => {
   const s = v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\*([^*]+)\*/g, '<em>$1</em>')
   return renglones || s.includes('\n') ? s.split('\n').map((r) => `<span>${r}</span>`).join(' ') : s
 }
-for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t], e.matches('.lema, .amano'))
+for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t], e.matches('.lema, .penas'))
 
 // ── lo que se escribe solo: las secciones que salen de textos.js ──
 const sistemas = DE_CERCA.map((s) => ({ ...s }))
@@ -57,7 +57,7 @@ cerca.replaceChildren() // en el archivo venían escritas, para quien no corre e
 obras.replaceChildren()
 sistemas.forEach((s, i) => {
   cerca.append(
-    el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja">${s.queja}</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
+    el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
   )
 })
 TRABAJOS.forEach((o, i) => {
@@ -98,6 +98,29 @@ function letrero(e) {
         l.style.transform = r < 0.001 ? 'none' : `translate3d(0,${(0.3 * r * sube).toFixed(3)}em,0)`
       })
     },
+  }
+}
+
+// al azar, pero siempre igual: de -1 a 1
+const azar = (n) => (((Math.sin(n * 127.1 + 311.7) * 43758.5453) % 1) + 1) % 1 * 2 - 1
+/** Palabras sueltas: flotan chuecas, como sin gravedad, hasta que algo las pone derechas. */
+function sueltas(e, semilla = 1) {
+  const t = e.textContent.trim()
+  e.setAttribute('aria-label', t)
+  e.innerHTML = t.split(' ').map((p) => `<span class="w" aria-hidden="true">${p.replace(/[«»]/g, '<i>$&</i>')}</span>`).join(' ')
+  const ws = $$('.w', e).map((w, i) => ({ w, x: azar(semilla + i), y: azar(semilla + i * 3.1 + 7), r: azar(semilla + i * 5.7 + 13) }))
+  /** `k`: 0 no están, 1 ya entraron. `flota`: 1 se quedan sueltas, 0 terminan derechas. */
+  return (k, flota = 0) => {
+    const v = `${k.toFixed(3)}|${flota && k ? reloj.toFixed(2) : ''}`
+    if (e.v === v) return
+    e.v = v
+    e.style.visibility = k > 0 ? 'visible' : 'hidden'
+    if (k > 0) ws.forEach(({ w, x, y, r }, i) => {
+      const q = entre(k * 1.7 - (i / ws.length) * 0.7), s = 1 - frena(q, 3.4)
+      const gx = x * (0.05 * flota + 0.5 * s), gy = (y * 0.09 + Math.sin(reloj * 0.6 + i * 2.3 + semilla) * 0.035) * flota + 0.62 * s, gr = (r * 5 + Math.sin(reloj * 0.45 + i * 1.7 + semilla) * 1.3) * flota + r * 26 * s
+      w.style.opacity = suave(q * 2.6).toFixed(3)
+      w.style.transform = q === 1 && !flota ? 'none' : `translate3d(${gx.toFixed(3)}em,${gy.toFixed(3)}em,0) rotate(${gr.toFixed(2)}deg)`
+    })
   }
 }
 
@@ -171,45 +194,64 @@ function videos(i) {
       const v = (s.video = document.createElement('video'))
       Object.assign(v, { muted: true, playsInline: true, loop: true, preload: 'auto', src: s.src })
       v.setAttribute('playsinline', '')
+      // se sube a la tarjeta de video cuando de verdad hay cuadro nuevo, no cada vez que se pinta la página
+      s.fresco = true
+      const otro = () => ((s.fresco = true), v.requestVideoFrameCallback(otro))
+      if (v.requestVideoFrameCallback && !prueba) v.requestVideoFrameCallback(otro)
+      else s.siempre = true
     }
     if (!s.video) return
     const ve = s.alfa > 0
     if (ve && s.video.paused && !prueba) s.video.play().catch(() => {}) // con ahorro de batería se queda su foto
     if (!ve && !s.video.paused) s.video.pause()
-    if (ve && s.video.readyState >= 2 && !s.video.seeking) sube(s, s.video)
+    if (ve && (s.fresco || s.siempre) && s.video.readyState >= 2 && !s.video.seeking) sube(s, s.video), (s.fresco = false)
   })
 }
 
 // ── cada quien en su lugar ──
 const tituloFalta = letrero($('#titulo-falta')), nombres = $$('.nombre-obra').map(letrero)
 const luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
-// lo escrito a mano se va escribiendo, un renglón tras otro
-const amano = $$('#que .amano span').map((e) => aMano(e)), quejas = $$('.queja').map((e) => aMano(e, { junta: -30 }))
-const escribe = (k) => amano.forEach((pon, i) => pon(k * 3 - i))
+// lo que preocupa: suelto; lo que dice el dueño: llega suelto y se endereza
+const penas = $$('#que .penas > span').map((e, i) => sueltas(e, 3 + i * 11)), quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9)), faltaPie = sueltas($('.muro-pie'), 71)
 const dice = $$('.dice')
-const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .amano')
+const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .penas')
 // lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
 const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
-  const e = el(`<span>${t}</span>`)
+  const e = el(`<span><i></i>${t}</span>`)
   rueda.append(e)
   // van en dos órbitas cruzadas, para que nunca se encimen
-  return { e, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1 }
+  return { e, i, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1, r: azar(i * 2.7 + 5) * 11 }
 })
+/** Dónde queda cada cosa cuando ya hay sistema: en renglones, al pie de la frase. */
+function renglones() {
+  const alta = innerHeight > innerWidth, o = $('.vueltas').getBoundingClientRect(), W = o.width, H = o.height, orilla = parseFloat(getComputedStyle($('.dice--3')).left)
+  const col = alta ? 1 : 3, fil = Math.ceil(vueltas.length / col), de = H * (alta ? 0.47 : 0.565), alto = H * (alta ? 0.485 : 0.35)
+  for (const s of vueltas) {
+    const c = Math.floor(s.i / fil), f = s.i % fil, w = s.e.offsetWidth
+    s.x = orilla + (c * (W - 2 * orilla)) / col + w / 2 + s.e.offsetHeight * 0.95 - W / 2
+    s.y = de + ((f + 0.5) * alto) / fil - H / 2
+  }
+  return true
+}
 dice2.pon(0)
 dice3.pon(0)
-/** `k`: 0 no están, 1 girando, y de 1 a 2 se juntan en el centro hasta desaparecer. */
-function gira(k) {
-  const v = $('.vueltas')
-  const si = k > 0 && k < 2
+/** `k`: 0 no están, 1 girando, y de 1 a 2 cada cosa se va a su renglón. `cae`: la rueda baja y deja libre arriba. */
+function gira(k, cae) {
+  const v = $('.vueltas'), si = k > 0
   if (v.si !== si) (v.si = si), (v.style.visibility = si ? 'visible' : 'hidden')
   if (!si) return
-  const e = frena(k, 2.6), q = suave(k - 1), alta = innerHeight > innerWidth
-  const R = (alta ? innerWidth * 0.52 : innerWidth * 0.36) * (1.9 - 0.9 * e) * (1 - q)
-  const g = reloj * 0.36 + (1 - e) * 1.6 + q * 3.4
+  if (k > 1) L.renglones ||= renglones()
+  const e = frena(k, 2.6), alta = innerHeight > innerWidth
+  const R = (alta ? innerWidth * 0.52 : innerWidth * 0.36) * (1.9 - 0.9 * e), g = reloj * 0.36 + (1 - e) * 1.6
   for (const s of vueltas) {
     const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
-    s.e.style.transform = `translate3d(${(Math.sin(a) * R).toFixed(1)}px,${((alta ? innerHeight * 0.23 : innerHeight * 0.27) * z * s.de * (1 - q)).toFixed(1)}px,${(z * R * 0.75).toFixed(1)}px) scale(${(1 - q * 0.7).toFixed(3)})`
-    s.e.style.opacity = (suave(e * 1.6 - 0.3) * (0.22 + 0.78 * f * f) * (1 - suave((k - 1.72) / 0.26))).toFixed(3)
+    const q = k > 1 ? entre((k - 1) * 1.8 - (s.i / vueltas.length) * 0.8) : 0, p = 1 - frena(q, 3.6)
+    const x = Math.sin(a) * R, y = innerHeight * ((alta ? 0.23 : 0.27) * (1 - 0.42 * cae) * z * s.de + 0.21 * cae)
+    s.e.style.transform = `translate3d(${mezcla(s.x || 0, x, p).toFixed(1)}px,${mezcla(s.y || 0, y, p).toFixed(1)}px,${(z * R * 0.75 * p).toFixed(1)}px) rotate(${(s.r * p).toFixed(2)}deg)`
+    s.e.style.opacity = (suave(k * 1.6) * mezcla(1, 0.16 + 0.84 * f * f, p)).toFixed(3)
+    // al llegar a su renglón se le prende su punto
+    const n = prende((q - 0.72) * 0.5)
+    if (s.n !== n) s.e.style.setProperty('--n', (s.n = n).toFixed(3))
   }
 }
 const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP = $('.portada-pie'), nav = $('.nav'), etiqueta = $('#etiqueta')
@@ -323,7 +365,7 @@ function mide() {
   if (!E) return
   const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
   E.mide(innerWidth, lienzo.clientHeight || innerHeight, d)
-  L.paso = L.titulo = L.focos = 0
+  L.paso = L.titulo = L.focos = L.renglones = 0
   armaMuro()
   // el nombre de cada trabajo cabe completo, tenga las letras que tenga
   for (const { e } of nombres) {
@@ -360,12 +402,14 @@ function armaMuro() {
     l.y = r.top - m.top + r.height / 2
   })
 }
-let turnoMuro = 0
+let turnoMuro = 0, turnoViva = 0
 function muroVive() {
-  if (dedo && ++turnoMuro % 2) return // en el teléfono, un cuadro sí y uno no
+  // los renglones se turnan: se mueven despacio, y así cada cuadro acomoda la cuarta parte de las letras
+  const cada = dedo ? 4 : 2, toca = ++turnoMuro % cada
   const h = reloj, m = E?.meta, r = m && !dedo ? muro.getBoundingClientRect() : null
   const mx = r ? ((m.x + 1) / 2) * innerWidth - r.left : -1e4, my = r ? ((m.y + 1) / 2) * innerHeight - r.top : -1e4, R = innerWidth * 0.15
   for (const l of letrasMuro) {
+    if (l.j % cada !== toca && Math.abs(l.y - my) > R) continue // menos los que están junto al cursor
     const o = Math.sin(l.i * 1.25 + l.j * 2.3 + h * 0.85) * 0.5 + 0.5, q = Math.sin(l.i * 2.05 - l.j * 1.4 - h * 0.55) * 0.5 + 0.5
     const c = Math.exp(-((l.x - mx) ** 2 + (l.y - my) ** 2) / (R * R))
     const w = Math.round(mezcla(62 + 62 * o * o, 125, c)), g = Math.round(mezcla(420 + 470 * q, 900, c) / 10) * 10
@@ -418,14 +462,14 @@ function cuadro(dt) {
   if (z === 'que' || z0 === 'que') {
     // tres ideas, una por pantalla: se prende, da vueltas y se acomoda
     const k = z === 'que' ? G.k : y < G.s.que.b ? 0 : 1
-    escribe((k - 0.03) / 0.28)
+    penas.forEach((pon, i) => pon(entre((k - 0.02 - i * 0.085) / 0.1), 1))
     const s1 = 1 - suave((k - 0.36) / 0.06)
     hoja.style.opacity = s1.toFixed(3)
     hoja.style.visibility = s1 && k > 0 ? 'visible' : 'hidden'
     hoja.style.transform = `scale(${(0.62 + 0.38 * s1).toFixed(3)}) rotate(${((1 - s1) * -9).toFixed(2)}deg)`
-    dice2.pon(Math.min((k - 0.4) / 0.1, 1 - (k - 0.67) / 0.06))
-    gira(entre((k - 0.4) / 0.14) + entre((k - 0.63) / 0.15))
-    dice3.pon(z === 'que' ? entre((k - 0.75) / 0.12) : 0)
+    dice2.pon(Math.min((k - 0.4) / 0.1, 1 - (k - 0.65) / 0.06))
+    gira(z === 'que' || y > G.s.que.b ? entre((k - 0.4) / 0.14) + entre((k - 0.72) / 0.2) : 0, suave((k - 0.665) / 0.085))
+    dice3.pon(entre((k - 0.71) / 0.13))
   }
   // ── los sistemas ──
   pasos.forEach((e, i) => {
@@ -435,7 +479,7 @@ function cuadro(dt) {
     if (v !== e.q) (e.q = v), quejas[i](si ? v : v * 1.4)
   })
   pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && G.entra < 0.12 && G.cambio < 0.012 ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
-  if (z === 'sistemas') vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56))
+  if (z === 'sistemas' && (!dedo || dt > 0.5 || ++turnoViva % 2)) vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56)) // en el teléfono, un cuadro sí y uno no
   // ── los trabajos ──
   const x = z === 'trabajos' ? G.obra + G.u : -1
   telones.forEach((e, i) => {
@@ -447,7 +491,7 @@ function cuadro(dt) {
   nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.8) / 0.16)) : 0))
   if (E.obras.some((s) => s.video) || z === 'trabajos' || (z === 'sistemas' && G.paso >= 3)) videos(z === 'trabajos' ? G.obra : z === 'sistemas' ? 0 : -1)
   // ── el muro ──
-  if (z === 'giros' || z0 === 'giros' || (z === 'trabajos' && G.obra === TRABAJOS.length - 1 && G.u > 0.7)) muroVive()
+  if (z === 'giros' || z0 === 'giros' || (z === 'trabajos' && G.obra === TRABAJOS.length - 1 && G.u > 0.7)) muroVive(), faltaPie(z === 'trabajos' ? 0 : 1, 1)
   // ── lo demás ──
   if (z === 'luego' || z0 === 'luego') luego.pon(entre((y - G.s.luego.a + vh * 0.86) / (vh * 0.62)))
   if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)))
@@ -712,7 +756,8 @@ if (!E) {
   // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
   const { quieta } = await import('./quieta.js')
   luna.style.backgroundPositionX = '100%'
-  for (const pon of [escribeYa, escribeMemoria, ...amano, ...quejas, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
+  for (const pon of penas) pon(1, 0.8)
+  for (const pon of [escribeYa, escribeMemoria, ...quejas, faltaPie, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
   quieta({ base: BASE, sistemas, trabajos: TRABAJOS })
   arranca()
   otrasLetras.then(armaMuro)
