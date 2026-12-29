@@ -457,6 +457,9 @@ if (E && !prueba) {
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
+  window.reloj = (tt) => ((t = tt), (reloj = tt))
+  // cada video en el momento que le toca
+  window.antes = () => Promise.all(E.obras.filter((s) => s.alfa > 0 && s.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
   document.title = 'listo'
 }
 if (!E) (document.body.classList.remove('cargando'), carga.remove())

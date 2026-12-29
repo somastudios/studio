@@ -1,10 +1,11 @@
 // Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad.
+import './ventana.css'
 import { MENSAJE, pon, T as TX, wa } from './textos.js'
 
 const STUDIO = '../'
 let caja, regreso
 
-function ventana(clase, titulo, dentro) {
+export function ventana(clase, titulo, dentro) {
   if (!caja) {
     caja = document.createElement('dialog')
     document.body.append(caja)
@@ -30,8 +31,8 @@ function cierra() {
     regreso?.focus?.({ preventScroll: true })
   }, 260)
 }
-const barra = (t, mas = '') => `<header><h2>${t}</h2>${mas}<button type="button" class="cerrar" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>`
-const seguro = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+export const barra = (t, mas = '') => `<header><h2>${t}</h2>${mas}<button type="button" class="cerrar" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>`
+export const seguro = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 
 /** Un sistema del catálogo de Studio, funcionando, con el giro y el nombre de quien visita. */
 export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
