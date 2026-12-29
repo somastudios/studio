@@ -8,7 +8,7 @@ import { abre } from './motor/gl.js'
 
 const FOTOS = {
   ancha: { src: 'mostrador', w: 2400, h: 1500, papel: [1092.6, 322.8, 1377.4, 322.8, 1375.3, 898, 1093.9, 898], arriba: 281, sin: [218, 220, 1357, 779], led: [1084, 914] },
-  alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056], cosas: 1560 },
+  alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056], cosas: 1482 },
 }
 const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
 const { min, max, sin, cos, exp, log, PI, floor } = Math

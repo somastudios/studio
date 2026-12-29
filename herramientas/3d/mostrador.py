@@ -72,7 +72,7 @@ ticket = S.hoja('ticket', filas, papel)
 if CERCA or RANURA:
     pass
 elif ALTO:
-    campana(-2.75, -1.9, 0.95); limon(2.6, -2.7, (70, 20, 30)); medio(1.5, -3.6, (64, 0, -14)); tijeras(-0.9, -4.0, (0, 0, 66), 0.86)
+    campana(-2.75, -1.9, 0.95); limon(2.6, -2.55, (70, 20, 30)); medio(1.45, -3.15, (64, 0, -14))  # enfrente no va nada más: ahí se escribe
     mancuerna(3.15, 0.4, (0, 0, 28), 0.82); globo(2.75, 3.4, 8.2, (3.3, 0.5, 0.8), k=1.15); taza(-3.35, 1.2, 0.86); frasco(2.75, 2.9, 0.95)
     vaso(-2.75, 3.6, 1.0)
 else:

@@ -564,7 +564,7 @@ function cuadro(dt) {
   if (E.obras.some((q) => q.cel.video) || z === 'trabajos' || (z === 'sistemas' && G.paso >= 3)) videos(z === 'trabajos' ? G.obra : z === 'sistemas' ? 0 : -1)
   // ── el ticket ──
   ticket(z, x > TRABAJOS.length - 1 ? suave((G.u - 0.84) / 0.16) : 0)
-  const enfrente = z === 'giros' && G.aleja > 0.86 && y < G.s.giros.b + vh * 0.1, hace = L.suya === undefined ? -1 : reloj - L.suya
+  const enfrente = z === 'giros' && G.aleja > 0.86 && y < G.s.giros.b + vh * (E.alta ? 0.02 : 0.1), hace = L.suya === undefined ? -1 : reloj - L.suya
   muelle(formulario, enfrente && hace < 0 ? 1 : 0, dt)
   muelle(yaEsta, enfrente && hace > 1.7 ? 1 : 0, dt)
   // ── lo demás ──
@@ -728,7 +728,9 @@ function lanza(nombre) {
   sessionStorage.setItem('soma-negocio', nombre)
   cuenta('suyo')
   if (E) pintaSuya(E.gl, E.suya.tex, nombre, que)
-  $('p', yaEsta).textContent = pon(TX['falta.ya.d'], { negocio: nombre })
+  // en teléfono, nada más la primera frase
+  const [una, ...mas] = pon(TX['falta.ya.d'], { negocio: nombre }).match(/[^.!?]+[.!?]*\s*/g)
+  $('p', yaEsta).replaceChildren(una, Object.assign(document.createElement('span'), { className: 'mas', textContent: mas.join('') }))
   if (K) (K.nombre = nombre), (K.corte = reloj)
   if (!E) return alTerminar()
   setTimeout(() => L.suya !== undefined && G.zona === 'giros' && $('.boton', yaEsta).focus({ preventScroll: true }), 2600)

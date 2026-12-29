@@ -241,6 +241,7 @@ main footer > :not(.liga) { opacity: .82; }
   .falta .gigante { font-size: min(12vw, 6.2svh); }
   .falta--ya .gigante { font-size: min(9vw, 5svh); white-space: nowrap; }
   .falta p { font-size: 1em; max-width: none; }
+  .falta--ya .mas { display: none; }
   form.falta p { display: none; } /* el título y la caja se explican solos, y abajo no hay más lugar */
   .falta label, .falta input { width: 100%; }
   .falta input { height: min(3em, 8.4svh); }

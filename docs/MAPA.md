@@ -342,7 +342,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `precio.js` | 515 | «Cómo se paga»: de día, en la azotea de su negocio | ENTRA, montaPrecio |
 | `sistema.js` | 400 | «Su sistema»: una pieza a la vez, en su propio local y de noche | sistema |
 
-### src/web · 18 archivos, 3234 líneas
+### src/web · 18 archivos, 3236 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -353,7 +353,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `escribe.js` | 94 | Lo escrito a mano | aMano |
 | `foco.js` | 36 | Cómo prende y cómo se apaga una luz de verdad | foco, prende, titubea, amago, funde, brasa |
 | `guion.js` | 202 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
-| `index.js` | 944 | La web de Soma, de la pantalla que carga al WhatsApp |  |
+| `index.js` | 946 | La web de Soma, de la pantalla que carga al WhatsApp |  |
 | `logo.js` | 8 | Sale de herramientas/anillo/logo.py | CAJA, TRAZO, logo, MAPA |
 | `perspectiva.js` | 17 | Pone algo plano de la página (un texto, una hoja) en un plano que se ve en perspectiva | homografia, cae, enCss |
 | `privacidad.js` | 20 | El aviso de privacidad de la web | aviso |
