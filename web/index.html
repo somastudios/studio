@@ -58,9 +58,9 @@
     <div class="atras">
       <div class="fondos" aria-hidden="true"></div>
       <h1 id="titulo" class="gigante" ><span class="oculto">Ya hay sistema.</span><span class="nohay" aria-hidden="true">No hay</span><span class="impreso" aria-hidden="true">s<span class="conluna">ı<i class="luna"></i></span>stema<i class="pto">.</i></span><i class="lumbre" aria-hidden="true"></i><span class="plumon" aria-hidden="true">ya hay</span></h1>
-      <p id="titulo-falta" class="gigante" aria-hidden="true" data-t="falta.t">Falta uno.</p>
     </div>
     <canvas id="cielo" aria-hidden="true"></canvas>
+    <canvas id="ticket" aria-hidden="true"></canvas>
     <div id="etiqueta" aria-hidden="true"></div>
 
     <header class="nav">
@@ -80,9 +80,10 @@
         <div class="fijo">
           <div class="portada-pie">
             <p class="lema" data-t="portada.d"><span>Páginas y sistemas</span> <span>para negocios que todavía</span> <span>se llevan <em>de memoria.</em></span></p>
+            <p class="lema2" data-t="portada.d2">Pedidos, citas, caja e inventario en el celular que ya traen.</p>
             <div class="botones">
               <a class="boton" data-wa="portada" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="portada.si">Mandar WhatsApp</span></a>
-              <a class="liga" href="#falta" data-t="portada.no">Verlo con mi negocio</a>
+              <button type="button" class="liga" data-diagnostico data-t="portada.no">Hacer el diagnóstico</button>
             </div>
           </div>
           <button type="button" class="bola" aria-pressed="true" aria-label="Apagar el sistema"><i></i><span aria-hidden="true">Apagar</span></button>
@@ -107,20 +108,18 @@
       </section>
 
       <section id="giros" class="escena" data-cam="giros" aria-label="Para quién es">
-        <div class="fijo"><div class="muro"></div><p class="muro-pie" data-t="giros.pie">y el que falta</p></div>
-      </section>
-
-      <section id="falta" class="escena" data-cam="falta">
         <div class="fijo">
+          <div class="giros oculto"></div>
           <form class="falta" autocomplete="off">
-            <h2 class="oculto" data-t="falta.t">Falta uno.</h2>
-            <p data-t="falta.d">Con el nombre del negocio basta para verlo en su propia pantalla.</p>
-            <label><span class="oculto" data-t="falta.ph">¿Cómo se llama el negocio?</span><input name="negocio" type="text" maxlength="40" enterkeyhint="go" autocomplete="organization" data-ph="falta.ph" placeholder="¿Cómo se llama el negocio?" /></label>
-            <button class="boton" type="submit"><i class="aro"></i><span data-t="falta.si">Ponerlo en órbita</span></button>
+            <h2 class="gigante sube" data-t="falta.t">Falta uno.</h2>
+            <p class="sube" style="--d:1" data-t="falta.d">Con el nombre del negocio se abre su ticket y se ve su sistema funcionando.</p>
+            <label class="sube" style="--d:2"><span class="oculto" data-t="falta.ph">¿Cómo se llama el negocio?</span><input name="negocio" type="text" maxlength="40" enterkeyhint="go" autocomplete="organization" data-ph="falta.ph" placeholder="¿Cómo se llama el negocio?" /></label>
+            <button class="boton sube" style="--d:3" type="submit"><i class="aro"></i><span data-t="falta.si">Sacar su ticket</span></button>
           </form>
-          <div class="falta falta--ya" hidden>
-            <h2 class="titulo" data-t="falta.ya">Ya está girando con los demás.</h2>
-            <div class="botones"><button type="button" class="boton" data-abrir-suyo><i class="aro"></i><span data-t="falta.abrir">Abrir su sistema</span></button><button type="button" class="liga" data-otro data-t="falta.otro">Poner otro nombre</button></div>
+          <div class="falta falta--ya">
+            <h2 class="gigante sube" data-t="falta.ya">Ya no falta ninguno.</h2>
+            <p class="sube" style="--d:1"></p>
+            <div class="botones sube" style="--d:2"><button type="button" class="boton" data-diagnostico><i class="aro"></i><span data-t="falta.preguntas">Contestar las preguntas</span></button><button type="button" class="liga" data-abrir-suyo data-t="falta.abrir">Ver su sistema</button><button type="button" class="liga" data-otro data-t="falta.otro">Poner otro nombre</button></div>
           </div>
         </div>
       </section>
@@ -128,9 +127,9 @@
       <section id="luego">
         <h2 class="gigante" data-t="luego.t">¿Y después?</h2>
         <ol class="cuenta">
-          <li><b aria-hidden="true">3</b><p data-t="luego.3">Se platica. Por WhatsApp, por llamada o en persona, como se acomode mejor.</p></li>
-          <li><b aria-hidden="true">2</b><p data-t="luego.2">Se arma una demo con lo que salió de esa plática. Hasta que se ve funcionando se habla de dinero.</p></li>
-          <li><b aria-hidden="true">1</b><p data-t="luego.1">Se instala y se enseña a usar. A la semana se regresa a ver qué hace falta.</p></li>
+          <li><b aria-hidden="true">3</b><p data-t="luego.3">Se platica qué pasa en el negocio. Por WhatsApp, por llamada o en persona.</p></li>
+          <li><b aria-hidden="true">2</b><p data-t="luego.2">Se arma una demo con sus datos. Ya que se ve funcionando, se habla de dinero.</p></li>
+          <li><b aria-hidden="true">1</b><p data-t="luego.1">Se instala, se enseña a usar, y a la semana se regresa a ver qué falta.</p></li>
         </ol>
         <div class="pago">
           <h3 class="titulo" data-t="luego.pago.t">Cómo se paga</h3>

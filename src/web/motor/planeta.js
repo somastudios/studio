@@ -3,7 +3,7 @@
 import { abre, llena, PANTALLA, programa, textura } from './gl.js'
 
 const RA = 1.045, HR = 0.0068, HM = 0.0024 // hasta dónde llega el aire, y qué tan rápido se adelgaza
-export const PISO = -0.161
+export const PISO = -0.312
 
 const FRAG = `
 in vec2 v;out vec4 sale;
@@ -23,8 +23,8 @@ vec4 polvo(vec3 o,vec3 d){
   float mu=dot(d,sol),k=.66,fase=.25+.75*(1.-k*k)/pow(1.+k*k-2.*k*mu,1.5);
   float hay=cuanto/.34,a=clamp((cuanto*b.r/max(.12,abs(d.z))+b.g*1.15*hay)*.34,0.,.85);
   vec3 col=vec3(.80,.88,1.)*(E*.055*fase*ve)*a*cielo;
-  float g=(atan(p.x,-p.y)-gira)/(2.*PI)*59.,dy=r-radio;vec3 ll=vec3(0);
-  if(abs(dy)<.6)for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/59.;vec3 c=texelFetch(colores,ivec2(int(mod(j,59.)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.55)/.0085)+.16*exp(-(dx*dx+dy*dy)/.06));}
+  float g=(atan(p.x,-p.y)-gira)/(2.*PI)*CUANTOS,dy=r-radio;vec3 ll=vec3(0);
+  if(abs(dy)<.6)for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/CUANTOS;vec3 c=texelFetch(colores,ivec2(int(mod(j,CUANTOS)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.4)/.026)+.16*exp(-(dx*dx+dy*dy)/.14));}
   return vec4(col+ll*luz*(.05*hay+.55*a),a);
 }
 void main(){
@@ -72,7 +72,7 @@ void main(){
     vec3 re=vec3(.30,.52,1.)*noche;
     agua+=mar/PI*re*max(0.,dot(n,rell));nu+=vec3(.88,.90,.94)/PI*re*max(0.,dot(m,rell)*.8+.2);
     // lo que alcanza a pintar el anillo en el lado de la noche
-    float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=vec3(0);for(int i=-3;i<=3;i++)an+=texture(colores,vec2(g+float(i)*.017+.5/59.,.5)).rgb;
+    float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=vec3(0);for(int i=-3;i<=3;i++)an+=texture(colores,vec2(g+float(i)*.017+.5/CUANTOS,.5)).rgb;
     float la=1.-abs(n.z);nu+=an/7.*luz*.020*la*la;agua+=an/7.*luz*mar*.012*la*la;
     vec3 su=mix(agua,nu,ca);
     col=vec4((su*pasa+luzAire)*borde,borde);
@@ -127,7 +127,8 @@ function bandas() {
 }
 
 export function creaPlaneta(gl, { pasos = 16, colores }) {
-  const { p, u } = programa(gl, PANTALLA, FRAG.replace('PASOS', pasos))
+  const cuantos = colores.length / 4
+  const { p, u } = programa(gl, PANTALLA, FRAG.replace('PASOS', pasos).replaceAll('CUANTOS', cuantos.toFixed(1)))
   const tN = textura(gl, { repite: true, mip: true })
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array([0]))
   gl.generateMipmap(gl.TEXTURE_2D)
@@ -138,7 +139,7 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, b.N, 1, 0, gl.RG, gl.UNSIGNED_BYTE, b.d)
   gl.generateMipmap(gl.TEXTURE_2D)
   const tC = textura(gl, { repite: true })
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 59, 1, 0, gl.RGBA, gl.FLOAT, colores)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, cuantos, 1, 0, gl.RGBA, gl.FLOAT, colores)
   return {
     async carga(url) {
       const im = await abre(url)
@@ -154,7 +155,7 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
     colores(c) {
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, tC)
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 59, 1, gl.RGBA, gl.FLOAT, c)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cuantos, 1, gl.RGBA, gl.FLOAT, c)
     },
     pinta(k, o) {
       gl.useProgram(p)

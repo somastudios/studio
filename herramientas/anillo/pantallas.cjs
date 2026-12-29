@@ -5,10 +5,11 @@ const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
 const SALE = process.argv[2]
+const SOLO = require.main === module // `celulares.cjs` usa estos mismos dibujos
 // `--paradas`: todas verticales y al doble de tamaño, para el anillo de Blender
 const PARADAS = process.argv.includes('--paradas')
 const RAIZ = path.join(__dirname, '../..')
-fs.mkdirSync(SALE, { recursive: true })
+if (SOLO) fs.mkdirSync(SALE, { recursive: true })
 
 const COLOR = { naranja: ['#ff5a1f', '#fff', '#2a0b00'], amarillo: ['#ffc629', '#17120a', '#fff'], rojo: ['#e3241d', '#fff', '#2c0200'], rosa: ['#ff8fb8', '#3a0818', '#fff'], verde: ['#0b9b57', '#fff', '#012413'], menta: ['#8fe5c1', '#05281a', '#fff'], celeste: ['#7ccaff', '#05203a', '#fff'], morado: ['#6a45f0', '#fff', '#14084a'], hueso: ['#f3f0e8', '#121210', '#fff'], negro: ['#0c0d11', '#fff', '#23252c'], vino: ['#7d1235', '#fff', '#2c0010'], azul: ['#0a4bff', '#fff', '#001a66'] }
 const n = (t, s = 1, m = '') => `<b class="n" style="font-size:${s}em;${m}">${t}</b>`
@@ -126,7 +127,8 @@ const CSS = `*{margin:0;box-sizing:border-box}body{width:var(--w);height:var(--h
 .v .fi{grid-template-columns:1fr;height:auto;gap:14px}.v .fi div{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 16px;padding:18px 24px 24px;font-size:35px}.v .fi b{font-size:66px}.v .fi p:first-child{flex:1 0 100%}
 .v .ta p{font-size:57px}.v .ta .no:after{right:-8px;left:-8px}.v .ps{flex-direction:column;padding:0;align-items:flex-start}.v .ps i{width:136px;height:136px;font-size:82px;line-height:128px}.v .ps s{width:16px;height:30px;flex:none;margin-left:60px}
 .v .pr i{aspect-ratio:1.86}.v .pr svg{width:46%}.v .si2 b{font-size:77px}.v .si2{padding:92px 30px 0}.v .su i{font-size:33px!important;padding:24px 15px}`
-;(async () => {
+module.exports = { P, CSS, COLOR, RAIZ }
+if (SOLO) (async () => {
   const f = fs.readFileSync(path.join(RAIZ, 'src/web/letra/soma-orbita.woff2')).toString('base64')
   const b = await chromium.launch()
   const cola = P.map((x, i) => [i, x])

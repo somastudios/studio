@@ -13,7 +13,7 @@ const yaEscrito = {
     h
       .replace('<div class="fijo" id="cerca"></div>', `<div class="fijo" id="cerca">${DE_CERCA.map((s) => `<article><h2>${limpio(s.queja)}</h2><p>${limpio(s.d)}</p></article>`).join('')}</div>`)
       .replace('<div class="fijo" id="obras"></div>', `<div class="fijo" id="obras">${TRABAJOS.map((o) => `<article><h2>${limpio(o.t)}</h2><p>${limpio(`${o.q}. ${o.d}`)}</p><a href="${o.url}">${limpio(o.t)}</a></article>`).join('')}</div>`)
-      .replace('<div class="muro"></div>', `<div class="muro">${MURO.flat().map(([, t]) => `<span>${limpio(t)}</span>`).join(', ')}</div>`),
+      .replace('<div class="giros oculto"></div>', `<div class="giros oculto">${MURO.flat().map(([, t]) => `<span>${limpio(t)}</span>`).join(', ')}</div>`),
 }
 
 export default defineConfig({

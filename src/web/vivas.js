@@ -3,7 +3,9 @@
 import { textura } from './motor/gl.js'
 import { entre, suave } from './escena.js'
 
-const W = 640, H = 1131 // la forma de las placas del anillo
+const W = 640, TOPE = 98, PIE = 30 // arriba va la hora y la muesca; abajo, la rayita
+let H = 1257 // lo que queda para el sistema: cambia con la forma de cada celular
+const HORA = { 'whatsapp/auto': '11:48', 'agenda/calendario': '9:02', 'inventario/existencias': '7:35', 'caja/corte': '11:55', 'whatsapp/reporte': '10:30' }
 const M = 52 // margen
 const brinca = (x) => ((x = entre(x) - 1), 1 + 2.7 * x ** 3 + 1.7 * x * x)
 
@@ -15,6 +17,22 @@ function pincel(x) {
       x.beginPath()
       x.roundRect(a, b, w, h, r)
       x.fill()
+    },
+    /** Pinta toda la pantalla, y se acuerda de qué color va la hora. */
+    fondo(c, tinta = '#fff') {
+      T.tinta = tinta
+      T.caja(-2, -TOPE - 2, W + 4, H + TOPE + PIE + 4, 0, c)
+    },
+    /** La hora, la señal y la pila, y la rayita de abajo. */
+    marco(hora) {
+      const c = T.tinta, y = 53 - TOPE, d = W - 46
+      T.letra(hora, 50, y, 36, c, { aire: 0 })
+      ;[10, 15, 21, 27].forEach((h, i) => T.caja(d - 112 + i * 10, y - h, 6, h, 2, c))
+      T.caja(d - 60, y - 26, 52, 27, 9, c)
+      T.caja(d - 6, y - 18, 5, 11, 2, c)
+      x.globalAlpha = 0.85
+      T.caja(W / 2 - 105, H + PIE - 21, 210, 10, 5, c)
+      x.globalAlpha = 1
     },
     letra(t, a, b, s, c, { al = 'left', max = 0, aire = -0.02 } = {}) {
       x.font = `${s}px "Soma Orbita"`
@@ -56,7 +74,7 @@ function pincel(x) {
 /** Una plática: van brotando los mensajes y los de antes se recorren para arriba. */
 function platica(T, k, l, { fondo, mio, miT, suyo, suT, arriba, abajo }) {
   const { x } = T, S = 47, PAD = 27
-  T.caja(0, 0, W, H, 0, fondo)
+  T.fondo(fondo, arriba[2])
   const y0 = H - 178, paso = 1 / (l.length + 0.6)
   const alto = l.map((m) => T.parte(m.t, S, W * 0.64).length * S * 1.12 + PAD * 2 - 8)
   let y = y0
@@ -73,10 +91,10 @@ function platica(T, k, l, { fondo, mio, miT, suyo, suT, arriba, abajo }) {
     })
   }
   // la orilla de arriba tapa lo que ya subió
-  T.caja(0, 0, W, 150, 0, fondo)
+  T.caja(-2, -TOPE, W + 4, TOPE + 150, 0, fondo)
   T.letra(arriba[0], M, 98, 50, arriba[2])
   T.letra(arriba[1], W - M, 98, 50, arriba[2], { al: 'right' })
-  T.caja(0, H - 160, W, 160, 0, fondo)
+  T.caja(-2, H - 160, W + 4, 160 + PIE + 2, 0, fondo)
   T.brota(entre((k - 0.84) / 0.12), M, H - 60, () => T.letra(abajo, M, H - 66, 50, arriba[2], { max: W - 2 * M }), 0.9)
 }
 
@@ -90,7 +108,7 @@ const DIBUJA = {
     ),
   'agenda/calendario': (T, k) => {
     const { x } = T
-    T.caja(0, 0, W, H, 0, '#7ccaff')
+    T.fondo('#7ccaff', '#04203a')
     T.letra('Sábado', M, 112, 62, '#04203a')
     T.letra('14', W - M, 112, 62, '#04203a', { al: 'right' })
     const filas = [['9:00', 'Martín'], ['10:00', 'Luis'], ['11:00', 'Jorge'], ['12:00', 'Iván'], ['1:00', 'Toño']]
@@ -128,7 +146,7 @@ const DIBUJA = {
     })
   },
   'inventario/existencias': (T, k) => {
-    T.caja(0, 0, W, H, 0, '#0c0d11')
+    T.fondo('#0c0d11', '#f3f0e8')
     T.letra('Lo que hay', M, 112, 62, '#f3f0e8')
     const gasta = suave(k / 0.36), l = [['Leche', 0.86 - 0.76 * gasta, Math.round(24 - 21 * gasta)], ['Harina', 0.78 - 0.12 * gasta, Math.round(31 - 5 * gasta)], ['Café', 0.62 - 0.3 * gasta, Math.round(18 - 9 * gasta)]]
     l.forEach(([n, v, q], i) => {
@@ -139,7 +157,8 @@ const DIBUJA = {
       T.caja(M, y + 68, Math.max(34, (W - 2 * M) * v), 62, 20, mal ? '#ff3b2e' : ['#fff', '#8fe5c1', '#ffc629'][i])
     })
     const e = suave((k - 0.42) / 0.18), y = H - 392 * e
-    T.caja(0, y, W, 420, [44, 44, 0, 0], '#ffc629')
+    T.caja(0, y, W, 420 + PIE + 40, [44, 44, 0, 0], '#ffc629')
+    if (e > 0.9) T.tinta = '#17120a'
     T.letra('Hay que pedir', M, y + 88, 52, '#17120a')
     ;[['Leche', '24'], ['Café', '12']].forEach(([n, q], i) =>
       T.brota(entre((k - 0.6 - i * 0.07) / 0.1), M, y + 180 + i * 84, () => {
@@ -151,7 +170,7 @@ const DIBUJA = {
   },
   'caja/corte': (T, k) => {
     const { x } = T
-    T.caja(0, 0, W, H, 0, '#f3f0e8')
+    T.fondo('#f3f0e8', '#17120a')
     T.letra('Corte de hoy', M, 112, 62, '#17120a')
     const l = [['Efectivo', 4180], ['Terminal', 3920], ['Hielo', -120], ['Cambio', -500]]
     let t = 0
@@ -176,7 +195,7 @@ const DIBUJA = {
     }
   },
   'whatsapp/reporte': (T, k) => {
-    T.caja(0, 0, W, H, 0, '#0a4bff')
+    T.fondo('#0a4bff')
     T.letra('Hoy', M, 112, 62, '#fff')
     T.letra('10:30 pm', W - M, 112, 62, '#fff', { al: 'right' })
     const v = [0.22, 0.3, 0.52, 0.94, 0.7, 0.4, 0.58, 0.82, 0.36], w = (W - 2 * M - 8 * 12) / 9
@@ -185,8 +204,8 @@ const DIBUJA = {
       if (h > 4) T.caja(M + i * (w + 12), 540 - h, w, h, 12, i === 3 ? '#ffc629' : '#ffffff55')
     })
     ;[['Ventas', '63'], ['Lo que más', 'Pastor'], ['Clientes nuevos', '8'], ['Falta', 'Limón']].forEach(([n, q], i) =>
-      T.brota(entre((k - 0.34 - i * 0.13) / 0.12), M, 650 + i * 118, () => {
-        const y = 656 + i * 118
+      T.brota(entre((k - 0.34 - i * 0.13) / 0.12), M, 660 + i * 144, () => {
+        const y = 660 + i * 144
         T.letra(n, M, y, 52, '#ffffffc4')
         T.letra(q, W - M, y, 58, i === 3 ? '#ffc629' : '#fff', { al: 'right' })
         T.caja(M, y + 36, W - 2 * M, 5, 3, '#ffffff30')
@@ -196,10 +215,10 @@ const DIBUJA = {
 }
 
 /** Una pantalla viva: `pinta(k)` la dibuja y la sube a la tarjeta de video, solo si cambió. */
-export function creaViva(gl, ruta, { chico = false } = {}) {
-  const c = document.createElement('canvas'), e = chico ? 0.6 : 1
+export function creaViva(gl, ruta, { chico = false, forma = 2.16 } = {}) {
+  const c = document.createElement('canvas'), e = chico ? 0.6 : 1, alto = W * forma
   c.width = Math.round(W * e)
-  c.height = Math.round(H * e)
+  c.height = Math.round(alto * e)
   const x = c.getContext('2d'), T = pincel(x), tex = textura(gl, { mip: true })
   let antes = -1
   return {
@@ -210,8 +229,10 @@ export function creaViva(gl, ruta, { chico = false } = {}) {
       k = Math.round(entre(k) * 240) / 240
       if (k === antes) return
       antes = k
-      x.setTransform(e, 0, 0, e, 0, 0)
+      H = alto - TOPE - PIE
+      x.setTransform(e, 0, 0, e, 0, TOPE * e)
       DIBUJA[ruta](T, k)
+      T.marco(HORA[ruta])
       gl.activeTexture(gl.TEXTURE1)
       gl.bindTexture(gl.TEXTURE_2D, tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
@@ -220,13 +241,40 @@ export function creaViva(gl, ruta, { chico = false } = {}) {
   }
 }
 
+/** Lo que mide, en anchos, lo que va arriba y abajo de una página abierta en el celular. */
+export const BARRA = { arriba: 0.128 }
+/** La hora y la barra del navegador, para poner una página en un celular. Se pinta una sola vez. */
+export function pintaBarra(gl, nombre, forma, i) {
+  const c = document.createElement('canvas'), h = Math.round(W * forma), a = Math.round(W * (BARRA.arriba + 1.695))
+  c.width = W
+  c.height = h
+  const x = c.getContext('2d'), T = pincel(x), tex = textura(gl, { mip: true })
+  x.fillStyle = '#0b0c0f'
+  x.fillRect(0, 0, W, h)
+  T.tinta = '#fff'
+  x.translate(0, TOPE - 14)
+  H = h - TOPE - PIE + 14
+  T.marco(['10:24', '1:07', '6:45', '9:12'][i % 4])
+  x.setTransform(1, 0, 0, 1, 0, 0)
+  const alto = Math.min(92, (h - a) * 0.44), y = a + (h - a - alto - 34) / 2 + 2
+  T.caja(40, y, W - 80, alto, alto / 2, '#26282e')
+  T.letra(nombre, W / 2, y + alto * 0.66, alto * 0.44, '#fff', { al: 'center', max: W - 200 })
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_2D, tex)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  return tex
+}
+
 /** La pantalla de quien visita: su nombre en grande, y abajo lo que hace su sistema. */
-export function pintaSuya(gl, tex, nombre, que, color = ['#0a4bff', '#fff']) {
+export function pintaSuya(gl, tex, nombre, que, color = ['#0a4bff', '#fff'], forma = 2.164) {
   const c = document.createElement('canvas')
   c.width = W
-  c.height = H
-  const x = c.getContext('2d'), T = pincel(x)
-  T.caja(0, 0, W, H, 0, color[0])
+  c.height = Math.round(W * forma)
+  H = c.height - TOPE - PIE
+  const x = c.getContext('2d'), T = pincel(x), d = new Date()
+  x.translate(0, TOPE)
+  T.fondo(color[0], color[1])
   let s = 150, r
   for (; s > 54; s -= 4) {
     r = T.parte(nombre, s, W - 2 * M)
@@ -236,6 +284,7 @@ export function pintaSuya(gl, tex, nombre, que, color = ['#0a4bff', '#fff']) {
   r.forEach((t, i) => T.letra(t, M, M + s * 0.84 + i * s * 0.95, s, color[1], { max: W - 2 * M, aire: -0.03 }))
   T.caja(M - 8, H - 190, W - 2 * M + 16, 132, 66, color[1])
   T.letra(que, W / 2, H - 104, 56, color[0], { al: 'center', max: W - 2 * M - 40 })
+  if (nombre.trim()) T.marco(`${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`)
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D, tex)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)

@@ -5,10 +5,8 @@
 .boton.porcelana.boton--nav { --h: 2.95em; padding-right: 1.25em; }
 .ventana header .boton.porcelana { --h: 2.8em; padding-right: 1.2em; }
 
-/* el cuerpo: las puntas se quedan como salieron y lo de en medio se estira a lo que mida el texto */
-.cu { position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 0 solid transparent;
-  border-image: none 130 219 130 325 fill / calc(var(--h) * .677) calc(var(--h) * 1.14) calc(var(--h) * .677) calc(var(--h) * 1.69) / calc(var(--h) * .2) calc(var(--h) * .34) calc(var(--h) * .5) calc(var(--h) * .34) stretch;
-  border-style: solid; }
+/* el cuerpo: una foto que se arma en boton.js a la medida de cada botón; sobresale lo que ocupa su sombra */
+.cu { position: absolute; left: calc(var(--h) * -.34); top: calc(var(--h) * -.2); width: calc(100% + var(--h) * .68); height: calc(var(--h) * 1.7); z-index: -1; pointer-events: none; }
 /* al cambiar de uno a otro siempre hay uno entero abajo: el nuevo aparece encima y hasta entonces se va el otro */
 .cu.h, .cu.n { opacity: 0; transition: opacity .09s; }
 .aprieta .cu.b.h { opacity: 1; }

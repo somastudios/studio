@@ -1,0 +1,323 @@
+// El ticket: empieza siendo un muro amarillo de letras que se estiran, la cámara se aleja y resulta que es
+// papel saliendo de una impresora. En el último renglón va el negocio de quien visita: se imprime conforme
+// lo escribe, se corta y vuela hasta enfrente. La foto es de Blender (herramientas/3d/mostrador.py); las
+// letras se dibujan aquí, mezclando seis versiones de cada una, así cada quien tiene el ancho que quiera.
+import { AIRE, AMARILLO, AZUL, ESPACIO, media, mezclas, mide as mide1, TINTA, traeLetras, traza } from './cinetica.js'
+import { entre, frena, mezcla, suave } from './escena.js'
+import { abre } from './motor/gl.js'
+
+const FOTOS = {
+  ancha: { src: 'mostrador', w: 2400, h: 1500, papel: [1092.6, 322.8, 1377.4, 322.8, 1375.3, 898, 1093.9, 898], arriba: 281, sin: [218, 220, 1357, 779], led: [1084, 914] },
+  alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056] },
+}
+const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
+const { min, max, sin, cos, exp, log, PI, floor } = Math
+
+export async function creaTicket(lienzo, base, filas) {
+  const x = lienzo.getContext('2d'), letra = await traeLetras(base), HUECO = 0.17
+  const largo = (f) => f.reduce((q, [, t]) => q + [...t].reduce((z, l) => z + mide1(letra(l), media) + AIRE, 0), 0) + (f.length - 1) * HUECO
+  const T = { W: 0, H: 0, d: 1, listo: false, filas: [], nombre: '', senala: null, mouse: null, corte: -1, fotos: {} }
+
+  /** Baja la foto que toca según la forma de la pantalla. */
+  T.trae = async () => {
+    const q = innerHeight > innerWidth ? 'alta' : 'ancha'
+    const f = (T.fotos[q] ||= { ...FOTOS[q] })
+    f.va ||= Promise.all([abre(`${base}${f.src}.webp`), abre(`${base}${f.src}-sin.webp`)]).then(([a, b]) => ((f.img = a), (f.vacia = b)))
+    await f.va
+    T.mide()
+    return T
+  }
+  T.mide = (d = min(devicePixelRatio || 1, 2)) => {
+    const f = (T.f = T.fotos[innerHeight > innerWidth ? 'alta' : 'ancha'])
+    if (!f?.img) return T.trae()
+    T.alta = innerHeight > innerWidth
+    T.d = d
+    T.W = innerWidth
+    T.H = lienzo.clientHeight || innerHeight
+    T.donde = ''
+    lienzo.width = Math.round(T.W * d)
+    lienzo.height = Math.round(T.H * d)
+    const [x0, y0, x1, , x2, y2, x3] = f.papel
+    f.an = (x1 - x0 + x2 - x3) / 2
+    f.V = (y2 - y0) / f.an // cuántos anchos mide de largo
+    // los renglones: cada uno llena el ancho, y entre todos llenan el papel menos el último renglón
+    let y = 0
+    const l = filas.map((r) => ({ r, s: (1 - 2 * M) / largo(r) })), alto = l.reduce((q, { s }) => q + s * 0.84, 0), k = (f.V - 0.045 - RENGLON) / alto
+    T.filas = l.map(({ r, s }, j) => {
+      const e = min(s, s * k * 1.08), fila = { j, s: e, y: 0.045 + (y += s * 0.84 * k) - s * 0.84 * k * 0.16, l: [], p: [] }
+      let i = 0
+      for (const [giro, t] of r) {
+        fila.p.push({ giro, t, de: i })
+        for (const c of t) fila.l.push({ l: letra(c), i: i++, p: fila.p.length - 1 })
+      }
+      return fila
+    })
+    // la cámara: pegada al papel, y la foto completa
+    f.s1 = max(T.W / min(x1 - x0, x2 - x3), T.H / (y2 - y0)) * 1.004
+    const cubre = max(T.W / f.w, T.H / f.h)
+    f.s0 = cubre * (T.alta ? 1 : 1.04)
+    // en teléfono manda lo de arriba: abajo se escribe
+    const cy = T.alta ? min(f.h - T.H / f.s0 / 2, T.H / f.s0 / 2 + 60) : f.h * 0.5
+    f.c0 = [entre(f.w / 2, T.W / f.s0 / 2, f.w - T.W / f.s0 / 2), entre(cy, T.H / f.s0 / 2, f.h - T.H / f.s0 / 2)]
+    T.listo = true
+  }
+
+  /** `baja`: cuánto se ha recorrido el papel de arriba abajo; `aleja`: de pegada al papel a la foto completa. */
+  const camara = (baja, aleja) => {
+    const f = T.f, [x0, y0, x1, , , y2] = f.papel, s = exp(mezcla(log(f.s1), log(f.s0), aleja)), v = suave(aleja)
+    const medio = T.H / f.s1 / 2, py = mezcla(min(y0 + medio, (y0 + y2) / 2), max(y2 - medio, (y0 + y2) / 2), baja), px = (x0 + x1) / 2
+    return { s, ox: T.W / 2 + v * (px - f.c0[0]) * f.s0 - px * s, oy: T.H / 2 + v * (py - f.c0[1]) * f.s0 - py * s }
+  }
+
+  /** Dibuja un renglón en `c`: cada letra con su ancho, y entre todas llenan el papel. `y` es donde se paran. */
+  function renglon(c, f, iz, an, y, reloj) {
+    const m = T.toca2, R = 0.17, cerca = m && Math.abs(f.y - f.s * 0.3 - m[1]) < R * 2.2
+    let suma = 0, antes = 0, fuerte = 0
+    for (const q of f.l) {
+      const o = sin(q.i * 1.25 + f.j * 2.3 + reloj * 0.85) * 0.5 + 0.5, g = sin(q.i * 2.05 - f.j * 1.4 - reloj * 0.55) * 0.5 + 0.5
+      let a = cerca ? exp(-(((q.cx || 0) - m[0]) ** 2 + (f.y - f.s * 0.3 - m[1]) ** 2) / (R * R)) : 0
+      if (T.senala && f.p[q.p].giro === T.senala) a = max(a, 0.9)
+      q.c = (q.c || 0) + (a - (q.c || 0)) * 0.2
+      q.k = mezclas(mezcla(62 + 62 * o * o, 125, q.c), mezcla(420 + 470 * g, 900, q.c))
+      q.w = mide1(q.l, q.k) + AIRE
+      suma += q.w
+    }
+    const k = (1 - 2 * M) / ((suma + (f.p.length - 1) * HUECO) * f.s)
+    // la palabra que se señala va aparte, de azul
+    for (const azul of [false, true]) {
+      if (azul && !fuerte) break
+      let X = M
+      antes = 0
+      c.fillStyle = azul ? AZUL : TINTA
+      c.beginPath()
+      for (const q of f.l) {
+        if (q.p !== antes) (X += HUECO * f.s * k), (antes = q.p)
+        const p = f.p[q.p], si = T.senala === p.giro
+        if (p.de === q.i) p.x0 = X
+        q.cx = X + (q.w * f.s * k) / 2
+        if (si) fuerte++
+        if (si === azul) traza(c, q.l, q.k, iz + X * an, y, f.s * k * an, f.s * an)
+        X += q.w * f.s * k
+        p.x1 = X
+      }
+      c.fill()
+    }
+  }
+  /**
+   * Los renglones, en un papel cuya orilla izquierda, derecha y altura en cada `v` dice `en`. De cerca, en compu,
+   * se dibujan directo. Lo demás del tiempo cada renglón vive en su tira y se turnan: en cada cuadro solo se
+   * vuelve a dibujar la cuarta parte (más los que están junto al cursor), y las tiras nada más se ponen.
+   */
+  function renglones(en, reloj, sube = 0, directo = false) {
+    const w = T.alta ? Math.round(T.W * T.d) : Math.round(T.f.an * T.f.s0 * T.d * 2), m = T.toca2, toca = (T.turno = ((T.turno || 0) + 1) % 4), ven = []
+    for (const f of T.filas) {
+      const [iz, de, y] = en(f.y - sube), an = de - iz
+      if (y < -an * 0.1 || y - f.s * an > T.H * 2) continue
+      if (directo) {
+        if (y - f.s * an < T.H) renglon(x, f, iz, an, y, reloj)
+        f.lista = false
+        continue
+      }
+      ven.push([f, iz, an, y])
+      // cada quien en su propio lienzo: así ponerlo no obliga a copiar los demás
+      const h = (f.hoja ||= document.createElement('canvas'))
+      if (h.width !== w) (h.width = w), (h.height = Math.ceil(f.s * w * 1.3)), (f.lista = false)
+      const suyo = f.p.some((p) => p.giro === T.senala)
+      if (!f.lista || f.j % 4 === toca || suyo || f.tuvo || (m && Math.abs(f.y - m[1]) < 0.3)) {
+        const c = h.getContext('2d')
+        c.clearRect(0, 0, w, h.height)
+        renglon(c, f, 0, w, f.s * w * 0.98, reloj)
+        f.lista = true
+      }
+      f.tuvo = suyo
+    }
+    for (const [f, iz, an, y] of ven) x.drawImage(f.hoja, iz, y - f.s * an * 0.98, an, (f.hoja.height / w) * an)
+  }
+
+  /** El nombre en uno o dos renglones: como quede más grande. */
+  const parte = (n) => {
+    const p = n.split(' '), mide = (r) => [...r].reduce((q, c) => q + (letra(c) ? mide1(letra(c), media) + AIRE : ESPACIO), 0) + 0.02
+    const tam = (rs) => min(rs.length > 1 ? 0.17 : 0.27, ...rs.map((r) => (1 - 2 * M) / mide(r)))
+    let mejor = [n]
+    for (let i = 1; i < p.length; i++) {
+      const rs = [p.slice(0, i).join(' '), p.slice(i).join(' ')]
+      if (rs[1] && tam(rs) > tam(mejor) * 1.12) mejor = rs
+    }
+    return { rs: mejor, s: tam(mejor) }
+  }
+  /** El último renglón: el nombre conforme se escribe, y el punto azul que espera. */
+  function ultimo(en, reloj, V, tiempo, sube = 0) {
+    const { rs, s } = parte(T.nombre), punto = T.corte < 0
+    const [iz, de] = en(V - RENGLON * 0.3 - sube), an = de - iz
+    T.nace = (T.nace || []).slice(0, T.nombre.length)
+    let X = M, y = 0, i = 0
+    x.fillStyle = AZUL
+    x.beginPath()
+    rs.forEach((r, j) => {
+      X = M
+      y = en(V - 0.115 - (rs.length - 1 - j) * s * 0.9 - (rs.length > 1 ? 0 : 0.05) - sube)[2]
+      const ks = [...r].map((_, n) => mezclas(72 + 42 * (sin((i + n) * 1.25 + reloj * 0.85) * 0.5 + 0.5) ** 2, 680 + 220 * (sin((i + n) * 2.05 - reloj * 0.55) * 0.5 + 0.5)))
+      const suma = [...r].reduce((q, c, n) => q + (letra(c) ? mide1(letra(c), ks[n]) + AIRE : ESPACIO), 0), f = min(1, (1 - 2 * M - (punto ? 0.04 : 0)) / (suma * s)) // que no se salga del papel
+      let n = 0
+      for (const c of r) {
+        const q = c === ' ' ? null : letra(c)
+        // cada letra sale de abajo, como la va dejando la impresora
+        const e = T.quieto ? 1 : frena((reloj - (T.nace[i] ??= reloj)) / 0.16)
+        if (q) {
+          traza(x, q, ks[n], iz + X * an, y, s * f * an, s * an * e)
+          X += (mide1(q, ks[n]) + AIRE) * s * f
+        } else X += ESPACIO * s * f
+        i++
+        n++
+      }
+      i++ // el espacio donde se partió
+    })
+    x.fill()
+    if (!punto) return
+    const hay = T.nombre.length, late = T.quieto || (hay && reloj - (T.nace[hay - 1] ?? 0) < 0.5) ? 1 : suave(sin(reloj * 4.6) * 1.6 + 0.9), r = (hay ? max(0.024, s * 0.13) : 0.07) * an
+    x.globalAlpha = 0.14 + 0.86 * late
+    x.beginPath()
+    x.arc(min(iz + (X + 0.02) * an, de - an * 0.02 - r) + r, y - (hay ? r : 0.03 * an), r, 0, 7)
+    x.fill()
+    x.globalAlpha = 1
+  }
+
+  /** Dónde queda el ticket cortado, ya enfrente: centro, ancho y ladeo. */
+  const enfrente = () => (T.alta ? { x: T.W * 0.5, y: T.H * 0.36, an: min(T.W * 0.6, (T.H * 0.54) / (T.f.V + 0.2)), g: -0.035 } : { x: T.W * 0.73, y: T.H * 0.545, an: min(T.W * 0.3, (T.H * 0.82) / (T.f.V + 0.2)), g: 0.05 })
+
+  /**
+   * Pinta. `o.baja` y `o.aleja` mueven la cámara (de 0 a 1); `o.reloj`, los segundos que llevan andando
+   * las letras. Si ya se cortó, `T.corte` es desde cuándo.
+   */
+  T.pinta = ({ baja = 1, aleja = 1, reloj = 0, tiempo = reloj }) => {
+    if (!T.listo) return
+    const f = T.f, c = camara(suave(baja), aleja), { s, ox, oy } = c, [x0, y0, x1, , x2, y2, x3] = f.papel
+    T.c = c
+    x.setTransform(T.d, 0, 0, T.d, 0, 0)
+    x.imageSmoothingQuality = 'medium'
+    const q = T.corte >= 0 ? tiempo - T.corte : -1
+    // con la cámara quieta solo se vuelve a pintar el pedazo que cambia: el papel y su foquito, o el ticket ya enfrente
+    const llego = q > 2.4 || (q >= 0 && T.quieto), donde = q < 0 || llego ? `${s}|${ox}|${oy}|${llego}` : '', quieta = donde && donde === T.donde
+    T.donde = donde
+    x.save()
+    if (quieta) {
+      x.beginPath()
+      if (llego) {
+        const z = enfrente(), al = (f.V + 0.2) * z.an, g = Math.abs(z.g) + 0.02, a = (z.an + al * g) / 2 + 100, b = (al + z.an * g) / 2 + 110
+        x.rect(z.x - a, z.y - b, a * 2, b * 2)
+      } else x.rect(ox + x3 * s - 60, oy + y0 * s - 8, (x1 - x3) * s + 120, (y2 - y0) * s + 60 * s + 16)
+      x.clip()
+    }
+    // a lo ancho no siempre hay foto: la pared sigue del mismo azul
+    x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
+    const px = (v) => ox + v * s, py = (v) => oy + v * s
+    const en = (v) => { const t = v / f.V; return [px(mezcla(x0, x3, t)), px(mezcla(x1, x2, t)), py(mezcla(y0, y2, t))] }
+    const pega = 1 - aleja
+    if (pega > 0.02 && q < 0) {
+      // pegada al papel, el color es exacto: el mismo de la cortina con la que entra
+      x.globalAlpha = suave(pega * 1.5)
+      x.fillStyle = AMARILLO
+      x.fillRect(px(x0) - 1, py(y0), (x1 - x0) * s + 2, (y2 - y0) * s)
+      x.globalAlpha = 1
+    }
+    // el foquito de la impresora respira; al imprimir, parpadea
+    const [lx, ly] = f.led, br = q >= 0 && q < 1.1 ? (floor(q * 14) % 2 ? 1 : 0.1) : 0.5 + 0.5 * sin(tiempo * 2.1), gr = x.createRadialGradient(px(lx), py(ly), 0, px(lx), py(ly), 46 * s)
+    gr.addColorStop(0, `rgb(90 255 140 / ${0.5 * br})`)
+    gr.addColorStop(1, 'rgb(40 255 110 / 0)')
+    x.fillStyle = gr
+    x.fillRect(px(lx) - 46 * s, py(ly) - 46 * s, 92 * s, 92 * s)
+
+    T.toca2 = null
+    if (T.mouse && q < 0) {
+      const v = ((T.mouse[1] - oy) / s - y0) / (y2 - y0), [iz, de] = en(v * f.V)
+      if (v > -0.05 && v < 1) T.toca2 = [(T.mouse[0] - iz) / (de - iz), v * f.V]
+    }
+    if (q < 0) {
+      renglones(en, reloj, 0, !T.alta && aleja < 0.92)
+      ultimo(en, reloj, f.V, tiempo)
+      x.restore()
+      return
+    }
+
+    // ── se corta y vuela ──
+    // sale otro pedacito de papel, a jalones; luego se corta, brinca y viene a dar enfrente
+    const pasos = 5, w = entre(q / 0.8) * pasos, jala = (floor(w) + frena((w % 1) * 1.6)) / pasos * 0.2 * (q < 0.8 ? 1 : 1)
+    const va = T.quieto ? 1 : entre((q - 0.94) / 1.15), e = va < 0.5 ? 4 * va ** 3 : 1 - (-2 * va + 2) ** 3 / 2, z = enfrente()
+    const alto = f.V + 0.2, sube = q < 0.8 ? jala : 0.2
+    x.globalAlpha = suave((q - 0.1) / 0.9)
+    const [a, b, w1, h1] = f.sin
+    x.drawImage(f.vacia, px(a), py(b), w1 * s, h1 * s)
+    x.globalAlpha = 1
+    if (va <= 0) {
+      // sigue en la impresora: el papel crece por abajo
+      const tapa = ([i0, d0, v0], [i1, d1, v1]) => (x.beginPath(), x.moveTo(i0, v0), x.lineTo(d0, v0), x.lineTo(d1, v1), x.lineTo(i1, v1), x.closePath())
+      hoja(() => tapa(en(-sube - 0.1), en(f.V)), en(-sube)[2], en(f.V)[2], 0, en(-sube)[0], en(-sube)[1])
+      x.save()
+      tapa(en(-sube - 0.2), en(f.V))
+      x.clip()
+      renglones(en, reloj, sube)
+      ultimo(en, reloj, f.V, tiempo, sube)
+      x.restore()
+      x.restore()
+      return
+    }
+    // de su lugar en la impresora a enfrente
+    const [i0, d0, v0] = en(-sube), [i1, d1, v1] = en(f.V), an0 = (d0 - i0 + d1 - i1) / 2
+    const an = mezcla(an0, z.an, e) * (1 + 0.1 * sin(PI * va)), cx = mezcla((i0 + d0) / 2, z.x, e), cy = mezcla((v0 + v1) / 2, z.y, e) - sin(PI * va) * T.H * 0.07
+    const g = mezcla(0, z.g, e) + sin(PI * va) * (T.alta ? -0.1 : 0.16) + (T.quieto ? 0 : sin(tiempo * 0.9) * 0.008 * e)
+    x.save()
+    x.translate(cx, cy)
+    x.rotate(g)
+    x.translate(-an / 2, (-alto * an) / 2)
+    const borde = () => {
+      x.beginPath()
+      x.moveTo(0, 0)
+      x.lineTo(an, 0)
+      x.lineTo(an, alto * an)
+      const n = 22, t = (0.022 * an) // los dientes del corte
+      for (let i = n; i > 0; i--) x.lineTo(((i - 0.5) / n) * an, alto * an + t), x.lineTo(((i - 1) / n) * an, alto * an)
+      x.closePath()
+    }
+    x.shadowColor = `rgb(0 8 60 / ${0.5 * e})`
+    x.shadowBlur = 60 * e * T.d
+    x.shadowOffsetX = -26 * e * T.d
+    x.shadowOffsetY = 40 * e * T.d
+    hoja(borde, 0, alto * an, e, 0, an)
+    const recto = (v) => [0, an, (v + 0) * an]
+    renglones(recto, reloj)
+    ultimo(recto, reloj, f.V, tiempo)
+    x.restore()
+    x.restore()
+  }
+
+  /** Una hoja de papel: amarilla, con su sombra a lo largo y el doblez de arriba. */
+  function hoja(borde, y0, y1, e, iz, de) {
+    const g = x.createLinearGradient(iz, y0, mezcla(iz, de, 0.3), y1)
+    g.addColorStop(0, '#ffcf45')
+    g.addColorStop(0.35, AMARILLO)
+    g.addColorStop(1, mezcla(0, 1, e) > 0.5 ? '#f9bd1d' : '#fbc024')
+    x.fillStyle = g
+    borde()
+    x.fill()
+    x.shadowColor = 'transparent'
+    const an = de - iz, d = x.createLinearGradient(0, y0, 0, y0 + an * 0.16)
+    d.addColorStop(0, 'rgb(120 70 0 / .22)')
+    d.addColorStop(0.5, 'rgb(255 255 255 / .22)')
+    d.addColorStop(1, 'rgb(255 255 255 / 0)')
+    x.fillStyle = d
+    borde()
+    x.fill()
+  }
+
+  /** El giro que está bajo el dedo, o null. */
+  T.giro = (mx, my) => {
+    if (!T.listo || !T.c || T.corte >= 0) return null
+    const f = T.f, { s, ox, oy } = T.c, [x0, y0, x1, , x2, y2, x3] = f.papel, t = ((my - oy) / s - y0) / (y2 - y0)
+    if (t < 0 || t > 1) return null
+    const iz = ox + mezcla(x0, x3, t) * s, de = ox + mezcla(x1, x2, t) * s, u = (mx - iz) / (de - iz), v = t * f.V
+    for (const r of T.filas) if (v < r.y + r.s * 0.2 && v > r.y - r.s * 0.72) for (const p of r.p) if (u > p.x0 - 0.02 && u < p.x1 + 0.02) return p
+    return null
+  }
+  await T.trae()
+  return T
+}

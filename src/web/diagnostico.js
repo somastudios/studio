@@ -1,6 +1,6 @@
-// El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla. El
-// avance es el anillo de Soma, cada respuesta prende una pantalla. A la mitad se pide el WhatsApp y
-// desde ahí el expediente ya existe; al final sale un ticket, y solo cuando de veras llegó.
+// El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla. Lo que se
+// contesta se va imprimiendo en un ticket (tira.js). A la mitad se pide el WhatsApp y desde ahí el
+// expediente ya existe; al final el ticket se corta, y solo cuando de veras llegó.
 import { viste } from './boton.js'
 import { NICHOS, nicho } from '../content/nichos/index.js'
 import { adivinaGiro } from '../content/adivina.js'
@@ -8,6 +8,8 @@ import { SOL } from '../content/soluciones.js'
 import { abreSistema, seguro, ventana } from './ventana.js'
 import { MENSAJE, wa } from './textos.js'
 import { cuenta, guardaMio, manda, mio, ver } from './servidor.js'
+import { AZUL } from './cinetica.js'
+import { creaTira } from './tira.js'
 
 const T = {
   negocio: { t: '¿Cómo se llama el negocio?', ph: 'Tacos El Güero', si: 'Seguir' },
@@ -24,13 +26,17 @@ const T = {
   hora: { t: '¿A qué hora conviene escribir?', l: [['mañana', 'En la mañana'], ['tarde', 'En la tarde'], ['noche', 'En la noche'], ['igual', 'A cualquier hora']] },
 }
 
-let d, caja, paso, pasos
+let d, caja, paso, pasos, tira = null, alImprimir = null
+/** Lo último que toca imprimir: si la impresora todavía no llega, se imprime en cuanto esté. */
+const conTira = (f) => ((alImprimir = f), tira && f(tira))
 
 const nuevo = (negocio) => ({ id: crypto.randomUUID(), fecha: Date.now(), negocio: negocio || '', giro: '', giroOtro: '', respuestas: {}, propias: [], pesa: '', frecuencia: '', tel: '', contacto: '', matices: {}, extras: {}, paso: 0, avance: 0, completo: false, v: 0, subido: 0, de: new URLSearchParams(location.search).get('de') || document.referrer.replace(/^https?:\/\//, '').split('/')[0] })
 const N = () => nicho(d.giro || 'general')
 const cartas = () => [...N().problemas].sort((a, b) => !!b.frecuente - !!a.frecuente)
 const marcados = () => [...cartas().filter((p) => ['si', 'aveces'].includes(d.respuestas[p.id])).map((p) => ({ id: p.id, t: p.titulo, p })), ...d.propias.map((t, i) => ({ id: `propio-${i}`, t }))]
 const elPesado = () => marcados().find((m) => m.id === d.pesa) || marcados()[0]
+/** Lo que le pasa, empezando por lo que más pesa. */
+const enOrden = () => { const p = elPesado(); return p ? [p, ...marcados().filter((m) => m.id !== p.id)] : [] }
 const folio = () => d.id.slice(0, 4).toUpperCase()
 const digitos = (s) => String(s).replace(/\D/g, '').replace(/^(52)?1?(?=\d{10}$)/, '')
 
@@ -47,26 +53,33 @@ function arma() {
   if (m.length > 1) l.push('pesa')
   if (m.length) l.push('frecuencia')
   l.push('wa')
-  const pri = elPesado()
-  for (const x of [pri, ...m.filter((q) => q !== pri)].filter((q) => q?.p).slice(0, 7)) for (const z of x.p.matices) l.push(`m:${x.id}:${z.id}`)
+  for (const x of enOrden().filter((q) => q.p).slice(0, 7)) for (const z of x.p.matices) l.push(`m:${x.id}:${z.id}`)
   l.push('hoy', 'gente', 'decide', 'hora')
   if (!d.tel) l.push('wa2')
   pasos = l
 }
 
-// ── el anillo ──
-const COLORES = ['#e3241d', '#ff5a1f', '#ff8a1f', '#ffc629', '#b9d93a', '#0b9b57', '#46c98f', '#8fe5c1', '#7ccaff', '#3f8bff', '#0a4bff', '#6a45f0', '#b066f0', '#ff8fb8']
-function anillo(lleno = false) {
-  const l = cartas().slice(0, 16), n = l.length
-  return `<svg class="anillo" viewBox="0 0 200 200" aria-hidden="true">${l
-    .map((p, i) => {
-      const r = d.respuestas[p.id], c = r === 'si' ? COLORES[i % 14] : r === 'aveces' ? COLORES[i % 14] : r === 'no' ? '#565b70' : '#1b1e2a'
-      return `<rect data-p="${p.id}" x="-10.5" y="-93" width="21" height="33" rx="4.6" transform="translate(100 100) rotate(${(i / n) * 360})" fill="${lleno && !r ? '#565b70' : c}" ${r === 'aveces' ? 'fill-opacity=".62"' : ''}/>`
-    })
-    .join('')}<circle cx="100" cy="100" r="34" fill="#0a4bff"/></svg>`
+// ── el ticket ──
+const dicho = (q) => {
+  const v = q === 'frecuencia' ? d.frecuencia : d.extras[q]
+  return v ? T[q].l.filter(([k]) => v.split(', ').includes(k)).map(([, t], i) => (i ? t.toLowerCase() : t)).join(' y ') : ''
+}
+/** Lo que lleva impreso: el nombre, el giro y lo que le pasa. Lo de «a veces» va en letra delgada, y lo que más pesa, en azul. */
+function imprime(fin) {
+  const m = marcados(), l = []
+  if (d.negocio) l.push({ t: d.negocio, c: AZUL, tope: 0.3 })
+  if (d.giro && d.giro !== 'general') l.push({ t: N().nombre, peso: 0, tope: 0.15 })
+  // el de quedarse trae lo más importante, para que quepa en letra grande
+  const caben = innerHeight > innerWidth ? 3 : 4, van = fin && m.length > caben + 1 ? enOrden().slice(0, caben) : m
+  for (const x of van) l.push({ t: x.t, peso: d.respuestas[x.id] === 'aveces' ? 0 : 1, c: d.pesa === x.id ? AZUL : undefined })
+  if (van.length < m.length) l.push({ t: `y ${m.length - van.length} más`, peso: 0, tope: 0.13 })
+  if (!fin) for (const q of ['frecuencia', 'hoy', 'gente', 'decide', 'hora']) if (dicho(q)) l.push({ t: dicho(q), peso: 0, tope: 0.12 })
+  if (fin) l.push({ t: `folio ${folio()}`, tope: 0.17 }, { t: fecha(d.fecha), peso: 0, tope: 0.1 })
+  conTira((t) => t.pon(l))
 }
 
 // ── dibujar una pregunta ──
+const CIERRA = '<button type="button" class="cerrar suelto" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
 const boton = (v, t, c = '') => `<button type="button" class="op ${c}" data-v="${seguro(v)}">${seguro(t)}</button>`
 function dibuja() {
   arma()
@@ -74,6 +87,7 @@ function dibuja() {
   d.paso = paso
   d.avance = Math.round((paso / pasos.length) * 100)
   guardaMio(d)
+  imprime()
   const id = pasos[paso], [q, a, b] = id.split(':')
   let h = ''
   if (q === 'negocio') h = `<h2>${T.negocio.t}</h2><form><input name="v" maxlength="60" autocomplete="organization" enterkeyhint="next" value="${seguro(d.negocio)}" placeholder="${T.negocio.ph}" aria-label="${T.negocio.t}"><button class="boton"><i class="aro"></i><span>${T.negocio.si}</span></button></form>`
@@ -93,9 +107,8 @@ function dibuja() {
     const c = T[q], v = q === 'frecuencia' ? [d.frecuencia] : (d.extras[q] || '').split(', ')
     h = `<h2>${c.t}</h2><div class="ops${c.varias ? ' ops--varias' : ' ops--lista'}">${c.l.map(([k, t]) => boton(k, t, v.includes(k) ? 'es' : '')).join('')}</div>${c.varias ? `<button type="button" class="boton" data-sigue><i class="aro"></i><span>${c.si}</span></button>` : ''}`
   }
-  const hoja = caja.querySelector('.hoja')
-  if (!hoja.querySelector('.di')) hoja.innerHTML = `<div class="di"><div class="di-aro"></div><div class="di-q" aria-live="polite"></div><footer><button type="button" class="liga" data-atras>Atrás</button><span class="cuanto"></span><button type="button" class="cerrar" data-cierra aria-label="Guardar y salir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></footer></div>`
-  hoja.querySelector('.di-aro').innerHTML = anillo()
+  const hoja = caja.querySelector('.cont')
+  if (!hoja.querySelector('.di-q')) hoja.innerHTML = `<div class="di"><footer><button type="button" class="liga" data-atras>Atrás</button><span class="cuanto"></span></footer><div class="di-q" aria-live="polite"></div>${CIERRA}</div>`
   const e = hoja.querySelector('.di-q')
   e.className = `di-q di-q--${q}`
   e.innerHTML = h
@@ -106,15 +119,13 @@ function dibuja() {
   if (i && matchMedia('(pointer: fine)').matches) i.focus()
 }
 
-/** Contestar: se marca, se prende su pantalla del anillo y entra la que sigue. */
+/** Contestar: se marca, se imprime y entra la que sigue. */
 let ocupado = false
 function sigue(b) {
   if (ocupado) return
   ocupado = true
   b?.classList.add('ya')
-  const e = caja.querySelector('.di-q'), [q, a] = pasos[paso].split(':')
-  if (q === 'c') caja.querySelector('.di-aro').innerHTML = anillo()
-  if (q === 'c') caja.querySelector(`[data-p="${a}"]`)?.classList.add('prende')
+  const e = caja.querySelector('.di-q')
   setTimeout(() => e.classList.add('va'), 150)
   setTimeout(() => {
     ocupado = false
@@ -199,54 +210,59 @@ function teclas(e) {
 // ── al final ──
 const enlace = (id) => `${location.origin}${location.pathname}#expediente/${id}`
 const fecha = (t) => new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' })
-const talon = (dd, m) => {
-  const s = solucion(m)
-  return `<div class="ticket"><div class="papel">${anillo(true)}<h3>${seguro(dd.negocio)}</h3><dl><div><dt>Folio</dt><dd>${folio()}</dd></div><div><dt>Fecha</dt><dd>${fecha(dd.fecha)}</dd></div>${m ? `<div class="ancho"><dt>Lo que más pesa</dt><dd>${seguro(m.t)}</dd></div>` : ''}${s ? `<div class="ancho"><dt>Se empieza por</dt><dd>${seguro(s.nombre)}</dd></div>` : ''}<div><dt>Anotadas</dt><dd>${marcados().length}</dd></div><div><dt>WhatsApp</dt><dd>${dd.tel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3')}</dd></div></dl><i class="barras" aria-hidden="true"></i></div></div>`
-}
 async function termina() {
   d.completo = true
   d.avance = 100
   guardaMio(d)
-  const hoja = caja.querySelector('.hoja')
-  hoja.innerHTML = `<div class="di di--fin"><div class="di-aro girando">${anillo()}</div><div class="di-q"><h2>Mandando el expediente…</h2><p class="tarda"></p></div></div>`
+  const hoja = caja.querySelector('.cont')
+  imprime(true)
+  hoja.innerHTML = `<div class="di di--fin"><div class="di-q"><h2>Mandando el expediente…</h2><p class="tarda"></p></div></div>`
   const tarda = hoja.querySelector('.tarda')
   const llego = await mandalo({ alTardar: (i) => (tarda.textContent = i < 2 ? 'Está tardando más de lo normal, no hay que cerrar.' : 'La conexión anda mal, se sigue intentando.') })
   if (!caja.open) return
   if (!llego) {
     const m = elPesado(), t = `Soma, no se pudo mandar mi diagnóstico. Es ${d.negocio}.${m ? ` Lo que más pesa: ${m.t}.` : ''}`
-    hoja.innerHTML = `<div class="di di--fin"><div class="di-aro">${anillo()}</div><div class="di-q"><h2>Todavía no se manda.</h2><p>Quedó guardado en este aparato, se mandará solo al volver a abrir la página con señal.</p><div class="botones"><a class="boton" href="${wa(t)}" target="_blank" rel="noopener"><i class="aro"></i><span>Mandarlo por WhatsApp</span></a><button type="button" class="liga" data-reintenta>Intentar de nuevo</button><button type="button" class="liga" data-cierra>Cerrar</button></div></div></div>`
+    hoja.innerHTML = `<div class="di di--fin"><div class="di-q"><h2>Todavía no se manda.</h2><p>Quedó guardado en este aparato, se mandará solo al volver a abrir la página con señal.</p><div class="botones"><a class="boton" href="${wa(t)}" target="_blank" rel="noopener"><i class="aro"></i><span>Mandarlo por WhatsApp</span></a><button type="button" class="liga" data-reintenta>Intentar de nuevo</button><button type="button" class="liga" data-cierra>Cerrar</button></div></div></div>`
     return
   }
   cuenta('ticket')
   history.replaceState(null, '', `#expediente/${d.id}`)
   const m = elPesado(), s = solucion(m)
-  hoja.innerHTML = `<div class="di di--ticket"><div class="ranura">${talon(d, m)}</div><div class="di-q"><h2>El expediente ya llegó.</h2><p>El equipo lo va a leer y contesta por WhatsApp en cuanto pueda.</p><div class="botones"><a class="boton" href="${wa(`Soma, acabo de mandar el expediente de ${d.negocio}, folio ${folio()}.`)}" target="_blank" rel="noopener" data-wa-ticket><i class="aro"></i><span>Mandar WhatsApp</span></a><button type="button" class="boton boton--b" data-vercomo><i class="aro"></i><span>Ver cómo va</span></button></div>${s ? `<button type="button" class="liga" data-demo>Probar ${seguro(s.nombre)}</button>` : ''}<button type="button" class="cerrar suelto" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div></div>`
+  conTira((t) => t.corta())
+  hoja.innerHTML = `<div class="di di--ticket"><div class="di-q"><h2>El expediente ya llegó.</h2><p>El equipo lo va a leer y contesta por WhatsApp en cuanto pueda.</p><div class="botones"><a class="boton" href="${wa(`Soma, acabo de mandar el expediente de ${d.negocio}, folio ${folio()}.`)}" target="_blank" rel="noopener" data-wa-ticket><i class="aro"></i><span>Mandar WhatsApp</span></a><button type="button" class="liga" data-vercomo>Ver cómo va</button>${s ? `<button type="button" class="liga" data-demo>Probar ${seguro(s.nombre)}</button>` : ''}</div>${CIERRA}</div></div>`
 }
 
 // ── cómo va ──
 const VA = [['nuevo', 'Recibido', 'Ya está con el equipo.'], ['leido', 'Leído', 'El equipo ya lo leyó.'], ['demo', 'Armando la demo', 'Se está armando la demo con lo que se contó.'], ['lista', 'Lista', 'La demo ya se puede ver.']]
 async function muestra(id) {
-  const hoja = caja.querySelector('.hoja')
-  hoja.innerHTML = `<div class="di di--fin"><div class="di-aro girando"><svg class="anillo" viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="#1b1e2a" stroke-width="20"/><circle cx="100" cy="100" r="34" fill="#0a4bff"/></svg></div><div class="di-q"><h2>Buscando el expediente…</h2></div></div>`
+  const hoja = caja.querySelector('.cont')
+  hoja.innerHTML = '<div class="di di--fin"><div class="di-q"><h2>Buscando el expediente…</h2></div></div>'
   let x
   for (let i = 0; i < 3 && x === undefined; i++) x = await ver(id).catch(() => undefined)
   if (!caja.open) return
-  const cierra = '<button type="button" class="cerrar suelto" data-cierra aria-label="Cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
+  const cierra = CIERRA
   if (!x) {
     hoja.innerHTML = `<div class="di di--fin"><div class="di-q"><h2>${x === null ? 'Ese expediente no existe.' : 'No hay conexión.'}</h2><p>${x === null ? 'Puede que el enlace esté cortado.' : 'El expediente sigue guardado, hay que intentarlo en un rato.'}</p><div class="botones"><a class="boton" href="${wa(MENSAJE.problema)}" target="_blank" rel="noopener"><i class="aro"></i><span>Mandar WhatsApp</span></a><button type="button" class="liga" data-cierra>Cerrar</button></div>${cierra}</div></div>`
     return
   }
   const n = Math.max(0, VA.findIndex(([k]) => k === x.va)), l = x.marcados || []
+  conTira((q) => (q.pon([{ t: x.negocio, c: AZUL, tope: 0.3 }, ...l.slice(0, 5).map((t) => ({ t })), { t: `folio ${id.slice(0, 4).toUpperCase()}`, tope: 0.17 }, { t: fecha(x.creado), peso: 0, tope: 0.1 }]), q.corta()))
   hoja.innerHTML = `<div class="di di--va"><div class="di-q"><p class="de">Folio ${seguro(id.slice(0, 4).toUpperCase())}, ${fecha(x.creado)}</p><h2>${seguro(x.negocio)}</h2><ol class="camino">${VA.map(([, t], i) => `<li class="${i <= n ? 'si' : ''}${i === n ? ' aqui' : ''}"><i></i>${t}</li>`).join('')}</ol><p class="estado">${VA[n][2]}</p>${x.mensaje ? `<blockquote>${seguro(x.mensaje)}</blockquote>` : ''}${x.demo && /^https:\/\//.test(x.demo) ? `<a class="boton" href="${seguro(x.demo)}" target="_blank" rel="noopener"><i class="aro"></i><span>Ver la demo</span></a>` : ''}${l.length ? `<h3>Lo que se contó</h3><ul class="contado">${l.map((t) => `<li>${seguro(t)}</li>`).join('')}</ul>` : ''}<div class="botones"><a class="boton boton--b" href="${wa(`Soma, soy de ${x.negocio}, folio ${id.slice(0, 4).toUpperCase()}. `)}" target="_blank" rel="noopener"><i class="aro"></i><span>Mandar WhatsApp</span></a><button type="button" class="liga" data-copia>Copiar este enlace</button></div>${cierra}</div></div>`
 }
 
 function monta() {
-  caja = ventana('ventana--diagnostico', 'Diagnóstico', '')
+  caja = ventana('ventana--diagnostico', 'Diagnóstico', '<canvas class="tira" aria-hidden="true"></canvas><div class="cont"></div>')
+  tira = alImprimir = null
+  creaTira(caja.querySelector('.tira'), './', { quieto: matchMedia('(prefers-reduced-motion: reduce)').matches })
+    .then((t) => ((tira = t), alImprimir?.(t)))
+    .catch((e) => import.meta.env.DEV && console.error(e)) // sin la tira, las preguntas siguen
   if (!caja.oye) {
     caja.oye = true
     caja.addEventListener('click', (e) => caja.classList.contains('ventana--diagnostico') && escucha(e))
     caja.addEventListener('submit', (e) => caja.classList.contains('ventana--diagnostico') && envia(e))
     addEventListener('keydown', teclas)
+    // el nombre se imprime conforme se escribe
+    caja.addEventListener('input', (e) => e.target.closest('.di-q--negocio') && conTira((t) => t.pon(e.target.value.trim() ? [{ t: e.target.value, c: AZUL, tope: 0.3 }] : [])))
     // los botones que van saliendo también son de porcelana
     new MutationObserver(() => caja.querySelectorAll('.boton:not(.porcelana)').forEach((a) => viste(a))).observe(caja, { childList: true, subtree: true })
   }

@@ -52,9 +52,9 @@ export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
 }
 
 /** La pared: todos los sistemas prendidos al mismo tiempo, como teles en una tienda. */
-export function abrePared(P) {
+export async function abrePared() {
+  const P = await fetch(new URL('pantallas.json', document.baseURI)).then((r) => r.json()).catch(() => null)
   if (!P) return
-  // la misma imagen que ya bajó el anillo
   const atlas = new URL(matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700 ? 'pantallas-c.webp' : 'pantallas.webp', document.baseURI)
   const v = ventana('ventana--pared', 'Todos los sistemas', `${barra(`${P.length} sistemas`)}<ul class="pared" style="--atlas:url('${atlas}')">${P.map((s, i) => `<li><button type="button" data-i="${i}" aria-label="${seguro(s.t)}"><i style="background-position:${((i % 16) / 15) * 100}% ${(Math.floor(i / 16) / 3) * 100}%"></i><span>${seguro(s.t)}</span></button></li>`).join('')}</ul>`)
   v.querySelector('.pared').addEventListener('click', (e) => {

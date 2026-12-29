@@ -38,12 +38,12 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 
 ## Lo que ya no se mueve
 
-- **Frase:** es un planeta con un anillo de pantallas, cada pantalla es un sistema y te puedes meter a cualquiera.
+- **Frase:** es un planeta con un anillo de celulares, en cada uno hay un sistema andando y te puedes meter a cualquiera.
 - **Mundo:** la órbita de Soma. Un solo sol, sombra negra, azul por debajo. Nada de casas, nada de calle.
 - **Gesto:** girar alrededor de algo y caer al centro. En chico, la canica en el riel del botón; en mediano, la luz que le da la vuelta a la O del logo; en grande, el anillo alrededor del planeta.
 - **Momento fuerte:** alguien escribe «ya hay» y amanece.
 - **Mensaje:** «mira esta página, entras y dice que no hay sistema».
-- **Cierre:** falta una pantalla en el anillo, la de quien está leyendo. Escribe el nombre de su negocio y se prende. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
+- **Cierre:** en la lista de giros falta uno, el de quien está leyendo. Escribe el nombre de su negocio, se le imprime su ticket y de ahí se va al diagnóstico o a ver su sistema. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
 - **Los dos puntos de «sistema.»:** el de la i es la luna, con la misma luz que el planeta, y le crece al amanecer. El del final es azul, es el punto de la O de Soma, y es el apagador: se le pica y otra vez no hay sistema. Al pasarle encima se le cierra el aro.
 - **La letra:** a mano, con la tinta dispareja (Homemade Apple), nada más en la portada: «ya hay» y «de memoria.». A Alex no le gusta la letra pegada para explicar. Todo lo demás va en Soma Orbita, y el contraste lo da el orden: lo que preocupa flota suelto y chueco, y lo que hace el sistema queda derecho y en renglones. Lo que dice el dueño va entre «comillas» naranjas.
 
@@ -97,17 +97,29 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | | Qué se ve | Qué se lee |
 |---|---|---|
 | Carga | El logo de metal, a oscuras. Una luz le da la vuelta a la O y alumbra la M y la S cuando les pasa cerca; cae al centro, prende el punto azul, y la claridad se abre hasta la A, que titubea | |
-| Noche | La cámara cae por la O. Eclipse, pantallas apagadas. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
-| Portada | Amanece, se prenden las 59 pantallas | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
-| Qué es Soma | La cámara se mete a una pantalla azul. Color plano. Lo pendiente flota, luego gira alrededor de la frase, y cada cosa vuela a su renglón | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
-| Los sistemas | De vuelta en el anillo. Gira y se para en cinco; cada una hace su trabajo | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
-| Los trabajos | Color plano, uno por trabajo, con su video | Qué es y su enlace |
-| Para quién | Un muro amarillo de giros, cada letra respira | Taquerías, barberías, ferreterías… y el que falta |
-| El suyo | Se escribe el nombre, su pantalla sale a la cámara, se prende y regresa al anillo | Ya está girando con los demás |
+| Noche | La cámara cae por la O. Eclipse, celulares apagados. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
+| Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
+| Qué es Soma | La cámara se mete a un celular azul. Color plano. Lo pendiente flota, luego gira alrededor de la frase, y cada cosa vuela a su renglón | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
+| Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular. El anillo gira y se para en cinco, cada uno trabajando | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
+| Los trabajos | Color plano, uno por trabajo: la página en grande y su versión de celular enfrente, en video (en teléfono, el puro celular) | Qué es y su enlace |
+| Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Taquerías, barberías, ferreterías… Falta uno. |
+| El suyo | El nombre se imprime conforme se escribe; se corta y el ticket vuela hasta enfrente | Ya no falta ninguno |
+| Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
 | 3, 2, 1 | Blanco, números enormes | Qué pasa después y cómo se paga |
 | Contacto | El anillo visto desde arriba, y al final el logo completo | Soma, tenemos un problema. |
 
-La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide unas 19 pantallas; antes eran 31.
+
+## La segunda vuelta (29 dic)
+
+Alex: «me gusta 2/3, aún siento que falta buen gusto», «necesito que haya mockups de celulares reales, muchos modelos», «que esté todo mejor pensado en el hero», «en la parte de los nichos la calidad de la demo de Blender de pedir el ticket». Le gustan las letras cinéticas en amarillo; no le gustó la idea de los objetos cayendo sobre el muro. Lo que se decidió:
+
+- **Menos y más grande.** De 59 placas chiquitas a 24 celulares que se leen. Doce modelos con sus medidas en milímetros (`src/web/motor/formas.js`): con isla, con ceja, con hoyito, con botones, con funda y hasta uno estrellado. Sin logotipos. Dicen algo que antes no se decía: funciona en el celular que ya traen.
+- **Lo que parece fondo resulta ser un objeto.** El azul era la pantalla de un celular; el amarillo era un ticket. Es el mismo truco dos veces y ahí está lo que la gente va a contar.
+- **Los giros con cosas de verdad.** Un solo bodegón de Blender (`herramientas/3d/mostrador.py`): limones, campana, tijeras, peine, llave de hotel, mancuerna, frasco, lentes, café, latas, un globo. Un color de fondo y una luz.
+- **El ticket une todo:** la lista de giros, el nombre de quien visita y el diagnóstico son el mismo papel.
+- **El color, puro.** Las pantallas se deslavaban al revelar; ahora el azul y el naranja salen como son.
+- **De noche se lee.** Mientras se cuenta un sistema, los demás celulares nada más enseñan la orilla.
 
 **Lo que no se dice en la página:** precios · «sin multa» (primero que lo vea un abogado) · «pruébelo gratis unos días» (Studio lo dice y Alex dijo que no es prueba: falta decidir) · en cuántas horas se contesta.
 
@@ -116,7 +128,7 @@ La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por ot
 Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por parpadear:
 
 - Prende de golpe y se apaga despacio, porque se queda caliente. Eso separa un parpadeo bonito de un estrobo.
-- Lo de antes titubea; lo que hace Soma prende a la primera. Por eso las 59 pantallas, la de quien visita y las del diagnóstico entran limpias, y el letrero de «No hay sistema.» no.
+- Lo de antes titubea; lo que hace Soma prende a la primera. Por eso los celulares y el de quien visita entran limpios, y el letrero de «No hay sistema.» no.
 - En cada letrero falla un solo tubo: la A del logo, y la hache cuando alguien apaga el sistema con la bola.
 - La luz siempre tiene dueño. Las letras del logo no prenden porque sí: se aclaran porque algo les pasa cerca.
 - Nadie da más de dos golpes seguidos, y entre uno y otro no se llega a negro.
@@ -130,5 +142,9 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 - Los botones son porcelana de Blender (`boton.py`, `boton_hojas.py` y `src/web/boton.js`): un riel de esmalte donde rueda una canica de luz. El riel es redondo, así que la canica es una sola foto que gira; no hay cuadros que bajar. Encima se acelera; al picarle, el botón se hunde y la canica cae al centro. El de WhatsApp además se pone verde y al soltarlo se le pintan las dos palomitas. No lleva el logo de WhatsApp porque sus reglas no dejan modificarlo.
 - Los trabajos son vidrio frente a una pared: contra un color claro el canto oscurece y le echa sombra a la pared.
 - La letra a mano se escribe trazo por trazo: `herramientas/anillo/mano.py` saca por dónde pasa la pluma en cada letra y `src/web/escribe.js` la destapa por ahí, más despacio en las curvas.
-- Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`).
+- Los celulares son una sola fórmula (`motor/celulares.js`): a cada pixel se le lanza un rayo contra la forma exacta, por eso se ven nítidos de lejos y a pantalla completa. Sus pantallas las dibuja `herramientas/anillo/celulares.cjs` con la proporción de cada modelo. Las 59 placas de antes viven en «Ver los 59 sistemas».
+- El ticket y la tira del diagnóstico (`ticket.js`, `tira.js`) se dibujan en un lienzo encima de la foto. Las letras (`cinetica.js`) son Archivo en seis versiones con los mismos puntos: se mezclan en vivo y cada letra tiene el ancho que quiera. `mostrador_hojas.py` deja el papel del amarillo exacto y saca la escena sin papel, para cuando se corta.
+- Los renglones del ticket se turnan: en cada cuadro solo se vuelve a dibujar la cuarta parte, y con la cámara quieta solo se repinta el papel.
+- Cada botón se arma de una pieza en su propio lienzo (`boton.js`): con `border-image` se le veía una rayita en pantallas de densidad rara, como las de muchos Android.
+- Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`). Sus fotos y la tarjeta que sale al compartir se sacan de la escena con `herramientas/anillo/quietas.cjs`.
 - Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.

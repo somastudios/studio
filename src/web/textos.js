@@ -20,8 +20,9 @@ export const T = {
   'portada.t': 'ya hay sistema.',
   // un renglón por línea; lo que va entre asteriscos se escribe a mano
   'portada.d': 'Páginas y sistemas\npara negocios que todavía\nse llevan *de memoria.*',
+  'portada.d2': 'Pedidos, citas, caja e inventario en el celular que ya traen.',
   'portada.si': 'Mandar WhatsApp',
-  'portada.no': 'Verlo con mi negocio',
+  'portada.no': 'Hacer el diagnóstico',
   // la bola del final de «sistema.»
   'bola.apagar': 'Apagar',
   'bola.prender': 'Prender',
@@ -38,20 +39,21 @@ export const T = {
 
   'trabajos.abrir': 'Abrir la página',
 
-  'giros.pie': 'y el que falta',
-
+  // el ticket: en el último renglón va el negocio de quien visita
   'falta.t': 'Falta uno.',
-  'falta.d': 'Con el nombre del negocio basta para verlo en su propia pantalla.',
+  'falta.d': 'Con el nombre del negocio se abre su ticket y se ve su sistema funcionando.',
   'falta.ph': '¿Cómo se llama el negocio?',
-  'falta.si': 'Ponerlo en órbita',
-  'falta.ya': 'Ya está girando con los demás.',
-  'falta.abrir': 'Abrir su sistema',
+  'falta.si': 'Sacar su ticket',
+  'falta.ya': 'Ya no falta ninguno.',
+  'falta.ya.d': 'Con unas preguntas se sabe qué le conviene. Toma menos de diez minutos.',
+  'falta.preguntas': 'Contestar las preguntas',
+  'falta.abrir': 'Ver su sistema',
   'falta.otro': 'Poner otro nombre',
 
   'luego.t': '¿Y después?',
-  'luego.3': 'Se platica. Por WhatsApp, por llamada o en persona, como se acomode mejor.',
-  'luego.2': 'Se arma una demo con lo que salió de esa plática. Hasta que se ve funcionando se habla de dinero.',
-  'luego.1': 'Se instala y se enseña a usar. A la semana se regresa a ver qué hace falta.',
+  'luego.3': 'Se platica qué pasa en el negocio. Por WhatsApp, por llamada o en persona.',
+  'luego.2': 'Se arma una demo con sus datos. Ya que se ve funcionando, se habla de dinero.',
+  'luego.1': 'Se instala, se enseña a usar, y a la semana se regresa a ver qué falta.',
   'luego.pago.t': 'Cómo se paga',
   'luego.pago.mes.t': 'Por mes',
   'luego.pago.mes.d': 'Se usa el sistema completo, con soporte y mejoras incluidos.',
@@ -76,23 +78,29 @@ export const MENSAJE = {
   negocio: 'Soma, quiero ver funcionando el sistema de {negocio}.',
 }
 
-/** El muro: para quién es. Cada renglón llena el ancho de la pantalla. */
+/** El ticket: para quién es. Cada renglón llena el ancho del papel. */
 export const MURO = [
-  [['taqueria', 'taquerías'], ['barberia', 'barberías'], ['ferreteria', 'ferreterías']],
-  [['consultorio', 'consultorios'], ['hotel', 'hoteles'], ['escuela', 'escuelas'], ['spa', 'spas']],
-  [['papeleria', 'papelerías'], ['gimnasio', 'gimnasios'], ['bar', 'bares'], ['optica', 'ópticas']],
-  [['restaurante', 'restaurantes'], ['veterinaria', 'veterinarias'], ['ropa', 'boutiques']],
-  [['cafeteria', 'cafeterías'], ['farmacia', 'farmacias'], ['salon', 'estéticas'], ['dentista', 'dentistas']],
-  [['abarrotes', 'abarrotes'], ['eventos', 'salones de fiestas'], ['carniceria', 'carnicerías']],
+  [['taqueria', 'taquerías'], ['bar', 'bares']],
+  [['barberia', 'barberías'], ['spa', 'spas']],
+  [['ferreteria', 'ferreterías']],
+  [['hotel', 'hoteles'], ['escuela', 'escuelas']],
+  [['consultorio', 'consultorios']],
+  [['papeleria', 'papelerías'], ['optica', 'ópticas']],
+  [['restaurante', 'restaurantes']],
+  [['gimnasio', 'gimnasios'], ['ropa', 'ropa']],
+  [['veterinaria', 'veterinarias']],
+  [['cafeteria', 'cafés'], ['farmacia', 'farmacias']],
+  [['salon', 'estéticas'], ['dentista', 'dentistas']],
+  [['carniceria', 'carnicerías']],
+  [['eventos', 'eventos'], ['abarrotes', 'abarrotes']],
 ]
-export const MURO_CEL = [
-  [['taqueria', 'taquerías'], ['bar', 'bares']], [['barberia', 'barberías'], ['spa', 'spas']], [['ferreteria', 'ferreterías']], [['hotel', 'hoteles'], ['escuela', 'escuelas']], [['consultorio', 'consultorios']], [['papeleria', 'papelerías'], ['optica', 'ópticas']],
-  [['restaurante', 'restaurantes']], [['gimnasio', 'gimnasios'], ['ropa', 'ropa']], [['veterinaria', 'veterinarias']], [['cafeteria', 'cafés'], ['farmacia', 'farmacias']], [['salon', 'estéticas'], ['dentista', 'dentistas']], [['carniceria', 'carnicerías']], [['eventos', 'eventos'], ['abarrotes', 'abarrotes']],
-]
+
+/** Cuántos sistemas hay en total: los que trae public/web/pantallas.json. */
+export const CUANTOS = 59
 
 /** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', ruta: 'whatsapp/auto', giro: 'general', d: 'Las preguntas de siempre se contestan solas, a cualquier hora. Lo que necesita a una persona le llega a una persona.' },
+  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
   { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
   { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
   { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },

@@ -1,7 +1,7 @@
 // Los bloques de acrílico con una pantalla adentro. No son mallas: a cada pixel se le lanza un rayo que
 // entra al vidrio, se dobla, rebota por dentro y ve lo que hay, igual que en Blender. Por eso se ven
 // nítidos a cualquier tamaño.
-import { abre, programa, textura } from './gl.js'
+import { programa, textura } from './gl.js'
 import { proyecta, punto, resta } from './camara.js'
 import { luces, METAL } from './metal.js'
 
@@ -130,16 +130,10 @@ export const deFrente = (a, x = 0, z = 0) => {
   return [X, Y, Z]
 }
 
-export async function creaPlacas(gl, base, { chico = false } = {}) {
-  const [lista, img] = await Promise.all([fetch(`${base}pantallas.json`).then((r) => r.json()), abre(`${base}${chico ? 'pantallas-c' : 'pantallas'}.webp`)])
+export function creaPlacas(gl) {
   const { p, u } = programa(gl, VERT, FRAG)
-  const atlas = textura(gl, { mip: true })
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  const an = gl.getExtension('EXT_texture_filter_anisotropic')
-  if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8)
-  const COL = 16, FIL = 4
-  const placas = lista.map((s, i) => ({ ...s, i, rect: [(i % COL) / COL, Math.floor(i / COL) / FIL, 1 / COL, 1 / FIL], lin: [1, 3, 5].map((k) => (parseInt(s.color.slice(k, k + 2), 16) / 255) ** 2.2), ...TAM, pos: [0, 0, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 1 }))
+  const atlas = textura(gl)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]))
   const vao = gl.createVertexArray(), b = gl.createBuffer(), MAX = 80, d = new Float32Array(MAX * F)
   gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER, b)
@@ -168,7 +162,8 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
   }
 
   return {
-    placas,
+    /** Los pedazos de metal del aro. */
+    metal: (n) => Array.from({ length: n }, (_, i) => ({ i, ...TAM, metal: 1, pos: [0, 0, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 0 })),
     /** `los`: las placas a pintar. Cada una: pos, R, esc, w/h/g/esq/bis/mete, rect o tex, luz y alfa. */
     pinta(k, los, o) {
       const ven = []
@@ -210,7 +205,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       gl.bindBuffer(gl.ARRAY_BUFFER, b)
       const echa = (l) => {
         l.forEach((s, n) => {
-          const e = s.esc, q = n * F, r = s.rect || [0, 0, 1, 1], ancho = s.tex ? s.pix || 1000 : chico ? 128 : 256
+          const e = s.esc, q = n * F, r = s.rect || [0, 0, 1, 1], ancho = s.pix || 1000
           d.set(s.caja, q)
           // con `propia` una placa del anillo se va volviendo su versión viva, dibujada en grande
           const mez = s.propia && !s.tex ? s.mez || 0 : 0, pix = (s.w * e * k.f) / Math.max(0.05, s.z)

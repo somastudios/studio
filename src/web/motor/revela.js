@@ -14,7 +14,7 @@ void main(){
   vec4 c=texture(t,v);vec3 x=(c.rgb*(1.-brillo)+texture(b,v).rgb*brillo)*exposicion;
   vec2 r=(v-.5)*vec2(1.,tam.y/tam.x);x*=1.-vineta*clamp(dot(r,r)/.36,0.,1.);
   float m=max(x.r,max(x.g,x.b)),z=m>.62?.62+.38*(1.-exp(-(m-.62)/.38)):m;x*=z/max(m,1e-6);
-  float q=pow(clamp((m-.9)/3.2,0.,1.),.8);x=mix(x,vec3(z),q);
+  float q=pow(clamp((m-1.4)/3.2,0.,1.),.8);x=mix(x,vec3(z),q);
   x=mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));
   float al=clamp(c.a,0.,1.),y=dot(x,vec3(.333));
   x+=(az(v*tam+fract(hora)*61.)+az(v*tam+fract(hora)*61.+7.7)-1.)*grano*(.35+.65*(1.-abs(2.*y-.75)))*al;

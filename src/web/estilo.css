@@ -3,7 +3,6 @@
 @font-face { font-family: 'Jost'; font-weight: 100 900; src: url('../../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2') format('woff2'); font-display: swap; }
 /* La letra de la gente: lo que trae en la cabeza quien atiende un negocio va escrito a mano. Lo del sistema, no. */
 @font-face { font-family: 'A mano'; src: url('../../node_modules/@fontsource/homemade-apple/files/homemade-apple-latin-400-normal.woff2') format('woff2'); font-display: swap; }
-@font-face { font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%; src: url('../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2'); font-display: swap; }
 /* Qué tan suelta anda cada letra: 0 es armada. Registrada para que el navegador sepa pasar de un valor a otro. */
 @property --o { syntax: '<number>'; inherits: true; initial-value: 0; }
 
@@ -56,7 +55,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .lema { font-size: clamp(1.28rem, 1.72vw, 1.95rem); line-height: 1.26; font-weight: 500; letter-spacing: -.006em; }
 .lema > span { display: block; width: max-content; max-width: 100%; }
 .lema em { display: inline-block; font: 400 1.14em/1.3 'A mano', cursive; letter-spacing: -.03em; white-space: nowrap; margin: -.2em 0; padding: 0 .3em .1em .1em; }
-#titulo-falta { left: 0; right: 0; top: 9.6svh; text-align: center; font-size: min(17.4vw, 28svh); line-height: .9; letter-spacing: -.035em; white-space: nowrap; }
 .nombre-obra { left: 0; right: 0; top: 10svh; text-align: center; font: 400 min(23.5vw, 42svh)/.9 'Soma Orbita', sans-serif; letter-spacing: -.045em; white-space: nowrap; }
 main, .nav { position: relative; z-index: 2; }
 main { pointer-events: none; }
@@ -103,7 +101,7 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 
 /* ── Escenas ── */
 .escena .fijo { position: sticky; top: 0; height: var(--alto); padding: calc(max(14px, env(safe-area-inset-top)) + 4.4rem) var(--orilla) max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: clip; }
-#portada { height: 200svh; }
+#portada { height: 150svh; }
 #portada .fijo { justify-content: flex-end; }
 .portada-pie { display: grid; gap: 1.5em; }
 .portada-pie p { text-wrap: pretty; text-shadow: 0 0 22px rgb(0 0 0 / .9), 0 0 5px rgb(0 0 0 / .7); }
@@ -115,8 +113,8 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 #etiqueta i { font-style: normal; background: var(--azul); color: #fff; padding: .42em .85em .5em; border-radius: 99px; font-weight: 600; }
 #etiqueta.chica { padding: .46em 1em .52em; }
 
-#que { height: 430svh; }
-#que .fijo { padding-top: 0; padding-bottom: 0; }
+#que { height: 260svh; }
+#que .fijo { padding-top: 0; padding-bottom: 0; transform-origin: 0 0; }
 .dice { position: absolute; inset: 0 var(--orilla); margin: auto; height: max-content; font-family: 'Soma Orbita', sans-serif; font-size: min(8.4vw, 15svh); line-height: .95; letter-spacing: -.028em; text-wrap: balance; }
 /* lo que preocupa flota suelto y chueco; lo que hace el sistema va derecho. Es la misma letra: cambia el orden */
 .w { display: inline-block; will-change: transform; }
@@ -134,7 +132,7 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .vueltas i::after { content: ''; position: absolute; inset: .1em; border-radius: 50%; background: #fff; }
 
 /* ── De cerca ── */
-#sistemas { height: calc(100svh + 5 * 135svh); }
+#sistemas { height: calc(100svh + 5 * 68svh); }
 #cerca .paso, #obras .obra { position: absolute; inset: 0; padding: inherit; display: grid; visibility: hidden; }
 .sube { will-change: transform, opacity; }
 #cerca .paso { grid-template-columns: minmax(0, 43%) 1fr; align-items: center; }
@@ -144,22 +142,16 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 #cerca p { max-width: 25em; font-size: 1.16em; text-wrap: pretty; }
 
 /* ── Los trabajos ── */
-#trabajos { height: calc(100svh + var(--n, 4) * 130svh); }
+#trabajos { height: calc(100svh + var(--n, 4) * 72svh); }
 #obras .obra { align-content: end; color: var(--c); }
 #obras .pie-obra { display: flex; align-items: end; justify-content: space-between; gap: 1.4em; font-size: 1.12em; }
 #obras .pie-obra p { max-width: 19em; }
 #obras .pie-obra b { font-weight: 600; display: block; }
 .obra .boton { --b: var(--c); --t: var(--f); --p: var(--f); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, transparent); }
 
-/* ── El muro: puro amarillo y pura letra. Cada letra trae su propio ancho y respira ── */
-#giros { height: 230svh; color: #17120a; }
-#giros .fijo { padding: calc(max(14px, env(safe-area-inset-top)) + 4.2rem) var(--orilla) 2svh; justify-content: space-between; pointer-events: none; }
-.muro { display: grid; gap: .02em; flex: 1; align-content: space-between; }
-.muro div { display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; line-height: .86; contain: layout style; }
-.muro button { font: inherit; font-family: 'Archivo', sans-serif; font-size: 1em; letter-spacing: -.035em; line-height: .92; pointer-events: auto; color: inherit; transition: color .15s; }
-.muro button:hover, .muro button:focus-visible { color: var(--azul); }
-.muro i { font-style: normal; display: inline-block; }
-.muro-pie { align-self: flex-end; font: 400 min(4.6vw, 8.2svh)/1.1 'Soma Orbita', sans-serif; letter-spacing: -.03em; color: var(--azul); }
+/* ── El ticket: un muro amarillo de letras que resulta ser papel saliendo de una impresora (ticket.js) ── */
+#ticket { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; visibility: hidden; touch-action: pan-y; }
+#giros { height: 260svh; }
 
 /* ── La bola: el punto final de «sistema.» prende y apaga todo ── */
 .bola { --r: calc(.0972 * var(--f)); position: absolute; left: calc(50% + 1.879 * var(--f) - var(--r)); top: calc(var(--ft) + .657 * var(--f) - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--c, var(--azul)); box-shadow: inset 0 calc(-.1 * var(--r)) 0 rgb(0 0 0 / .24), inset 0 calc(.05 * var(--r)) 0 rgb(255 255 255 / .3); pointer-events: auto; }
@@ -180,38 +172,38 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .bola:focus-visible span { opacity: 1; transform: none; }
 
 /* ── Falta uno ── */
-#falta { height: 190svh; }
-#falta .fijo { justify-content: flex-end; align-items: center; text-align: center; }
-.falta { display: grid; justify-items: center; gap: .95em; width: min(100%, 44em); }
+.falta { position: absolute; left: var(--orilla); top: calc(max(14px, env(safe-area-inset-top)) + 4.6rem); display: grid; justify-items: start; gap: .9em; width: min(39vw, 34em); visibility: hidden; }
 .falta[hidden] { display: none; }
-.falta .titulo { font-size: clamp(30px, 3.6vw, 62px); }
-.falta p { font-size: 1.14em; max-width: 24em; text-wrap: balance; }
-.falta label { width: min(100%, 25em); }
-.falta input { width: 100%; height: 3.2em; border: 0; border-radius: 99px; padding: 0 1.3em; background: rgb(255 255 255 / .13); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .5); color: #fff; font: 400 1.36rem/1.3 'Soma Orbita', sans-serif; text-align: center; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); outline: 0; transition: box-shadow .2s, background .2s; }
-.falta input::placeholder { color: rgb(255 255 255 / .74); font: 500 1.24rem/1.3 'Jost', sans-serif; }
-.falta input:focus { box-shadow: inset 0 0 0 3px #fff; background: rgb(255 255 255 / .2); }
+.falta .gigante { font-size: min(7.6vw, 14svh); line-height: .86; margin-bottom: .04em; }
+.falta--ya .gigante { font-size: min(6.6vw, 12.4svh); }
+.falta p { font-size: 1.14em; line-height: 1.36; max-width: 21em; text-wrap: pretty; }
+.falta label { width: min(100%, 23em); }
+.falta input { width: 100%; height: 3em; border: 0; border-radius: 99px; padding: 0 1.2em .06em; background: #fff; color: var(--tinta); font: 400 1.36rem/1.3 'Soma Orbita', sans-serif; letter-spacing: -.01em; box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 14px 34px rgb(0 10 70 / .28); outline: none; pointer-events: auto; transition: box-shadow .2s; }
+.falta input::placeholder { color: rgb(10 11 16 / .56); font: 500 1.2rem/1.3 'Jost', sans-serif; letter-spacing: 0; opacity: 1; }
+.falta input:focus { box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 0 0 4px #ffc629, 0 14px 34px rgb(0 10 70 / .28); }
 .falta.no label { animation: no .4s; }
 @keyframes no { 25% { transform: translateX(-9px); } 60% { transform: translateX(7px); } }
 
 /* ── Y después: papel blanco, como el de los trajes ── */
-#luego { position: relative; background: var(--blanco); color: var(--tinta); padding: 17svh var(--orilla) 19svh; border-radius: 50% / 7vw; }
-#luego .gigante { margin-bottom: 9svh; }
-.cuenta { list-style: none; display: grid; gap: 0; }
-.cuenta li { display: grid; grid-template-columns: 4.4fr 5fr; align-items: center; min-height: 46svh; border-top: 3px solid rgb(10 11 16 / .12); }
-.cuenta b { font-size: min(44svh, 30vw); line-height: .8; color: var(--azul); letter-spacing: -.05em; }
-.cuenta p { font-size: clamp(23px, 2.5vw, 46px); line-height: 1.16; font-weight: 500; max-width: 15.5em; text-wrap: pretty; }
-.pago { display: grid; grid-template-columns: 4.4fr 2.5fr 2.5fr; gap: 1.6em 2.4em; border-top: 3px solid rgb(10 11 16 / .12); padding-top: 9svh; }
-.pago h4 { font: 400 clamp(26px, 2.3vw, 42px)/1 'Soma Orbita', sans-serif; letter-spacing: -.02em; margin-bottom: .42em; color: var(--azul); }
-.pago p { font-size: 1.2em; line-height: 1.42; }
-.pago .nota { grid-column: 2 / -1; font-weight: 500; }
+#luego { position: relative; background: var(--blanco); color: var(--tinta); padding: 15svh var(--orilla) 15svh; border-radius: 50% / 7vw; }
+#luego .gigante { font-size: min(9.4vw, 17svh); margin-bottom: 6svh; }
+.cuenta { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.4vw; }
+.cuenta b { display: block; font-size: min(17vw, 34svh); line-height: .82; color: var(--azul); letter-spacing: -.05em; margin: 0 0 .1em -.04em; }
+.cuenta p { font-size: clamp(20px, 1.62vw, 31px); line-height: 1.24; font-weight: 500; max-width: 15.5em; text-wrap: pretty; }
+.pago { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6em 3.4vw; margin-top: 13svh; }
+.pago .titulo { font-size: clamp(30px, 3.5vw, 66px); line-height: .95; }
+.pago h4 { font: 400 clamp(24px, 2vw, 38px)/1.05 'Soma Orbita', sans-serif; letter-spacing: -.02em; margin-bottom: .42em; }
+.pago p { font-size: 1.12em; line-height: 1.42; }
+.pago .nota { grid-column: 2 / -1; font-weight: 500; max-width: 34em; }
 
 /* ── Contacto ── */
-#contacto { height: 190svh; }
+#contacto { height: 150svh; }
 #contacto .fijo { justify-content: space-between; }
 #contacto .gigante { max-width: 6.3em; font-size: min(8.7vw, 15.4svh); text-wrap: wrap; }
+.lema2 { font-size: 1.06em; }
 .fin { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-content: start; gap: .9em 1.3em; }
 .fin p { max-width: 17em; opacity: .86; line-height: 1.3; }
-#pie { height: 230svh; }
+#pie { height: 180svh; }
 #pie .fijo { justify-content: flex-end; }
 main footer { display: flex; flex-wrap: wrap; gap: .3em 2.4em; align-items: baseline; }
 main footer .liga { margin-right: auto; }
@@ -226,7 +218,6 @@ main footer > :not(.liga) { opacity: .82; }
   .nav nav { display: none; }
   .gigante { font-size: min(21.6vw, 19svh); }
   .lema { font-size: min(5.5vw, 3svh); }
-  #titulo-falta { font-size: min(20.4vw, 13svh); top: 10.6svh; white-space: nowrap; }
   .nombre-obra { font-size: min(26vw, 17svh); top: 10svh; }
   .portada-pie { gap: .95em; font-size: 1.02em; }
   .portada-pie .botones { gap: .1em 1.4em; }
@@ -236,20 +227,26 @@ main footer > :not(.liga) { opacity: .82; }
   .vueltas span { font-size: min(4.7vw, 2.4svh); }
   .penas { font-size: min(11.4vw, 7.4svh); gap: .62em; }
   .penas > span:nth-child(3) { margin-left: 0; }
-  .muro { padding-bottom: 1svh; }
-  .muro-pie { font-size: min(8.4vw, 5svh); }
+  .lema2 { display: none; } /* aquí lo dicen los celulares */
+  .falta { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: .72em; }
+  .falta .gigante { font-size: min(12vw, 6.4svh); }
+  .falta--ya .gigante { font-size: min(9vw, 5svh); white-space: nowrap; }
+  .falta p { font-size: 1em; max-width: none; }
+  form.falta p { display: none; } /* el título y la caja se explican solos, y abajo no hay más lugar */
+  .falta label, .falta input { width: 100%; }
   #cerca .paso { grid-template-columns: 1fr; align-items: end; }
   #cerca .tx { gap: .85em; }
   .queja { font-size: min(9.6vw, 5.5svh); }
   #cerca p { font-size: 1.04em; }
   #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: 1em; }
-  #luego { padding-top: 13svh; padding-bottom: 14svh; }
-  .cuenta li { grid-template-columns: 1fr; gap: 1.2em; align-content: center; min-height: 0; padding: 7svh 0; }
-  .cuenta b { font-size: 58vw; }
-  .cuenta p { font-size: 1.36rem; }
-  .pago { grid-template-columns: 1fr; }
+  #luego { padding-top: 12svh; padding-bottom: 12svh; }
+  .cuenta { grid-template-columns: 1fr; gap: 4.6svh; }
+  .cuenta li { display: grid; grid-template-columns: 27vw 1fr; gap: 4vw; align-items: center; }
+  .cuenta b { font-size: 37vw; margin: 0 0 0 -.03em; }
+  .cuenta p { font-size: 1.2rem; }
+  .pago { grid-template-columns: 1fr; gap: 1.5em; margin-top: 9svh; }
   .pago .nota { grid-column: auto; }
-  #contacto .gigante { font-size: min(17.4vw, 14svh); }
+  #contacto .gigante { font-size: min(15.6vw, 8.4svh); max-width: none; }
   .fin { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; gap: .5em; }
   .fin p { margin-bottom: .7em; max-width: none; font-size: .97em; }
   .fin .boton { justify-self: start; }

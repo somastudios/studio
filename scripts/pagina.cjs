@@ -31,6 +31,14 @@ async function abre(b, { nombre, ancho, alto, cel, quieta }) {
   return p
 }
 
+/** Espera a que algo acabe de llegar a su lugar: si se le pica mientras viene subiendo, Playwright mueve la página para alcanzarlo. */
+const quieto = (p, cual) =>
+  p.waitForFunction((cual) => {
+    const r = document.querySelector(cual).getBoundingClientRect(), y = `${cual}|${r.top}`, ya = window.antesY === y && r.bottom <= innerHeight && r.top > 0
+    window.antesY = y
+    return ya
+  }, cual, { polling: 400, timeout: 45000 })
+
 /** Con el 3D andando. En una máquina sin tarjeta de video va lento: se espera a que pase, no a que pasen segundos. */
 async function viva(b, t) {
   const p = await abre(b, t), n = t.nombre
@@ -57,22 +65,44 @@ async function viva(b, t) {
   }
   await ve('sistemas', 0.06)
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.paso')).visibility === 'visible')
+  await quieto(p, '.paso [data-probar="0"]')
   await p.click('.paso [data-probar="0"]')
   const f = await p.waitForSelector('dialog iframe')
   cierto(await (await f.contentFrame()).waitForSelector('#app *').then(() => true, () => false), `${n}: un sistema se prueba ahí mismo`)
   await p.foto('2-sistema')
   await p.click('dialog [data-cierra]')
   await p.waitForFunction(() => !document.querySelector('dialog').open)
+  if (!t.cel) {
+    const dice = +(await p.textContent('[data-pared]')).match(/\d+/)[0]
+    await p.evaluate(() => document.querySelector('[data-pared]').click())
+    await p.waitForSelector('.pared button')
+    cierto((await p.evaluate(() => document.querySelectorAll('.pared button').length)) === dice, `${n}: «Ver los ${dice} sistemas» enseña esos ${dice}`)
+    await p.click('dialog [data-cierra]')
+    await p.waitForFunction(() => !document.querySelector('dialog').open)
+  }
   await ve('trabajos', 0.12)
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.obra')).visibility === 'visible')
   await p.foto('3-trabajos')
-  await ve('giros', 0.4)
-  cierto((await p.evaluate(() => document.querySelectorAll('.muro [data-giro]').length)) > 14, `${n}: el muro trae los giros`)
-  await ve('falta', 0.7)
+  // el ticket: arranca siendo un muro amarillo y al bajar resulta que es papel; el nombre se imprime y se corta
+  await ve('giros', 0)
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('#ticket')).visibility === 'visible')
+  const amarillo = () => p.evaluate(() => {
+    const c = document.querySelector('#ticket'), q = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+    let si = 0
+    for (let i = 0; i < q.length; i += 40) si += q[i] > 225 && q[i + 1] > 160 && q[i + 2] < 90
+    return si / (q.length / 40)
+  })
+  const pegado = await amarillo()
+  await p.foto('4-letras')
+  await ve('giros', 0.98)
   await p.waitForSelector('.falta input', { state: 'visible' })
+  cierto(pegado > 0.4 && (await amarillo()) < 0.2, `${n}: el muro amarillo resulta ser un ticket`)
+  cierto((await p.evaluate(() => document.querySelectorAll('.giros [data-giro]').length)) > 14, `${n}: con teclado también se llega a los giros`)
   await p.fill('.falta input', 'Tacos El Güero')
+  await quieto(p, 'form.falta .boton')
   await p.click('.falta button[type="submit"]')
-  await p.waitForFunction(() => +document.querySelector('.falta--ya').style.opacity > 0.9, null, { timeout: 45000 })
+  await p.waitForSelector('.falta--ya [data-abrir-suyo]', { state: 'visible', timeout: 45000 })
+  await quieto(p, '[data-abrir-suyo]')
   await p.foto('4-el-suyo')
   await p.click('[data-abrir-suyo]')
   cierto(/b=Tacos/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: con el nombre de su negocio se abre su sistema`)
@@ -108,6 +138,39 @@ async function anillo(b, t) {
   await p.context().close()
 }
 
+/** El diagnóstico completo: sigue al nombre del ticket, no repite preguntas y acaba con su expediente. */
+async function diagnostico(b, t) {
+  const p = await abre(b, { ...t, quieta: true }), n = t.nombre
+  await p.route('**/rest/v1/rpc/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }))
+  await p.goto(U)
+  await p.waitForSelector('.quieta .planeta')
+  await p.fill('.falta input', 'Tacos El Güero')
+  await p.click('.falta button[type="submit"]')
+  await p.click('.falta--ya [data-diagnostico]')
+  await p.waitForSelector('.di-q--giro')
+  cierto(true, `${n}: el diagnóstico arranca con el nombre que ya se puso`)
+  await p.click('.op[data-v="taqueria"]')
+  const vistas = []
+  for (let k = 0; k < 420 && !(await p.$('.di--ticket')); k++) {
+    const q = await p.evaluate(() => document.querySelector('.di-q:not(.va)')?.innerText.split('\n').slice(0, 2).join(' '))
+    if (!q || vistas.at(-1) === q || /Mandando/.test(q)) {
+      await p.waitForTimeout(60)
+      continue
+    }
+    vistas.push(q)
+    await p.evaluate((k) => {
+      const e = document.querySelector('.di-q'), f = e.querySelector('form'), ops = [...e.querySelectorAll('.op')], s = e.querySelector('[data-sigue]')
+      if (f?.tel) (f.tel.value = '3411234567'), f.requestSubmit()
+      else if (ops.length) ops[k % 3 % ops.length].click(), s?.click()
+      else s?.click() // si ya se está mandando, no hay nada que picar
+    }, vistas.length)
+  }
+  cierto(!!(await p.$('.di--ticket')), `${n}: el diagnóstico llega hasta su expediente (${vistas.length} preguntas)`)
+  cierto(new Set(vistas).size === vistas.length, `${n}: ninguna pregunta sale dos veces`)
+  await p.foto('8-diagnostico')
+  await p.context().close()
+}
+
 async function quieta(b, t) {
   const p = await abre(b, { ...t, quieta: true }), n = `${t.nombre} quieta`
   await p.goto(U)
@@ -117,6 +180,7 @@ async function quieta(b, t) {
   cierto(alto > 9 && alto < 26, `${n}: están todas las secciones, sin huecos`)
   await p.fill('.falta input', 'Barbería Don Beto')
   await p.click('.falta button[type="submit"]')
+  await p.click('[data-abrir-suyo]')
   cierto(/b=Barber/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: también abre su sistema`)
   await p.foto('6-quieta')
   await p.context().close()
@@ -125,7 +189,7 @@ async function quieta(b, t) {
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL]] }
+  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL]] }
   await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)

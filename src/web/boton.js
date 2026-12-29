@@ -20,6 +20,29 @@ const PALOMAS = '<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M2 11.2l6 
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches
 const TONOS = { blanco: [['b', blanco], ['b h', blancoH]], negro: [['b', negro], ['b h', negroH]], dos: [['b', blanco], ['b h', blancoH], ['n', negro], ['n h', negroH]] }
 
+// La foto del cuerpo se arma a la medida de cada botón: las puntas se quedan como salieron de Blender y lo de
+// en medio se estira. Se hace en un lienzo y en pixeles enteros: así no se le ve la unión en ninguna pantalla.
+const PUNTAS = [325, 219], ALTO = 1.7 // de la foto, en pixeles; y cuántos altos de botón mide con su sombra
+const FOTOS = {}
+const foto = (src) => (FOTOS[src] ||= new Promise((r) => Object.assign(new Image(), { onload() { r(this) }, src })))
+async function arma(a) {
+  const h = parseFloat(getComputedStyle(a).height), w = a.offsetWidth, d = Math.min(3, devicePixelRatio || 1), va = `${w}|${h}|${d}`
+  if (!h || !w || a.va === va) return
+  a.va = va
+  for (const c of a.querySelectorAll('.cu')) {
+    const im = await foto(c.dataset.foto)
+    if (a.va !== va) return
+    const W = Math.round((w + h * 0.68) * d), H = Math.round(h * ALTO * d), k = H / im.naturalHeight, iz = Math.round(PUNTAS[0] * k), de = Math.round(PUNTAS[1] * k), x = c.getContext('2d')
+    c.width = W
+    c.height = H
+    x.imageSmoothingQuality = 'high'
+    x.drawImage(im, 0, 0, PUNTAS[0], im.naturalHeight, 0, 0, iz, H)
+    x.drawImage(im, PUNTAS[0], 0, im.naturalWidth - PUNTAS[0] - PUNTAS[1], im.naturalHeight, iz, 0, Math.max(0, W - iz - de), H)
+    x.drawImage(im, im.naturalWidth - PUNTAS[1], 0, PUNTAS[1], im.naturalHeight, W - de, 0, de, H)
+  }
+}
+const mira = new ResizeObserver((l) => l.forEach((e) => arma(e.target)))
+
 /** Viste un `.boton`. `tono`: blanco, negro, o los dos (blanco, y negro cuando pasa sobre lo claro). */
 export function viste(a, tono = a.matches('.boton--nav') ? 'dos' : a.matches('.boton--b') ? 'negro' : 'blanco') {
   if (a.classList.contains('porcelana')) return
@@ -29,9 +52,10 @@ export function viste(a, tono = a.matches('.boton--nav') ? 'dos' : a.matches('.b
   a.querySelector('.aro')?.remove()
   for (const t of [...a.childNodes]) if (t.nodeType === 3 && t.data.trim()) t.replaceWith(Object.assign(document.createElement('span'), { textContent: t.data.trim() }))
   const luz = `--l:url(${tono === 'negro' ? luzN : luzB})${tono === 'dos' ? `;--ln:url(${luzN})` : ''}`
-  a.insertAdjacentHTML('afterbegin', `${TONOS[tono].map(([c, f]) => `<i class="cu ${c}" style="border-image-source:url(${f})"></i>`).join('')}<i class="riel"><i class="canica" style="${luz}"></i></i>`)
+  a.insertAdjacentHTML('afterbegin', `${TONOS[tono].map(([c, f]) => `<canvas class="cu ${c}" data-foto="${f}"></canvas>`).join('')}<i class="riel"><i class="canica" style="${luz}"></i></i>`)
+  mira.observe(a, { box: 'border-box' })
   if (deWa) a.insertAdjacentHTML('beforeend', `<i class="visto">${PALOMAS}</i>`)
-  for (const i of a.querySelectorAll('i')) i.setAttribute('aria-hidden', 'true')
+  for (const i of a.querySelectorAll('i, canvas')) i.setAttribute('aria-hidden', 'true')
   const canica = a.querySelector('.canica')
   if (QUIETO) return
   const gira = canica.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 3600, iterations: Infinity })

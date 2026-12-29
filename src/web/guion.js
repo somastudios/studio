@@ -19,11 +19,11 @@ const prendeSe = (k) => prende((k - 0.06) * 0.42)
 export function creaGuion(E, { cerca, trabajos }) {
   const P = E.P
   const en = (r) => P.findIndex((p) => p.ruta === r)
-  const azul = en('fila/pantalla'), paradas = cerca.map((c) => en(c.ruta)), hueco = en('tareas/reconocimientos')
+  const azul = en('fila/pantalla'), paradas = cerca.map((c) => en(c.ruta)), hueco = en('comandero/solicitudes')
   const giroDe = (i, a = 0) => a - (i / N) * VUELTA
   /** El giro que se busca, por el camino que quede más cerca de donde ya se va. */
   const cercano = (g, de) => g + Math.round((de - g) / VUELTA) * VUELTA
-  const G = { s: {}, v: 1, zona: 'portada', paso: -1, u: 0, obra: -1, libre: -0.44, hueco, ult: {} }
+  const G = { puerta: paradas[0], s: {}, v: 1, zona: 'portada', paso: -1, u: 0, obra: -1, libre: -0.44, hueco, ult: {} }
 
   G.mide = (v) => {
     G.v = v
@@ -38,31 +38,27 @@ export function creaGuion(E, { cerca, trabajos }) {
    *  lugar: es el anillo el que gira y le trae la siguiente. */
   const cercaDe = (i, u, lado) => {
     const { W, H, alta } = E, f = E.portada().f
-    const s = P[i], sube = alta ? 0.44 : 0.7
+    const s = P[i], sube = alta ? 0.5 : 0.8
     return { lejos: (s.h * s.esc * f) / (sube * H), rumbo: (alta ? 13 : 19) * lado - (u - 0.4) * 9 * lado, alza: 5 + (u - 0.4) * 3, rueda: (alta ? 3 : 4) * lado, f, cx: alta ? 0 : 0.2 * W, cy: alta ? -0.175 * H : 0.01 * H, mira: [0, -ANILLO - 0.42, 0.02] }
   }
   const saca = (i, k, extra = 0.42) => {
     const s = P[i]
     s.pos = [(ANILLO + extra * k) * sin(s.a), -(ANILLO + extra * k) * cos(s.a), 0.02 * k]
-    s.esc = 1 + 0.12 * k
+    s.esc = 1 + 0.04 * k
   }
   const polo = () => {
     const { W, H, alta } = E, f = E.portada().f
     // el anillo cabe completo, visto desde arriba: es el logo
-    const r = alta ? min(0.31 * W, 0.15 * H) : 0.36 * H
-    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.245 * W, cy: alta ? 0.035 * H : 0.04 * H, mira: [0, 0, 0] }
+    const r = alta ? min(0.34 * W, 0.155 * H) : 0.335 * H
+    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.262 * W, cy: alta ? 0.012 * H : 0.04 * H, mira: [0, 0, 0] }
   }
-  const falta = () => {
-    const { W, H, alta } = E, p = E.portada()
-    return alta ? { ...p, lejos: 5.6, alza: 10, rueda: -8, cx: 0, cy: -0.05 * H } : { ...p, lejos: 8.3, alza: 8, rueda: -6, cx: 0, cy: 0.004 * H }
-  }
-
   /** Lee el scroll y devuelve lo que hay que pintar. */
   G.va = (y, reloj) => {
     const v = G.v, s = G.s, tr = (a, b) => entre((y - a) / (b - a))
     const o = { cielo: 1, luz: 1 }
     const ob = trabajos.length
-    if (y < s.sistemas.b || y > s.trabajos.b + 0.2 * v) E.obras.forEach((p) => (p.alfa = 0))
+    const parejo = (k) => ((o.vineta = 0.42 * (1 - k)), (o.brillo = 0.12 * (1 - 0.8 * k)))
+    if (y < s.sistemas.b || y > s.trabajos.b + 0.2 * v) E.obras.forEach((q) => ((q.cel.alfa = 0), q.placa && (q.placa.alfa = 0)))
     G.obra = -1
     G.paso = -1
     if (y < s.portada.b + 0.45 * v) {
@@ -85,6 +81,7 @@ export function creaGuion(E, { cerca, trabajos }) {
           return entrePosturas(q, fin, suave((d - 0.46) / 0.52))
         }
       }
+      parejo(suave((d - 0.42) / 0.3))
       o.plano = [...AZUL, suave((d - 0.84) / 0.12)]
     } else if (y < s.que.b + 0.08 * v) {
       G.zona = 'que'
@@ -97,15 +94,18 @@ export function creaGuion(E, { cerca, trabajos }) {
       const n = paradas.length, largo = (s.sistemas.b - s.sistemas.a) / n, x = entre((y - s.sistemas.a) / largo, 0, n - 0.0001), i = floor(x), u = x - i
       const sale = tr(s.que.b + 0.08 * v, s.sistemas.a - 0.04 * v)
       const entra = tr(s.sistemas.b + 0.12 * v, s.sistemas.b + 0.9 * v)
-      const cambio = i < n - 1 ? vaiven((u - 0.62) / 0.38) : 0
+      const cambio = i < n - 1 ? vaiven((u - 0.7) / 0.3) : 0
       G.paso = i
       G.u = u
       G.cambio = cambio
+      G.activo = cambio < 0.03 ? i : cambio > 0.9 ? i + 1 : -1 // de cuál se está leyendo
       G.sale = sale
       G.entra = entra
       const gA = giroDe(paradas[i]), gB = i < n - 1 ? cercano(giroDe(paradas[i + 1]), gA) : gA
       E.gira = mezcla(gA, gB, cambio)
       const la = 1
+      // de noche: nada más se alcanza a ver la orilla de los demás
+      o.cielo = mezcla(1, 0.1, suave((sale - 0.3) / 0.45) * (1 - suave(entra / 0.5)))
       o.placas = () => {
         // apagadas todas menos la que se está viendo: así no le estorban a lo que se lee
         const noche = mezcla(1, 0.004, suave((sale - 0.35) / 0.4)) + entra * 0
@@ -122,8 +122,8 @@ export function creaGuion(E, { cerca, trabajos }) {
         p.luz = mezcla(noche, 1, prendeSe(fuera))
         p.propia = cerca[i].tex
         p.pix = cerca[i].pix
-        p.mez = fuera * suave((sale - 0.5) / 0.4)
-        if (sale < 1) (p.liso = AZUL), (p.lisa = 1 - suave((sale - 0.12) / 0.4))
+        p.mez = fuera * suave((sale - 0.42) / 0.06)
+        if (sale < 1) (p.liso = AZUL), (p.lisa = 1 - suave((sale - 0.5) / 0.2))
         if (entra > 0) (p.liso = hex(trabajos[0].color)), (p.lisa = suave((entra - 0.1) / 0.45))
         if (i < n - 1) {
           const q = P[paradas[i + 1]], d = suave((cambio - 0.5) / 0.5)
@@ -135,7 +135,7 @@ export function creaGuion(E, { cerca, trabajos }) {
         }
       }
       o.camara = (c) => {
-        const uu = u < 0.62 ? u : 0.62
+        const uu = u < 0.7 ? u : 0.7
         let k = cercaDe(paradas[i], uu, la)
         if (cambio > 0) k = entrePosturas(k, cercaDe(paradas[i + 1], 0, la), cambio)
         // en medio del cambio se echa para atrás, para que se vea pasar el anillo
@@ -144,6 +144,7 @@ export function creaGuion(E, { cerca, trabajos }) {
         if (entra > 0) k = entrePosturas(k, E.adentro(P[paradas[n - 1]], P[paradas[n - 1]].a, k.f), vaiven(entra))
         return k
       }
+      parejo(max(1 - suave((sale - 0.2) / 0.4), suave((entra - 0.3) / 0.35)))
       o.plano = entra > 0 ? [...hex(trabajos[0].color), suave((entra - 0.86) / 0.13)] : [...AZUL, 1 - suave(sale / 0.1)]
     } else if (y < s.trabajos.b + 0.02 * v) {
       // ── los trabajos: color plano, el nombre gigante atrás y la placa con su video enfrente ──
@@ -158,45 +159,35 @@ export function creaGuion(E, { cerca, trabajos }) {
       // una luz de estudio, de arriba a la derecha y de frente
       o.sol = SOL_ESTUDIO
       const { W, H, alta } = E, f = E.portada().f, m = E.obras[0]
-      const d = alta ? (m.h * f) / (0.54 * H) : max((m.w * f) / (0.5 * W), (m.h * f) / (0.51 * H))
+      const d = alta ? (m.cel.h * f) / (0.56 * H) : max((m.placa.w * f) / (0.5 * W), (m.placa.h * f) / (0.51 * H))
       o.camara = () => ({ lejos: d, rumbo: E.mira.x * 3, alza: E.mira.y * 2, rueda: 0, f, cx: 0, cy: (alta ? -0.005 : 0.075) * H, mira: [0, -4, 0] })
-      E.obras.forEach((p, j) => {
+      o.pared = E.obras[i].pared
+      E.obras.forEach(({ placa, cel }, j) => {
         // cada una entra de canto, se planta de frente meciéndose y se va cuando la otra ya viene
-        const z = j - i + (j === i ? 0 : 0), w = j === i ? G.u : j === i + 1 ? G.u - 1 : -1
-        const e = frena((w + 0.2) / 0.56, 2.6), q = entre((w - 0.8) / 0.2) ** 1.7, l = j % 2 ? -1 : 1
-        p.alfa = z >= 0 && z < 2 && w > -0.2 ? 1 : 0
-        const ancho = alta ? 0.62 : 1.5
-        p.pos = [l * (mezcla(ancho, 0, e) - q * ancho * 1.25), -4 - 0.5 * (1 - e) - 0.4 * q, mezcla(-0.12, 0, e) + q * 0.06]
-        p.R = deFrente(l * (mezcla(-1.75, -0.2, e) + (w - 0.4) * 0.34 + q * 1.15), mezcla(0.25, 0.05, e) + sin(reloj * 0.7) * 0.012, l * (mezcla(0.3, -0.035, e) + q * 0.2))
-        p.luz = 1
-        p.liso = (p.pared ||= hex(trabajos[j].color).map((q) => q ** 2.2)) // la pared que se ve a través del vidrio
+        const z = j - i, w = j === i ? G.u : j === i + 1 ? G.u - 1 : -1, l = j % 2 ? -1 : 1, si = z >= 0 && z < 2 && w > -0.2 ? 1 : 0
+        const e = frena((w + 0.2) / 0.56, 2.6), q = entre((w - 0.8) / 0.2) ** 1.7
+        if (placa) {
+          placa.alfa = si
+          placa.pos = [l * (mezcla(1.5, 0, e) - q * 1.5 * 1.25), -4 - 0.5 * (1 - e) - 0.4 * q, mezcla(-0.12, 0, e) + q * 0.06]
+          placa.R = deFrente(l * (mezcla(-1.75, -0.2, e) + (w - 0.4) * 0.34 + q * 1.15), mezcla(0.25, 0.05, e) + sin(reloj * 0.7) * 0.012, l * (mezcla(0.3, -0.035, e) + q * 0.2))
+          placa.luz = 1
+        }
+        // el celular llega tantito después, dando la vuelta: primero se le ve la espalda
+        const c = frena((w + (placa ? 0.06 : 0.2)) / 0.5, 2.8), x0 = placa ? 0.315 : 0
+        cel.alfa = si && w > (placa ? -0.06 : -0.2) ? cel.hay : 0
+        cel.esc = placa ? 0.56 : 1
+        cel.pos = [x0 + l * (placa ? -1.35 * (1 - c) - q * 1.2 : mezcla(0.62, 0, c) - q * 0.78), -4 - (placa ? 0.17 : 0) - 0.4 * (1 - c) - 0.3 * q, (placa ? -0.045 : 0) + mezcla(0.1, 0, c)]
+        cel.R = deFrente(mezcla(l * 3.6, placa ? 0.2 : -0.24 * l, c) + (w - 0.4) * (placa ? -0.2 : 0.3 * l) - l * q * 1.1, 0.04 + sin(reloj * 0.8 + 1) * 0.014, mezcla(-0.4 * l, placa ? 0.05 : -0.035 * l, c) - l * q * 0.2)
+        cel.luz = 1
       })
-    } else if (y < s.giros.b + 0.05 * v) {
-      // ── el muro: puro amarillo, el lienzo descansa ──
+    } else if (y < s.luego.a + 0.02 * v) {
+      // ── el ticket: tiene su propio lienzo, así que este descansa ──
       G.zona = 'giros'
-      G.k = tr(s.trabajos.b, s.giros.b)
       o.nada = true
-      E.gira = giroDe(hueco - 1)
-    } else if (y < s.falta.b + 1.05 * v) {
-      // ── falta uno: se sale por una pantalla amarilla, y junto a ella está el hueco ──
-      G.zona = 'falta'
-      const sale = tr(s.giros.b + 0.05 * v, s.falta.a - 0.02 * v), puerta = hueco - 1
-      G.k = tr(s.falta.a, s.falta.b)
-      G.sale = sale
-      const l = P[hueco]
-      E.gira = mezcla(giroDe(puerta), giroDe(hueco) + G.k * 0.03, vaiven(sale))
-      o.placas = () => {
-        l.alfa = 0
-        P[puerta].liso = AMARILLO
-        P[puerta].lisa = 1 - suave((sale - 0.14) / 0.35)
-      }
-      o.camara = () => {
-        const f = falta()
-        f.rumbo += E.mira.x * 3 - (G.k - 0.5) * 4
-        f.alza += E.mira.y * 2
-        return entrePosturas(E.adentro(P[puerta], P[puerta].a, f.f), f, vaiven(sale))
-      }
-      o.plano = [...AMARILLO, 1 - suave(sale / 0.09)]
+      // primero se recorre el papel, luego la cámara se aleja, y al final se queda quieta para escribir
+      G.baja = tr(s.trabajos.b - 0.05 * v, s.giros.a + 0.12 * v)
+      G.aleja = vaiven(tr(s.giros.a + 0.02 * v, s.giros.a + 1.02 * v))
+      E.gira = G.libre
     } else if (y < s.contacto.a - 1.02 * v) {
       G.zona = 'luego'
       G.duerme = true
@@ -208,17 +199,19 @@ export function creaGuion(E, { cerca, trabajos }) {
       const q = vaiven(k)
       E.gira = G.libre
       o.placas = () => {
-        P[hueco].alfa = 0
         P.forEach((p) => (p.R = deFrente(p.a, -(PI / 2) * suave((k - 0.12) / 0.7))))
       }
       // y si se sigue bajando, sube todavía más: el planeta con su anillo es la O, y aparece SOMA completo
       const w = tr(s.contacto.b + 0.06 * v, s.pie.b - 0.1 * v), m = vaiven(w)
       G.final = w
       if (w > 0) {
-        const antes = o.placas, forma = 1 - suave((w - 0.1) / 0.8)
+        const antes = o.placas, forma = 1 - suave((w - 0.05) / 0.75)
         o.placas = () => {
           antes()
-          P.forEach((p) => E.forma(p, forma, p.a))
+          P.forEach((p, i) => {
+            const lejos = Math.abs(((((p.a - PI) % VUELTA) + VUELTA * 1.5) % VUELTA) - PI) / PI
+            E.voltea(p, 1 - entre((w - 0.2 - lejos * 0.22) / 0.34), forma, 0)
+          })
         }
         o.polvo = 1 - suave(w / 0.55)
         o.letras = { alfa: suave((w - 0.05) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
