@@ -96,8 +96,8 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 
 | | Qué se ve | Qué se lee |
 |---|---|---|
-| Carga | El logo parpadea como tubo viejo y su aro se llena | |
-| Noche | La cámara cae por la O. Eclipse, pantallas apagadas | No hay sistema. |
+| Carga | Prenden la S, la M y, a la segunda, la A. Se cierra el aro y se prende su punto | |
+| Noche | La cámara cae por la O. Eclipse, pantallas apagadas. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
 | Portada | Amanece, se prenden las 59 pantallas | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
 | Qué es Soma | La cámara se mete a una pantalla azul. Color plano | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
 | Los sistemas | De vuelta en el anillo. Gira y se para en cinco; cada una hace su trabajo | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
@@ -110,6 +110,16 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra.
 
 **Lo que no se dice en la página:** precios · «sin multa» (primero que lo vea un abogado) · «pruébelo gratis unos días» (Studio lo dice y Alex dijo que no es prueba: falta decidir) · en cuántas horas se contesta.
+
+## Las luces
+
+Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por parpadear:
+
+- Prende de golpe y se apaga despacio, porque se queda caliente. Eso separa un parpadeo bonito de un estrobo.
+- Lo de antes titubea; lo que hace Soma prende a la primera. Por eso las 59 pantallas, la de quien visita y las del diagnóstico entran limpias, y el letrero de «No hay sistema.» no.
+- En cada letrero falla un solo tubo: la A al cargar, y la hache cuando alguien apaga el sistema con la bola.
+- Nadie da más de dos golpes seguidos, y entre uno y otro no se llega a negro.
+- Una luz alumbra lo que tiene cerca: la brasa le pega a la palabra de abajo, a la luna y al anillo.
 
 ## Cómo está hecha
 

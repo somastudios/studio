@@ -243,7 +243,7 @@ function titulo(t, fuera, reloj = 0) {
   // a «No hay» se le acaba la corriente como a una mecha, de derecha a izquierda: cada letra da un último
   // golpe y se queda en brasa. Donde llega la brasa empieza la tinta de «ya hay»
   const vive = hay > 0 && t < T.muere + 0.75 && baja < 1
-  if (vive !== L.nohay) nohay.style.visibility = lumbre.style.visibility = (L.nohay = vive) ? 'visible' : 'hidden'
+  if (vive !== L.nohay) nohay.style.display = lumbre.style.display = (L.nohay = vive) ? '' : 'none' // lo que no se ve no se calcula
   if (vive) {
     const junto = hay * amago(t - T.muere + 0.27)
     let suma = 0, donde = 0
@@ -467,15 +467,20 @@ function cuadro(dt) {
 
 // ── la etiqueta que sigue a la placa que se señala ──
 let senala = null
+/** La pantalla que le queda más cerca a quien mira. */
+const deEnfrente = () => (E.ven || []).filter((s) => s.ruta && s.luz > 0.9 && s.x > E.W * 0.34 && s.x < E.W * 0.7).sort((a, b) => a.d - b.d)[0]
 function marca(z) {
-  const s = senala && (z === 'portada' || z === 'contacto') && t > TIEMPOS.listo && G.k < 0.12 | (z === 'contacto') ? senala : null
+  if (senala || arrastra) L.toco = true
+  // si nadie ha tocado nada, una se presenta sola: así se sabe que se pueden abrir
+  const solita = !L.toco && !L.apagado && z === 'portada' && t > TIEMPOS.listo + 1.6 && t < TIEMPOS.listo + 5.2 ? (L.solita ||= deEnfrente()) : null
+  const s = ((senala || solita) && (z === 'portada' || z === 'contacto') && t > TIEMPOS.listo && G.k < 0.12 | (z === 'contacto') && (senala || solita)) || null
   etiqueta.classList.toggle('si', !!s)
   lienzo.style.cursor = s ? 'pointer' : arrastra ? 'grabbing' : z === 'portada' ? 'grab' : ''
   if (!s?.caja) return
   if (etiqueta.de !== s) (etiqueta.de = s), (etiqueta.innerHTML = `<b>${s.suya ? L.nombre : s.t}</b><i>${TX['sistemas.probar']}</i>`)
   const w = etiqueta.offsetWidth, d = E.d
   const x = entre(s.x / d - w / 2, 12, innerWidth - w - 12), yy = Math.max(74, s.caja[1] / d - 62)
-  etiqueta.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0)`
+  etiqueta.style.translate = `${x.toFixed(1)}px ${yy.toFixed(1)}px`
 }
 
 // ── el apagador ──

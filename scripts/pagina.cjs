@@ -42,10 +42,10 @@ async function viva(b, t) {
   await p.foto('1-portada')
   // el apagador
   await p.click('.bola')
-  await p.waitForFunction(() => getComputedStyle(document.querySelector('.nohay')).visibility === 'visible')
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.nohay')).display !== 'none')
   cierto(await p.isVisible('.portada-pie .boton'), `${n}: apagada dice «No hay sistema.» y el WhatsApp sigue ahí`)
   await p.click('.bola')
-  await p.waitForFunction(() => getComputedStyle(document.querySelector('.nohay')).visibility === 'hidden', null, { timeout: 40000 })
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.nohay')).display === 'none', null, { timeout: 40000 })
   // nada se sale de lado
   cierto(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1 || getComputedStyle(document.body).overflowX === 'clip'), `${n}: no se mueve de lado`)
   // los sistemas, los trabajos y lo demás

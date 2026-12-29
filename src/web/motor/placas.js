@@ -28,7 +28,7 @@ vec3 nor(vec3 p){
   if(w.x+w.y<1e-6){return abs(p.y)-MED.y>rr(p.xz,MED.xz,ESQ)?vec3(0,sign(p.y),0):vec3(g.x,0,g.y);}
   w=normalize(w);return vec3(g.x*w.x,sign(p.y)*w.y,g.y*w.x);
 }
-vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;vec3 c=vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;if(vr0.w>0.)c=mix(c,textureLod(propia,a,vr1.w).rgb,vr0.w);return mix(c,vli.rgb,vli.a);}
+vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;vec3 c=vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;if(vr0.w>0.)c=mix(c,textureLod(propia,a,vr1.w+max(0.,k-nivel)).rgb,vr0.w);return mix(c,vli.rgb,vli.a);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 // lo que brilla por el canto: la luz de su propia pantalla que se escapa por el acrílico
 // (contra una pared clara casi no se nota: ahí el vidrio se lee por lo que oscurece)
@@ -101,13 +101,13 @@ vec4 mira(vec2 px){
 void main(){
   vec4 c=vec4(0);
   const vec2 o[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(.375,-.125),vec2(-.125,-.375));
-  if(estudio>.5){
-    // una sola y grande: la cara se mira una vez y la orilla nueve, que es donde el vidrio hace ruido
-    c=mira(q);
-    if(fina>.5){for(int i=0;i<4;i++)c+=mira(q+o[i])+mira(q+vec2(o[i].y,-o[i].x)*.62);c/=9.;}
-  }
-  else if(muestras<1.5)c=mira(q);
-  else{for(int i=0;i<4;i++)c+=mira(q+o[i]);c*=.25;}
+  // la cara se mira una o cuatro veces; la orilla de las que están cerca, ocho más, que es donde el
+  // vidrio hace ruido
+  float n=1.,orilla;
+  if(muestras<1.5||estudio>.5){c=mira(q);orilla=fina;}
+  else{n=4.;orilla=0.;for(int i=0;i<4;i++){c+=mira(q+o[i]);orilla=max(orilla,fina);}}
+  if(orilla>.5&&(estudio>.5||fract(vex.z)>.1)){n+=8.;for(int i=0;i<4;i++){vec2 e=vec2(o[i].y,-o[i].x);c+=mira(q+e*.62)+mira(q+(n<10.?o[i]:e*1.2));}}
+  c/=n;
   if(c.a+c.r+c.g+c.b<=.0005)discard;
   sale=c;
 }`
@@ -214,7 +214,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
           d.set([(s.w * e) / 2, (s.g * e) / 2, (s.h * e) / 2, s.esq * e], q + 16)
           d.set(r, q + 20)
           // cuántos puntos de la imagen caben en un pixel: de ahí sale qué tan suavizada se lee
-          d.set([s.luz, Math.max(0, Math.log2((ancho / Math.max(1, pix)) * 0.8)), s.tex ? 1 : 0, s.bis * e], q + 24)
+          d.set([s.luz, Math.max(0, Math.log2((ancho / Math.max(1, pix)) * 0.8)), (s.tex ? 1 : 0) + (pix > 130 * (k.H / 800) ? 0.25 : 0), s.bis * e], q + 24)
           d.set([...s.pos, s.alfa], q + 28)
           d.set([...(s.liso || [0, 0, 0]), s.lisa || 0], q + 32)
         })
