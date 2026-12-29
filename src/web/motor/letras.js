@@ -2,7 +2,7 @@
 // el anillo. La O no está aquí: la O es el planeta con sus 59 pantallas.
 import { MAPA } from '../logo.js'
 import { abre, llena, PANTALLA, programa, textura } from './gl.js'
-import { METAL } from './metal.js'
+import { luces, METAL } from './metal.js'
 
 /** Cuánto mide en el mundo un punto del dibujo, cuando el aro del logo mide `aro` de radio. */
 export const escala = (aro) => aro / MAPA.aro
@@ -59,6 +59,7 @@ export async function creaLetras(gl, base) {
       gl.uniform1f(u.barre, o.barre)
       gl.uniform1f(u.claro, o.claro)
       gl.uniform1f(u.alfa, o.alfa)
+      luces(gl, u, o)
       llena(gl)
       gl.disable(gl.BLEND)
     },

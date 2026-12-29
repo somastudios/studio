@@ -19,7 +19,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23fff' stroke-width='5.4'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%230a4bff'/%3E%3C/svg%3E" />
     <link rel="preload" href="/src/web/letra/soma-orbita.woff2" as="font" type="font/woff2" crossorigin />
-    <!-- Lo primero que se ve no espera a nada: el logo, y su aro que se llena conforme carga. -->
+    <link rel="preload" as="image" href="/src/web/logo/apagado.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/src/web/logo/alumbrado.webp" fetchpriority="high" />
+    <!-- Lo primero que se ve no espera a nada: el logo. -->
     <style>
       html{background:#000;color:#fff}
       body{margin:0}
@@ -28,24 +30,29 @@
       #carga.fuera{opacity:0}
       #carga svg{position:absolute;left:50%;top:48%;width:var(--lo);translate:-50% -50%;overflow:visible}
       #carga .vidrio{color:#17191e}
-      #carga .luz{color:#eef1f7;filter:drop-shadow(0 0 calc(var(--lo)*.017) rgb(126 160 255/.55))}
-      #carga .llena{fill:none;stroke:currentColor;transform-box:fill-box;transform-origin:50% 50%;transform:rotate(-90deg);transition:stroke-dasharray .34s cubic-bezier(.4,0,.2,1)}
-      #carga .lo-punto{fill:#0a4bff;opacity:0}#carga.lleno .lo-punto{opacity:1;animation:foco-prende .4s linear both}
-      /* las luces salen de src/web/foco.js: la S y la M prenden bien, y la A es la que falla */
-      #carga .lo-s{animation:foco-prende .4s linear .08s both}#carga .lo-m{animation:foco-prende .4s linear .24s both}
-      #carga .lo-a{animation:foco-titubea .8s linear .3s both,foco-falla 3.4s linear 2s infinite}
-      @keyframes foco-prende{0%{opacity:0}1.3%{opacity:0.33}2.5%{opacity:0.59}4%{opacity:0.83}5.5%{opacity:1}100%{opacity:1}}
-      @keyframes foco-titubea{0%{opacity:0}1.3%{opacity:0.28}2.5%{opacity:0.46}4.3%{opacity:0.59}6.3%{opacity:0.66}11.5%{opacity:0.45}17.5%{opacity:0.3}33.8%{opacity:0.13}34.3%{opacity:0.37}35%{opacity:0.65}35.7%{opacity:0.86}36.5%{opacity:1}48.3%{opacity:1}53.8%{opacity:0.83}56.8%{opacity:1}100%{opacity:1}}
-      @keyframes foco-falla{0%{opacity:1}0.6%{opacity:1}1.6%{opacity:0.74}2.6%{opacity:0.55}3.1%{opacity:0.69}3.8%{opacity:0.76}5.9%{opacity:0.56}6.2%{opacity:0.75}6.6%{opacity:0.87}7.8%{opacity:0.98}17.6%{opacity:1}100%{opacity:1}}
-      @media(prefers-reduced-motion:reduce){#carga *{animation:none!important}}
+      /* El logo de metal mientras carga. Son dos fotos de la escena, a oscuras y alumbrada, y una luz que le
+         da la vuelta al aro: cada letra se aclara cuando le pasa cerca. Ya que cargó, la escena sigue desde ahí. */
+      #carga .metal{position:absolute;left:50%;top:48%;width:calc(var(--lo)*1.1);aspect-ratio:1.1/.394;translate:-50% -50%;background:url(/src/web/logo/apagado.webp) 0 0/100% 100%}
+      #carga .metal i{position:absolute;inset:0;background:url(/src/web/logo/alumbrado.webp) 0 0/100% 100%;opacity:.2}
+      #carga .de-la-s{clip-path:inset(0 76.5% 0 0);animation:pasa 1s linear -.5s infinite}
+      #carga .de-la-m{clip-path:inset(0 0 0 49%);animation:pasa 1s linear infinite}
+      @keyframes pasa{0%{opacity:.38}9%{opacity:.68}18%{opacity:.94}25%{opacity:1}32%{opacity:.94}41%{opacity:.68}50%{opacity:.38}62%{opacity:.2}75%{opacity:.14}88%{opacity:.2}100%{opacity:.38}}
+      .da-vuelta{position:fixed;left:calc(50% - var(--lo)*.15506);top:calc(48% - var(--lo)*.0003);width:0;height:0;z-index:51;pointer-events:none}
+      .da-vuelta>*{position:absolute;display:block;animation:vuelta 1s linear infinite}
+      @keyframes vuelta{to{transform:rotate(360deg)}}
+      #carga .estela{width:calc(var(--lo)*.19448);height:calc(var(--lo)*.19448);margin:calc(var(--lo)*-.09724);border-radius:50%;background:conic-gradient(rgb(188 200 232/.1),rgb(188 200 232/.16) 90deg,rgb(196 208 238/.32) 220deg,rgb(214 224 248/.66) 320deg,#fff);-webkit-mask:radial-gradient(closest-side,transparent 78.2%,#000 78.8%);mask:radial-gradient(closest-side,transparent 78.2%,#000 78.8%)}
+      #luz b{position:absolute;left:calc(var(--lo)*-.0075);top:calc(var(--lo)*-.09431);width:calc(var(--lo)*.015);height:calc(var(--lo)*.015);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--lo)*.012) #dbe5ff,0 0 calc(var(--lo)*.034) rgb(110 150 255/.95),0 0 calc(var(--lo)*.09) rgb(60 110 255/.5)}
+      @media(prefers-reduced-motion:reduce){#carga *{animation:none!important}#luz,#carga .estela{display:none}}
       :root{--lo:51.4vw}@media(max-aspect-ratio:1/1){:root{--lo:82.2vw}}
     </style>
   </head>
   <body>
     <div id="carga" role="status">
       <svg class="logo vidrio" viewBox="0 0 652 140" aria-hidden="true"><path id="lo-s" d="M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9" fill="none" stroke="currentColor" stroke-width="15.6" /><circle cx="224.9" cy="69.8" r="56.6" fill="none" stroke="currentColor" stroke-width="13.6" /><circle cx="224.9" cy="69.8" r="22.4" fill="currentColor" /><path id="lo-m" d="M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4Z" fill="currentColor" /><path id="lo-a" d="M581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z" fill="currentColor" /></svg>
-      <svg class="logo luz" viewBox="0 0 652 140" aria-hidden="true"><use class="lo-s" href="#lo-s" /><circle class="llena" cx="224.9" cy="69.8" r="56.6" stroke-width="13.6" pathLength="100" stroke-dasharray="0 100" /><circle class="lo-punto" cx="224.9" cy="69.8" r="22.4" /><use class="lo-m" href="#lo-m" /><use class="lo-a" href="#lo-a" /></svg>
+      <div class="metal" aria-hidden="true"><i class="de-la-s"></i><i class="de-la-m"></i></div>
+      <div class="da-vuelta" aria-hidden="true"><i class="estela"></i></div>
     </div>
+    <div class="da-vuelta" id="luz" aria-hidden="true"><i><b></b></i></div>
     <!-- Lo que va detrás del lienzo: la letra gigante, para que el planeta y las pantallas le pasen por enfrente -->
     <div class="atras">
       <div class="fondos" aria-hidden="true"></div>

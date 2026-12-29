@@ -2,7 +2,7 @@
 // la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
 import { amago, brasa, funde, prende } from './foco.js'
 import './estilo.css'
-import { creaEscena, entre, frena, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
+import { creaEscena, entre, frena, LOGO, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
 import { creaGuion } from './guion.js'
 import { creaViva, pintaSuya } from './vivas.js'
 import { aMano } from './escribe.js'
@@ -24,14 +24,10 @@ const quiero = new URLSearchParams(location.search)
 const prueba = import.meta.env.DEV && quiero.has('cuadros') // para grabarla cuadro por cuadro
 
 // ── cargar ──
-const aro = $('#carga .llena'), carga = $('#carga')
-let avance = 0
-const junta = (k) => ((avance = Math.max(avance, k)), aro.setAttribute('stroke-dasharray', `${avance * 100} 100`))
+const carga = $('#carga'), luz = $('#luz'), gira1 = $('i', luz), punta = $('b', luz)
 const visto = !!sessionStorage.getItem('soma-intro') || quieto || scrollY > innerHeight * 0.5 || !!location.hash
-const inicio = performance.now()
-junta(0.12)
 const lienzo = $('#cielo')
-const escena = quieto ? Promise.resolve(null) : creaEscena(lienzo, BASE, { chico, alCargar: (k) => junta(0.12 + k * 0.78) }).catch((e) => (import.meta.env.DEV && console.error(e), null))
+const escena = quieto ? Promise.resolve(null) : creaEscena(lienzo, BASE, { chico }).catch((e) => (import.meta.env.DEV && console.error(e), null))
 
 // ── lo que el equipo cambió desde Studio: textos, teléfono y trabajos. Lo guardado sale al instante y lo
 // nuevo se trae para la próxima; la primera vez se espera tantito, que de todos modos está cargando ──
@@ -499,6 +495,8 @@ function cuadro(dt) {
   L.duerme = G.duerme
   const ponP = o.placas
   o.placas = (P, r) => (ponP?.(P, r), laSuya(z))
+  if (t < 1) punto(t)
+  if (L.luces) o.luces = L.luces
   E.pinta(t, reloj, o)
   // ── de qué color va lo de arriba ──
   const enLuego = y + 60 > G.s.luego.a && y + 60 < G.s.luego.a + G.s.luego.alto
@@ -667,20 +665,36 @@ if (E) {
   addEventListener('resize', () => (mide(), (L.duerme = false)))
   document.body.classList.add('viva')
 }
-junta(1)
+/** Quita la pantalla que carga: abajo ya está la escena, en el mismo punto. */
+const destapa = () => carga.isConnected && !carga.classList.contains('fuera') && (carga.classList.add('fuera'), setTimeout(() => carga.remove(), 160))
+/** Cuántas vueltas lleva la luz de la pantalla que carga. */
+const vueltas0 = () => (gira1.getAnimations()[0]?.currentTime ?? 1000) / 1000 / LOGO.vuelta
+/** La punta de la luz del logo. Mientras carga la mueve el CSS; en cuanto hay escena, el mismo reloj que a todo. */
+function punto(t) {
+  if (L.sinPunto) return
+  // mientras sigue tapada, la escena se acomoda a donde vaya la luz del CSS: así, al destaparla, es la misma
+  if (!L.destapada && !prueba) return (E.fase = vueltas0() - (t - LOGO.suelta) / LOGO.vuelta)
+  const { v, r } = E.luz(t), q = t - LOGO.prende
+  if (q > 0.12 && !prueba) return (L.sinPunto = true), luz.remove()
+  gira1.style.animation = 'none'
+  gira1.style.transform = `rotate(${(v * 360).toFixed(2)}deg)`
+  punta.style.transform = `translateY(${((1 - r) * 578.7).toFixed(1)}%) scale(${mezcla(1, 2.6, (1 - r) ** 3).toFixed(3)})`
+  punta.style.opacity = (suave((t - E.nace) / 0.16) * (1 - suave(q / 0.1))).toFixed(3)
+}
 const arranca = () => {
   if (listo) return
   listo = true
   sessionStorage.setItem('soma-intro', '1')
-  if (t < 0) t = 0
-  if (visto) carga.remove()
-  else carga.classList.add('fuera'), setTimeout(() => carga.remove(), 160)
+  if (visto || !E) t = Math.max(t, 0), luz.remove(), carga.remove()
+  else {
+    // la luz acaba la vuelta que llevaba, ya dentro de la escena, y de ahí se suelta
+    t = LOGO.suelta - Math.max(0.36, 1 - vueltas0()) * LOGO.vuelta
+    E.nace = -1e9
+  }
   document.body.classList.remove('cargando')
   cuenta('visita')
   pendiente()
 }
-// se cierra el aro, se prende su punto, y por ahí entra la cámara
-const cierra = () => (visto ? arranca() : (carga.classList.add('lleno'), setTimeout(arranca, 190)))
 const irAlExpediente = () => {
   const id = location.hash.match(/^#expediente\/([\w-]{36})$/)?.[1]
   if (id) diagnostico({ expediente: id })
@@ -689,17 +703,18 @@ const irAlExpediente = () => {
 addEventListener('hashchange', irAlExpediente)
 irAlExpediente()
 if (E && !prueba) {
-  // que alcance a verse el logo, aunque todo cargue de golpe
-  setTimeout(cierra, visto ? 0 : Math.max(330, 960 - (performance.now() - inicio)))
+  arranca()
   // quien tenga prisa, que baje: la intro se apura sola
   const apura = () => t < TIEMPOS.listo && (prisa = 3.2)
   for (const ev of ['wheel', 'touchmove', 'keydown']) addEventListener(ev, apura, { passive: true })
-  let antes = performance.now(), lentos = 0, van = 0
+  let antes = performance.now(), lentos = 0, van = 0, van0 = 0
   const da = (ahora) => {
     requestAnimationFrame(da)
     const ms = ahora - antes
     antes = ahora
     if (!listo || document.documentElement.classList.contains('con-ventana')) return
+    // se destapa cuando la escena ya va corriendo pareja
+    if (!L.destapada && ((++van0 > 3 && ms < 40) || t > LOGO.suelta - 0.06)) (L.destapada = true), destapa()
     const dt = Math.min(0.05, ms / 1000)
     y += (scrollY - y) * (1 - Math.exp(-dt * (dedo ? 16 : 9)))
     if (Math.abs(scrollY - y) < 0.3) y = scrollY
@@ -725,18 +740,11 @@ if (E && !prueba) {
   // para grabar y revisar: la página se pinta en el momento y el lugar que se le pida
   listo = true
   document.body.classList.remove('cargando')
-  carga.style.transition = 'none'
+  carga.remove()
   window.G = G
   window.E = E
   window.lanza = lanza
   window.pon = (tt, yy, dt = 9, rr = 5 + tt) => {
-    // antes de 0 todavía está cargando
-    carga.style.display = tt > 0.12 ? 'none' : ''
-    carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.12
-    aro.style.transition = 'none'
-    aro.setAttribute('stroke-dasharray', `${100 * suave((1.2 + tt) / 0.96)} 100`)
-    carga.classList.toggle('lleno', tt >= -0.19)
-    if (tt < 0.2) for (const a of carga.getAnimations({ subtree: true })) a.pause(), (a.currentTime = Math.max(0, (tt + (a.effect.target.matches?.('.lo-punto') ? 0.19 : 1.25)) * 1000))
     scrollTo(0, yy)
     y = yy
     t = tt - dt

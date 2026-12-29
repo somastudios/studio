@@ -1,6 +1,6 @@
 // El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la
 // cámara que va de una a otra. Detrás del lienzo va la letra grande; enfrente, lo que se toca.
-import { prende } from './foco.js'
+import { prende, titubea } from './foco.js'
 import { contexto } from './motor/gl.js'
 import { camara, norma, proyecta } from './motor/camara.js'
 import { creaPlaneta } from './motor/planeta.js'
@@ -29,6 +29,11 @@ export function entrePosturas(a, b, k) {
   return o
 }
 
+/**
+ * El logo mientras carga: una luz le da la vuelta al aro (`vuelta`, en segundos), lo suelta, cae al centro
+ * y ahí prende el punto azul. Los momentos van en negativo porque la cámara arranca en 0.
+ */
+export const LOGO = { vuelta: 1, suelta: -0.44, prende: -0.23 }
 /** Cuándo pasa cada cosa de la intro, en segundos. */
 export const TIEMPOS = { voltea: 0.4, cae: 0.1, letrero: 0.7, noche: 1.15, muere: 1.5, mano: 1.66, amanece: 2.0, prende: 2.04, pie: 2.62, listo: 3.8 }
 // En el logo el planeta es el punto de la O, y el anillo es su aro: así de grande tiene que ser.
@@ -47,8 +52,12 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
   await cuenta(planeta.carga(`${base}${chico ? 'nubes-c' : 'nubes'}.webp`))
   const P = placas.placas
 
-  /** Antes de ser planeta es el punto azul de la O. */
-  const puntoDelLogo = (t, o) => o.plana || [...AZUL_LUZ, 1 - suave((t - TIEMPOS.cae - 0.24) / 0.36)]
+  /** Antes de ser planeta es el punto de la O: apagado hasta que le cae la luz. */
+  const puntoDelLogo = (t, o) => {
+    if (o.plana) return o.plana
+    const k = prende(t - LOGO.prende)
+    return [...AZUL_LUZ.map((v, i) => mezcla([0.007, 0.008, 0.011][i], v, k)), 1 - suave((t - TIEMPOS.cae - 0.24) / 0.36)]
+  }
 
   const E = {
     gl,
@@ -89,6 +98,25 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       const l = exp(mezcla(log(a.lejos), log(b.lejos), k)), v = suave(k)
       const sx = mezcla(a.cx - (a.mira[0] * a.f) / a.lejos, b.cx - (b.mira[0] * b.f) / b.lejos, v)
       return { lejos: l, rumbo: mezcla(a.rumbo, b.rumbo, q), alza: mezcla(a.alza, b.alza, q), rueda: mezcla(a.rueda, b.rueda, q), f: mezcla(a.f, b.f, k), cx: sx, cy: mezcla(a.cy, b.cy, v), mira: [0, 0, 0] }
+    },
+    /** En qué vuelta empieza la luz: así sigue desde donde la dejó la pantalla que carga. */
+    fase: 0,
+    /** Desde cuándo está prendida (para grabar, aparece; de verdad ya venía prendida). */
+    nace: LOGO.suelta - LOGO.vuelta,
+    /** La luz que da la vuelta: `v` son vueltas (0 es arriba, hacia la derecha), `c` cuánto cayó al centro. */
+    luz(t) {
+      const c = entre((t - LOGO.suelta) / (LOGO.prende - LOGO.suelta)), v = E.fase + (t - LOGO.suelta) / LOGO.vuelta
+      return { v, c, r: 1 - c ** 2.4 }
+    },
+    /** Todo lo que alumbra al metal del logo en el momento `t`. */
+    luces(t) {
+      const { v, r, c } = E.luz(t), a = v * VUELTA, q = t - LOGO.prende
+      const nace = suave((t - E.nace) / 0.3)
+      return {
+        claro: 0.055 * nace,
+        lampara: [r * ARO0 * sin(a), r * ARO0 * cos(a), mezcla(2.1, 1.5, c), q > 0 ? 0 : 1.4 * nace],
+        centro: [prende(q) * 1.15 * (1 - suave((q - 0.3) / 0.5)), 1.9, max(0, q) * 62, titubea(q - 0.13)],
+      }
     },
     /** Cuánto lleva la cámara de caer por la O (de 0 a 1), y cuánto ha subido todo al amanecer. */
     cayo(t) {
@@ -136,7 +164,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       port.rueda += sin(reloj * 0.23) * 0.3
 
       // ── el anillo ──
-      const g = E.gira, intro = t < T.listo + 0.6
+      const g = E.gira, intro = t < T.listo + 0.6, lz = E.luz(t)
       const toma = suave((t - T.cae - 0.2) / 0.72) // cuánto lleva de ser pantallas y no un aro
       const para = suave((t - T.cae - 0.34) / 0.74) // cuánto se han parado
       P.forEach((s, i) => {
@@ -162,10 +190,11 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
         const lejos = abs(((((a - PI) % VUELTA) + VUELTA * 1.5) % VUELTA) - PI) / PI
         const v = entre((t - T.voltea - lejos * 0.2) / 0.36), vu = v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2
         s.metal = v < 0.5 ? 1 : 0
+        const hace = lz.v - (0.5 - a / VUELTA) // hace cuántas vueltas le pasó la luz por encima
         s.R = deFrente(a, -(PI / 2) * (1 - para) - PI * (1 - vu) * (v < 1 ? 1 : 0))
         // y se quedan apagadas: se prenden al amanecer, de las de enfrente a las de atrás
         const fr = abs(((((a % VUELTA) + VUELTA * 1.5) % VUELTA) - PI)) / PI, e = t - T.prende - fr * 0.92
-        s.luz = prende(e) // lo de Soma prende a la primera
+        s.luz = s.metal ? 0.62 * exp(-2.6 * (hace - floor(hace))) * lz.r * suave((t - E.nace) / 0.16) : prende(e) // lo de Soma prende a la primera
       })
       o.placas?.(P, reloj)
 
@@ -196,8 +225,9 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       // ── las letras del logo: al empezar y al terminar ──
       const barre = o.letras ? o.letras.barre : mezcla(-13, 30, entre((t + 0.1) / 0.85)), claro = o.letras ? o.letras.claro : mezcla(1.45, 1, suave(t / 0.4))
       const ven = o.letras ? o.letras.alfa : intro ? 1 - suave((t - T.cae - 0.5) / 0.2) : 0
-      if (ven > 0) letras.pinta(k, { aro: P[0].radio, barre, claro, alfa: ven })
-      E.ven = placas.pinta(k, [...los, ...E.otras.filter((s) => s.alfa > 0)], { sol, E: I, luz, cielo: o.sinCielo ? 1 : cielo, estudio: o.sinCielo, muestras: E.muestras, barre, claro })
+      const lam = o.luces || (intro && !o.letras ? E.luces(t) : {})
+      if (ven > 0) letras.pinta(k, { aro: P[0].radio, barre, claro: lam.claro ?? claro, alfa: ven, ...lam })
+      E.ven = placas.pinta(k, [...los, ...E.otras.filter((s) => s.alfa > 0)], { sol, E: I, luz, cielo: o.sinCielo ? 1 : cielo, estudio: o.sinCielo, muestras: ven > 0 ? 4 : E.muestras, barre, claro: lam.claro ?? claro, lampara: lam.lampara, centro: lam.centro })
       revela.fin({ hora: reloj, grano: 0.02, brillo: o.brillo ?? 0.12, velo: o.velo || 0, vineta: o.vineta ?? 0.42, plano: o.plano || [0, 0, 0, 0] })
     },
     /** La placa que está bajo el dedo, o null. */

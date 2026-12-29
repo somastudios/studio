@@ -3,7 +3,7 @@
 // nítidos a cualquier tamaño.
 import { abre, programa, textura } from './gl.js'
 import { proyecta, punto, resta } from './camara.js'
-import { METAL } from './metal.js'
+import { luces, METAL } from './metal.js'
 
 const VERT = `
 layout(location=0) in vec4 caja;layout(location=1) in vec4 r0;layout(location=2) in vec4 r1;layout(location=3) in vec4 r2;layout(location=4) in vec4 med;layout(location=5) in vec4 rect;layout(location=6) in vec4 ex;layout(location=7) in vec4 ve;layout(location=8) in vec4 li;
@@ -67,7 +67,10 @@ vec4 mira(vec2 px){
   if(s>max(8e-4,t/f*.7))return sombraEnPared(D);
   vec3 n=nor(p),col=vec3(0),pasa=vec3(1);
   // de metal: es opaca, no hay nada que ver adentro
-  float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;return vec4(plata(P,nw,-D,barre,claro,t/f),1.)*vis*vve.w;}
+  float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;
+    // acostados, los pedazos se recortan en redondo: así el aro es un círculo y no 59 lados
+    float re=abs(vr1.z)>.999?clamp(.5-(abs(length(P.xy)-length(vve.xy))-MED.z)*f/t,0.,1.):1.;
+    return vec4(plata(P,nw,-D,barre,claro+vex.x,t/f),1.)*re*vis*vve.w;}
   vec3 sl=vec3(dot(vr0.xyz,sol),dot(vr1.xyz,sol),dot(vr2.xyz,sol));
   float co=max(0.,dot(n,-d)),Fr=.0387+.9613*pow(1.-co,5.);
   float ro=.07*clamp((.985-abs(n.y))/.185,0.,1.);
@@ -200,6 +203,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       gl.uniform1f(u.estudio, o.estudio ? 1 : 0)
       gl.uniform1f(u.barre, o.barre ?? -99)
       gl.uniform1f(u.claro, o.claro ?? 1)
+      luces(gl, u, o)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.bindVertexArray(vao)

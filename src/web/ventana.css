@@ -40,7 +40,8 @@
 .anillo { display: block; width: 100%; overflow: visible; }
 .di-aro { width: min(100%, 78svh); }
 .anillo rect { transition: fill .2s; }
-/* prende a la primera, como todo lo de Soma (los cuadros están en web/index.html) */
+/* prende a la primera, como todo lo de Soma: los cuadros salen de foco.js */
+@keyframes foco-prende { 0% { opacity: 0; } 1.3% { opacity: .33; } 2.5% { opacity: .59; } 4% { opacity: .83; } 5.5%, 100% { opacity: 1; } }
 .anillo .prende { animation: foco-prende .4s linear; }
 .anillo circle { transform-origin: 50% 50%; }
 .girando .anillo { animation: rueda 9s linear infinite; }
