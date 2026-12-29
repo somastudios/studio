@@ -1,4 +1,5 @@
 // Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad.
+import { viste } from './boton.js'
 import './ventana.css'
 import { CONTACTO, MENSAJE, pon, T as TX, wa } from './textos.js'
 import { cuenta } from './servidor.js'
@@ -41,6 +42,7 @@ export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
   const q = new URLSearchParams({ n: giro, ...(negocio ? { b: negocio } : {}) })
   const m = negocio ? pon(MENSAJE.negocio, { negocio }) : pon(MENSAJE.sistema, { sistema: titulo })
   const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span class="largo">Quiero algo así</span><span class="corto">Lo quiero</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${STUDIO}#/demo/${ruta}?${q}"></iframe></div>`)
+  viste(v.querySelector('header .boton'))
   const f = v.querySelector('iframe')
   f.addEventListener('load', () => {
     setTimeout(() => v.classList.add('ya'), 350)

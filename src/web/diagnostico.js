@@ -247,8 +247,8 @@ function monta() {
     caja.addEventListener('click', (e) => caja.classList.contains('ventana--diagnostico') && escucha(e))
     caja.addEventListener('submit', (e) => caja.classList.contains('ventana--diagnostico') && envia(e))
     addEventListener('keydown', teclas)
-    // los de WhatsApp que van saliendo también son de porcelana
-    new MutationObserver(() => caja.querySelectorAll('a.boton[href*="wa.me"]:not(.boton--wa)').forEach((a) => viste(a, { quieto: matchMedia('(prefers-reduced-motion: reduce)').matches }))).observe(caja, { childList: true, subtree: true })
+    // los botones que van saliendo también son de porcelana
+    new MutationObserver(() => caja.querySelectorAll('.boton:not(.porcelana)').forEach((a) => viste(a))).observe(caja, { childList: true, subtree: true })
   }
 }
 export function abreDiagnostico({ negocio, expediente, alCerrar } = {}) {

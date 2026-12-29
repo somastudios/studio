@@ -1,9 +1,10 @@
-// El botón de WhatsApp: porcelana de Blender (herramientas/anillo/boton.py) con un riel donde rueda una
-// canica de luz. Aquí se arma y se mueve:
+// Los botones: porcelana de Blender (herramientas/anillo/boton.py) con un riel donde rueda una canica de
+// luz. Aquí se arman y se mueven:
 //   en reposo   la canica le da la vuelta al riel, despacio
-//   encima      se acelera y se pone verde
+//   encima      se acelera
 //   al picarle  el botón se hunde y la canica brinca al centro
-//   al soltarlo se pintan las dos palomitas, y la canica regresa a su riel
+//   al soltarlo la canica regresa a su riel
+// El de WhatsApp además se pone verde, y al soltarlo se le pintan las dos palomitas.
 // El riel es redondo, así que la luz es una sola foto que gira: no hay cuadros que bajar.
 import './boton.css'
 import blanco from './boton/blanco.webp'
@@ -16,17 +17,23 @@ import luzN from './boton/luz-negro.webp'
 const CUADROS = 10
 const PALOMAS = '<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M2 11.2l6 6L20.4 3" pathLength="1"/><path d="M13.6 15.4l1.8 1.8L30.8 3" pathLength="1"/></svg>'
 
-/** Viste un enlace de WhatsApp. `dos`: también lleva la versión negra, para cuando pasa sobre lo claro. */
-export function viste(a, { dos = false, quieto = false } = {}) {
-  const cuerpo = (f, c) => `<i class="cu ${c}" style="border-image-source:url(${f})"></i>`
-  a.classList.add('boton--wa')
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches
+const TONOS = { blanco: [['b', blanco], ['b h', blancoH]], negro: [['b', negro], ['b h', negroH]], dos: [['b', blanco], ['b h', blancoH], ['n', negro], ['n h', negroH]] }
+
+/** Viste un `.boton`. `tono`: blanco, negro, o los dos (blanco, y negro cuando pasa sobre lo claro). */
+export function viste(a, tono = a.matches('.boton--nav') ? 'dos' : a.matches('.boton--b') ? 'negro' : 'blanco') {
+  if (a.classList.contains('porcelana')) return
+  const deWa = /wa\.me/.test(a.getAttribute('href') || '')
+  a.classList.add('porcelana')
+  a.classList.toggle('boton--wa', deWa)
   a.querySelector('.aro')?.remove()
   for (const t of [...a.childNodes]) if (t.nodeType === 3 && t.data.trim()) t.replaceWith(Object.assign(document.createElement('span'), { textContent: t.data.trim() }))
-  a.insertAdjacentHTML('afterbegin', `${cuerpo(blanco, 'b')}${cuerpo(blancoH, 'b h')}${dos ? cuerpo(negro, 'n') + cuerpo(negroH, 'n h') : ''}<i class="riel"><i class="canica" style="--l:url(${luzB})${dos ? `;--ln:url(${luzN})` : ''}"></i></i>`)
-  a.insertAdjacentHTML('beforeend', `<i class="visto">${PALOMAS}</i>`)
+  const luz = `--l:url(${tono === 'negro' ? luzN : luzB})${tono === 'dos' ? `;--ln:url(${luzN})` : ''}`
+  a.insertAdjacentHTML('afterbegin', `${TONOS[tono].map(([c, f]) => `<i class="cu ${c}" style="border-image-source:url(${f})"></i>`).join('')}<i class="riel"><i class="canica" style="${luz}"></i></i>`)
+  if (deWa) a.insertAdjacentHTML('beforeend', `<i class="visto">${PALOMAS}</i>`)
   for (const i of a.querySelectorAll('i')) i.setAttribute('aria-hidden', 'true')
   const canica = a.querySelector('.canica')
-  if (quieto) return
+  if (QUIETO) return
   const gira = canica.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 3600, iterations: Infinity })
   // la rapidez cambia poco a poco, como algo que rueda
   let v = 1, meta = 1, corre = 0
@@ -60,6 +67,6 @@ export function viste(a, { dos = false, quieto = false } = {}) {
   a.addEventListener('pointerup', () => suelta(1100))
   a.addEventListener('click', () => {
     if (!abajo) aprieta(), setTimeout(() => suelta(1100), 160) // con el teclado
-    a.classList.add('mandado')
+    a.classList.toggle('mandado', deWa)
   })
 }

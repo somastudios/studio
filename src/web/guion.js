@@ -157,8 +157,8 @@ export function creaGuion(E, { cerca, trabajos }) {
       // una luz de estudio, de arriba a la derecha y de frente
       o.sol = SOL_ESTUDIO
       const { W, H, alta } = E, f = E.portada().f, m = E.obras[0]
-      const d = alta ? (m.h * f) / (0.54 * H) : max((m.w * f) / (0.52 * W), (m.h * f) / (0.53 * H))
-      o.camara = () => ({ lejos: d, rumbo: E.mira.x * 3, alza: E.mira.y * 2, rueda: 0, f, cx: 0, cy: (alta ? -0.005 : 0.09) * H, mira: [0, -4, 0] })
+      const d = alta ? (m.h * f) / (0.54 * H) : max((m.w * f) / (0.5 * W), (m.h * f) / (0.51 * H))
+      o.camara = () => ({ lejos: d, rumbo: E.mira.x * 3, alza: E.mira.y * 2, rueda: 0, f, cx: 0, cy: (alta ? -0.005 : 0.075) * H, mira: [0, -4, 0] })
       E.obras.forEach((p, j) => {
         // cada una entra de canto, se planta de frente meciéndose y se va cuando la otra ya viene
         const z = j - i + (j === i ? 0 : 0), w = j === i ? G.u : j === i + 1 ? G.u - 1 : -1

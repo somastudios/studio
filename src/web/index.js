@@ -646,7 +646,9 @@ const mensaje = (de) => {
   if (de === 'nav' && G?.zona === 'sistemas') return pon(MENSAJE.sistema, { sistema: E.P.find((p) => p.ruta === sistemas[G.paso].ruta).t })
   return MENSAJE.problema
 }
-for (const a of $$('.boton[data-wa]')) viste(a, { dos: a.matches('.boton--nav'), quieto })
+// de qué tono es el botón de cada trabajo: del de su tinta
+const oscura = (h) => [1, 3, 5].reduce((q, i) => q + parseInt(h.slice(i, i + 2), 16), 0) < 384
+for (const a of $$('.boton')) viste(a, a.closest('.obra') ? (oscura(TRABAJOS[a.closest('.obra').dataset.i].tinta) ? 'negro' : 'blanco') : undefined)
 for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
 
 // ── ir a una sección, sin perderse el viaje ──

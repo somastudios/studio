@@ -34,7 +34,11 @@ for blanco, negro, n in (('cb.png', 'cn.png', ''), ('hb.png', 'hn.png', '-hundid
     pieza = np.maximum(pieza, binary_fill_holes(pieza > 0.5))  # el riel es negro, pero también es pieza
     for x, t, s in ((b, 'blanco', 0.62), (abre(negro), 'negro', 0.42)):
         x = x.copy()
-        x[..., 3] *= s + (1 - s) * pieza
+        # la sombra se acaba antes de llegar a la orilla de la imagen, para que no se le vea el cuadro
+        hh, ww = pieza.shape
+        iy, ix = np.mgrid[:hh, :ww]
+        q = np.clip(np.minimum.reduce([ix / 52, (ww - 1 - ix) / 52, iy / 30, (hh - 1 - iy) / 52]), 0, 1)
+        x[..., 3] *= np.maximum(pieza, s * q * q * (3 - 2 * q))
         guarda(x, t + n, 86)
 
 for l, t in (('lb', 'blanco'), ('ln', 'negro')):

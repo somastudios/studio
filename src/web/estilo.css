@@ -199,6 +199,7 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .cuenta p { font-size: clamp(23px, 2.5vw, 46px); line-height: 1.16; font-weight: 500; max-width: 15.5em; text-wrap: pretty; }
 .pago { display: grid; grid-template-columns: 4.4fr 2.5fr 2.5fr; gap: 1.6em 2.4em; border-top: 3px solid rgb(10 11 16 / .12); padding-top: 9svh; }
 .pago h4 { font: 400 clamp(26px, 2.3vw, 42px)/1 'Soma Orbita', sans-serif; letter-spacing: -.02em; margin-bottom: .42em; color: var(--azul); }
+.pago p { font-size: 1.2em; line-height: 1.42; }
 .pago .nota { grid-column: 2 / -1; font-weight: 500; }
 
 /* ── Contacto ── */
@@ -216,7 +217,7 @@ main footer > :not(.liga) { opacity: .82; }
 
 /* ── Parado, en el teléfono ── */
 @media (max-aspect-ratio: 1/1) {
-  .plumon { left: calc(50% - 5.3em); }
+  .plumon { left: calc(50% - 5.2em); }
   #luego .gigante { font-size: min(19vw, 17svh); }
   :root { --f: min(23.8vw, 16svh); --ft: 15.6svh; }
   .nav nav { display: none; }

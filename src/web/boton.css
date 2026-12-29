@@ -1,8 +1,9 @@
-/* El botón de WhatsApp, de porcelana. Todo se mide en altos de botón (--h), igual que en Blender. */
+/* Los botones, de porcelana. Todo se mide en altos de botón (--h), igual que en Blender. */
 
-.boton.boton--wa { --h: 3.7em; position: relative; isolation: isolate; gap: 0; height: var(--h); min-height: 0; padding: 0 1.6em 0 calc(var(--h) * 1.03); background: none; box-shadow: none; transition: padding .5s var(--llega), color .25s; }
-.boton.boton--wa:active { transform: none; box-shadow: none; }
-.boton.boton--wa.boton--nav { --h: 2.95em; padding-right: 1.25em; }
+.boton.porcelana { --h: 3.7em; position: relative; isolation: isolate; gap: 0; height: var(--h); min-height: 0; padding: 0 1.6em 0 calc(var(--h) * 1.03); background: none; box-shadow: none; transition: padding .5s var(--llega), color .25s; }
+.boton.porcelana:active { transform: none; box-shadow: none; }
+.boton.porcelana.boton--nav { --h: 2.95em; padding-right: 1.25em; }
+.ventana header .boton.porcelana { --h: 2.8em; padding-right: 1.2em; }
 
 /* el cuerpo: las puntas se quedan como salieron y lo de en medio se estira a lo que mida el texto */
 .cu { position: absolute; inset: 0; z-index: -1; pointer-events: none; border: 0 solid transparent;
@@ -21,13 +22,13 @@
 .riel { position: absolute; left: calc(var(--h) * .56); top: 50%; width: 0; height: 0; transform: scaleY(.956); transition: translate .13s, filter .4s; }
 .canica { position: absolute; width: calc(var(--h) * .96); height: calc(var(--h) * .96); margin: calc(var(--h) * -.48); border-radius: 50%; background: var(--l) 0 0 / 1100% 100%; rotate: 48deg; will-change: rotate; }
 .claro .boton--nav .canica { background-image: var(--ln, var(--l)); }
-/* encima, de azul Soma a verde WhatsApp */
+/* el de WhatsApp, encima, pasa de azul Soma a verde */
 .boton--wa:is(.va, .aprieta, .mandado) .riel { filter: hue-rotate(-84deg) saturate(1.15) brightness(1.12); }
 
-.boton--wa > span { transition: translate .13s; }
-.boton--wa.aprieta :is(.riel, .visto), .boton--wa.aprieta > span { translate: 0 calc(var(--h) * .05); }
+.porcelana > span { transition: translate .13s; }
+.porcelana.aprieta :is(.riel, .visto), .porcelana.aprieta > span { translate: 0 calc(var(--h) * .05); }
 
-/* las dos palomitas: primero una, luego la otra, y ya que llegó, azules */
+/* y sus dos palomitas: primero una, luego la otra, y ya que llegó, azules */
 .visto { width: 0; margin-left: 0; color: #9aa0ad; transition: width .5s var(--llega), margin .5s var(--llega), color .3s .62s, translate .13s; }
 .visto svg { display: block; width: 1.5em; overflow: visible; }
 .visto path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .2s ease-out .16s, opacity .01s .16s; }
@@ -37,5 +38,5 @@
 .boton--nav .visto { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .boton--wa, .boton--wa * { transition: none !important; }
+  .porcelana, .porcelana * { transition: none !important; }
 }
