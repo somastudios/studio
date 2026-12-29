@@ -4,6 +4,7 @@ import './estilo.css'
 import { creaEscena, entre, frena, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
 import { creaGuion } from './guion.js'
 import { creaViva, pintaSuya } from './vivas.js'
+import { aMano } from './escribe.js'
 import { textura } from './motor/gl.js'
 import { ANILLO, deFrente, TAM } from './motor/placas.js'
 import { DE_CERCA, MENSAJE, MURO, MURO_CEL, pon, T as TX, TRABAJOS, wa } from './textos.js'
@@ -200,14 +201,33 @@ function gira(k) {
 }
 const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP = $('.portada-pie'), nav = $('.nav'), etiqueta = $('#etiqueta')
 const formulario = $('.falta'), yaEsta = $('.falta--ya')
-/** La entrada de la portada, en su orden: sale «sistema.», alguien escribe «ya hay», y luego lo demás. */
-const impreso = $('.impreso'), plumon = $('.plumon'), lema = $$('.lema > span'), mano = $('.lema em')
-const escribeA = (e, q, ang = 97) => {
-  const v = (entre(q) * 116).toFixed(1)
-  if (e.v === v) return
-  e.v = v
-  e.style.visibility = q <= 0 ? 'hidden' : 'visible'
-  e.style.webkitMaskImage = e.style.maskImage = q >= 1 ? 'none' : `linear-gradient(${ang}deg,#000 ${v - 16}%,transparent ${v}%)`
+// ── la portada: «No hay sistema.», hasta que alguien lo arregla ──
+const PLUMON = { grueso: 165, punta: [0.5, -36] }
+const impreso = $('.impreso'), nohay = $('.nohay'), lema = $$('.lema > span')
+const escribeYa = aMano($('.plumon'), PLUMON), escribeMemoria = aMano($('.lema em'), { grueso: 74, punta: [0.62, -38] })
+// un tachón de ida y vuelta, con el mismo plumón
+const tacha = aMano($('.tacha'), { grueso: 96, punta: PLUMON.punta, trazos: [[[-90, -205], [780, -330, 2050, -445, 2920, -470, 3130, -474, 3020, -372, 2860, -338, 2000, -214, 1050, -150, 180, -92]]] })
+const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo'), pto = $('.pto')
+function titulo(t, fuera) {
+  const T = TIEMPOS, baja = suave(fuera / 0.34), s = quieto ? 1 : E.sube(t), q = (t - T.letrero) / 0.62
+  // el letrero prende como tubo viejo: titubea, se queda a medias y vuelve a fallar justo antes de que lo tachen
+  const falla = quieto || q >= 2 ? 1 : q < 0 ? 0 : q < 1 ? [1, 0.1, 0, 0.7, 0.15, 1, 0.4, 0.9, 1][Math.floor(q * 9)] : t > T.tacha - 0.2 && t < T.tacha - 0.05 ? 0.45 : 1
+  const luz = quieto ? 1 : suave((t - T.amanece - 0.22) / 1.3), z = quieto ? 1 : 0.93 + 0.07 * frena((t - T.letrero) / 1.2, 2.6)
+  const v = `${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${falla}|${luz.toFixed(3)}`
+  if (L.titulo === v) return
+  L.titulo = v
+  const paso = L.paso ||= parseFloat(getComputedStyle(h1).fontSize) * 0.86
+  h1.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
+  h1.style.transform = quieto ? 'none' : `translate3d(0,${(paso * (1 - s) + baja * vh * 0.58).toFixed(2)}px,0) scale(${z.toFixed(5)})`
+  const no = quieto ? 0 : 1 - suave((t - T.amanece - 0.1) / 0.5), x = mezcla(114, -44, luz)
+  nohay.style.visibility = no > 0 && falla ? 'visible' : 'hidden'
+  nohay.style.opacity = no * falla
+  nohay.style.transform = `translate3d(0,${(-0.4 * paso * s).toFixed(2)}px,0)`
+  impreso.style.opacity = falla
+  // la luz le entra de lado, por donde sale el sol
+  impreso.style.backgroundImage = luz > 0 && luz < 1 ? `linear-gradient(98deg,${NOCHE} ${x.toFixed(1)}%,#a9b8dc ${(x + 22).toFixed(1)}%,#f4f6fb ${(x + 42).toFixed(1)}%)` : 'none'
+  impreso.style.webkitTextFillColor = luz > 0 && luz < 1 ? 'transparent' : luz ? '' : NOCHE
+  pto.style.webkitTextFillColor = luz > 0.06 ? 'var(--azul)' : NOCHE
 }
 // un botón nace siendo su puro aro, y de ahí se desenrolla
 const nace = (b, q) => {
@@ -222,34 +242,28 @@ const nace = (b, q) => {
 }
 const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), sello = $('.sello'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
 function entrada(t, fuera) {
-  // «sistema.» sube derecho, como sale el sol, detrás del canto del anillo
-  const sube = frena((t - TIEMPOS.titulo) / 1.7, 3), baja = suave(fuera / 0.34), v = `${sube.toFixed(4)}|${baja.toFixed(4)}`
-  if (L.sube !== v) {
-    L.sube = v
-    impreso.style.visibility = sube > 0 && baja < 1 ? 'visible' : 'hidden'
-    impreso.style.transform = quieto ? 'none' : `translate3d(0,${((1 - sube) * 62 + baja * 58).toFixed(3)}svh,0)`
-    impreso.style.opacity = quieto ? 1 - baja : suave((t - TIEMPOS.titulo) / 0.5)
-    // la luz le entra de lado, por donde sale el sol
-    const luz = quieto ? 1 : suave((t - TIEMPOS.titulo - 0.12) / 1.35), x = mezcla(112, -42, luz)
-    impreso.style.backgroundImage = luz < 1 ? `linear-gradient(98deg,#14161f ${x.toFixed(1)}%,#6f7f9e ${(x + 20).toFixed(1)}%,#f4f6fb ${(x + 40).toFixed(1)}%)` : 'none'
-    impreso.style.webkitTextFillColor = luz < 1 ? 'transparent' : ''
-  }
-  escribeA(plumon, Math.min((t - TIEMPOS.mano) / 0.62, (0.09 - fuera) / 0.05), 99)
+  titulo(t, fuera)
+  tacha(quieto ? 0 : (t - TIEMPOS.tacha) / 0.34)
+  escribeYa(Math.min(quieto ? 1 : (t - TIEMPOS.mano) / 0.72, (0.1 - fuera) / 0.05))
   const p = t - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s.toFixed(3)}`
   if (L.pie === w) return
   L.pie = w
-  pieP.style.opacity = sello.style.opacity = s
-  pieP.style.visibility = sello.style.visibility = s > 0 && p > 0 ? 'visible' : 'hidden'
+  pieP.style.opacity = s
+  pieP.style.visibility = s > 0 && p > 0 ? 'visible' : 'hidden'
+  sello.style.visibility = s > 0 && p > -0.25 ? 'visible' : 'hidden'
   lema.forEach((e, i) => {
     const q = quieto ? 1 : frena((p - i * 0.09) / 0.85, 3.6)
     e.style.clipPath = q < 1 ? 'inset(-10% -20% 0 -5%)' : ''
     e.style.transform = q < 1 ? `translate3d(0,${((1 - q) * 105).toFixed(1)}%,0)` : ''
     e.style.opacity = suave(q * 3)
   })
-  escribeA(mano, (p - 0.62) / 0.6)
+  escribeMemoria(quieto ? 1 : (p - 0.55) / 0.7)
   nace(botonP, (p - 0.4) / 0.95)
   ligaP.style.opacity = suave((p - 0.95) / 0.4)
-  sello.style.scale = frena((p - 0.55) / 0.8, 3)
+  const g = frena((p + 0.25) / 1.1, 3)
+  sello.style.scale = 0.5 + 0.5 * g
+  sello.style.rotate = `${((1 - g) * -140).toFixed(1)}deg`
+  sello.style.opacity = s * suave((p + 0.25) / 0.3)
   nace(botonN, (p - 0.1) / 0.95)
   menu.forEach((e, i) => (e.style.opacity = suave((p - 0.35 - i * 0.07) / 0.4) || 0))
   // el logo de arriba sale de su O
@@ -263,6 +277,7 @@ function mide() {
   if (!E) return
   const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
   E.mide(innerWidth, lienzo.clientHeight || innerHeight, d)
+  L.paso = L.titulo = 0
   armaMuro()
   G.mide(vh)
 }
@@ -525,7 +540,7 @@ const arranca = () => {
   sessionStorage.setItem('soma-intro', '1')
   if (t < 0) t = 0
   if (visto) carga.remove()
-  else carga.classList.add('fuera'), setTimeout(() => carga.remove(), 340)
+  else ($('p', carga).style.cssText = 'animation:none;opacity:0'), carga.classList.add('fuera'), setTimeout(() => carga.remove(), 340)
   document.body.classList.remove('cargando')
 }
 if (E && !prueba) {
@@ -570,7 +585,7 @@ if (E && !prueba) {
     carga.style.display = tt > 0.3 ? 'none' : ''
     carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.3
     aro.setAttribute('stroke-dasharray', `${100 * entre(1.25 + tt)} 100`)
-    $('p', carga).style.cssText = `animation:none;opacity:${tt < -0.12 ? ((tt + 9) % 1.1 < 0.7 ? 1 : 0.25) : 0}`
+    $('p', carga).style.cssText = `animation:none;opacity:${tt < 0 ? ((tt + 9) % 1.1 < 0.7 ? 1 : 0.25) : 0}`
     scrollTo(0, yy)
     y = yy
     t = tt - dt

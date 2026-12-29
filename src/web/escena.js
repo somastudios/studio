@@ -29,7 +29,7 @@ export function entrePosturas(a, b, k) {
 }
 
 /** Cuándo pasa cada cosa de la intro, en segundos. */
-export const TIEMPOS = { punto: 0.38, voltea: 0.56, cae: 0.5, llega: 3.75, amanece: 1.75, titulo: 2.42, mano: 3.62, pie: 3.42, listo: 4.7 }
+export const TIEMPOS = { punto: 0.3, voltea: 0.86, cae: 0.4, letrero: 1.3, noche: 2.0, tacha: 2.34, mano: 2.72, amanece: 3.42, prende: 3.5, pie: 4.35, listo: 5.6 }
 // En el logo el planeta es el punto de la O, y el anillo es su aro: así de grande tiene que ser.
 const K0 = 1 / MAPA.punto, ARO0 = MAPA.aro * K0, ALTO0 = MAPA.trazo * K0
 export const AZUL_LUZ = [10, 75, 255].map((v) => (v / 255) ** 2.2 * 1.16)
@@ -51,7 +51,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
     if (o.plana) return o.plana
     const T = TIEMPOS, e = (t - T.punto) / 0.36, k = e < 0 ? 0 : e >= 1 ? 1 : [1, 0.1, 0.85, 0, 1, 0.5, 1][floor(e * 7)]
     const gris = 0.42 * mezcla(0.3, 1, suave((t + 0.05) / 0.5))
-    return [...AZUL_LUZ.map((v) => mezcla(gris, v, k)), 1 - suave((t - T.amanece - 0.1) / 0.45)]
+    return [...AZUL_LUZ.map((v) => mezcla(gris, v, k)), 1 - suave((t - T.cae - 0.34) / 0.52)]
   }
 
   const E = {
@@ -94,6 +94,15 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       const sx = mezcla(a.cx - (a.mira[0] * a.f) / a.lejos, b.cx - (b.mira[0] * b.f) / b.lejos, v)
       return { lejos: l, rumbo: mezcla(a.rumbo, b.rumbo, q), alza: mezcla(a.alza, b.alza, q), rueda: mezcla(a.rueda, b.rueda, q), f: mezcla(a.f, b.f, k), cx: sx, cy: mezcla(a.cy, b.cy, v), mira: [0, 0, 0] }
     },
+    /** Cuánto lleva la cámara de caer por la O (de 0 a 1), y cuánto ha subido todo al amanecer. */
+    cayo(t) {
+      const x = entre((t - TIEMPOS.cae) / (TIEMPOS.noche - TIEMPOS.cae))
+      return (suave(x) + (x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)) / 2
+    },
+    sube(t) {
+      const x = entre((t - TIEMPOS.amanece) / 1.55)
+      return x < 0.3 ? 0.2 * (x / 0.3) ** 2.4 : 0.2 + 0.8 * frena((x - 0.3) / 0.7, 3.2)
+    },
     /** La forma de una placa: 0 es un pedazo del aro del logo, 1 una pantalla del anillo. */
     forma(s, k, a) {
       const r = mezcla(ARO0, ANILLO, k)
@@ -132,8 +141,8 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
 
       // ── el anillo ──
       const g = E.gira, intro = t < T.listo + 0.6
-      const toma = suave((t - T.voltea - 0.35) / 1.7) // cuánto lleva de ser pantallas y no un aro
-      const para = suave((t - T.cae - 1.5) / 1.7) // cuánto se han parado
+      const toma = suave((t - T.cae - 0.3) / 1.2) // cuánto lleva de ser pantallas y no un aro
+      const para = suave((t - T.cae - 0.5) / 1.3) // cuánto se han parado
       P.forEach((s, i) => {
         const a = g + (i / N) * VUELTA
         s.a = a
@@ -155,40 +164,42 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
         // arriba y baja por los dos lados hasta juntarse
         E.forma(s, toma, a)
         const lejos = abs(((((a - PI) % VUELTA) + VUELTA * 1.5) % VUELTA) - PI) / PI
-        const v = entre((t - T.voltea - lejos * 0.72) / 0.52), vu = v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2
+        const v = entre((t - T.voltea - lejos * 0.42) / 0.5), vu = v < 0.5 ? 2 * v * v : 1 - (-2 * v + 2) ** 2 / 2
         s.metal = v < 0.5 ? 1 : 0
         s.R = deFrente(a, -(PI / 2) * (1 - para) - PI * (1 - vu) * (v < 1 ? 1 : 0))
-        const e = (v - 0.5) / 0.5
-        s.luz = e >= 1 ? 1 : e <= 0 ? 0 : [0.7, 1, 0.25, 0.9, 0.4, 1, 1][floor(e * 7)]
+        // y se quedan apagadas: se prenden al amanecer, de las de enfrente a las de atrás
+        const fr = abs(((((a % VUELTA) + VUELTA * 1.5) % VUELTA) - PI)) / PI, e = (t - T.prende - fr * 1.15) / 0.46
+        s.luz = e >= 1 ? 1 : e <= 0 ? 0 : [0.8, 0.12, 1, 0.35, 0.9, 0.6, 1][floor(e * 7)]
       })
       o.placas?.(P, reloj)
 
       // ── la cámara ──
-      const cayo = entre((t - T.cae) / (T.llega - T.cae))
-      const kk = (suave(cayo) + (cayo < 0.5 ? 4 * cayo ** 3 : 1 - (-2 * cayo + 2) ** 3 / 2)) / 2
-      let c = intro ? E.cae(E.logo(E.alta ? 0.8 : 0.5, -0.02 * H), port, kk, para) : port
+      // de noche el planeta va más abajo, y sube con el sol
+      const noche = intro ? { ...port, cy: port.cy + 0.32 * H * (1 - E.sube(t)) } : port
+      let c = intro ? E.cae(E.logo(E.alta ? 0.8 : 0.5, -0.02 * H), noche, E.cayo(t), para) : port
       if (o.camara) c = o.camara(c, port)
       const k = camara({ ...c, f: c.f }, W, H)
       E.cam = k
 
       // ── la luz: el sol sale por la orilla del planeta ──
-      const am = t - T.amanece, sube = frena(am / 1.7, 2.6)
+      // de noche está justo atrás: se ve el puro aro de aire, como en un eclipse
+      const am = t - T.amanece, sube = frena(am / 2.1, 2.5)
       const p0 = camara(port, W, H)
-      const an = mezcla(176, 112, sube) * rad, al = mezcla(9, 26, sube) * rad
+      const an = mezcla(171, 112, sube) * rad, al = mezcla(9, 26, sube) * rad
       const v = [sin(an) * cos(al), sin(al), cos(an) * cos(al)]
       const mundo = (q) => norma([0, 1, 2].map((i) => p0.der[i] * q[0] + p0.arr[i] * q[1] + p0.atras[i] * q[2]))
       const sol = o.sol || mundo(v), rell = mundo([-0.75, 0.25, 0.62])
-      const cielo = suave(am / 0.5) * (o.cielo ?? 1), luz = 1.25 * (o.luz ?? 1), I = o.sol ? 9 : 24
+      const cielo = max(0.5 * suave((t - T.cae - 0.55) / 0.8), suave(am / 0.7)) * (o.cielo ?? 1), luz = 1.25 * (o.luz ?? 1), I = o.sol ? 9 : 24
       revela.empieza()
       if (!o.sinCielo) {
         P.forEach((s, i) => col.set([s.lin[0] * s.luz * s.alfa, s.lin[1] * s.luz * s.alfa, s.lin[2] * s.luz * s.alfa, 1], i * 4))
         planeta.colores(col)
-        planeta.pinta(k, { sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 1.05) / 1.3), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o), canto: o.canto || 0 })
+        planeta.pinta(k, { sol, rell, E: I, giro: 2.0 - reloj * 0.004, luz, gira: g, radio: P[0].radio, cuanto: 0.34 * (o.polvo ?? 1) * suave((t - T.cae - 0.75) / 0.9), cielo, prende: o.prende ?? 1, noche: I * 0.012 * suave(am / 1.5), plana: puntoDelLogo(t, o), canto: t > T.amanece ? o.canto || 0 : 0 })
       }
       const los = o.sinAnillo ? [] : P
       // ── las letras del logo: al empezar y al terminar ──
       const barre = o.letras ? o.letras.barre : mezcla(-13, 30, entre((t + 0.15) / 1.5)), claro = o.letras ? o.letras.claro : mezcla(0.3, 1, suave((t + 0.05) / 0.5))
-      const ven = o.letras ? o.letras.alfa : intro ? 1 - suave((t - T.cae - 1.85) / 0.4) : 0
+      const ven = o.letras ? o.letras.alfa : intro ? 1 - suave((t - T.cae - 0.86) / 0.34) : 0
       if (ven > 0) letras.pinta(k, { aro: P[0].radio, barre, claro, alfa: ven })
       E.ven = placas.pinta(k, [...los, ...E.otras.filter((s) => s.alfa > 0)], { sol, E: I, luz, cielo: o.sinCielo ? 1 : cielo, estudio: o.sinCielo, muestras: E.muestras, barre, claro })
       revela.fin({ hora: reloj, grano: 0.02, velo: o.velo || 0, vineta: o.vineta ?? 0.42, plano: o.plano || [0, 0, 0, 0] })

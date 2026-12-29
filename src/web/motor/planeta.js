@@ -65,8 +65,8 @@ void main(){
     // la sombra de las nubes sobre el mar
     float som=1.-tapa(nube(normalize(n+(sol-n*nl)/max(nl,.06)*.0032),k));
     vec3 S=vec3(1.,.97,.93)*E*cielo;
-    vec3 H=normalize(sol+V);float nh=max(0.,dot(n,H)),a2=.0625,D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),nl0=max(0.,nl);
-    float kk=.28,G=1./((nl0*(1.-kk)+kk)*(nv*(1.-kk)+kk))*.25,F=.016+.984*pow(1.-max(0.,dot(H,V)),5.);
+    vec3 H=normalize(sol+V);float nh=max(0.,dot(n,H)),a2=.05,D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)),nl0=max(0.,nl);
+    float kk=.28,G=1./((nl0*(1.-kk)+kk)*(nv*(1.-kk)+kk))*.25,F=.0092+.984*pow(1.-max(0.,dot(H,V)),5.);
     vec3 agua=(mar/PI*nl0+D*G*F*nl0)*S*som;
     vec3 nu=vec3(.88,.90,.94)/PI*max(0.,dot(m,sol))*smoothstep(-.02,.06,nl)*S;
     vec3 re=vec3(.30,.52,1.)*noche;

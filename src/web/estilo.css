@@ -10,6 +10,7 @@
 :root {
   --negro: #000; --tinta: #0a0b10; --blanco: #f4f6fb; --azul: #0a4bff; --naranja: #ff5a1f;
   --orilla: clamp(20px, 3.4vw, 64px);
+  --f: min(22.7vw, 39.4svh); --ft: 12.2svh; /* de qué tamaño va «sistema.» y a qué altura */
   --llega: cubic-bezier(.16, 1, .3, 1); /* entra rápido, algo lo jala y se asienta */
   --alto: 100svh;
 }
@@ -29,10 +30,20 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .fondos, .fondos i { inset: 0; }
 .fondos i { clip-path: circle(0% at 50% 50%); }
 #cielo { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; touch-action: pan-y; }
-#titulo { left: 0; right: 0; top: 11.5svh; text-align: center; font-size: min(23.6vw, 41svh); line-height: .8; letter-spacing: -.04em; white-space: nowrap; }
-#titulo .impreso { display: inline-block; will-change: transform; -webkit-background-clip: text; background-clip: text; padding: .14em .06em .2em; margin: -.14em -.06em -.2em; }
+#titulo { left: 0; right: 0; top: var(--ft); text-align: center; font-size: var(--f); line-height: .8; letter-spacing: -.04em; white-space: nowrap; }
+#titulo .impreso { display: inline-block; -webkit-background-clip: text; background-clip: text; padding: .14em .06em .2em; margin: -.14em -.06em -.2em; }
+/* el punto final es el de la O del logo: azul, y con su anillo de letras (.sello) */
+.pto { font-style: normal; margin-left: .06em; }
+/* el letrero de la ventanilla, un renglón arriba: alguien lo tacha y se va con la noche */
+.nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; }
+.nohay b { font-weight: inherit; color: rgb(70 76 94); }
+.tacha { position: absolute; left: 0; top: -.27em; line-height: 1; color: var(--naranja); }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
-.plumon { position: absolute; left: max(4vw, calc(50% - 82svh)); top: -.12em; font: 400 .36em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
+.plumon { position: absolute; left: calc(50% - 4.98em); top: -.42em; font-size: .39em; line-height: 1; rotate: -6deg; color: var(--naranja); }
+.pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; }
+.pluma + .pluma { margin-left: .24em; }
+.plumon .pluma + .pluma { margin-left: .4em; }
+.pluma path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .lema { font-size: clamp(1.28rem, 1.72vw, 1.95rem); line-height: 1.26; font-weight: 500; letter-spacing: -.006em; }
 .lema > span { display: block; width: max-content; max-width: 100%; }
 .lema em { display: inline-block; font: 400 1.14em/1.3 'A mano', cursive; letter-spacing: -.03em; white-space: nowrap; margin: -.2em 0; padding: 0 .3em .1em .1em; }
@@ -138,13 +149,14 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .muro i { font-style: normal; display: inline-block; }
 .muro-pie { align-self: flex-end; font-size: min(5.4vw, 9.4svh); color: var(--azul); rotate: -3deg; line-height: 1.2; }
 
-/* ── El sello que da vueltas ── */
-#portada .fijo { flex-direction: row; align-items: flex-end; justify-content: space-between; }
-.sello { background: #000; border-radius: 50%; position: relative; flex: none; width: clamp(92px, 9.4vw, 158px); aspect-ratio: 1; display: grid; place-items: center; pointer-events: auto; }
-.sello > svg:first-child { position: absolute; inset: 0; animation: rueda 16s linear infinite; }
-.sello text { font: 500 23.5px 'Jost', sans-serif; fill: #fff; }
-.sello:hover > svg:first-child { animation-duration: 5s; }
-.flecha { width: 27%; fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; animation: baja 1.7s cubic-bezier(.6, 0, .3, 1) infinite; }
+/* ── Bajar: el anillo de letras que le da vueltas al punto final ── */
+.sello { position: absolute; left: calc(50% + 1.879 * var(--f)); top: calc(var(--ft) + .657 * var(--f)); width: calc(.415 * var(--f)); aspect-ratio: 1; translate: -50% -50%; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; }
+.sello::before { content: ''; position: absolute; inset: 26.6%; border-radius: 50%; background: var(--azul); transition: inset .5s var(--llega); }
+.sello:is(:hover, :focus-visible)::before { inset: 21%; }
+.sello > svg:first-of-type { position: absolute; inset: 0; animation: rueda 18s linear infinite; }
+.sello text { font: 500 21.5px 'Jost', sans-serif; fill: #fff; }
+.sello:hover > svg:first-of-type { animation-duration: 6s; }
+.flecha { position: relative; width: 21%; fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; animation: baja 1.7s cubic-bezier(.6, 0, .3, 1) infinite; }
 @keyframes baja { 0%, 20% { transform: translateY(-9%); } 55% { transform: translateY(14%); } 100% { transform: translateY(-9%); } }
 
 /* ── Falta uno ── */
@@ -187,11 +199,13 @@ footer > :not(.liga) { opacity: .82; }
 
 /* ── Parado, en el teléfono ── */
 @media (max-aspect-ratio: 1/1) {
+  :root { --f: min(23.8vw, 16svh); --ft: 15.6svh; }
   .nav nav { display: none; }
   .gigante { font-size: min(21.6vw, 19svh); }
-  #titulo { font-size: min(24.4vw, 16svh); top: 15.4svh; }
-  .plumon { left: 5vw; top: -.36em; font-size: .56em; }
+  .plumon { left: calc(50% - 3.3em); top: -.66em; font-size: .58em; }
+  .plumon .pluma + .pluma { margin-left: .16em; }
   .lema { font-size: min(5.5vw, 3svh); }
+  .sello { left: auto; top: auto; right: var(--orilla); bottom: max(3.4svh, env(safe-area-inset-bottom)); width: 92px; translate: 8px 6px; }
   #titulo-falta { font-size: min(20.4vw, 13svh); top: 10.6svh; white-space: nowrap; }
   .nombre-obra { font-size: min(26vw, 17svh); top: 10svh; }
   .portada-pie { gap: .95em; font-size: 1.02em; }
@@ -205,8 +219,6 @@ footer > :not(.liga) { opacity: .82; }
   #que .amano span:nth-child(3) { margin-left: 2vw; }
   .muro { padding-bottom: 1svh; }
   .muro-pie { font-size: min(9vw, 6svh); }
-  .sello { width: 84px; translate: 6px 4px; }
-  .sello text { font-size: 24px; }
   #cerca .paso { grid-template-columns: 1fr; align-items: end; }
   #cerca .tx { gap: .85em; }
   .queja { font-size: min(9.9vw, 5.8svh); }
