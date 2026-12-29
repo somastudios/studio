@@ -326,11 +326,12 @@ function titulo(t, fuera, reloj = 0) {
     lumbre.style.opacity = Math.min(1, suma * 0.125).toFixed(3)
     if (suma > 0.01) lumbre.style.transform = `translate3d(${(donde / suma).toFixed(3)}em,0,0)`
   }
-  const v = `${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${hay.toFixed(3)}|${luz.toFixed(3)}|${t < T.amanece + 1.6 ? t.toFixed(3) : ''}`
+  const seVe = !!hay && baja < 1 // aparte del número: redondeado, un cuadro en el último pixel la dejaba puesta para siempre
+  const v = `${seVe}|${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${hay.toFixed(3)}|${luz.toFixed(3)}|${t < T.amanece + 1.6 ? t.toFixed(3) : ''}`
   if (L.titulo === v) return
   L.titulo = v
   const paso = L.paso ||= parseFloat(getComputedStyle(h1).fontSize) * 0.86
-  h1.style.visibility = hay && baja < 1 ? 'visible' : 'hidden'
+  h1.style.visibility = seVe ? 'visible' : 'hidden'
   h1.style.transform = `translate3d(0,${(paso * (1 - s) + baja * vh * 0.58).toFixed(2)}px,0) scale(${z.toFixed(5)})`
   const x = mezcla(114, -44, luz)
   // la luz le entra de lado, por donde sale el sol
@@ -340,7 +341,7 @@ function titulo(t, fuera, reloj = 0) {
   luna.style.backgroundPositionX = `${((Math.round(suave((t - T.amanece) / 1.5) * 23) / 23) * 100).toFixed(2)}%`
   // el punto final va pegado a la palabra: es un botón, así que vive en la capa de enfrente
   const F = paso / 0.86, dy = paso * (1 - s) + baja * vh * 0.58
-  bola.style.visibility = hay && baja < 1 ? 'visible' : 'hidden'
+  bola.style.visibility = seVe ? 'visible' : 'hidden'
   bola.style.opacity = 1 - suave(fuera / 0.1)
   // el sol le llega primero a ella
   const az = prende(t - T.amanece - 0.2)
@@ -349,7 +350,7 @@ function titulo(t, fuera, reloj = 0) {
 }
 // un botón nace siendo su puro aro, y de ahí se desenrolla
 const nace = (b, q) => {
-  const k = frena(q, 3.4), v = k.toFixed(4)
+  const k = frena(q, 3.4), v = k < 1 ? Math.min(0.9999, k).toFixed(4) : 'ya'
   if (b.v === v) return
   b.v = v
   if (k >= 1) return (b.style.clipPath = b.style.opacity = b.style.scale = '')
@@ -465,13 +466,14 @@ function cuadro(dt) {
   }
   // ── los sistemas ──
   const seVa = G.entra > 0 || (G.paso === pasos.length - 1 && G.u > 0.86) // el último se va antes de que la página lo suba
+  const libre = (i) => pasos.every((e, j) => j === i || !((e.q || 0) > 0.04)) // el que sigue espera a que el de antes se haya ido
   pasos.forEach((e, i) => {
     // la queja se escribe a su paso, no de golpe
-    const si = z === 'sistemas' && G.activo === i && G.sale > 0.62 && !seVa
-    const v = entre((e.q || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / 0.85 : -dt / 0.2))
+    const si = z === 'sistemas' && G.activo === i && G.sale > 0.62 && !seVa && libre(i)
+    const v = entre((e.q || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / 0.85 : -dt / 0.13))
     if (v !== e.q) (e.q = v), quejas[i](si ? v : v * 1.4)
   })
-  pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.activo === i && G.sale > 0.72 && !seVa ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
+  pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.activo === i && G.sale > 0.72 && !seVa && libre(i) ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
   if (z === 'sistemas' && (!dedo || dt > 0.5 || ++turnoViva % 2)) vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.6)) // en el teléfono, un cuadro sí y uno no
   // ── los trabajos ──
   const x = z === 'trabajos' ? G.obra + G.u : -1

@@ -138,6 +138,25 @@ async function anillo(b, t) {
   await p.context().close()
 }
 
+/** La palabra gigante se va con la portada, caiga donde caiga el último cuadro. */
+async function titulo(b, t) {
+  const p = await abre(b, t), n = t.nombre
+  await p.goto(`${U}?cuadros`)
+  await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
+  const quedo = await p.evaluate(() => {
+    const v = innerHeight, de = 0.1 * v, a = window.G.s.portada.b + 0.36 * v, mal = []
+    for (let k = 0.33; k < 0.345; k += 0.0002) {
+      window.pon(30, 0)
+      window.paso(1 / 60, de + (a - de) * k)
+      window.paso(1 / 60, 4 * v)
+      if (getComputedStyle(document.querySelector('#titulo')).visibility !== 'hidden') mal.push(k.toFixed(4))
+    }
+    return mal
+  })
+  cierto(!quedo.length, `${n}: «sistema.» se va al bajar${quedo.length ? `, menos en ${quedo.join(', ')}` : ''}`)
+  await p.context().close()
+}
+
 /** El diagnóstico completo: sigue al nombre del ticket, no repite preguntas y acaba con su expediente. */
 async function diagnostico(b, t) {
   const p = await abre(b, { ...t, quieta: true }), n = t.nombre
@@ -189,7 +208,7 @@ async function quieta(b, t) {
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL]] }
+  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [titulo, LAP]] }
   await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)
