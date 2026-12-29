@@ -1,5 +1,6 @@
 // La web de Soma, de la pantalla que carga al WhatsApp. Aquí se juntan el cielo (escena.js), a dónde va
 // la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
+import Lenis from 'lenis'
 import { viste } from './boton.js'
 import { amago, brasa, funde, prende } from './foco.js'
 import './estilo.css'
@@ -129,7 +130,7 @@ const E = await escena
 let G, L = {}, vivas = [], reloj = 0, t = visto ? 30 : -1e6, y = scrollY, prisa = 1, giraVel = 0, arrastra = null, listo = false
 const muelles = new Map() // lo que entra y sale con peso: cada quien su valor de 0 a 1
 const muelle = (e, meta, dt, r = 7) => {
-  const v = muelles.get(e) ?? 0, n = dt > 0.5 ? meta : v + (meta - v) * (1 - Math.exp(-dt * r))
+  const v = muelles.get(e) ?? 0, n = dt > 0.5 ? meta : v + (meta - v) * (1 - Math.exp(-dt * (meta < v ? 30 : r)))
   const f = Math.abs(meta - n) < 0.002 ? meta : n
   if (f !== v || !muelles.has(e)) muelles.set(e, f), pinta1(e, f, meta)
   return f
@@ -469,23 +470,24 @@ function cuadro(dt) {
     dice3.pon(entre((k - 0.71) / 0.13))
   }
   // ── los sistemas ──
+  const seVa = G.entra > 0 || (G.paso === pasos.length - 1 && G.u > 0.86) // el último se va antes de que la página lo suba
   pasos.forEach((e, i) => {
     // la queja se escribe a su paso, no de golpe
-    const si = z === 'sistemas' && G.paso === i && G.sale > 0.62 && G.entra < 0.12 && G.cambio < 0.012
+    const si = z === 'sistemas' && G.paso === i && G.sale > 0.62 && !seVa && G.cambio < 0.012
     const v = entre((e.q || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / 1.15 : -dt / 0.22))
     if (v !== e.q) (e.q = v), quejas[i](si ? v : v * 1.4)
   })
-  pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && G.entra < 0.12 && G.cambio < 0.012 ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
+  pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && !seVa && G.cambio < 0.012 ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
   if (z === 'sistemas' && (!dedo || dt > 0.5 || ++turnoViva % 2)) vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56)) // en el teléfono, un cuadro sí y uno no
   // ── los trabajos ──
   const x = z === 'trabajos' ? G.obra + G.u : -1
   telones.forEach((e, i) => {
-    const r = z === 'giros' ? +(i === telones.length - 1) : x < 0 ? 0 : i === G.obra || (i === G.obra - 1 && G.u < 0.3) ? 1 : i === G.obra + 1 ? suave((G.u - 0.76) / 0.24) : 0
+    const r = z === 'giros' ? +(i === telones.length - 1) : x < 0 ? 0 : i === G.obra || (i === G.obra - 1 && G.u < 0.3) ? 1 : i === G.obra + 1 ? suave((G.u - 0.84) / 0.16) : 0
     const v = (r * 76).toFixed(2)
     if (e.v !== v) (e.v = v), (e.style.clipPath = `circle(${v}% at 50% ${E.alta ? 45 : 53}%)`)
   })
-  fichas.forEach((e, i) => muelle(e, z === 'trabajos' && G.obra === i && G.u > 0.2 && G.u < 0.8 ? 1 : 0, dt))
-  nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.8) / 0.16)) : 0))
+  fichas.forEach((e, i) => muelle(e, z === 'trabajos' && G.obra === i && G.u > 0.2 && G.u < 0.72 ? 1 : 0, dt))
+  nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.74) / 0.11)) : 0))
   if (E.obras.some((s) => s.video) || z === 'trabajos' || (z === 'sistemas' && G.paso >= 3)) videos(z === 'trabajos' ? G.obra : z === 'sistemas' ? 0 : -1)
   // ── el muro ──
   if (z === 'giros' || z0 === 'giros' || (z === 'trabajos' && G.obra === TRABAJOS.length - 1 && G.u > 0.7)) muroVive(), faltaPie(z === 'trabajos' ? 0 : 1, 1)
@@ -651,13 +653,30 @@ const oscura = (h) => [1, 3, 5].reduce((q, i) => q + parseInt(h.slice(i, i + 2),
 for (const a of $$('.boton')) viste(a, a.closest('.obra') ? (oscura(TRABAJOS[a.closest('.obra').dataset.i].tinta) ? 'negro' : 'blanco') : undefined)
 for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
 
+// ── el scroll ──
+// En compu la rueda mueve la página poco a poco, y la escena va exactamente donde va la página: nunca se
+// despegan. En el teléfono la página la mueve el dedo, y la escena también va justo ahí.
+const rueda1 = E && !dedo && !quieto && !prueba ? new Lenis({ lerp: 0.12, wheelMultiplier: 0.95, prevent: (n) => !!n.closest?.('dialog') }) : null
+const corte = $('#corte')
+/** Va a un lugar: si está cerca, rodando; si está lejos, con un corte, para no pasar volando por todo. */
+function ve(top) {
+  const lejos = Math.abs(top - scrollY) > vh * 2.5
+  if (!lejos) return rueda1 ? rueda1.scrollTo(top, { duration: 0.9 }) : scrollTo({ top, behavior: 'smooth' })
+  corte.classList.add('si')
+  setTimeout(() => {
+    rueda1 ? rueda1.scrollTo(top, { immediate: true, force: true }) : scrollTo({ top, behavior: 'instant' })
+    L.brinco = true
+    setTimeout(() => corte.classList.remove('si'), 90)
+  }, 190)
+}
+
 // ── ir a una sección, sin perderse el viaje ──
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href').slice(1), s = G?.s[id]
     if (!s) return
     e.preventDefault()
-    scrollTo({ top: id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0), behavior: 'smooth' })
+    ve(id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0))
   })
 
 // ── andando ──
@@ -666,7 +685,15 @@ if (E) {
   mide()
   // las otras dos letras llegan después: cuando estén, el muro se vuelve a medir
   otrasLetras.then(armaMuro)
-  addEventListener('resize', () => (mide(), (L.duerme = false)))
+  let ancho0 = innerWidth, alto0 = innerHeight
+  addEventListener('resize', () => {
+    // en el teléfono la barra de arriba se esconde al bajar: eso no es cambiar de tamaño
+    if (dedo && innerWidth === ancho0 && Math.abs(innerHeight - alto0) < 170) return
+    ancho0 = innerWidth
+    alto0 = innerHeight
+    mide()
+    L.duerme = false
+  })
   document.body.classList.add('viva')
 }
 /** Quita la pantalla que carga: abajo ya está la escena, en el mismo punto. */
@@ -720,8 +747,8 @@ if (E && !prueba) {
     // se destapa cuando la escena ya va corriendo pareja
     if (!L.destapada && ((++van0 > 3 && ms < 40) || t > LOGO.suelta - 0.06)) (L.destapada = true), destapa()
     const dt = Math.min(0.05, ms / 1000)
-    y += (scrollY - y) * (1 - Math.exp(-dt * (dedo ? 16 : 9)))
-    if (Math.abs(scrollY - y) < 0.3) y = scrollY
+    rueda1?.raf(ahora)
+    y = scrollY
     // quien baja con todo apagado, lo prende
     if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
     // ya con todo quieto, se bajan las fotos de los trabajos: así ninguno aparece apagado
@@ -729,8 +756,8 @@ if (E && !prueba) {
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
-    cuadro(dt)
-    // si el aparato no da, se pinta con menos puntos antes que ir a tirones
+    // si el aparato no da, se pinta con menos puntos antes que ir a tirones (y se cambia antes de pintar: si
+    // no, ese cuadro se queda en negro)
     if (ms < 200 && !G.duerme) {
       lentos += ms > 24 ? 1 : 0
       if (++van === 50) {
@@ -738,6 +765,8 @@ if (E && !prueba) {
         van = lentos = 0
       }
     }
+    cuadro(L.brinco ? 1 : dt)
+    L.brinco = false
   }
   requestAnimationFrame(da)
 } else if (E) {
@@ -756,6 +785,7 @@ if (E && !prueba) {
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
+  window.desfasa = (dt, s, yy) => (scrollTo(0, s), (y = yy), cuadro(dt)) // la página ya llegó y la escena la alcanza
   window.L = L
   window.reloj = (tt) => ((t = tt), (reloj = tt))
   // cada video en el momento que le toca

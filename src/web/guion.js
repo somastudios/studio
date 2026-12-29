@@ -1,6 +1,7 @@
 // A dónde va la cámara conforme se baja. La página es un viaje por el anillo: se entra en una pantalla
 // azul (qué es Soma), se sale por otra, se pasa por cinco sistemas, por los trabajos, por el lugar que
 // falta, y al final se sube tanto que el planeta y su anillo se vuelven el logo.
+import { prende } from './foco.js'
 import { norma } from './motor/camara.js'
 import { ANILLO, deFrente } from './motor/placas.js'
 import { entre, entrePosturas, frena, mezcla, N, suave, VUELTA } from './escena.js'
@@ -12,8 +13,8 @@ const { sin, cos, PI, max, min, floor } = Math
 const SOL_ESTUDIO = norma([0.62, -0.62, 0.55])
 const vaiven = (x) => ((x = entre(x)), x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2)
 
-/** Una pantalla no se aclara: titubea y se prende. */
-const prendeSe = (k) => (k <= 0.05 ? 0 : k >= 0.62 ? 1 : [0.15, 0.9, 0.1, 0.7, 0.05, 1][floor(((k - 0.05) / 0.57) * 6)])
+/** Una pantalla no se aclara: se prende, y a la primera. */
+const prendeSe = (k) => prende((k - 0.06) * 0.42)
 
 export function creaGuion(E, { cerca, trabajos }) {
   const P = E.P

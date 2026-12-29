@@ -342,7 +342,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `precio.js` | 515 | «Cómo se paga»: de día, en la azotea de su negocio | ENTRA, montaPrecio |
 | `sistema.js` | 400 | «Su sistema»: una pieza a la vez, en su propio local y de noche | sistema |
 
-### src/web · 14 archivos, 2332 líneas
+### src/web · 14 archivos, 2363 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -351,8 +351,8 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `escena.js` | 252 | El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la cámara que va de una a otra | entre, mezcla, suave, frena, VUELTA, N, entrePosturas, LOGO, TIEMPOS, AZUL_LUZ, creaEscena |
 | `escribe.js` | 94 | Lo escrito a mano | aMano |
 | `foco.js` | 36 | Cómo prende y cómo se apaga una luz de verdad | foco, prende, titubea, amago, funde, brasa |
-| `guion.js` | 232 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
-| `index.js` | 778 | La web de Soma, de la pantalla que carga al WhatsApp |  |
+| `guion.js` | 233 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
+| `index.js` | 808 | La web de Soma, de la pantalla que carga al WhatsApp |  |
 | `logo.js` | 8 | Sale de herramientas/anillo/logo.py | CAJA, TRAZO, logo, MAPA |
 | `privacidad.js` | 20 | El aviso de privacidad de la web | aviso |
 | `quieta.js` | 37 | Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas | quieta |
