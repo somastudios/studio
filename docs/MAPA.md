@@ -367,13 +367,13 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 |---|---|---|---|
 | `mano.js` | 5 | Sale de herramientas/anillo/mano.py: por dónde pasa la pluma en cada letra, en milésimas de em | GRUESO, LETRAS |
 
-### src/web/motor · 7 archivos, 727 líneas
+### src/web/motor · 7 archivos, 729 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `camara.js` | 34 | La cámara, con las mismas cuentas que en Blender (herramientas/anillo/escena.py): el planeta está en el centro del mundo y mide 1… | resta, suma, punto, cruz, norma, camara, proyecta |
 | `gl.js` | 52 | Lo mínimo para pintar con la tarjeta de video: programas, texturas y un cuadro que llena la pantalla | contexto, programa, textura, abre, abreBlob, PANTALLA, llena |
-| `letras.js` | 68 | La S, la M y la A del logo: metal de verdad, con su grueso y su bisel, flotando en el mismo plano que el anillo | escala, CENTRO, creaLetras |
+| `letras.js` | 70 | La S, la M y la A del logo: metal de verdad, con su grueso y su bisel, flotando en el mismo plano que el anillo | escala, CENTRO, creaLetras |
 | `metal.js` | 42 | La plata del logo, igual para las letras y para el aro: cepillada, con una luz que la recorre | METAL, luces |
 | `placas.js` | 245 | Los bloques de acrílico con una pantalla adentro | TAM, ANILLO, deFrente, creaPlacas |
 | `planeta.js` | 180 | El planeta y el polvo de su anillo | PISO, creaPlaneta |

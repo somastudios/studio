@@ -511,7 +511,7 @@ function cuadro(dt) {
 // ── la etiqueta que sigue a la placa que se señala ──
 let senala = null
 /** La pantalla que le queda más cerca a quien mira. */
-const deEnfrente = () => (E.ven || []).filter((s) => s.ruta && s.luz > 0.9 && s.x > E.W * 0.34 && s.x < E.W * 0.7).sort((a, b) => a.d - b.d)[0]
+const deEnfrente = () => (E.ven || []).filter((s) => s.ruta && s.t.length < 17 && s.luz > 0.9 && s.x > E.W * 0.34 && s.x < E.W * 0.7).sort((a, b) => a.d - b.d)[0]
 function marca(z) {
   if (senala || arrastra) L.toco = true
   // si nadie ha tocado nada, una se presenta sola: así se sabe que se pueden abrir

@@ -108,7 +108,8 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 
 #etiqueta { position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; display: flex; align-items: center; gap: .8em; padding: .5em .6em .55em 1.05em; border-radius: 99px; background: #fff; color: var(--tinta); font-weight: 600; font-size: .98rem; line-height: 1.1; opacity: 0; scale: .86; transform-origin: 50% 130%; transition: opacity .2s, scale .5s var(--llega); will-change: translate, scale; }
 #etiqueta.si { opacity: 1; scale: 1; }
-#etiqueta b { font: 400 1.14em/1 'Soma Orbita', sans-serif; letter-spacing: -.015em; }
+#etiqueta { max-width: calc(100vw - 24px); white-space: nowrap; }
+#etiqueta b { overflow: hidden; text-overflow: ellipsis; padding: .1em 0; font: 400 1.14em/1 'Soma Orbita', sans-serif; letter-spacing: -.015em; }
 #etiqueta i { font-style: normal; background: var(--azul); color: #fff; padding: .42em .85em .5em; border-radius: 99px; font-weight: 600; }
 #etiqueta.chica { padding: .46em 1em .52em; }
 

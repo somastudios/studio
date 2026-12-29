@@ -85,6 +85,29 @@ async function viva(b, t) {
   await p.context().close()
 }
 
+/** Que las pantallas del anillo se vean, llegue lo que llegue primero: aquí el logo se tarda a propósito. */
+async function anillo(b, t) {
+  const p = await abre(b, t), n = t.nombre
+  await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
+  await p.route('**/logo.png', async (r) => (await new Promise((q) => setTimeout(q, 1500)), r.continue()))
+  await p.goto(U)
+  await p.waitForSelector('#carga', { state: 'detached' })
+  await p.waitForTimeout(1500)
+  const foto = (await p.screenshot({ type: 'jpeg', quality: 80 })).toString('base64')
+  // cuántos puntos son de los colores vivos de las pantallas (naranja y amarillo), en la mitad de abajo
+  const vivos = await p.evaluate(async (d) => {
+    const im = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${d}`)).blob()), c = new OffscreenCanvas(im.width, im.height).getContext('2d')
+    c.drawImage(im, 0, 0)
+    const y = Math.round(im.height * 0.4), q = c.getImageData(0, y, im.width, im.height - y).data
+    let si = 0
+    for (let i = 0; i < q.length; i += 4) si += q[i] > 190 && q[i + 2] < 90 && q[i] - q[i + 2] > 120
+    return si / (q.length / 4)
+  }, foto)
+  cierto(vivos > 0.02, `${n}: las pantallas del anillo se ven aunque el logo llegue tarde (${(vivos * 100).toFixed(1)} %)`)
+  await p.foto('7-anillo')
+  await p.context().close()
+}
+
 async function quieta(b, t) {
   const p = await abre(b, { ...t, quieta: true }), n = `${t.nombre} quieta`
   await p.goto(U)
@@ -102,7 +125,7 @@ async function quieta(b, t) {
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL]], quieta: [[quieta, LAP], [quieta, CEL]] }
+  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL], [anillo, CEL]], quieta: [[quieta, LAP], [quieta, CEL]] }
   await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)

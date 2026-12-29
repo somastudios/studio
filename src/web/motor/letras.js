@@ -37,7 +37,9 @@ void main(){
 }`
 
 export async function creaLetras(gl, base) {
-  const { p, u } = programa(gl, PANTALLA, FRAG), t = textura(gl), im = await abre(`${base}logo.png`)
+  // primero se baja y luego se escoge dónde guardarla: si se escoge antes, lo que cargue entre tanto (las
+  // pantallas del anillo) deja escogido otro lugar, y el logo se guarda encima
+  const im = await abre(`${base}logo.png`), { p, u } = programa(gl, PANTALLA, FRAG), t = textura(gl)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im)
   im.close?.()
   return {
