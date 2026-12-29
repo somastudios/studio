@@ -24,17 +24,19 @@
       html{background:#000;color:#fff}
       body{margin:0}
 @font-face{font-family:'Soma Orbita';src:url(/src/web/letra/soma-orbita.woff2) format('woff2');font-display:block}
-      #carga{position:fixed;inset:0;z-index:50;background:#000;font:max(15px,3.4vmin)/1 'Soma Orbita',sans-serif;letter-spacing:-.02em}
-      #carga svg{position:absolute;left:50%;top:50%;width:20vmin;height:20vmin;margin:-10vmin;overflow:visible}
-      #carga p{position:absolute;left:0;right:0;top:calc(50% + 13.5vmin);margin:-.78em 0 0;text-align:center;animation:falla 1.4s steps(1) infinite}
-      #carga circle{fill:none;stroke:#fff;stroke-width:4.4;transform:rotate(-90deg);transform-origin:50% 50%}
-      #carga .p{fill:#0a4bff;stroke:none;animation:late .9s ease-in-out infinite alternate}
-      @keyframes late{from{r:9.6}to{r:12.6}}@keyframes falla{0%{opacity:1}64%{opacity:.25}70%{opacity:1}78%{opacity:.25}84%{opacity:1}}
+#carga{position:fixed;inset:0;z-index:50;background:#000;transition:opacity .3s linear}
+      #carga.fuera{opacity:0}
+      #carga svg{position:absolute;left:50%;top:48%;width:var(--lo);translate:-50% -50%;overflow:visible;color:#595c64}
+      #carga .lo-punto{fill:#595c64}
+      #carga .llena{fill:none;stroke:#e9ebef;transform-box:fill-box;transform-origin:50% 50%;transform:rotate(-90deg)}
+      #carga p{position:absolute;left:0;right:0;top:calc(48% + var(--lo)*.17);margin:0;text-align:center;font:max(17px,1.35vw)/1 'Soma Orbita',sans-serif;letter-spacing:-.015em;animation:falla 1.4s steps(1) infinite}
+      :root{--lo:51.4vw}@media(max-aspect-ratio:1/1){:root{--lo:82.2vw}}
+      @keyframes falla{0%{opacity:1}64%{opacity:.25}70%{opacity:1}78%{opacity:.25}84%{opacity:1}}
     </style>
   </head>
   <body>
     <div id="carga" role="status">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="v" cx="50" cy="50" r="26.5" pathLength="100" stroke-opacity=".2" /><circle class="a" cx="50" cy="50" r="26.5" pathLength="100" stroke-dasharray="0 100" /><circle class="p" cx="50" cy="50" r="11.3" /></svg>
+      <svg class="logo" viewBox="0 0 652 140" aria-hidden="true"><path class="lo-s" d="M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9" fill="none" stroke="currentColor" stroke-width="15.6" /><circle class="lo-aro" cx="224.9" cy="69.8" r="56.6" fill="none" stroke="currentColor" stroke-width="13.6" /><circle class="llena" cx="224.9" cy="69.8" r="56.6" stroke-width="13.6" pathLength="100" stroke-dasharray="0 100" /><circle class="lo-punto" cx="224.9" cy="69.8" r="22.4" /><path d="M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4ZM581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z" fill="currentColor" /></svg>
       <p>No hay sistema.</p>
     </div>
     <!-- Lo que va detrás del lienzo: la letra gigante, para que el planeta y las pantallas le pasen por enfrente -->
@@ -48,8 +50,7 @@
 
     <header class="nav">
       <a class="marca" href="#portada" aria-label="Soma, al principio">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="11" /><circle class="pu" cx="50" cy="50" r="17" /></svg>
-        <span>Soma</span>
+        <svg class="logo" viewBox="0 0 652 140" aria-hidden="true"><path class="lo-s" d="M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9" fill="none" stroke="currentColor" stroke-width="15.6" /><circle class="lo-aro" cx="224.9" cy="69.8" r="56.6" fill="none" stroke="currentColor" stroke-width="13.6" /><circle class="lo-punto" cx="224.9" cy="69.8" r="22.4" /><path d="M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4ZM581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z" fill="currentColor" /></svg>
       </a>
       <nav aria-label="Secciones">
         <a href="#sistemas" data-t="nav.sistemas">Sistemas</a>
@@ -128,6 +129,11 @@
             <button type="button" class="boton boton--b" data-diagnostico><i class="aro"></i><span data-t="fin.no">Hacer el diagnóstico</span></button>
             <p data-t="fin.no.d">Toma menos de diez minutos y llega con todo anotado.</p>
           </div>
+        </div>
+      </section>
+
+      <section id="pie" class="escena" data-cam="pie" aria-label="Soma">
+        <div class="fijo">
           <footer>
             <a class="liga" data-wa="idea" href="https://wa.me/523411786711" target="_blank" rel="noopener" data-t="fin.idea">¿Es una idea y no un problema? También se vale.</a>
             <a href="https://www.instagram.com/somascale/" target="_blank" rel="noopener">Instagram</a>

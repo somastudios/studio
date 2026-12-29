@@ -1,0 +1,7 @@
+// Sale de herramientas/anillo/logo.py. El logo de SOMA en vector, medido del original.
+export const CAJA = '0 0 652 140'
+export const TRAZO = { s: 'M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9', m: 'M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4Z', a: 'M581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z', grueso: 15.6, o: { x: 224.9, y: 69.8, r: 56.6, grueso: 13.6, punto: 22.4 } }
+/** El logo como dibujo: `aro` y `punto` llevan clase para poder moverlos. */
+export const logo = (clase = 'logo') => `<svg class="${clase}" viewBox="${CAJA}" aria-hidden="true"><path class="lo-s" d="${TRAZO.s}" fill="none" stroke="currentColor" stroke-width="${TRAZO.grueso}"/><circle class="lo-aro" cx="${TRAZO.o.x}" cy="${TRAZO.o.y}" r="${TRAZO.o.r}" fill="none" stroke="currentColor" stroke-width="${TRAZO.o.grueso}"/><circle class="lo-punto" cx="${TRAZO.o.x}" cy="${TRAZO.o.y}" r="${TRAZO.o.punto}"/><path class="lo-m" d="${TRAZO.m}" fill="currentColor"/><path class="lo-a" d="${TRAZO.a}" fill="currentColor"/></svg>`
+/** Dónde cae cada letra en el mundo del anillo: el centro de la O es el planeta y un punto del dibujo mide PX. */
+export const MAPA = { caja: [200, 210, 852, 350], o: [424.9, 279.8], aro: 56.6, trazo: 13.6, punto: 22.4, alcance: 16 }

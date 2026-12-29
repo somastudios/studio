@@ -3,6 +3,7 @@
 // nítidos a cualquier tamaño.
 import { abre, programa, textura } from './gl.js'
 import { proyecta, punto, resta } from './camara.js'
+import { METAL } from './metal.js'
 
 const VERT = `
 layout(location=0) in vec4 caja;layout(location=1) in vec4 r0;layout(location=2) in vec4 r1;layout(location=3) in vec4 r2;layout(location=4) in vec4 med;layout(location=5) in vec4 rect;layout(location=6) in vec4 ex;layout(location=7) in vec4 ve;layout(location=8) in vec4 li;
@@ -10,7 +11,8 @@ uniform vec2 tam;out vec2 q;flat out vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli;
 void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));vec2 p=mix(caja.xy,caja.zw,c);q=p;gl_Position=vec4(p.x/tam.x*2.-1.,1.-p.y/tam.y*2.,0.,1.);vr0=r0;vr1=r1;vr2=r2;vmed=med;vrect=rect;vex=ex;vve=ve;vli=li;}`
 const FRAG = `
 in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli;out vec4 sale;
-uniform vec2 tam,corre;uniform vec3 ojo,sol;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio;uniform sampler2D atlas,propia;
+uniform vec2 tam,corre;uniform vec3 ojo,sol;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio,barre,claro;uniform sampler2D atlas,propia;
+${METAL}
 const float PI=3.14159265;
 #define MED vmed.xyz
 #define ESQ vmed.w
@@ -54,6 +56,8 @@ vec4 mira(vec2 px){
   for(int i=0;i<22&&s>4e-5*max(1.,t);i++){t+=s;if(t>t1+1e-3)return vec4(0);p=o+d*t;s=sd(p);}
   if(s>8e-4)return vec4(0);
   vec3 n=nor(p),col=vec3(0),pasa=vec3(1);
+  // de metal: es opaca, no hay nada que ver adentro
+  float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;return vec4(plata(P,nw,-D,barre,claro,t/f),1.)*vis*vve.w;}
   vec3 sl=vec3(dot(vr0.xyz,sol),dot(vr1.xyz,sol),dot(vr2.xyz,sol));
   float co=max(0.,dot(n,-d)),Fr=.0387+.9613*pow(1.-co,5.);
   float ro=.07*clamp((.985-abs(n.y))/.185,0.,1.);
@@ -170,6 +174,8 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       gl.uniform1f(u.cielo, o.cielo ?? 1)
       gl.uniform1f(u.muestras, o.muestras ?? 1)
       gl.uniform1f(u.estudio, o.estudio ? 1 : 0)
+      gl.uniform1f(u.barre, o.barre ?? -99)
+      gl.uniform1f(u.claro, o.claro ?? 1)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.bindVertexArray(vao)
@@ -180,7 +186,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
           d.set(s.caja, q)
           // con `propia` una placa del anillo se va volviendo su versión viva, dibujada en grande
           const mez = s.propia && !s.tex ? s.mez || 0 : 0, pix = (s.w * e * k.f) / Math.max(0.05, s.z)
-          for (let i = 0; i < 3; i++) d.set([...s.R[i], i ? Math.max(0, Math.log2(((s.pix || 700) / Math.max(1, pix)) * 0.8)) : mez], q + 4 + i * 4)
+          for (let i = 0; i < 3; i++) d.set([...s.R[i], i === 2 ? s.metal || 0 : i ? Math.max(0, Math.log2(((s.pix || 700) / Math.max(1, pix)) * 0.8)) : mez], q + 4 + i * 4)
           d.set([(s.w * e) / 2, (s.g * e) / 2, (s.h * e) / 2, s.esq * e], q + 16)
           d.set(r, q + 20)
           // cuántos puntos de la imagen caben en un pixel: de ahí sale qué tan suavizada se lee

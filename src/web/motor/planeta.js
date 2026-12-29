@@ -7,7 +7,7 @@ export const PISO = -0.161
 
 const FRAG = `
 in vec2 v;out vec4 sale;
-uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche;
+uniform vec2 tam,corre;uniform vec3 ojo,sol,rell,mar;uniform mat3 base;uniform float f,E,giro,luz,gira,radio,cuanto,cielo,prende,noche;uniform vec4 plana;
 uniform sampler2D nubes,aire,bandas,colores;
 const float PI=3.14159265,Ra=${RA},HR=${HR},HM=${HM};
 vec2 cruza(vec3 o,vec3 d,float r){float b=dot(o,d),h=b*b-dot(o,o)+r*r;if(h<0.)return vec2(1e9,-1e9);h=sqrt(h);return vec2(-b-h,-b+h);}
@@ -21,11 +21,11 @@ vec4 polvo(vec3 o,vec3 d){
   vec2 b=texture(bandas,vec2((r-1.38)/1.57,.5)).rg;
   float bl=dot(p,sol),q=sqrt(max(0.,dot(p,p)-bl*bl)),ve=bl>0.?1.:smoothstep(.985,1.02,q);
   float mu=dot(d,sol),k=.66,fase=.25+.75*(1.-k*k)/pow(1.+k*k-2.*k*mu,1.5);
-  float a=clamp((cuanto*b.r/max(.12,abs(d.z))+b.g*1.15)*.34,0.,.85);
+  float hay=cuanto/.34,a=clamp((cuanto*b.r/max(.12,abs(d.z))+b.g*1.15*hay)*.34,0.,.85);
   vec3 col=vec3(.80,.88,1.)*(E*.055*fase*ve)*a*cielo;
   float g=(atan(p.x,-p.y)-gira)/(2.*PI)*59.,dy=r-radio;vec3 ll=vec3(0);
   if(abs(dy)<.6)for(int i=-2;i<=2;i++){float j=floor(g+.5)+float(i),dx=(g-j)*2.*PI*radio/59.;vec3 c=texelFetch(colores,ivec2(int(mod(j,59.)),0),0).rgb;ll+=c*(exp(-(dx*dx+dy*dy*.55)/.0085)+.16*exp(-(dx*dx+dy*dy)/.06));}
-  return vec4(col+ll*luz*(.05+.55*a),a);
+  return vec4(col+ll*luz*(.05*hay+.55*a),a);
 }
 void main(){
   vec3 d=normalize(base*vec3((v.x-.5)*tam.x-corre.x,(v.y-.5)*tam.y+corre.y,-f));vec3 o=ojo;
@@ -78,6 +78,8 @@ void main(){
     col=vec4((su*pasa+luzAire)*borde,borde);
     if(borde<1.)col+=vec4(luzAire*(1.-borde),(1.-dot(pasa,vec3(.333)))*(1.-borde));
   }else col=vec4(luzAire,1.-dot(pasa,vec3(.333)));
+  // de lejos es el punto del logo
+  if(plana.a>0.)col=mix(col,vec4(plana.rgb*borde,borde),plana.a);
   // el polvo va detrás o delante, según a cuál se llega primero
   if(po.a+po.r+po.b>0.){float tpl=borde>0.?-dot(o,d):1e9;col=tp<tpl?vec4(po.rgb+col.rgb*(1.-po.a),po.a+col.a*(1.-po.a)):vec4(col.rgb+po.rgb*(1.-col.a),col.a+po.a*(1.-col.a));}
   sale=col*prende;
@@ -167,6 +169,7 @@ export function creaPlaneta(gl, { pasos = 16, colores }) {
       gl.uniform3fv(u.sol, o.sol)
       gl.uniform3fv(u.rell, o.rell)
       gl.uniform3fv(u.mar, o.mar || [0.002, 0.04, 0.34])
+      gl.uniform4fv(u.plana, o.plana || [0, 0, 0, 0])
       for (const x of ['E', 'giro', 'luz', 'gira', 'radio', 'cuanto', 'cielo', 'prende', 'noche']) gl.uniform1f(u[x], o[x])
       llena(gl)
     },

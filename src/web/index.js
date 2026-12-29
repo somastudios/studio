@@ -9,6 +9,7 @@ import { ANILLO, deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, DE_CERCA, MENSAJE, pon, T as TX, TRABAJOS, wa } from './textos.js'
 import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
 import { adivinaGiro } from '../content/adivina.js'
+import { cuenta, mio, panel, pendiente, traePanel } from './servidor.js'
 
 const $ = (s, e = document) => e.querySelector(s)
 const $$ = (s, e = document) => [...e.querySelectorAll(s)]
@@ -70,7 +71,7 @@ function letrero(e) {
 }
 
 // ── cargar ──
-const aro = $('#carga .a'), carga = $('#carga')
+const aro = $('#carga .llena'), carga = $('#carga')
 let avance = 0
 const junta = (k) => ((avance = Math.max(avance, k)), aro.setAttribute('stroke-dasharray', `${avance * 100} 100`))
 const visto = !!sessionStorage.getItem('soma-intro') || quieto || scrollY > innerHeight * 0.5 || !!location.hash
@@ -199,13 +200,18 @@ function laSuya(z) {
   s.alfa = z === 'falta' || z === 'contacto' || (z === 'portada' && L.suya) ? 1 : 0
   if (z === 'portada' && L.suya) p.alfa = 0
   if (!s.alfa) return
-  // sale del anillo, se planta enfrente para que se lea el nombre, y regresa a su lugar
-  const va = L.suya ? suave(tt / 1.1) * (1 - suave((tt - 3.3) / 1.6)) : 0
-  const R = mezcla(ANILLO, E.alta ? 3.15 : 3.5, va)
-  s.pos = [R * Math.sin(p.a), -R * Math.cos(p.a), 0.1 * va]
-  s.R = z === 'contacto' ? p.R : deFrente(p.a + va * Math.sin(tt * 1.3) * 0.14 + (L.suya ? (1 - frena(tt / 1.5, 3)) * -VUELTA : 0), 0, 0)
-  s.esc = 1 + 0.35 * va
-  const e = tt - 0.85
+  // se arranca del anillo dando una vuelta, se planta pegada a la cámara para que se lea el nombre,
+  // y regresa a su lugar ya prendida
+  const va = L.suya ? suave(tt / 1.25) * (1 - suave((tt - 4.1) / 1.5)) : 0
+  L.va = va
+  const k = E.cam, lejos = E.alta ? 1.62 : 1.5
+  const cerca = k ? [0, 1, 2].map((i) => k.ojo[i] - k.atras[i] * lejos - k.arr[i] * (E.alta ? 0.02 : 0.045)) : p.pos
+  const arco = Math.sin(Math.PI * Math.min(1, va)) * 0.16
+  s.pos = [0, 1, 2].map((i) => mezcla(p.pos[i], cerca[i], va) + (i === 2 ? arco : 0))
+  const vuelta = L.suya ? (1 - frena(tt / 1.7, 2.6)) * -VUELTA : 0
+  s.R = z === 'contacto' ? p.R : deFrente(p.a * (1 - va) + va * Math.sin(tt * 1.1) * 0.2 + vuelta, va * 0.06, va * -0.05)
+  s.esc = 1
+  const e = tt - 1.05
   s.luz = !L.suya ? 0 : e < 0 ? 0 : e > 0.42 ? 1 : [0.9, 0.06, 0.7, 0, 1, 0.4, 1][Math.floor((e / 0.42) * 7)]
 }
 
@@ -221,7 +227,13 @@ function cuadro(dt) {
   // ── lo de atrás ──
   const intro = (t - TIEMPOS.titulo) / 1.35
   titulo.pon(z === 'portada' ? Math.min(intro, 1 - entre((G.k - 0.06) / 0.26)) : 0, 1)
-  tituloFalta.pon(z === 'falta' ? entre((G.sale - 0.45) / 0.5) * (1 - entre((y - G.s.falta.b) / (vh * 0.5))) : 0)
+  // en cuanto se sabe el nombre, ya no falta ninguno
+  const puesto = L.suya !== undefined && reloj - L.suya > 0.15
+  tituloFalta.pon(z === 'falta' && !puesto ? entre((G.sale - 0.45) / 0.5) * (1 - entre((y - G.s.falta.b) / (vh * 0.5))) : 0)
+  if (z === 'falta' || z0 === 'falta') {
+    const v = L.suya === undefined ? 0 : suave((reloj - L.suya - 5) / 0.5)
+    if (v !== L.yaV) (L.yaV = v), (yaEsta.style.opacity = v), (yaEsta.style.transform = quieto ? 'none' : `translate3d(0,${((1 - v) * 34).toFixed(1)}px,0)`)
+  }
   // ── portada ──
   const p = z === 'portada' ? suave((t - TIEMPOS.pie) / 0.6) * (1 - suave((G.k - 0.03) / 0.16)) : 0
   if (p !== L.p) (L.p = p), (pieP.style.opacity = p), (pieP.style.visibility = p ? 'visible' : 'hidden'), (pieP.style.transform = quieto ? 'none' : `translate3d(0,${(1 - p) * 30}px,0)`)
@@ -335,7 +347,9 @@ function lanza(nombre) {
   if (E) pintaSuya(E.gl, E.suya.tex, nombre, que)
   formulario.hidden = true
   yaEsta.hidden = false
-  $('.boton', yaEsta).focus({ preventScroll: true })
+  yaEsta.style.opacity = 0
+  L.yaV = 0
+  setTimeout(() => !yaEsta.hidden && $('.boton', yaEsta).focus({ preventScroll: true }), 5200)
 }
 const abreSuyo = () => L.su && abreSistema({ ...L.su, titulo: L.nombre, negocio: L.nombre })
 function otroNombre() {
@@ -381,26 +395,6 @@ for (const a of $$('a[href^="#"]'))
 if (E) {
   mide()
   addEventListener('resize', () => (mide(), (L.duerme = false)))
-  // lo mismo que se ve mientras carga, pintado en la placa de la que se va a salir
-  const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), W = (c.width = innerWidth * d), H = (c.height = innerHeight * d), x = c.getContext('2d'), u = Math.min(W, H)
-  x.fillRect(0, 0, W, H)
-  x.strokeStyle = x.fillStyle = '#fff'
-  x.lineWidth = u * 0.0088
-  x.beginPath()
-  x.arc(W / 2, H / 2, u * 0.053, 0, 7)
-  x.stroke()
-  x.font = `${Math.max(15 * d, u * 0.034)}px "Soma Orbita"`
-  x.letterSpacing = '-.02em'
-  x.textAlign = 'center'
-  x.fillText('No hay sistema.', W / 2, H / 2 + u * 0.135)
-  x.fillStyle = '#0a4bff'
-  x.beginPath()
-  x.arc(W / 2, H / 2, u * 0.0226, 0, 7)
-  x.fill()
-  E.hogar = textura(E.gl, { mip: true })
-  E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, E.gl.RGBA, E.gl.UNSIGNED_BYTE, c)
-  E.gl.generateMipmap(E.gl.TEXTURE_2D)
-  E.hogarPix = W
   document.body.classList.add('viva')
 }
 junta(1)
@@ -409,7 +403,8 @@ const arranca = () => {
   listo = true
   sessionStorage.setItem('soma-intro', '1')
   if (t < 0) t = 0
-  carga.remove()
+  if (visto) carga.remove()
+  else carga.classList.add('fuera'), setTimeout(() => carga.remove(), 340)
   document.body.classList.remove('cargando')
 }
 if (E && !prueba) {
@@ -444,12 +439,17 @@ if (E && !prueba) {
 } else if (E) {
   // para grabar y revisar: la página se pinta en el momento y el lugar que se le pida
   listo = true
-  carga.remove()
   document.body.classList.remove('cargando')
+  carga.style.transition = 'none'
   window.G = G
   window.E = E
   window.lanza = lanza
   window.pon = (tt, yy, dt = 9) => {
+    // antes de 0 todavía está cargando
+    carga.style.display = tt > 0.3 ? 'none' : ''
+    carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.3
+    aro.setAttribute('stroke-dasharray', `${100 * entre(1.25 + tt)} 100`)
+    $('p', carga).style.cssText = `animation:none;opacity:${tt < -0.12 ? ((tt + 9) % 1.1 < 0.7 ? 1 : 0.25) : 0}`
     scrollTo(0, yy)
     y = yy
     t = tt - dt

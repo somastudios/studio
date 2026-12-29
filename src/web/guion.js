@@ -191,7 +191,19 @@ export function creaGuion(E, { cerca, trabajos }) {
         P[hueco].alfa = 0
         P.forEach((p) => (p.R = deFrente(p.a, -(PI / 2) * suave((k - 0.12) / 0.7))))
       }
-      o.camara = (c) => entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: 0.06 * E.H, alza: 18 }, polo(), q)
+      // y si se sigue bajando, sube todavía más: el planeta con su anillo es la O, y aparece SOMA completo
+      const w = tr(s.contacto.b + 0.06 * v, s.pie.b - 0.1 * v), m = vaiven(w)
+      G.final = w
+      if (w > 0) {
+        const antes = o.placas, forma = 1 - suave((w - 0.1) / 0.8)
+        o.placas = () => {
+          antes()
+          P.forEach((p) => E.forma(p, forma, p.a))
+        }
+        o.polvo = 1 - suave(w / 0.55)
+        o.letras = { alfa: suave((w - 0.05) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
+      }
+      o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, (E.alta ? -0.03 : -0.045) * E.H), m, 1) : entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: 0.06 * E.H, alza: 18 }, polo(), q))
     }
     if (G.zona !== 'luego') G.duerme = false
     return o
