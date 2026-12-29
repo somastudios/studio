@@ -31,10 +31,11 @@ vec3 nor(vec3 p){
 vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;vec3 c=vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;if(vr0.w>0.)c=mix(c,textureLod(propia,a,vr1.w).rgb,vr0.w);return mix(c,vli.rgb,vli.a);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 // lo que brilla por el canto: la luz de su propia pantalla que se escapa por el acrílico
-vec3 canto(vec3 p,vec3 n){float c=clamp((.93-abs(n.y))/.68,0.,1.);if(c<=0.)return vec3(0);vec2 uv=clamp(p.xz/(2.*MED.xz)+.5,vec2(.04,.03),vec2(.96,.97));return lin(lee(uv,nivel+3.4))*fuerza*.62*c*vex.x;}
+// (contra una pared clara casi no se nota: ahí el vidrio se lee por lo que oscurece)
+vec3 canto(vec3 p,vec3 n){float c=clamp((.93-abs(n.y))/.68,0.,1.);if(c<=0.)return vec3(0);if(estudio>.5)c*=1.-.86*smoothstep(.02,.3,dot(vli.rgb,vec3(.333)));vec2 uv=clamp(p.xz/(2.*MED.xz)+.5,vec2(.04,.03),vec2(.96,.97));return lin(lee(uv,nivel+3.4))*fuerza*.62*c*vex.x;}
 vec3 ent(vec3 p,vec3 r){
   // en el estudio: dos cajas de luz, una arriba y otra de lado
-  if(estudio>.5){vec3 R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;return vec3(1.,.98,.96)*(smoothstep(.55,.8,R.z)*1.5+smoothstep(.62,.8,R.x)*smoothstep(-.3,.1,R.z)*1.1+.05);}
+  if(estudio>.5){vec3 R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;return vec3(1.,.98,.96)*(smoothstep(.72,.88,R.z)*.8+smoothstep(.76,.9,R.x)*smoothstep(-.3,.1,R.z)*.5)+vli.rgb*.07;}
   // allá afuera: el planeta, azul donde le da el sol
   vec3 P=vve.xyz+(p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz),R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;
   float b=dot(P,R),h=b*b-dot(P,P)+1.;vec3 c=vec3(0);
@@ -43,18 +44,27 @@ vec3 ent(vec3 p,vec3 r){
   return c;
 }
 float ggx(vec3 n,vec3 v,vec3 l,float a){vec3 h=normalize(v+l);float nh=max(0.,dot(n,h)),a2=a*a,d=nh*nh*(a2-1.)+1.;return a2/(PI*d*d)*(.04+.96*pow(1.-max(0.,dot(h,v)),5.))*.25/max(.2,dot(n,v)*.5+.5);}
+// su sombra en la pared, más suave mientras más lejos le queda
+vec4 sombraEnPared(vec3 D){
+  if(estudio<.5||D.y<.05)return vec4(0);
+  vec3 P=ojo+D*((vve.y+.075-ojo.y)/D.y)-vve.xyz,l=vec3(dot(vr0.xyz,P),dot(vr1.xyz,P),dot(vr2.xyz,P)),s=vec3(dot(vr0.xyz,sol),dot(vr1.xyz,sol),dot(vr2.xyz,sol));
+  if(s.y>-.05)return vec4(0);float t=-l.y/s.y;vec3 h=l+s*t;float a=.02+.42*max(0.,t),e=rr(h.xz,MED.xz,ESQ);
+  return vec4(0,0,0,.36*(1.-smoothstep(-a,a,e))*vve.w);
+}
+float fina;
 vec4 mira(vec2 px){
+  fina=1.;
   vec3 D=normalize(base*vec3(px.x-tam.x*.5-corre.x,-(px.y-tam.y*.5-corre.y),-f));
   vec3 w=ojo-vve.xyz;
   vec3 o=vec3(dot(vr0.xyz,w),dot(vr1.xyz,w),dot(vr2.xyz,w)),d=vec3(dot(vr0.xyz,D),dot(vr1.xyz,D),dot(vr2.xyz,D));
   vec3 iv=1./(d+vec3(1e-7)*(step(0.,d)*2.-1.)),a=(-MED-o)*iv,b=(MED-o)*iv,lo=min(a,b),hi=max(a,b);
-  float t0=max(max(lo.x,lo.y),lo.z),t1=min(min(hi.x,hi.y),hi.z);if(t0>t1||t1<0.)return vec4(0);
+  float t0=max(max(lo.x,lo.y),lo.z),t1=min(min(hi.x,hi.y),hi.z);if(t0>t1||t1<0.)return sombraEnPared(D);
   // ¿lo tapa el planeta?
   float B=dot(ojo,D),C=length(ojo-D*B),vis=1.;if(B<0.&&-B<t0)vis=smoothstep(1.-.7/f*-B,1.+.7/f*-B,C);
-  if(vis<=0.)return vec4(0);
+  if(vis<=0.){fina=0.;return vec4(0);}
   t0=max(t0,0.);float t=t0;vec3 p=o+d*t;float s=sd(p);
-  float fi=max(4e-5,t0/f*.2);for(int i=0;i<34&&s>fi;i++){t+=s;if(t>t1+1e-3)return vec4(0);p=o+d*t;s=sd(p);}
-  if(s>max(8e-4,t/f*.7))return vec4(0);
+  float fi=max(4e-5,t0/f*.2);for(int i=0;i<34&&s>fi;i++){t+=s;if(t>t1+1e-3)return sombraEnPared(D);p=o+d*t;s=sd(p);}
+  if(s>max(8e-4,t/f*.7))return sombraEnPared(D);
   vec3 n=nor(p),col=vec3(0),pasa=vec3(1);
   // de metal: es opaca, no hay nada que ver adentro
   float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;return vec4(plata(P,nw,-D,barre,claro,t/f),1.)*vis*vve.w;}
@@ -70,24 +80,34 @@ vec4 mira(vec2 px){
   for(int k=0;k<4;k++){
     // ¿pega en la pantalla?
     float tl=d.y!=0.?-p.y/d.y:-1.;
-    if(tl>1e-5){vec3 h=p+d*tl;if(rr(h.xz,MED.xz-METE,max(.001,ESQ-METE))<0.){
+    if(tl>1e-5){vec3 h=p+d*tl;float en=rr(h.xz,MED.xz-METE,max(.001,ESQ-METE));if(en<0.){
+      if(k==0&&en<-2.5*t/f)fina=0.;
       vec2 uv=h.xz/(2.*(MED.xz-METE))+.5;if(d.y<0.)uv.x=1.-uv.x;
       col+=pasa*lin(lee(uv,nivel+(k==0?0.:2.6+float(k)*1.1)))*fuerza*vex.x;pasa=vec3(0);break;}}
     // la siguiente cara por dentro
     vec3 iv=1./(d+vec3(1e-7)*(step(0.,d)*2.-1.)),hi=max((-MED-p)*iv,(MED-p)*iv);float te=min(min(hi.x,hi.y),hi.z);
     float tt=te;vec3 h=p+d*tt;
-    for(int i=0;i<7;i++){float g=sd(h);if(abs(g)<6e-5)break;tt-=max(g,-tt*.5);h=p+d*tt;}
+    for(int i=0;i<14;i++){float g=sd(h);if(abs(g)<6e-5)break;tt-=max(g,-tt*.5);h=p+d*tt;}
     p=h;n=nor(p);col+=pasa*canto(p,n);
     vec3 r=refract(d,-n,1.49);float c=max(0.,dot(d,n)),F=.0387+.9613*pow(1.-c,5.);
-    if(dot(r,r)>.1&&(k==3||F<.5)){col+=pasa*(1.-F)*ent(p,r);al=1.-dot(pasa,vec3(.333))*(1.-F);pasa=vec3(0);break;}
+    if(dot(r,r)>.1&&(k==3||F<.5)){col+=pasa*(1.-F)*ent(p,r);al=1.-dot(pasa,vec3(.333))*(1.-F);
+      // en el estudio: si sale hacia la pared se ve la pared, y si sale de lado, lo oscuro
+      if(estudio>.5)al=1.-(1.-al)*.9*smoothstep(.35,.9,r.x*vr0.y+r.y*vr1.y+r.z*vr2.y);
+      pasa=vec3(0);break;}
     d=reflect(d,n);pasa*=vec3(.985,.99,1.);
   }
   return vec4(col,al)*vis*vve.w;
 }
 void main(){
   vec4 c=vec4(0);
-  if(muestras<1.5)c=mira(q);
-  else{const vec2 o[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(.375,-.125),vec2(-.125,-.375));for(int i=0;i<4;i++)c+=mira(q+o[i]);c*=.25;}
+  const vec2 o[4]=vec2[4](vec2(.125,.375),vec2(-.375,.125),vec2(.375,-.125),vec2(-.125,-.375));
+  if(estudio>.5){
+    // una sola y grande: la cara se mira una vez y la orilla nueve, que es donde el vidrio hace ruido
+    c=mira(q);
+    if(fina>.5){for(int i=0;i<4;i++)c+=mira(q+o[i])+mira(q+vec2(o[i].y,-o[i].x)*.62);c/=9.;}
+  }
+  else if(muestras<1.5)c=mira(q);
+  else{for(int i=0;i<4;i++)c+=mira(q+o[i]);c*=.25;}
   if(c.a+c.r+c.g+c.b<=.0005)discard;
   sale=c;
 }`
@@ -126,7 +146,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
   const esquinas = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z])))
 
   /** Dónde cae en la pantalla: su caja, en pixeles, o null si no se ve. */
-  const caja = (k, s) => {
+  const caja = (k, s, sombra) => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, atras = 0
     for (const [x, y, z] of esquinas) {
       const P = [0, 1, 2].map((i) => s.pos[i] + s.esc * ((x * s.w * s.R[0][i]) / 2 + (y * s.g * s.R[1][i]) / 2 + (z * s.h * s.R[2][i]) / 2))
@@ -136,6 +156,10 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
     }
     if (atras === 8) return null
     if (atras) return [0, 0, k.W, k.H] // está tan cerca que nos rodea: que se calcule en toda la pantalla
+    if (sombra) {
+      const m = 0.3 * Math.max(x1 - x0, y1 - y0)
+      x0 -= m, y0 -= m, x1 += m, y1 += m
+    }
     x0 = Math.max(0, x0 - 2), y0 = Math.max(0, y0 - 2), x1 = Math.min(k.W, x1 + 2), y1 = Math.min(k.H, y1 + 2)
     return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null
   }
@@ -147,7 +171,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       const ven = []
       for (const s of los) {
         if (s.alfa <= 0) continue
-        s.caja = caja(k, s)
+        s.caja = caja(k, s, o.estudio)
         if (!s.caja) continue
         const v = resta(s.pos, k.ojo)
         s.z = -punto(v, k.atras)

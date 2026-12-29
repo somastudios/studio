@@ -1,5 +1,6 @@
 // La web de Soma, de la pantalla que carga al WhatsApp. Aquí se juntan el cielo (escena.js), a dónde va
 // la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
+import { amago, brasa, funde, prende } from './foco.js'
 import './estilo.css'
 import { creaEscena, entre, frena, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
 import { creaGuion } from './guion.js'
@@ -128,8 +129,9 @@ if (E) {
   // los trabajos: una placa cada uno, con su video
   E.obras = TRABAJOS.map((o, i) => {
     const x = alta ? 'v' : 'h', s = { obra: i, ...TAM, w: alta ? 0.262 : 0.64, h: alta ? 0.444 : 0.408, g: 0.05, esq: 0.034, pos: [0, -4, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 0, lisa: 0, pix: alta ? 432 : 832 }
-    s.tex = textura(E.gl)
+    s.tex = textura(E.gl, { mip: true }) // con su versión borrosa: es la que se refleja en el canto
     E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, 1, 1, 0, E.gl.RGBA, E.gl.UNSIGNED_BYTE, new Uint8Array([20, 22, 28, 255]))
+    E.gl.generateMipmap(E.gl.TEXTURE_2D)
     // las que se agregan desde el panel traen su foto; las de casa, su video
     s.src = o.foto ? '' : `${BASE}obras/${o.id}-${x}.mp4`
     s.cartel = o.foto || `${BASE}obras/${o.id}-${x}.webp`
@@ -150,24 +152,25 @@ const sube = (s, img) => {
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D, s.tex)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img)
+  E.gl.generateMipmap(E.gl.TEXTURE_2D)
+}
+/** La foto de un trabajo, mientras llega su video (o en su lugar, si no tiene). */
+function cartel(s) {
+  if (s.pedida) return
+  s.pedida = true
+  const im = new Image()
+  im.onload = () => s.video?.readyState >= 2 || sube(s, im)
+  im.src = s.cartel
 }
 /** Solo corre el video que se está viendo; los demás duermen. */
 function videos(i) {
   E.obras.forEach((s, k) => {
     const cerca = i >= 0 && Math.abs(k - i) <= 1
-    if (cerca && !s.src && !s.pedida) {
-      const im = new Image()
-      s.pedida = true
-      im.onload = () => sube(s, im)
-      im.src = s.cartel
-    }
+    if (cerca) cartel(s)
     if (cerca && s.src && !s.video) {
       const v = (s.video = document.createElement('video'))
       Object.assign(v, { muted: true, playsInline: true, loop: true, preload: 'auto', src: s.src })
       v.setAttribute('playsinline', '')
-      const im = new Image()
-      im.onload = () => v.readyState >= 2 || sube(s, im)
-      im.src = s.cartel
     }
     if (!s.video) return
     const ve = s.alfa > 0
@@ -215,32 +218,66 @@ const formulario = $('.falta'), yaEsta = $('.falta--ya')
 const impreso = $('.impreso'), nohay = $('.nohay'), lema = $$('.lema > span')
 const escribeYa = aMano($('.plumon'), { junta: -40 }), escribeMemoria = $('.lema em') ? aMano($('.lema em'), { junta: -30 }) : () => {}
 const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo'), luna = $('.luna')
-function titulo(t, fuera) {
-  const T = TIEMPOS, baja = suave(fuera / 0.34), s = E.sube(t), q = (t - T.letrero) / 0.42
-  // el letrero prende como tubo viejo, titubeando, y al ratito a «No hay» se le acaba la luz
-  const falla = q >= 1 ? 1 : q < 0 ? 0 : [1, 0.1, 0, 0.7, 0.15, 1, 0.4, 0.9, 1][Math.floor(q * 9)]
-  const f = (t - T.muere) / 0.16, no = f < 0 ? falla : f >= 1 ? 0 : [0.25, 0.9, 0.1, 0.5][Math.floor(f * 4)]
+/** Parte un texto en letras sin que pierdan su espaciado. */
+function enLetras(e) {
+  const n = e.firstChild, r = document.createRange(), em = parseFloat(getComputedStyle(e).fontSize)
+  const x = () => [...e.childNodes].flatMap((h) => [...(h.data ?? h.firstChild.data)].map((_, i) => (r.setStart(h.data ? h : h.firstChild, i), r.setEnd(h.data ? h : h.firstChild, i + 1), r.getBoundingClientRect().left)))
+  const antes = x(), t = n.data
+  e.replaceChildren(...[...t].map((l) => (l === ' ' ? document.createTextNode(l) : Object.assign(document.createElement('i'), { textContent: l }))))
+  let van = 0
+  x().forEach((ahora, i) => {
+    const l = e.childNodes[i], falta = antes[i] - ahora - van
+    if (l.style) (l.style.marginLeft = `${(falta / em).toFixed(4)}em`), (l.dataset.l = l.textContent), (van += falta)
+  })
+  return [...e.children]
+}
+const focos = enLetras(nohay), lumbre = $('.lumbre')
+const enMedio = () => (L.focos ||= focos.map((e) => (e.offsetLeft + nohay.offsetLeft + e.offsetWidth / 2) / parseFloat(getComputedStyle(h1).fontSize)))
+/** El gris azulado de una letra sin sol, con `x` de corriente. */
+const deNoche = (x) => `rgb(${[70, 76, 94].map((v, i) => Math.round(x <= 1 ? v * x : v + ([176, 188, 224][i] - v) * Math.min(1, (x - 1) * 1.1))).join(' ')})`
+const pinta = (e, c) => e.c !== c && (e.style.color = e.c = c)
+
+function titulo(t, fuera, reloj = 0) {
+  const T = TIEMPOS, baja = suave(fuera / 0.34), s = E.sube(t), hay = prende(t - T.letrero)
   const luz = suave((t - T.amanece - 0.12) / 1.05), z = 0.93 + 0.07 * frena((t - T.letrero) / 0.9, 2.6)
-  const v = `${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${falla}|${no}|${luz.toFixed(3)}`
+  // a «No hay» se le acaba la corriente como a una mecha, de derecha a izquierda: cada letra da un último
+  // golpe y se queda en brasa. Donde llega la brasa empieza la tinta de «ya hay»
+  const vive = hay > 0 && t < T.muere + 0.75 && baja < 1
+  if (vive !== L.nohay) nohay.style.visibility = lumbre.style.visibility = (L.nohay = vive) ? 'visible' : 'hidden'
+  if (vive) {
+    const junto = hay * amago(t - T.muere + 0.27)
+    let suma = 0, donde = 0
+    focos.forEach((e, k) => {
+      const d = t - T.muere - (focos.length - 1 - k) * 0.045, q = d > 0 ? funde(d) : 0
+      // apagado, a la hache le queda un falso contacto
+      pinta(e, d > 0 ? brasa(q) : deNoche(junto * (k === 2 && L.apagado ? amago((reloj % 3.7) - 0.6) : 1)))
+      const h = Math.min(0.9, q * 0.5).toFixed(2)
+      if (e.h !== h) e.style.setProperty('--h', (e.h = h))
+      suma += q
+      donde += q * enMedio()[k]
+    })
+    lumbre.style.opacity = Math.min(1, suma * 0.125).toFixed(3)
+    if (suma > 0.01) lumbre.style.transform = `translate3d(${(donde / suma).toFixed(3)}em,0,0)`
+  }
+  const v = `${z.toFixed(4)}|${s.toFixed(4)}|${baja.toFixed(4)}|${hay.toFixed(3)}|${luz.toFixed(3)}|${t < T.amanece + 1.6 ? t.toFixed(3) : ''}`
   if (L.titulo === v) return
   L.titulo = v
   const paso = L.paso ||= parseFloat(getComputedStyle(h1).fontSize) * 0.86
-  h1.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
+  h1.style.visibility = hay && baja < 1 ? 'visible' : 'hidden'
   h1.style.transform = `translate3d(0,${(paso * (1 - s) + baja * vh * 0.58).toFixed(2)}px,0) scale(${z.toFixed(5)})`
   const x = mezcla(114, -44, luz)
-  nohay.style.visibility = no ? 'visible' : 'hidden'
-  nohay.style.opacity = no
-  impreso.style.opacity = falla
   // la luz le entra de lado, por donde sale el sol
   impreso.style.backgroundImage = luz > 0 && luz < 1 ? `linear-gradient(98deg,${NOCHE} ${x.toFixed(1)}%,#a9b8dc ${(x + 22).toFixed(1)}%,#f4f6fb ${(x + 42).toFixed(1)}%)` : 'none'
-  impreso.style.webkitTextFillColor = luz > 0 && luz < 1 ? 'transparent' : luz ? '' : NOCHE
+  impreso.style.webkitTextFillColor = luz > 0 && luz < 1 ? 'transparent' : luz ? '' : deNoche(hay)
   // la luna crece conforme le sale el sol
   luna.style.backgroundPositionX = `${((Math.round(suave((t - T.amanece) / 1.5) * 23) / 23) * 100).toFixed(2)}%`
   // el punto final va pegado a la palabra: es un botón, así que vive en la capa de enfrente
   const F = paso / 0.86, dy = paso * (1 - s) + baja * vh * 0.58
-  bola.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
-  bola.style.opacity = falla * (1 - suave(fuera / 0.1))
-  bola.style.setProperty('--c', luz > 0.04 ? 'var(--azul)' : NOCHE)
+  bola.style.visibility = hay && baja < 1 ? 'visible' : 'hidden'
+  bola.style.opacity = 1 - suave(fuera / 0.1)
+  // el sol le llega primero a ella
+  const az = prende(t - T.amanece - 0.2)
+  bola.style.setProperty('--c', az <= 0 ? deNoche(hay) : az === 1 || t > T.listo ? 'var(--azul)' : `rgb(${[[70, 10, 120], [76, 75, 158], [94, 255, 255]].map(([n, a, b]) => Math.round(az < 1 ? n + (a - n) * az : a + (b - a) * Math.min(1, (az - 1) * 2))).join(' ')})`)
   bola.style.transform = `translate3d(${(1.879 * F * (z - 1)).toFixed(2)}px,${(0.257 * F * (z - 1) + dy).toFixed(2)}px,0) scale(${z.toFixed(4)})`
 }
 // un botón nace siendo su puro aro, y de ahí se desenrolla
@@ -255,8 +292,8 @@ const nace = (b, q) => {
   b.style.scale = suave(k / 0.24) * 0.4 + 0.6
 }
 const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), bola = $('.bola'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
-function entrada(t, fuera) {
-  titulo(t, fuera)
+function entrada(t, fuera, reloj) {
+  titulo(t, fuera, reloj)
   escribeYa(Math.min((t - TIEMPOS.mano) / 0.52, (0.1 - fuera) / 0.05))
   if (t >= TIEMPOS.listo) L.salio = true
   const p = (L.salio ? 9 : t) - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s && fuera.toFixed(4)}`
@@ -286,8 +323,14 @@ function mide() {
   if (!E) return
   const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
   E.mide(innerWidth, lienzo.clientHeight || innerHeight, d)
-  L.paso = L.titulo = 0
+  L.paso = L.titulo = L.focos = 0
   armaMuro()
+  // el nombre de cada trabajo cabe completo, tenga las letras que tenga
+  for (const { e } of nombres) {
+    e.style.fontSize = ''
+    const w = [...e.children].reduce((q, c) => q + c.offsetWidth, 0), cabe = innerWidth * 0.93
+    if (w > cabe) e.style.fontSize = `${((parseFloat(getComputedStyle(e).fontSize) * cabe) / w).toFixed(1)}px`
+  }
   G.mide(vh)
 }
 let calidad = 1
@@ -348,13 +391,13 @@ function laSuya(z) {
   s.R = z === 'contacto' ? p.R : deFrente(p.a * (1 - va) + va * Math.sin(tt * 1.1) * 0.2 + vuelta, va * 0.06, va * -0.05)
   s.esc = 1
   const e = tt - 1.05
-  s.luz = !L.suya ? 0 : e < 0 ? 0 : e > 0.42 ? 1 : [0.9, 0.06, 0.7, 0, 1, 0.4, 1][Math.floor((e / 0.42) * 7)]
+  s.luz = L.suya ? prende(e) : 0
 }
 
 function cuadro(dt) {
   reloj += dt
   // apagado: la entrada corre para atrás hasta que otra vez no hay sistema
-  if (L.apagado) t = Math.max(TIEMPOS.noche + 0.36, Math.min(t, TIEMPOS.listo) - dt * 2.7)
+  if (L.apagado) t = Math.max(TIEMPOS.noche + 0.07, Math.min(t, TIEMPOS.listo) - dt * 2.7)
   else t += dt * prisa
   if (t > TIEMPOS.listo) prisa = 1
   const z0 = G?.zona
@@ -582,11 +625,13 @@ const arranca = () => {
   sessionStorage.setItem('soma-intro', '1')
   if (t < 0) t = 0
   if (visto) carga.remove()
-  else carga.classList.add('fuera'), setTimeout(() => carga.remove(), 340)
+  else carga.classList.add('fuera'), setTimeout(() => carga.remove(), 160)
   document.body.classList.remove('cargando')
   cuenta('visita')
   pendiente()
 }
+// se cierra el aro, se prende su punto, y por ahí entra la cámara
+const cierra = () => (visto ? arranca() : (carga.classList.add('lleno'), setTimeout(arranca, 190)))
 const irAlExpediente = () => {
   const id = location.hash.match(/^#expediente\/([\w-]{36})$/)?.[1]
   if (id) diagnostico({ expediente: id })
@@ -596,7 +641,7 @@ addEventListener('hashchange', irAlExpediente)
 irAlExpediente()
 if (E && !prueba) {
   // que alcance a verse el logo, aunque todo cargue de golpe
-  setTimeout(arranca, visto ? 0 : Math.max(0, 1150 - (performance.now() - inicio)))
+  setTimeout(cierra, visto ? 0 : Math.max(330, 960 - (performance.now() - inicio)))
   // quien tenga prisa, que baje: la intro se apura sola
   const apura = () => t < TIEMPOS.listo && (prisa = 3.2)
   for (const ev of ['wheel', 'touchmove', 'keydown']) addEventListener(ev, apura, { passive: true })
@@ -611,7 +656,8 @@ if (E && !prueba) {
     if (Math.abs(scrollY - y) < 0.3) y = scrollY
     // quien baja con todo apagado, lo prende
     if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
-    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa')
+    // ya con todo quieto, se bajan las fotos de los trabajos: así ninguno aparece apagado
+    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), E.obras.forEach(cartel)
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
@@ -634,16 +680,18 @@ if (E && !prueba) {
   window.G = G
   window.E = E
   window.lanza = lanza
-  window.pon = (tt, yy, dt = 9) => {
+  window.pon = (tt, yy, dt = 9, rr = 5 + tt) => {
     // antes de 0 todavía está cargando
-    carga.style.display = tt > 0.3 ? 'none' : ''
-    carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.3
-    aro.setAttribute('stroke-dasharray', `${100 * entre(1.25 + tt)} 100`)
-    if (tt < 0.4) $$('.lo-s, .lo-m, .lo-a, .lo-punto', carga).forEach((e, k) => (e.style.animation = `tubo 1.7s steps(1) ${(-(tt + 9 + [0, 0.98, 0.62, 1.31][k])).toFixed(3)}s infinite paused`))
+    carga.style.display = tt > 0.12 ? 'none' : ''
+    carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.12
+    aro.style.transition = 'none'
+    aro.setAttribute('stroke-dasharray', `${100 * suave((1.2 + tt) / 0.96)} 100`)
+    carga.classList.toggle('lleno', tt >= -0.19)
+    if (tt < 0.2) for (const a of carga.getAnimations({ subtree: true })) a.pause(), (a.currentTime = Math.max(0, (tt + (a.effect.target.matches?.('.lo-punto') ? 0.19 : 1.25)) * 1000))
     scrollTo(0, yy)
     y = yy
     t = tt - dt
-    reloj = 5 + tt - dt
+    reloj = rr - dt
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))

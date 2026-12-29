@@ -1,12 +1,15 @@
 // La página pública (web/index.html), como la usa la gente, en laptop y en teléfono: carga, entra, prueba un
 // sistema del anillo, apaga y prende con la bola, baja hasta el final y pone el nombre de su negocio.
 // Y otra vez quieta, sin 3D. No toca el servidor de verdad.
-//   node scripts/pagina.cjs <puerto> [carpeta-de-fotos]
+//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta] [carpeta-de-fotos]
+// La entrada completa la ve el teléfono; la laptop llega como quien ya vino, que no la vuelve a ver.
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require('playwright')
 
-const [puerto = '5180', fotos] = process.argv.slice(2)
+const [puerto = '5180', ...mas] = process.argv.slice(2)
+const cual = ['laptop', 'telefono', 'quieta'].includes(mas[0]) ? mas.shift() : ''
+const fotos = mas[0]
 if (fotos) fs.mkdirSync(fotos, { recursive: true })
 const U = `http://localhost:${puerto}/web/`
 let bien = 0
@@ -31,6 +34,7 @@ async function abre(b, { nombre, ancho, alto, cel, quieta }) {
 /** Con el 3D andando. En una máquina sin tarjeta de video va lento: se espera a que pase, no a que pasen segundos. */
 async function viva(b, t) {
   const p = await abre(b, t), n = t.nombre
+  if (!t.cel) await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
   await p.goto(U)
   await p.waitForSelector('#carga', { state: 'detached' })
   await p.waitForSelector('.bola.avisa', { timeout: 45000 })
@@ -97,8 +101,9 @@ async function quieta(b, t) {
 
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
-  const LAP = { nombre: 'laptop', ancho: 1280, alto: 800 }, CEL = { nombre: 'teléfono', ancho: 390, alto: 844, cel: true }
-  await Promise.all([[viva, LAP], [viva, CEL], [quieta, LAP], [quieta, CEL]].map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
+  const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
+  const todas = { laptop: [[viva, LAP]], telefono: [[viva, CEL]], quieta: [[quieta, LAP], [quieta, CEL]] }
+  await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)
   process.exit(fallas.length ? 1 : 0)

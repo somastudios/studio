@@ -38,7 +38,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .conluna { position: relative; margin: 0 .0225em; }
 .luna { position: absolute; left: .134em; top: .23em; width: .204em; height: .204em; margin: -.102em; border-radius: 50%; background: url('./letra/luna.webp') 0 0 / 2400% 100%; }
 /* el letrero de la ventanilla, un renglón arriba: se funde, y alguien escribe en su lugar */
-.nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; color: rgb(70 76 94); }
+.nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; color: rgb(70 76 94); white-space: pre; }
+/* letra por letra, porque se funde de una en una; y su resplandor, que ya está borroso y nada más sube y baja */
+.nohay i { display: inline-block; position: relative; font-style: normal; }
+.nohay i::after { content: attr(data-l); position: absolute; left: 0; top: 0; filter: blur(.085em); opacity: var(--h, 0); will-change: opacity; }
+/* y lo que esa lumbre alumbra alrededor, con todo y la palabra de abajo */
+.lumbre { position: absolute; left: 0; top: -2.15em; width: 5.6em; height: 3.5em; margin-left: -2.8em; background: radial-gradient(closest-side, rgb(255 132 62 / .5), rgb(255 96 36 / .24) 46%, rgb(255 90 31 / .07) 74%, transparent); mix-blend-mode: screen; opacity: 0; pointer-events: none; }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
 .plumon { position: absolute; left: calc(50% - 5.42em); top: -.12em; font: 400 .375em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
 /* «hay» brinca la luna */
@@ -83,7 +88,6 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .marca { display: flex; align-items: center; gap: .42em; font: 400 1.52rem/1 'Soma Orbita', sans-serif; letter-spacing: -.02em; padding: .4em 0; }
 .marca svg { display: block; width: 7.4em; }
 .marca { font-size: 1.05rem; padding: .7em 0; }
-#carga .lo-punto { fill: #595c64; }
 .lo-punto { fill: var(--azul); transition: fill .3s; }
 .nav nav { display: flex; gap: 2.1em; font-weight: 500; }
 .nav nav > * { padding: .7em 0; }
@@ -208,6 +212,7 @@ main footer > :not(.liga) { opacity: .82; }
 
 /* ── Parado, en el teléfono ── */
 @media (max-aspect-ratio: 1/1) {
+  .plumon { left: calc(50% - 5.3em); }
   #luego .gigante { font-size: min(19vw, 17svh); }
   :root { --f: min(23.8vw, 16svh); --ft: 15.6svh; }
   .nav nav { display: none; }

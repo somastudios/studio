@@ -48,12 +48,12 @@ export function creaGuion(E, { cerca, trabajos }) {
   const polo = () => {
     const { W, H, alta } = E, f = E.portada().f
     // el anillo cabe completo, visto desde arriba: es el logo
-    const r = alta ? 0.4 * W : 0.36 * H
-    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.245 * W, cy: alta ? 0.0 : 0.04 * H, mira: [0, 0, 0] }
+    const r = alta ? min(0.31 * W, 0.15 * H) : 0.36 * H
+    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.245 * W, cy: alta ? 0.035 * H : 0.04 * H, mira: [0, 0, 0] }
   }
   const falta = () => {
     const { W, H, alta } = E, p = E.portada()
-    return alta ? { ...p, lejos: 5.6, alza: 10, rueda: -8, cx: 0, cy: -0.05 * H } : { ...p, lejos: 8.3, alza: 8, rueda: -6, cx: 0, cy: 0.03 * H }
+    return alta ? { ...p, lejos: 5.6, alza: 10, rueda: -8, cx: 0, cy: -0.05 * H } : { ...p, lejos: 8.3, alza: 8, rueda: -6, cx: 0, cy: 0.004 * H }
   }
 
   /** Lee el scroll y devuelve lo que hay que pintar. */
@@ -153,6 +153,7 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.u = i === 0 && y < s.trabajos.a ? antes * 0.16 : i === 0 ? 0.16 + u * 0.84 : u
       o.sinCielo = o.sinAnillo = true
       o.vineta = 0
+      o.brillo = 0.03 // contra una pared clara el resplandor se vuelve neblina
       // una luz de estudio, de arriba a la derecha y de frente
       o.sol = SOL_ESTUDIO
       const { W, H, alta } = E, f = E.portada().f, m = E.obras[0]
@@ -167,6 +168,7 @@ export function creaGuion(E, { cerca, trabajos }) {
         p.pos = [l * (mezcla(ancho, 0, e) - q * ancho * 1.25), -4 - 0.5 * (1 - e) - 0.4 * q, mezcla(-0.12, 0, e) + q * 0.06]
         p.R = deFrente(l * (mezcla(-1.75, -0.2, e) + (w - 0.4) * 0.34 + q * 1.15), mezcla(0.25, 0.05, e) + sin(reloj * 0.7) * 0.012, l * (mezcla(0.3, -0.035, e) + q * 0.2))
         p.luz = 1
+        p.liso = (p.pared ||= hex(trabajos[j].color).map((q) => q ** 2.2)) // la pared que se ve a través del vidrio
       })
     } else if (y < s.giros.b + 0.05 * v) {
       // ── el muro: puro amarillo, el lienzo descansa ──
