@@ -108,7 +108,7 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | 3, 2, 1 | Blanco, números enormes | Qué pasa después y cómo se paga |
 | Contacto | El anillo visto desde arriba, y al final el logo completo | Soma, tenemos un problema. |
 
-La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide unas 19 pantallas; antes eran 31.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide casi 20 pantallas (19.5 en compu y 19.8 en teléfono); antes eran 31.
 
 ## La segunda vuelta (29 dic)
 
