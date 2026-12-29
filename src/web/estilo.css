@@ -208,6 +208,19 @@ html:not(.en-obras) #trabajos, .en-obras main > section:not(#trabajos) { display
 @media (hover: hover) { .bola:hover span { opacity: 1; transform: none; } }
 .bola:focus-visible span { opacity: 1; transform: none; }
 
+/* ── «Sigue abajo»: la flecha brinca cuando alguien se queda quieto, y si se queda más, lo dice con letras ── */
+.sigue { position: fixed; z-index: 3; right: calc(var(--orilla) - .6rem); bottom: calc(max(min(26px, 2.6svh), env(safe-area-inset-bottom)) - .35rem); display: flex; align-items: center; gap: .75em; padding: .6rem; font-weight: 600; opacity: 0; visibility: hidden; transition: opacity .16s, visibility 0s .16s; }
+.sigue.si { opacity: 1; visibility: visible; transition: opacity .45s; }
+.sigue svg { width: 1.45rem; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; filter: drop-shadow(0 0 7px rgb(0 0 0 / .35)); }
+.sigue.si svg { animation: brinca 2.6s .5s infinite; }
+.sigue span { clip-path: inset(-20% 0 -20% 100%); opacity: 0; translate: .8em 0; text-shadow: 0 0 14px rgb(0 0 0 / .55), 0 0 3px rgb(0 0 0 / .3); transition: clip-path .55s var(--llega), translate .55s var(--llega), opacity .2s; }
+.sigue.letras span { clip-path: inset(-20% -10%); opacity: 1; translate: 0; }
+@keyframes brinca { 0%, 44%, 100% { transform: none; } 16% { transform: translateY(.62rem); animation-timing-function: cubic-bezier(.3, 0, .3, 1); } 30% { transform: translateY(-.16rem); } }
+.claro .sigue { color: var(--tinta); }
+.claro .sigue svg { filter: none; }
+.claro .sigue span { text-shadow: none; }
+body:not(.viva) .sigue { display: none; }
+
 /* ── Falta uno ── */
 .falta { position: absolute; left: var(--orilla); top: calc(max(14px, env(safe-area-inset-top)) + 4.6rem); display: grid; justify-items: start; gap: .9em; width: min(39vw, 34em); visibility: hidden; }
 .falta[hidden] { display: none; }

@@ -156,7 +156,7 @@ Cómo se cazaron: se llega al mismo punto de la página recién abierta, bajando
 
 Alex: «quisiera acomodar lo del portafolio de mejor manera, que sea opcional verlo», «que también haya enlaces para poder ir a ver las páginas», «siento que a lo mejor se pierde mucho el flujo», «pule todo», y luego «crea más assets visuales, guirnaldas, plantas, pensamiento (cerebro), ideas abstractas, diseños con más personalidad para que decores». Primero se midió: en 4 de cada 10 lugares donde se podía detener la página no había nada completo que leer, y la peor parte eran los trabajos. Lo que se decidió:
 
-- **Un dedazo, una idea.** La página siempre acaba en una parada (`G.paradas()` en `guion.js`). En el teléfono la pega el navegador; en compu, un imán que acaba el camino cuando la rueda se detiene, y con el teclado cada tecla es una parada.
+- **Un dedazo, una idea.** La página siempre acaba en una parada (`G.paradas()` en `guion.js`), se mueva con el dedo, con la rueda o con el teclado.
 - **El dedo decide a dónde; el tiempo, cómo.** Letreros, pantallas, cable y focos ya no van amarrados al scroll: entran a su paso y siempre acaban. Donde se detenga, nada queda a medio armar.
 - **El orden sigue a quien mira:** qué le pasa, dónde pasa, el suyo, qué sigue, quién ya lo tiene, cuánto compromete, el botón. Los trabajos ya no se atraviesan a la mitad.
 - **El portafolio es otro lugar,** con su dirección (`#trabajos`). Se entra por el menú o tocando un hueco de la vitrina, y se sale con «Regresar», con Escape o con el botón de atrás.
@@ -165,6 +165,19 @@ Alex: «quisiera acomodar lo del portafolio de mejor manera, que sea opcional ve
 - **La sábila cuelga del botón** porque ahí cabe igual en compu y en teléfono, y porque de paso se voltea a ver el botón.
 
 **Lo que no quedó:** la palabra «chiles» tapada por las hojas (ahora las de enfrente crecen para arriba), y la planta con luz de estudio, que le quitaba el ambiente a la vitrina.
+
+## La quinta vuelta (29 dic)
+
+Alex: «que vaya súper fluido, como la seda, en cualquier celular», «que las animaciones se sientan más suaves», «checa los textos». Y Dalí, viendo el muro amarillo en su teléfono: «te diría que me pongas algo que diga no pares de deslizar hacia abajo, por si acaso». Lo que se decidió:
+
+- **«el que sigue».** El último renglón del muro de giros, en azul y con su flecha. Es lo que se grita en la fila de las tortillas, y el que sigue es quien está viendo la página. En el teléfono el muro llena la pantalla y parecía que ahí acababa: el renglón va pegado abajo. Ya de lejos se queda en su lugar, al final del ticket, y la flecha se vuelve el punto que espera el nombre.
+- **«Sigue abajo».** Una flecha sola, abajo a la derecha, que brinca cuando alguien se queda quieto. En la portada lo dice con letras, y en las demás paradas también si pasan siete segundos. Es una flecha y no un botón redondo: redondo ahí abajo es el globito de chat que trae cualquier página.
+- **A la página la mueve un resorte** (`rueda.js`), el mismo para el dedo, la rueda y el teclado. Arranca con la velocidad que traía el dedo y llega sin rebotar. En el teléfono antes la movía el navegador, y los textos iban un cuadro o dos adelante de la escena: eso se sentía como temblor. Ahora dan el paso juntos.
+- **Cada aparato, a lo que da.** Mientras carga se mide cuánto tarda su tarjeta de video en pintar el planeta, y con eso se decide a cuántos puntos pintar. Si aun así no alcanza, baja sola; nunca va a tirones.
+- **La escena se asoma con la inclinación** del teléfono, donde el navegador lo da sin preguntar. En iPhone hay que pedir permiso y no vale la pena.
+- **Los textos dicen lo que se vende.** «No pierde lo que lleva pagado, una parte se toma a cuenta» se contradecía. «A la semana se regresa» era un plazo. «Se ve su sistema funcionando» prometía de más: lo que se ve es cómo quedaría.
+
+**Lo que no quedó:** una línea con puntos en la orilla para ver el avance (a Alex no le gustan las líneas de tiempo), y perseguir el scroll del navegador con la escena, que la despegaba de los textos.
 
 ## Las luces
 
@@ -195,5 +208,11 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 - La planta del final usa el mismo truco: el mapa dice cuándo nace cada hoja y qué tanto se mece. Va encima de las letras de metal, que siguen vivas, con la luz de los focos sumada (`final.py`).
 - La vitrina (`motor/vitrina.js`, `vitrina.py`) son dos fotos, apagada y prendida; cada hueco pasa de una a otra por su cuenta, y lo que está enfrente de un celular le tapa la pantalla porque la foto trae su profundidad.
 - Las plantas salen de `plantas.py`: hoja por hoja, con sus vetas, y una guía que se tiende por donde se le diga.
+- **Lo que la hace fluida** (medido en una máquina sin tarjeta de video, que es peor que cualquier teléfono: 60 cuadros por segundo en las 17 paradas):
+  - El planeta es lo más caro y casi no cambia, así que va en su propia capa (`motor/capa.js`). Con la cámara quieta se usa la que ya está y se refresca por franjas, una por cuadro. En movimiento se pinta completa y con menos puntos.
+  - Atrás de un celular que tapa la pantalla no se calcula nada.
+  - Todos los programas de la tarjeta de video se estrenan detrás de la pantalla que carga (`E.calienta`). Para que se compilen rápido, la función pesada de cada uno aparece en un solo renglón: escrita en cuatro lugares tardaba cuatro veces más.
+  - Las fotos hacen fila para subir (`fila.js`): una por cuadro y nada más con la página quieta, abiertas a la medida a la que se van a ver. En el teléfono se tienen a la mano las de tres paradas a cada lado y las demás se sueltan; los archivos ya están bajados, así que volver a abrirlas no gasta datos.
+  - En un teléfono muy modesto, si ya nadie toca nada, lo que se mueve solo va a la mitad de cuadros, para que no se caliente.
 - Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`). Sus fotos y la tarjeta que sale al compartir se sacan de la escena con `herramientas/anillo/quietas.cjs`.
 - Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.

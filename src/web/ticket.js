@@ -11,9 +11,10 @@ const FOTOS = {
   alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056], cosas: 1482 },
 }
 const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
+const PUNTA = 0.86 // lo que se le deja a la flecha, en tamaños de letra
 const { min, max, sin, cos, exp, log, PI, floor } = Math
 
-export async function creaTicket(lienzo, base, filas) {
+export async function creaTicket(lienzo, base, filas, frase = 'el que sigue') {
   const x = lienzo.getContext('2d'), letra = await traeLetras(base), HUECO = 0.17
   const largo = (f) => f.reduce((q, [, t]) => q + [...t].reduce((z, l) => z + mide1(letra(l), media) + AIRE, 0), 0) + (f.length - 1) * HUECO
   const T = { W: 0, H: 0, V: 0, d: 1, listo: false, filas: [], nombre: '', senala: null, mouse: null, corte: -1, fotos: {} }
@@ -27,7 +28,7 @@ export async function creaTicket(lienzo, base, filas) {
     T.mide()
     return T
   }
-  T.mide = (d = min(devicePixelRatio || 1, 2)) => {
+  T.mide = (d = min(devicePixelRatio || 1, T.tope || 2)) => {
     const f = T.fotos[innerHeight > innerWidth ? 'alta' : 'ancha']
     if (!f?.img) return T.trae() // mientras, se queda la de antes
     T.f = f
@@ -54,6 +55,13 @@ export async function creaTicket(lienzo, base, filas) {
       }
       return fila
     })
+    // el último es para quien está viendo la página: mientras no escriba su nombre, dice a quién le toca
+    const r = frase.split(' ').map((w) => ['sigue', w]), s = (1 - 2 * M) / (largo(r) + PUNTA)
+    T.sigue = { j: 99, s, y: f.V - 0.15, l: [], p: [], azul: true, deja: PUNTA }
+    for (const [giro, w] of r) {
+      T.sigue.p.push({ giro, t: w, de: T.sigue.l.length })
+      for (const c of w) T.sigue.l.push({ l: letra(c), i: T.sigue.l.length, p: T.sigue.p.length - 1 })
+    }
     // la cámara: pegada al papel, y la foto completa
     f.s1 = max(T.W / min(x1 - x0, x2 - x3), T.H / (y2 - y0)) * 1.004
     const cubre = max(T.W / f.w, T.V / f.h)
@@ -85,17 +93,18 @@ export async function creaTicket(lienzo, base, filas) {
       q.w = mide1(q.l, q.k) + AIRE
       suma += q.w
     }
-    const k = (1 - 2 * M) / ((suma + (f.p.length - 1) * HUECO) * f.s)
+    const k = (1 - 2 * M) / ((suma + (f.p.length - 1) * HUECO + (f.deja || 0)) * f.s)
     // la palabra que se señala va aparte, de azul
+    let X = M
     for (const azul of [false, true]) {
       if (azul && !fuerte) break
-      let X = M
+      X = M
       antes = 0
       c.fillStyle = azul ? AZUL : TINTA
       c.beginPath()
       for (const q of f.l) {
         if (q.p !== antes) (X += HUECO * f.s * k), (antes = q.p)
-        const p = f.p[q.p], si = T.senala === p.giro
+        const p = f.p[q.p], si = f.azul || T.senala === p.giro
         if (p.de === q.i) p.x0 = X
         q.cx = X + (q.w * f.s * k) / 2
         if (si) fuerte++
@@ -104,6 +113,49 @@ export async function creaTicket(lienzo, base, filas) {
         p.x1 = X
       }
       c.fill()
+    }
+    return X + f.deja * f.s * k
+  }
+  /**
+   * «el que sigue»: como en la fila de las tortillas. En el teléfono el muro llena la pantalla y parecería que ahí
+   * acaba la página, así que va pegado abajo, con su flecha; ya de lejos se queda en su lugar, al final del papel, y la
+   * flecha se vuelve el punto que espera el nombre.
+   */
+  function espera(en, reloj, tiempo, aleja) {
+    const f = T.sigue, a0 = en(0)[2], [, , y0] = en(f.y), an0 = en(f.y)[1] - en(f.y)[0], y = T.alta ? min(y0, T.V - max(18, an0 * 0.052)) : y0
+    if (y - f.s * an0 > T.H) return
+    const [iz, de] = en((f.y * (y - a0)) / (y0 - a0)), an = de - iz, S = f.s * an
+    if (y < y0 - 0.5) {
+      // las letras del muro pasan por debajo
+      const a = y - S * 0.93, g = x.createLinearGradient(0, a - S * 0.16, 0, a)
+      g.addColorStop(0, 'rgb(255 198 41 / 0)')
+      g.addColorStop(1, AMARILLO)
+      x.fillStyle = g
+      x.fillRect(iz, a - S * 0.16, an, T.H - a + S * 0.16)
+    }
+    const X = iz + renglon(x, f, iz, an, y, reloj) * an, v = suave((aleja - 0.1) / 0.4), alto = S * 0.66, m = X - S * 0.31
+    if (v < 1) {
+      // brinca hacia abajo, se detiene y vuelve a brincar
+      const q = (reloj % 1.9) / 1.9, b = T.quieto || q > 0.55 ? 0 : sin((q / 0.55) * PI) ** 2, k = 1 - v, c = y - alto * 0.5 + b * alto * 0.2
+      x.strokeStyle = AZUL
+      x.lineWidth = S * 0.155 * k
+      x.lineCap = x.lineJoin = 'round'
+      x.beginPath()
+      x.moveTo(m, c - alto * 0.5 * k)
+      x.lineTo(m, c + alto * 0.44 * k)
+      x.moveTo(m - S * 0.235 * k, c + alto * 0.1 * k)
+      x.lineTo(m, c + alto * 0.46 * k)
+      x.lineTo(m + S * 0.235 * k, c + alto * 0.1 * k)
+      x.stroke()
+    }
+    if (v > 0) {
+      const late = T.quieto ? 1 : suave(sin(tiempo * 4.6) * 1.6 + 0.9)
+      x.globalAlpha = 0.14 + 0.86 * late
+      x.fillStyle = AZUL
+      x.beginPath()
+      x.arc(m, y - S * 0.2, S * 0.2 * v, 0, 7)
+      x.fill()
+      x.globalAlpha = 1
     }
   }
   /**
@@ -240,7 +292,7 @@ export async function creaTicket(lienzo, base, filas) {
     }
     if (q < 0) {
       renglones(en, reloj, 0, !T.alta && aleja < 0.92)
-      ultimo(en, reloj, f.V, tiempo)
+      T.nombre ? ultimo(en, reloj, f.V, tiempo) : espera(en, reloj, tiempo, aleja)
       x.restore()
       return
     }

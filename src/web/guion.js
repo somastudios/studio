@@ -70,7 +70,9 @@ export function creaGuion(E, { cerca, trabajos }) {
   /** Lee el scroll y devuelve lo que hay que pintar. */
   G.va = (y, reloj) => (G.modo ? enObras(y, reloj) : enCamino(y, reloj))
 
+  let desde = 0
   const enCamino = (y, reloj) => {
+    const antes = G.zona
     const v = G.v, s = G.s, tr = (a, b) => entre((y - a) / (b - a))
     const o = { cielo: 1, luz: 1 }
     const esq = (0.075 * E.W) / E.d // lo que miden las esquinas redondas del papel
@@ -136,8 +138,12 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.zona = 'giros'
       o.nada = true
       G.nace = tr(s.sistemas.b + 0.7 * v, s.giros.a - 0.04 * v)
-      // hasta donde acaban las letras: abajo está el pedazo en blanco donde va a caer el nombre
-      G.baja = (E.alta ? 0.5 : 0.61) * (0.5 - 0.5 * cos(reloj * 0.42))
+      // en compu el muro se recorre solo, de arriba al último renglón; en el teléfono cabe casi completo y nada más respira
+      if (antes !== 'giros') desde = reloj
+      {
+        const k = 0.5 - 0.5 * cos((reloj - desde) * (E.alta ? 0.5 : 0.3))
+        G.baja = E.alta ? 1 - 0.4 * k : k
+      }
       G.aleja = vaiven(tr(s.giros.a + 0.05 * v, s.giros.b - 0.03 * v))
       // al irse, se apaga la luz del mostrador
       G.noche = tr(s.giros.b + 0.04 * v, s.giros.b + 0.42 * v)
@@ -186,7 +192,7 @@ export function creaGuion(E, { cerca, trabajos }) {
           })
         }
         o.polvo = 1 - suave(w / 0.55)
-        o.letras = { alfa: suave((w - 0.05) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
+        o.letras = { alfa: suave((w - 0.12) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
       }
       o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, E.medio + (E.alta ? -0.03 : -0.045) * E.V), m, 1) : entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: E.medio + 0.06 * E.V, alza: 18 }, polo(), q))
     }

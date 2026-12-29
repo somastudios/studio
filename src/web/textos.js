@@ -42,33 +42,37 @@ export const T = {
   'trabajos.regresar': 'Regresar',
   'trabajos.todos': 'Para verlos funcionando',
 
+  // abajo a la derecha, por si alguien cree que ahí acaba la página
+  'sigue': 'Sigue abajo',
+
   // el ticket: en el último renglón va el negocio de quien visita
+  'falta.sigue': 'el que sigue',
   'falta.t': 'Falta uno.',
-  'falta.d': 'Con el nombre del negocio se abre su ticket y se ve su sistema funcionando.',
+  'falta.d': 'Con el nombre del negocio sale su ticket y se ve cómo quedaría su sistema.',
   'falta.ph': '¿Cómo se llama el negocio?',
   'falta.si': 'Sacar su ticket',
   'falta.ya': 'Ya no falta ninguno.',
-  'falta.ya.d': 'Con unas preguntas se sabe qué le conviene. Toma menos de diez minutos.',
+  'falta.ya.d': 'Con unas preguntas se sabe qué le conviene a {negocio}. Son menos de diez minutos.',
   'falta.preguntas': 'Contestar las preguntas',
   'falta.abrir': 'Ver su sistema',
   'falta.otro': 'Poner otro nombre',
 
   'luego.t': '¿Y después?',
-  'luego.3': 'Se platica qué pasa en el negocio. Por WhatsApp, por llamada o en persona.',
-  'luego.2': 'Se arma una demo con sus datos. Ya que se ve funcionando, se habla de dinero.',
-  'luego.1': 'Se instala, se enseña a usar, y a la semana se regresa a ver qué falta.',
+  'luego.3': 'Una plática de lo que pasa en el negocio, por WhatsApp, por llamada o en persona.',
+  'luego.2': 'Una demo con sus datos. Ya que se ve funcionando, se habla de dinero.',
+  'luego.1': 'Queda instalado, se enseña a usar, y después se regresa a ver qué falta.',
   'luego.pago.t': 'Cómo se paga',
   'luego.pago.mes.t': 'Por mes',
   'luego.pago.mes.d': 'Se usa el sistema completo, con soporte y mejoras incluidos.',
   'luego.pago.todo.t': 'De una sola vez',
   'luego.pago.todo.d': 'Un solo pago y el sistema queda a nombre del negocio.',
-  'luego.pago.nota': 'Quien empieza por mes y luego lo quiere suyo no pierde lo que lleva pagado, una parte se toma a cuenta.',
+  'luego.pago.nota': 'Quien empieza por mes y luego lo quiere suyo puede tomar a cuenta una parte de lo que ya pagó.',
 
   'fin.t': 'Soma, tenemos un problema.',
   'fin.d': 'Ese mensaje ya va escrito, solo falta decir cuál.',
   'fin.si': 'Mandar WhatsApp',
   'fin.no': 'Hacer el diagnóstico',
-  'fin.no.d': 'Menos de diez minutos y llega todo anotado.',
+  'fin.no.d': 'Casi todo se contesta con un toque, son menos de diez minutos.',
   'fin.idea': '¿Es una idea y no un problema? También se vale.',
   'pie.privacidad': 'Aviso de privacidad',
 }
@@ -108,7 +112,7 @@ export const DE_CERCA = [
   { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
   { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
   { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
-  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Lo que se vendió, quién vino y qué falta llega al celular al terminar el día, esté donde esté el dueño.' },
+  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Al cerrar llega un mensaje con lo que se vendió, quién vino y qué falta. Se lee igual desde la playa.' },
 ]
 
 /** Los trabajos. En el panel se agregan, se ordenan y se esconden. */

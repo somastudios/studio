@@ -40,6 +40,17 @@ const quieto = (p, cual) =>
     return ya
   }, cual, { polling: 400, timeout: 45000 })
 
+/** Espera a que la página se quede en su parada, y dice en cuál. */
+const seDetuvo = async (p) => {
+  for (let antes = -1, veces = 0, i = 0; veces < 6 && i < 120; i++) {
+    const a = await p.evaluate(() => scrollY)
+    veces = Math.abs(a - antes) < 0.6 ? veces + 1 : 0
+    antes = a
+    await p.waitForTimeout(160)
+  }
+  return p.evaluate(() => scrollY)
+}
+
 /** Con el 3D andando. En una máquina sin tarjeta de video va lento: se espera a que pase, no a que pasen segundos. */
 async function viva(b, t) {
   const p = await abre(b, t), n = t.nombre
@@ -109,7 +120,7 @@ async function viva(b, t) {
   // ¿y después?: el 3, el 2 y el 1 se prenden con lo que dice cada uno
   await ve('luego', 0.99)
   await p.waitForFunction((n) => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === n, t.cel ? 1 : 3, { timeout: 45000 })
-  cierto(/Se instala/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
+  cierto(/Queda instalado/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
   await p.foto('5-luego')
   // los trabajos: en la página nada más está la vitrina; el portafolio es opcional, con su propia dirección
   await ve('hechos', 0)
@@ -244,20 +255,14 @@ async function caminos(b, t) {
   await p.context().close()
 }
 
-/** Un dedazo, una idea: se mueva como se mueva, la página acaba en una parada y no a la mitad de nada. */
+/** Un dedazo, una parada: ni regresa solo, ni se brinca dos, ni abre lo que quedó debajo del dedo. */
 async function iman(b, t) {
-  const n = t.nombre, m = await abre(b, t)
-  await m.goto(`${U}?cuadros`)
-  await m.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
-  const P = await m.evaluate(() => window.G.paradas())
-  await m.context().close()
-  const p = await abre(b, t)
+  const p = await abre(b, t), n = t.nombre
   await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
   await p.goto(U)
   await p.waitForSelector('#carga', { state: 'detached' })
-  await p.waitForFunction(() => document.body.classList.contains('viva'))
-  if (t.cel) await p.waitForFunction(() => document.documentElement.classList.contains('iman'))
-  const cdp = await p.context().newCDPSession(p), quedo = [], x = Math.round(t.ancho / 2), y = Math.round(t.alto * 0.8)
+  await p.waitForFunction(() => document.documentElement.classList.contains('con-rueda') && window.L.paradas?.length > 12)
+  const P = await p.evaluate(() => window.L.paradas), cdp = await p.context().newCDPSession(p), mal = [], x = Math.round(t.ancho / 2)
   const quieta = async () => {
     for (let antes = -1, veces = 0, i = 0; veces < 4 && i < 80; i++) {
       const a = await p.evaluate(() => scrollY)
@@ -267,22 +272,36 @@ async function iman(b, t) {
     }
     return p.evaluate(() => scrollY)
   }
-  for (const [i, k] of [0.64, 0.3, 0.7, 0.45, -0.66, 0.7].entries()) {
-    if (t.cel) {
-      // un dedo de verdad: se apoya, se arrastra y se suelta (los gestos ya hechos de Chrome no mueven esta página)
-      const de = k > 0 ? y : Math.round(t.alto * 0.3), toca = (type, a) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: a === undefined ? [] : [{ x: 14, y: a }] })
-      await toca('touchStart', de)
-      for (let q = 1; q <= 10; q++) (await toca('touchMove', Math.round(de - (t.alto * k * q) / 10)), await p.waitForTimeout(16))
-      await toca('touchEnd')
-    }
-    else (await p.mouse.move(x, y), await p.mouse.wheel(0, t.alto * k))
-    if (!t.cel) await p.waitForTimeout(500)
-    const a = await quieta(), cerca = Math.min(...P.map((q) => Math.abs(q - a)))
-    if (cerca > 3) quedo.push(`dedazo ${i + 1}: quedó en ${Math.round(a)}, a ${Math.round(cerca)} de la parada más cercana`)
+  const toca = (type, a) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: a === undefined ? [] : [{ x, y: Math.round(a) }] })
+  // un dedo de verdad: se apoya, se arrastra y se suelta. `espera`: se queda quieto antes de soltar
+  const dedo = async (k, pasos = 8, espera = 0) => {
+    const de = t.alto * (k > 0 ? 0.78 : 0.3)
+    await toca('touchStart', de)
+    for (let q = 1; q <= pasos; q++) (await toca('touchMove', de - (t.alto * k * q) / pasos)), await p.waitForTimeout(16)
+    for (let q = 0; q < espera; q++) (await toca('touchMove', de - t.alto * k)), await p.waitForTimeout(16)
+    await toca('touchEnd')
   }
-  const van = await p.evaluate(() => scrollY)
-  const en = P.findIndex((q) => Math.abs(q - van) < 4)
-  cierto(!quedo.length && en > 1, `${n}: la página siempre se detiene en algo completo${quedo.length ? `: ${quedo.join(' · ')}` : ` (acabó en la ${en} de ${P.length} paradas)`}`)
+  const rueda = async (k) => (await p.mouse.move(x, Math.round(t.alto * 0.5)), await p.mouse.wheel(0, t.alto * k))
+  // [qué, cómo, cuántas paradas]
+  const van = t.cel
+    ? [['uno corto', () => dedo(0.16, 5), 1], ['uno largo', () => dedo(0.6), 1], ['uno que se arrepiente', () => dedo(0.05, 6, 9), 0], ['uno lento', () => dedo(0.3, 12, 9), 1], ['dos seguidos', async () => (await dedo(0.2, 5), await p.waitForTimeout(90), await dedo(0.2, 5)), 2], ['uno para atrás', () => dedo(-0.25, 5), -1], ['uno más', () => dedo(0.4), 1]]
+    : [['un paso de rueda', () => rueda(0.14), 1], ['uno grande', () => rueda(0.7), 1], ['uno para atrás', () => rueda(-0.14), -1], ['una flecha', () => p.keyboard.press('ArrowDown'), 1], ['la barra espaciadora', () => p.keyboard.press('Space'), 1], ['la barra de al lado', () => p.evaluate((y) => scrollTo(0, y), P[7] + 60), null]]
+  let en = 0
+  for (const [que, hace, cuantas] of van) {
+    await hace()
+    await p.waitForTimeout(t.cel ? 60 : 300)
+    const a = await quieta(), k = P.findIndex((q) => Math.abs(q - a) < 3)
+    if (k < 0) mal.push(`${que}: quedó en ${Math.round(a)}, que no es parada`)
+    else if (cuantas !== null && k !== en + cuantas) mal.push(`${que}: de la ${en} a la ${k}`)
+    if (await p.evaluate(() => !!document.querySelector('dialog[open]'))) mal.push(`${que}: se abrió una ventana`)
+    if (k >= 0) en = k
+  }
+  cierto(!mal.length, `${n}: un movimiento, una parada${mal.length ? `: ${mal.join(' · ')}` : ` (acabó en la ${en} de ${P.length})`}`)
+  // y lo que avisa que la página sigue
+  await p.waitForFunction(() => document.querySelector('.sigue').classList.contains('si'), null, { timeout: 45000 })
+  await p.evaluate(() => scrollTo(0, 1e6))
+  await quieta()
+  cierto(await p.evaluate(() => !document.querySelector('.sigue').classList.contains('si')), `${n}: la flecha avisa que sigue, y al final ya no sale`)
   await p.context().close()
 }
 
@@ -327,10 +346,10 @@ async function vuelve(b, t) {
   await p.waitForFunction(() => document.body.classList.contains('viva'))
   await p.evaluate(() => scrollTo(0, document.querySelector('#luego').offsetTop + innerHeight * 0.3))
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.cuenta li')).visibility === 'visible', null, { timeout: 45000 })
-  const y = await p.evaluate(() => scrollY)
+  const y = await seDetuvo(p)
   await Promise.all([p.waitForEvent('load'), p.evaluate(() => document.querySelector('#cielo').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext())])
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.cuenta li')).visibility === 'visible', null, { timeout: 45000 })
-  cierto(Math.abs((await p.evaluate(() => scrollY)) - y) < 3, `${n}: si pierde la memoria de video, vuelve a donde iba`)
+  cierto(Math.abs((await seDetuvo(p)) - y) < 3, `${n}: si pierde la memoria de video, vuelve a donde iba`)
   await p.context().close()
 }
 

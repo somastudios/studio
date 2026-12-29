@@ -88,9 +88,9 @@ const trabajos = () => deLaPagina().trabajos || TRABAJOS.map((o) => ({ ...o, per
 const guardaTrabajos = (l) => guardaPagina({ trabajos: l })
 
 const GRUPOS = [
-  ['La entrada', ['portada.d', 'portada.d2', 'portada.si', 'portada.no']],
+  ['La entrada', ['portada.d', 'portada.d2', 'portada.si', 'portada.no', 'sigue']],
   ['Qué es Soma', ['que.2', 'que.3', 'que.vueltas']],
-  ['El ticket con su negocio', ['falta.t', 'falta.d', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.preguntas']],
+  ['El ticket con su negocio', ['falta.sigue', 'falta.t', 'falta.d', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.preguntas']],
   ['Qué pasa después', ['luego.t', 'luego.3', 'luego.2', 'luego.1']],
   ['Los trabajos', ['hechos.t', 'hechos.si', 'trabajos.abrir', 'trabajos.todos']],
   ['Cómo se paga', ['luego.pago.t', 'luego.pago.mes.t', 'luego.pago.mes.d', 'luego.pago.todo.t', 'luego.pago.todo.d', 'luego.pago.nota']],
