@@ -1,0 +1,462 @@
+// La web de Soma, de la pantalla que carga al WhatsApp. Aquí se juntan el cielo (escena.js), a dónde va
+// la cámara (guion.js) y lo que se lee y se toca (web/index.html, textos.js).
+import './estilo.css'
+import { creaEscena, entre, frena, mezcla, N, suave, TIEMPOS, VUELTA } from './escena.js'
+import { creaGuion } from './guion.js'
+import { creaViva, pintaSuya } from './vivas.js'
+import { textura } from './motor/gl.js'
+import { ANILLO, deFrente, TAM } from './motor/placas.js'
+import { CONTACTO, DE_CERCA, MENSAJE, pon, T as TX, TRABAJOS, wa } from './textos.js'
+import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
+import { adivinaGiro } from '../content/adivina.js'
+
+const $ = (s, e = document) => e.querySelector(s)
+const $$ = (s, e = document) => [...e.querySelectorAll(s)]
+const el = (html) => ((t) => ((t.innerHTML = html.trim()), t.content.firstElementChild))(document.createElement('template'))
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+const dedo = matchMedia('(pointer: coarse)').matches
+const chico = dedo && Math.min(innerWidth, innerHeight) < 700
+const BASE = './'
+const quiero = new URLSearchParams(location.search)
+const prueba = import.meta.env.DEV && quiero.has('cuadros') // para grabarla cuadro por cuadro
+document.documentElement.classList.toggle('quieto', quieto)
+
+// ── lo que se escribe solo: las secciones que salen de textos.js ──
+const sistemas = DE_CERCA.map((s) => ({ ...s }))
+const cerca = $('#cerca'), obras = $('#obras'), fondos = $('.fondos'), atras = $('.atras')
+sistemas.forEach((s, i) => {
+  cerca.append(
+    el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja sube">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
+  )
+})
+TRABAJOS.forEach((o, i) => {
+  fondos.append(el(`<i style="background:${o.color}"></i>`))
+  atras.append(el(`<p class="nombre-obra" aria-hidden="true" style="color:${o.tinta}">${o.t}</p>`))
+  obras.append(
+    el(`<article class="obra" data-i="${i}" style="--c:${o.tinta};--f:${o.color}"><h2 class="oculto">${o.t}</h2><div class="pie-obra"><p class="sube"><b>${o.t}. ${o.q}</b>${o.d}</p><a class="boton sube" style="--d:1" href="${o.url}" target="_blank" rel="noopener"><i class="aro"></i><span data-t="trabajos.abrir">${TX['trabajos.abrir']}</span></a></div></article>`),
+  )
+})
+
+/** Parte un letrero en letras y devuelve cómo ponerlo: 0 son piezas sueltas, 1 ya está armado. */
+function letrero(e) {
+  const t = e.textContent.trim(), az = (i) => ((s) => s - Math.floor(s))(Math.sin(i * 91.7 + 3.1) * 4758.5) * 2 - 1
+  // al partirlas se pierde el espacio fino entre pares («Ya», «ay»): se mide y se regresa
+  const x = document.createElement('canvas').getContext('2d')
+  x.font = '200px "Soma Orbita"'
+  const ancho = (s) => x.measureText(s).width / 200
+  e.setAttribute('aria-label', t)
+  e.innerHTML = t
+    .split(' ')
+    .map((p) => `<span class="pal" aria-hidden="true">${[...p].map((l, i) => `<span class="l"${i ? ` style="margin-left:${(ancho(p[i - 1] + l) - ancho(p[i - 1]) - ancho(l)).toFixed(4)}em"` : ''}>${l}</span>`).join('')}</span>`)
+    .join(' ')
+  const ls = $$('.l', e)
+  let antes = -1
+  return {
+    e,
+    pon(k, sube = 1) {
+      k = Math.round(entre(k) * 500) / 500
+      if (k === antes) return
+      antes = k
+      e.style.visibility = k ? 'visible' : 'hidden'
+      ls.forEach((l, i) => {
+        const q = quieto ? k : entre(k * 1.5 - (i / ls.length) * 0.5), f = frena(q, 3.6), r = 1 - f
+        l.style.opacity = suave(q * 4).toFixed(3)
+        if (quieto) return
+        l.style.setProperty('--o', (100 * r).toFixed(1))
+        l.style.transform = r < 0.001 ? 'none' : `translate3d(${(az(i) * 0.5 * r).toFixed(3)}em,${((0.35 + az(i + 9) * 0.35) * r * sube).toFixed(3)}em,0) rotate(${(az(i + 4) * 30 * r).toFixed(1)}deg)`
+      })
+    },
+  }
+}
+
+// ── cargar ──
+const aro = $('#carga .a'), carga = $('#carga')
+let avance = 0
+const junta = (k) => ((avance = Math.max(avance, k)), aro.setAttribute('stroke-dasharray', `${avance * 100} 100`))
+const visto = !!sessionStorage.getItem('soma-intro') || quieto || scrollY > innerHeight * 0.5 || !!location.hash
+const inicio = performance.now()
+await Promise.race([Promise.all([document.fonts.load('80px "Soma Orbita"'), document.fonts.load('600 20px "Jost"')]), new Promise((r) => setTimeout(r, 2500))])
+junta(0.2)
+const lienzo = $('#cielo')
+const E = await creaEscena(lienzo, BASE, { chico, alCargar: (k) => junta(0.2 + k * 0.7) }).catch((e) => (import.meta.env.DEV && console.error(e), null))
+if (!E) document.documentElement.classList.add('sin-gl')
+
+// ── la escena ──
+let G, L = {}, vivas = [], reloj = 0, t = visto ? 30 : -1e6, y = scrollY, prisa = 1, giraVel = 0, arrastra = null, listo = false
+const palabras = []
+const muelles = new Map() // lo que entra y sale con peso: cada quien su valor de 0 a 1
+const muelle = (e, meta, dt, r = 7) => {
+  const v = muelles.get(e) ?? 0, n = dt > 0.5 ? meta : v + (meta - v) * (1 - Math.exp(-dt * r))
+  const f = Math.abs(meta - n) < 0.002 ? meta : n
+  if (f !== v || !muelles.has(e)) muelles.set(e, f), pinta1(e, f, meta)
+  return f
+}
+const pinta1 = (e, k) => {
+  e.style.visibility = k > 0.004 ? 'visible' : 'hidden'
+  for (const s of (e.subes ||= $$('.sube', e))) {
+    const d = +(s.style.getPropertyValue('--d') || 0), q = entre(k * 1.35 - d * 0.12)
+    s.style.opacity = suave(q * 1.4 - 0.2).toFixed(3)
+    s.style.transform = quieto ? 'none' : `translate3d(0,${((1 - frena(q, 2)) * 44).toFixed(1)}px,0)`
+  }
+}
+
+if (E) {
+  E.muestras = devicePixelRatio >= 1.75 ? 1 : 4
+  const alta = innerHeight > innerWidth
+  // los trabajos: una placa cada uno, con su video
+  E.obras = TRABAJOS.map((o, i) => {
+    const x = alta ? 'v' : 'h', s = { obra: i, ...TAM, w: alta ? 0.262 : 0.64, h: alta ? 0.444 : 0.408, g: 0.05, esq: 0.034, pos: [0, -4, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 0, lisa: 0, pix: alta ? 432 : 832 }
+    s.tex = textura(E.gl)
+    E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, 1, 1, 0, E.gl.RGBA, E.gl.UNSIGNED_BYTE, new Uint8Array([20, 22, 28, 255]))
+    s.src = `${BASE}obras/${o.id}-${x}.mp4`
+    s.cartel = `${BASE}obras/${o.id}-${x}.webp`
+    return s
+  })
+  // la de quien visita: apagada hasta que diga cómo se llama
+  E.suya = { suya: true, ...TAM, pos: [0, 0, 0], R: deFrente(0), esc: 1, luz: 0, alfa: 0, lisa: 0, tex: textura(E.gl, { mip: true }), pix: 640 }
+  pintaSuya(E.gl, E.suya.tex, ' ', ' ', ['#000', '#000'])
+  E.otras = [...E.obras, E.suya]
+  vivas = sistemas.map((s) => creaViva(E.gl, s.ruta, { chico }))
+  sistemas.forEach((s, i) => Object.assign(s, { tex: vivas[i].tex, pix: vivas[i].pix }))
+  vivas.forEach((v) => v.pinta(0))
+  G = creaGuion(E, { cerca: sistemas, trabajos: TRABAJOS })
+}
+
+const sube = (s, img) => {
+  const gl = E.gl
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_2D, s.tex)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img)
+}
+/** Solo corre el video que se está viendo; los demás duermen. */
+function videos(i) {
+  E.obras.forEach((s, k) => {
+    const cerca = i >= 0 && Math.abs(k - i) <= 1
+    if (cerca && !s.video) {
+      const v = (s.video = document.createElement('video'))
+      Object.assign(v, { muted: true, playsInline: true, loop: true, preload: 'auto', src: s.src })
+      v.setAttribute('playsinline', '')
+      const im = new Image()
+      im.onload = () => v.readyState >= 2 || sube(s, im)
+      im.src = s.cartel
+    }
+    if (!s.video) return
+    const ve = s.alfa > 0
+    if (ve && s.video.paused && !prueba && !quieto) s.video.play().catch(() => {}) // con ahorro de batería se queda su foto
+    if (!ve && !s.video.paused) s.video.pause()
+    if (ve && s.video.readyState >= 2 && !s.video.seeking) sube(s, s.video)
+  })
+}
+
+// ── cada quien en su lugar ──
+const titulo = letrero($('#titulo')), tituloFalta = letrero($('#titulo-falta')), nombres = $$('.nombre-obra').map(letrero)
+const luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
+const dice = $$('.dice')
+{
+  dice[0].innerHTML = dice[0].textContent.split(' ').map((p) => `<span class="p">${p}</span>`).join(' ')
+  palabras.push(...$$('.p', dice[0]))
+}
+const dice2 = letrero(dice[1]), dice3 = letrero(dice[2])
+// lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
+const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
+  const e = el(`<span>${t}</span>`)
+  rueda.append(e)
+  // van en dos órbitas cruzadas, para que nunca se encimen
+  return { e, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1 }
+})
+dice2.pon(0)
+dice3.pon(0)
+/** `k`: 0 no están, 1 girando, y de 1 a 2 se juntan en el centro hasta desaparecer. */
+function gira(k) {
+  const v = $('.vueltas')
+  const si = k > 0 && k < 2
+  if (v.si !== si) (v.si = si), (v.style.visibility = si ? 'visible' : 'hidden')
+  if (!si) return
+  const e = frena(k, 2.6), q = suave(k - 1), alta = innerHeight > innerWidth
+  const R = (alta ? innerWidth * 0.52 : innerWidth * 0.36) * (1.9 - 0.9 * e) * (1 - q)
+  const g = reloj * 0.36 + (1 - e) * 1.6 + q * 3.4
+  for (const s of vueltas) {
+    const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
+    s.e.style.transform = `translate3d(${(Math.sin(a) * R).toFixed(1)}px,${((alta ? innerHeight * 0.23 : innerHeight * 0.27) * z * s.de * (1 - q)).toFixed(1)}px,${(z * R * 0.75).toFixed(1)}px) scale(${(1 - q * 0.7).toFixed(3)})`
+    s.e.style.opacity = (suave(e * 1.6 - 0.3) * (0.22 + 0.78 * f * f) * (1 - suave((k - 1.72) / 0.26))).toFixed(3)
+  }
+}
+const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP = $('.portada-pie'), nav = $('.nav'), etiqueta = $('#etiqueta')
+const formulario = $('.falta'), yaEsta = $('.falta--ya')
+let vh = innerHeight
+function mide() {
+  vh = innerHeight
+  if (!E) return
+  const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
+  E.mide(innerWidth, lienzo.clientHeight || innerHeight, d)
+  G.mide(vh)
+}
+let calidad = 1
+
+/** La de quien visita: dónde va en cada momento desde que puso su nombre. */
+function laSuya(z) {
+  const s = E.suya, p = E.P[G.hueco], tt = reloj - (L.suya ?? 1e9)
+  s.alfa = z === 'falta' || z === 'contacto' || (z === 'portada' && L.suya) ? 1 : 0
+  if (z === 'portada' && L.suya) p.alfa = 0
+  if (!s.alfa) return
+  // sale del anillo, se planta enfrente para que se lea el nombre, y regresa a su lugar
+  const va = L.suya ? suave(tt / 1.1) * (1 - suave((tt - 3.3) / 1.6)) : 0
+  const R = mezcla(ANILLO, E.alta ? 3.15 : 3.5, va)
+  s.pos = [R * Math.sin(p.a), -R * Math.cos(p.a), 0.1 * va]
+  s.R = z === 'contacto' ? p.R : deFrente(p.a + va * Math.sin(tt * 1.3) * 0.14 + (L.suya ? (1 - frena(tt / 1.5, 3)) * -VUELTA : 0), 0, 0)
+  s.esc = 1 + 0.35 * va
+  const e = tt - 0.85
+  s.luz = !L.suya ? 0 : e < 0 ? 0 : e > 0.42 ? 1 : [0.9, 0.06, 0.7, 0, 1, 0.4, 1][Math.floor((e / 0.42) * 7)]
+}
+
+function cuadro(dt) {
+  reloj += dt
+  t += dt * prisa
+  if (t > TIEMPOS.listo) prisa = 1
+  const z0 = G?.zona
+  // el dedo: se arrastra y sigue girando solo
+  G.libre -= dt * 0.03
+  if (!arrastra) (G.libre += giraVel * dt), (giraVel *= Math.exp(-dt * 1.9))
+  const o = G.va(y, reloj), z = G.zona
+  // ── lo de atrás ──
+  const intro = (t - TIEMPOS.titulo) / 1.35
+  titulo.pon(z === 'portada' ? Math.min(intro, 1 - entre((G.k - 0.06) / 0.26)) : 0, 1)
+  tituloFalta.pon(z === 'falta' ? entre((G.sale - 0.45) / 0.5) * (1 - entre((y - G.s.falta.b) / (vh * 0.5))) : 0)
+  // ── portada ──
+  const p = z === 'portada' ? suave((t - TIEMPOS.pie) / 0.6) * (1 - suave((G.k - 0.03) / 0.16)) : 0
+  if (p !== L.p) (L.p = p), (pieP.style.opacity = p), (pieP.style.visibility = p ? 'visible' : 'hidden'), (pieP.style.transform = quieto ? 'none' : `translate3d(0,${(1 - p) * 30}px,0)`)
+  const qn = suave((t - TIEMPOS.pie) / 0.6)
+  if (qn !== L.nav) (L.nav = qn), (nav.style.opacity = qn), (nav.style.transform = `translate3d(0,${(qn - 1) * 30}px,0)`)
+  // ── qué es Soma ──
+  if (z === 'que' || z0 === 'que') {
+    // tres ideas, una por pantalla: se prende, da vueltas y se acomoda
+    const k = z === 'que' ? G.k : y < G.s.que.b ? 0 : 1, n = Math.round(entre((k - 0.05) / 0.26) * palabras.length)
+    if (n !== L.pal) (L.pal = n), palabras.forEach((w, i) => w.classList.toggle('si', i < n))
+    const s1 = 1 - suave((k - 0.37) / 0.05)
+    dice[0].style.opacity = s1.toFixed(3)
+    dice[0].style.visibility = s1 && k > 0 ? 'visible' : 'hidden'
+    dice[0].style.transform = quieto ? 'none' : `translate3d(0,${((s1 - 1) * 9).toFixed(2)}svh,0) scale(${(1.06 - 0.06 * s1).toFixed(3)})`
+    dice2.pon(Math.min((k - 0.4) / 0.1, 1 - (k - 0.67) / 0.06))
+    gira(entre((k - 0.4) / 0.14) + entre((k - 0.63) / 0.15))
+    dice3.pon(z === 'que' ? entre((k - 0.75) / 0.12) : 0)
+  }
+  // ── los sistemas ──
+  pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && G.entra < 0.12 && G.cambio < 0.12 ? 1 : 0, dt))
+  if (z === 'sistemas') vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56))
+  // ── los trabajos ──
+  const x = z === 'trabajos' ? G.obra + G.u : z === 'falta' && G.sale < 0.9 ? 99 : -1
+  telones.forEach((e, i) => {
+    const r = x < 0 ? 0 : x >= 99 ? (i === telones.length - 1 ? 1 - suave(G.sale / 0.35) : 0) : i === 0 ? (G.obra === 0 || G.obra === 1 ? 1 : 0) : i === G.obra ? 1 : i === G.obra + 1 ? suave((G.u - 0.76) / 0.24) : i === G.obra - 1 ? 1 : 0
+    const c = x >= 99 ? 100 : (r * 76).toFixed(2)
+    if (e.r !== c + '|' + r) (e.r = c + '|' + r), (e.style.clipPath = `circle(${r ? c : 0}% at 50% ${E.alta ? 45 : 53}%)`), (e.style.opacity = x >= 99 ? r : 1)
+  })
+  fichas.forEach((e, i) => muelle(e, z === 'trabajos' && G.obra === i && G.u > 0.2 && G.u < 0.8 ? 1 : 0, dt))
+  nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.8) / 0.16)) : 0))
+  if (E.obras.some((s) => s.video) || z === 'trabajos' || (z === 'sistemas' && G.paso >= 3)) videos(z === 'trabajos' ? G.obra : z === 'sistemas' ? 0 : -1)
+  // ── lo demás ──
+  if (z === 'luego' || z0 === 'luego') luego.pon(entre((y - G.s.luego.a + vh * 0.86) / (vh * 0.62)))
+  if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)))
+  if (G.duerme && L.duerme) return
+  L.duerme = G.duerme
+  const ponP = o.placas
+  o.placas = (P, r) => (ponP?.(P, r), laSuya(z))
+  E.pinta(t, reloj, o)
+  // ── de qué color va lo de arriba ──
+  const enLuego = y + 60 > G.s.luego.a && y + 60 < G.s.luego.a + G.s.luego.alto
+  const claro = enLuego || (z === 'trabajos' && G.obra >= 0 && TRABAJOS[G.u > 0.88 && G.obra < TRABAJOS.length - 1 ? G.obra + 1 : G.obra].tinta !== '#ffffff' && TRABAJOS[G.obra].tinta !== '#fff4ea')
+  document.body.classList.toggle('claro', claro)
+  document.body.classList.toggle('en-papel', enLuego && y > G.s.luego.a + 40)
+  document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'portada' && G.k > 0.93))
+  marca(z)
+}
+
+// ── la etiqueta que sigue a la placa que se señala ──
+let senala = null
+function marca(z) {
+  const s = senala && (z === 'portada' || z === 'contacto') && t > TIEMPOS.listo && G.k < 0.12 | (z === 'contacto') ? senala : null
+  etiqueta.classList.toggle('si', !!s)
+  lienzo.style.cursor = s ? 'pointer' : arrastra ? 'grabbing' : z === 'portada' ? 'grab' : ''
+  if (!s?.caja) return
+  if (etiqueta.de !== s) (etiqueta.de = s), (etiqueta.innerHTML = `<b>${s.suya ? L.nombre : s.t}</b><i>${TX['sistemas.probar']}</i>`)
+  const w = etiqueta.offsetWidth, d = E.d
+  const x = entre(s.x / d - w / 2, 12, innerWidth - w - 12), yy = Math.max(74, s.caja[1] / d - 62)
+  etiqueta.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0)`
+}
+
+// ── tocar ──
+const abre = (s) => (s.suya ? abreSuyo() : abreSistema({ ruta: s.ruta, titulo: s.t }))
+if (E) {
+  addEventListener('pointermove', (e) => {
+    E.meta = { x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 }
+    if (arrastra) {
+      const dx = e.clientX - arrastra.x
+      arrastra.x = e.clientX
+      arrastra.d += Math.abs(dx)
+      const k = 2.2 / innerWidth
+      G.libre += dx * k
+      giraVel = mezcla(giraVel, (dx * k) / Math.max(0.008, (e.timeStamp - arrastra.t) / 1000), 0.4)
+      arrastra.t = e.timeStamp
+    } else if (e.pointerType === 'mouse') senala = e.target === lienzo ? E.toca(e.clientX, e.clientY) : null
+  })
+  lienzo.addEventListener('pointerdown', (e) => (G.zona === 'portada' || G.zona === 'contacto') && ((arrastra = { x: e.clientX, d: 0, t: e.timeStamp }), (giraVel = 0)))
+  const suelta = () => (arrastra = null)
+  addEventListener('pointerup', (e) => {
+    const d = arrastra?.d ?? 0
+    suelta()
+    if (e.target !== lienzo || d > 8 || t < TIEMPOS.listo) return
+    const s = E.toca(e.clientX, e.clientY)
+    if (G.zona === 'sistemas') return s && abreCerca(G.paso)
+    if (G.zona === 'trabajos') return s && open(TRABAJOS[s.obra].url, '_blank', 'noopener')
+    if (s && (G.zona === 'portada' || G.zona === 'contacto')) abre(s)
+  })
+  addEventListener('pointercancel', suelta)
+}
+const abreCerca = (i) => abreSistema({ ruta: sistemas[i].ruta, giro: sistemas[i].giro, titulo: E?.P.find((p) => p.ruta === sistemas[i].ruta)?.t || '' })
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-probar],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-diagnostico]')
+  if (!b) return
+  if (b.dataset.probar) abreCerca(+b.dataset.probar)
+  else if ('pared' in b.dataset) abrePared(E?.P)
+  else if ('privacidad' in b.dataset) abrePrivacidad()
+  else if ('abrirSuyo' in b.dataset) abreSuyo()
+  else if ('otro' in b.dataset) otroNombre()
+  else if ('diagnostico' in b.dataset) import('./diagnostico.js').then((m) => m.abreDiagnostico({ negocio: L.nombre })).catch(() => (location.href = wa(MENSAJE.problema)))
+})
+
+// ── el que falta ──
+/** Qué sistema se le enseña a cada giro y qué dice el botón de su pantalla. */
+const SUYO = { restaurante: ['pedidos/cliente', 'Ver el menú'], bar: ['comandero/mesas', 'Pedir otra ronda'], cafeteria: ['pedidos/cliente', 'Pedir para llevar'], taqueria: ['pedidos/cliente', 'Pedir aquí'], barberia: ['agenda/reservar', 'Apartar mi hora'], salon: ['agenda/reservar', 'Apartar mi cita'], spa: ['agenda/reservar', 'Apartar mi cita'], dentista: ['agenda/reservar', 'Agendar mi cita'], consultorio: ['agenda/reservar', 'Agendar mi cita'], veterinaria: ['agenda/reservar', 'Agendar su cita'], optica: ['agenda/reservar', 'Agendar mi examen'], gimnasio: ['mensualidades/acceso', 'Entrar'], escuela: ['mensualidades/control', 'Ver mi grupo'], hotel: ['agenda/anticipo', 'Reservar'], eventos: ['cotizador/cotizar', 'Cotizar mi evento'], ropa: ['catalogo/tienda', 'Ver la tienda'], abarrotes: ['caja/venta', 'Ver lo que hay'], ferreteria: ['cotizador/cotizar', 'Cotizar material'], papeleria: ['catalogo/whatsapp', 'Ver el catálogo'], farmacia: ['inventario/caducidades', 'Ver lo que hay'], carniceria: ['pedidos/mostrador', 'Pedir para recoger'] }
+function lanza(nombre) {
+  const giro = adivinaGiro(nombre) || 'general', [ruta, que] = SUYO[giro] || ['tablero/hoy', 'Entrar']
+  L.nombre = nombre
+  L.su = { ruta, giro }
+  L.suya = reloj
+  sessionStorage.setItem('soma-negocio', nombre)
+  if (E) pintaSuya(E.gl, E.suya.tex, nombre, que)
+  formulario.hidden = true
+  yaEsta.hidden = false
+  $('.boton', yaEsta).focus({ preventScroll: true })
+}
+const abreSuyo = () => L.su && abreSistema({ ...L.su, titulo: L.nombre, negocio: L.nombre })
+function otroNombre() {
+  L.suya = undefined
+  formulario.hidden = false
+  yaEsta.hidden = true
+  const i = $('input', formulario)
+  i.value = ''
+  i.focus({ preventScroll: true })
+}
+formulario.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const v = $('input', formulario).value.trim().replace(/\s+/g, ' ')
+  if (v.length < 2) {
+    formulario.classList.remove('no')
+    void formulario.offsetWidth
+    formulario.classList.add('no')
+    return $('input', formulario).focus({ preventScroll: true })
+  }
+  $('input', formulario).blur()
+  lanza(v)
+})
+
+// ── WhatsApp: el mensaje ya va escrito, según lo que se esté viendo ──
+const mensaje = (de) => {
+  if (de === 'idea') return MENSAJE.idea
+  if (L.nombre && G && ['falta', 'luego', 'contacto'].includes(G.zona)) return pon(MENSAJE.negocio, { negocio: L.nombre })
+  if (de === 'nav' && G?.zona === 'sistemas') return pon(MENSAJE.sistema, { sistema: E.P.find((p) => p.ruta === sistemas[G.paso].ruta).t })
+  return MENSAJE.problema
+}
+for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
+
+// ── ir a una sección, sin perderse el viaje ──
+for (const a of $$('a[href^="#"]'))
+  a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href').slice(1), s = G?.s[id]
+    if (!s) return
+    e.preventDefault()
+    scrollTo({ top: id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0), behavior: quieto ? 'auto' : 'smooth' })
+  })
+
+// ── andando ──
+if (E) {
+  mide()
+  addEventListener('resize', () => (mide(), (L.duerme = false)))
+  // lo mismo que se ve mientras carga, pintado en la placa de la que se va a salir
+  const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1), W = (c.width = innerWidth * d), H = (c.height = innerHeight * d), x = c.getContext('2d'), u = Math.min(W, H)
+  x.fillRect(0, 0, W, H)
+  x.strokeStyle = x.fillStyle = '#fff'
+  x.lineWidth = u * 0.0088
+  x.beginPath()
+  x.arc(W / 2, H / 2, u * 0.053, 0, 7)
+  x.stroke()
+  x.font = `${Math.max(15 * d, u * 0.034)}px "Soma Orbita"`
+  x.letterSpacing = '-.02em'
+  x.textAlign = 'center'
+  x.fillText('No hay sistema.', W / 2, H / 2 + u * 0.135)
+  x.fillStyle = '#0a4bff'
+  x.beginPath()
+  x.arc(W / 2, H / 2, u * 0.0226, 0, 7)
+  x.fill()
+  E.hogar = textura(E.gl, { mip: true })
+  E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, E.gl.RGBA, E.gl.UNSIGNED_BYTE, c)
+  E.gl.generateMipmap(E.gl.TEXTURE_2D)
+  E.hogarPix = W
+  document.body.classList.add('viva')
+}
+junta(1)
+const arranca = () => {
+  if (listo) return
+  listo = true
+  sessionStorage.setItem('soma-intro', '1')
+  if (t < 0) t = 0
+  carga.remove()
+  document.body.classList.remove('cargando')
+}
+if (E && !prueba) {
+  // que alcance a leerse «No hay sistema», pero a quien ya vino no se le hace esperar
+  setTimeout(arranca, visto ? 0 : Math.max(0, 1300 - (performance.now() - inicio)))
+  // quien tenga prisa, que baje: la intro se apura sola
+  const apura = () => t < TIEMPOS.listo && (prisa = 3.2)
+  for (const ev of ['wheel', 'touchmove', 'keydown']) addEventListener(ev, apura, { passive: true })
+  let antes = performance.now(), lentos = 0, van = 0
+  const da = (ahora) => {
+    requestAnimationFrame(da)
+    const ms = ahora - antes
+    antes = ahora
+    if (!listo || document.documentElement.classList.contains('con-ventana')) return
+    const dt = Math.min(0.05, ms / 1000)
+    y += (scrollY - y) * (1 - Math.exp(-dt * (dedo ? 16 : 9)))
+    if (Math.abs(scrollY - y) < 0.3) y = scrollY
+    const m = E.meta || { x: 0, y: 0 }
+    E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
+    E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
+    cuadro(dt)
+    // si el aparato no da, se pinta con menos puntos antes que ir a tirones
+    if (ms < 200 && !G.duerme) {
+      lentos += ms > 24 ? 1 : 0
+      if (++van === 50) {
+        if (lentos > 22 && calidad > 0.5) (E.muestras > 1 && devicePixelRatio >= 1.25 ? (E.muestras = 1) : (calidad *= 0.8)), mide()
+        van = lentos = 0
+      }
+    }
+  }
+  requestAnimationFrame(da)
+} else if (E) {
+  // para grabar y revisar: la página se pinta en el momento y el lugar que se le pida
+  listo = true
+  carga.remove()
+  document.body.classList.remove('cargando')
+  window.G = G
+  window.E = E
+  window.lanza = lanza
+  window.pon = (tt, yy, dt = 9) => {
+    scrollTo(0, yy)
+    y = yy
+    t = tt - dt
+    reloj = 5 + tt - dt
+    cuadro(dt)
+  }
+  window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
+  document.title = 'listo'
+}
+if (!E) (document.body.classList.remove('cargando'), carga.remove())

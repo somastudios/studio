@@ -5,12 +5,12 @@ import { abre, programa, textura } from './gl.js'
 import { proyecta, punto, resta } from './camara.js'
 
 const VERT = `
-layout(location=0) in vec4 caja;layout(location=1) in vec4 r0;layout(location=2) in vec4 r1;layout(location=3) in vec4 r2;layout(location=4) in vec4 med;layout(location=5) in vec4 rect;layout(location=6) in vec4 ex;layout(location=7) in vec4 ve;
-uniform vec2 tam;out vec2 q;flat out vec4 vr0,vr1,vr2,vmed,vrect,vex,vve;
-void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));vec2 p=mix(caja.xy,caja.zw,c);q=p;gl_Position=vec4(p.x/tam.x*2.-1.,1.-p.y/tam.y*2.,0.,1.);vr0=r0;vr1=r1;vr2=r2;vmed=med;vrect=rect;vex=ex;vve=ve;}`
+layout(location=0) in vec4 caja;layout(location=1) in vec4 r0;layout(location=2) in vec4 r1;layout(location=3) in vec4 r2;layout(location=4) in vec4 med;layout(location=5) in vec4 rect;layout(location=6) in vec4 ex;layout(location=7) in vec4 ve;layout(location=8) in vec4 li;
+uniform vec2 tam;out vec2 q;flat out vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli;
+void main(){vec2 c=vec2(float(gl_VertexID&1),float(gl_VertexID>>1));vec2 p=mix(caja.xy,caja.zw,c);q=p;gl_Position=vec4(p.x/tam.x*2.-1.,1.-p.y/tam.y*2.,0.,1.);vr0=r0;vr1=r1;vr2=r2;vmed=med;vrect=rect;vex=ex;vve=ve;vli=li;}`
 const FRAG = `
-in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve;out vec4 sale;
-uniform vec2 tam,corre;uniform vec3 ojo,sol;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras;uniform sampler2D atlas,propia;
+in vec2 q;flat in vec4 vr0,vr1,vr2,vmed,vrect,vex,vve,vli;out vec4 sale;
+uniform vec2 tam,corre;uniform vec3 ojo,sol;uniform mat3 base;uniform float f,E,fuerza,cielo,muestras,estudio;uniform sampler2D atlas,propia;
 const float PI=3.14159265;
 #define MED vmed.xyz
 #define ESQ vmed.w
@@ -26,12 +26,14 @@ vec3 nor(vec3 p){
   if(w.x+w.y<1e-6){return abs(p.y)-MED.y>rr(p.xz,MED.xz,ESQ)?vec3(0,sign(p.y),0):vec3(g.x,0,g.y);}
   w=normalize(w);return vec3(g.x*w.x,sign(p.y)*w.y,g.y*w.x);
 }
-vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;return vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;}
+vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;vec3 c=vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;if(vr0.w>0.)c=mix(c,textureLod(propia,a,vr1.w).rgb,vr0.w);return mix(c,vli.rgb,vli.a);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 // lo que brilla por el canto: la luz de su propia pantalla que se escapa por el acrílico
 vec3 canto(vec3 p,vec3 n){float c=clamp((.93-abs(n.y))/.68,0.,1.);if(c<=0.)return vec3(0);vec2 uv=clamp(p.xz/(2.*MED.xz)+.5,vec2(.04,.03),vec2(.96,.97));return lin(lee(uv,nivel+2.))*fuerza*.62*c*vex.x;}
 vec3 ent(vec3 p,vec3 r){
-  // lo que se refleja: el planeta (azul donde le da el sol) y las pantallas de al lado
+  // en el estudio: dos cajas de luz, una arriba y otra de lado
+  if(estudio>.5){vec3 R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;return vec3(1.,.98,.96)*(smoothstep(.55,.8,R.z)*1.5+smoothstep(.62,.8,R.x)*smoothstep(-.3,.1,R.z)*1.1+.05);}
+  // allá afuera: el planeta, azul donde le da el sol
   vec3 P=vve.xyz+(p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz),R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;
   float b=dot(P,R),h=b*b-dot(P,P)+1.;vec3 c=vec3(0);
   if(h>0.&&b<0.){vec3 n=P+R*(-b-sqrt(h));float l=dot(n,sol);c+=mix(vec3(.10,.26,.80),vec3(.55,.72,1.),.25+.25*sin(n.x*9.+n.z*13.))*max(0.,l)*E*.16*cielo;}
@@ -88,7 +90,7 @@ void main(){
 
 export const TAM = { w: 0.172, h: 0.298, g: 0.046, esq: 0.03, bis: 0.0095 }
 export const ANILLO = 2.06
-const F = 32
+const F = 36
 
 /** El giro que mira hacia afuera del planeta en el ángulo `a` (y se inclina `x` hacia atrás). */
 export const deFrente = (a, x = 0, z = 0) => {
@@ -115,7 +117,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
   gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER, b)
   gl.bufferData(gl.ARRAY_BUFFER, d.byteLength, gl.DYNAMIC_DRAW)
-  for (let i = 0; i < 8; i++) gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, 4, gl.FLOAT, false, F * 4, i * 16), gl.vertexAttribDivisor(i, 1)
+  for (let i = 0; i < 9; i++) gl.enableVertexAttribArray(i), gl.vertexAttribPointer(i, 4, gl.FLOAT, false, F * 4, i * 16), gl.vertexAttribDivisor(i, 1)
   gl.bindVertexArray(null)
   const esquinas = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z])))
 
@@ -167,6 +169,7 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       gl.uniform1f(u.fuerza, o.luz)
       gl.uniform1f(u.cielo, o.cielo ?? 1)
       gl.uniform1f(u.muestras, o.muestras ?? 1)
+      gl.uniform1f(u.estudio, o.estudio ? 1 : 0)
       gl.enable(gl.BLEND)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       gl.bindVertexArray(vao)
@@ -175,12 +178,15 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
         l.forEach((s, n) => {
           const e = s.esc, q = n * F, r = s.rect || [0, 0, 1, 1], ancho = s.tex ? s.pix || 1000 : chico ? 128 : 256
           d.set(s.caja, q)
-          for (let i = 0; i < 3; i++) d.set([...s.R[i], 0], q + 4 + i * 4)
+          // con `propia` una placa del anillo se va volviendo su versión viva, dibujada en grande
+          const mez = s.propia && !s.tex ? s.mez || 0 : 0, pix = (s.w * e * k.f) / Math.max(0.05, s.z)
+          for (let i = 0; i < 3; i++) d.set([...s.R[i], i ? Math.max(0, Math.log2(((s.pix || 700) / Math.max(1, pix)) * 0.8)) : mez], q + 4 + i * 4)
           d.set([(s.w * e) / 2, (s.g * e) / 2, (s.h * e) / 2, s.esq * e], q + 16)
           d.set(r, q + 20)
           // cuántos puntos de la imagen caben en un pixel: de ahí sale qué tan suavizada se lee
-          d.set([s.luz, Math.max(0, Math.log2((ancho / Math.max(1, (s.w * e * k.f) / Math.max(0.05, s.z))) * 0.8)), s.tex ? 1 : 0, s.bis * e], q + 24)
+          d.set([s.luz, Math.max(0, Math.log2((ancho / Math.max(1, pix)) * 0.8)), s.tex ? 1 : 0, s.bis * e], q + 24)
           d.set([...s.pos, s.alfa], q + 28)
+          d.set([...(s.liso || [0, 0, 0]), s.lisa || 0], q + 32)
         })
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, d, 0, l.length * F)
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, l.length)
@@ -188,10 +194,10 @@ export async function creaPlacas(gl, base, { chico = false } = {}) {
       // van de lejos a cerca; las que traen su propia imagen cortan la tanda
       let tanda = []
       for (const s of ven) {
-        if (s.tex) {
+        if (s.tex || (s.propia && s.mez > 0)) {
           if (tanda.length) echa(tanda), (tanda = [])
           gl.activeTexture(gl.TEXTURE1)
-          gl.bindTexture(gl.TEXTURE_2D, s.tex)
+          gl.bindTexture(gl.TEXTURE_2D, s.tex || s.propia)
           echa([s])
         } else tanda.push(s)
       }

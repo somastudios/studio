@@ -21,6 +21,8 @@ export const T = {
   'que.1': 'Los mensajes sin contestar. Las citas que nadie apuntó. Lo que se acabó y nadie avisó.',
   'que.2': 'Todo eso da vueltas en la cabeza de alguien.',
   'que.3': 'Soma lo saca de ahí y lo pone en un sistema.',
+  // lo que da vueltas, uno por renglón
+  'que.vueltas': 'el mensaje de anoche\nla cita de las 5\nsi queda leche\nquién abre mañana\nlo que debe Beto\nel pedido de la mesa 4\ncambio para la caja\nel recibo de la luz\nel que no ha pagado\nlo del proveedor\nla fila del sábado\nquién falta hoy',
 
   'sistemas.probar': 'Probarlo',
   'sistemas.todos': 'Ver los {n} sistemas',
@@ -65,11 +67,11 @@ export const MENSAJE = {
 
 /** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], ruta: 'whatsapp/auto', giro: 'general', forma: 'alta', d: 'Las preguntas de siempre se contestan solas, a cualquier hora. Lo que necesita a una persona le llega a una persona.' },
-  { de: ['barberia', 'plantones'], ruta: 'agenda/calendario', giro: 'barberia', forma: 'ancha', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
-  { de: ['general', 'se-acaba-sin-aviso'], ruta: 'inventario/existencias', giro: 'abarrotes', forma: 'ancha', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
-  { de: ['restaurante', 'caja-no-cuadra'], ruta: 'caja/corte', giro: 'restaurante', forma: 'ancha', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
-  { de: ['general', 'todo-en-mi-cabeza'], ruta: 'whatsapp/reporte', giro: 'general', forma: 'alta', d: 'Lo que se vendió, quién vino y qué falta llega al celular al terminar el día, esté donde esté el dueño.' },
+  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', ruta: 'whatsapp/auto', giro: 'general', d: 'Las preguntas de siempre se contestan solas, a cualquier hora. Lo que necesita a una persona le llega a una persona.' },
+  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
+  { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
+  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
+  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', ruta: 'whatsapp/reporte', giro: 'general', d: 'Lo que se vendió, quién vino y qué falta llega al celular al terminar el día, esté donde esté el dueño.' },
 ]
 
 /** Los trabajos. En el panel se agregan, se ordenan y se esconden. */

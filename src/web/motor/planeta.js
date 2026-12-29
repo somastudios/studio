@@ -73,7 +73,7 @@ void main(){
     agua+=mar/PI*re*max(0.,dot(n,rell));nu+=vec3(.88,.90,.94)/PI*re*max(0.,dot(m,rell)*.8+.2);
     // lo que alcanza a pintar el anillo en el lado de la noche
     float g=(atan(n.x,-n.y)-gira)/(2.*PI);vec3 an=vec3(0);for(int i=-3;i<=3;i++)an+=texture(colores,vec2(g+float(i)*.017+.5/59.,.5)).rgb;
-    float la=1.-abs(n.z);nu+=an/7.*luz*.050*la*la;agua+=an/7.*luz*mar*.02*la*la;
+    float la=1.-abs(n.z);nu+=an/7.*luz*.020*la*la;agua+=an/7.*luz*mar*.012*la*la;
     vec3 su=mix(agua,nu,ca);
     col=vec4((su*pasa+luzAire)*borde,borde);
     if(borde<1.)col+=vec4(luzAire*(1.-borde),(1.-dot(pasa,vec3(.333)))*(1.-borde));

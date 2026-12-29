@@ -18,7 +18,7 @@ void main(){
   x=mix(x*12.92,1.055*pow(max(x,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,x));
   float al=clamp(c.a,0.,1.),y=dot(x,vec3(.333));
   x+=(az(v*tam+fract(hora)*61.)+az(v*tam+fract(hora)*61.+7.7)-1.)*grano*(.35+.65*(1.-abs(2.*y-.75)))*al;
-  s=vec4(clamp(x,0.,1.),al)*(1.-velo);
+  s=mix(vec4(clamp(x,0.,1.),al)*(1.-velo),vec4(plano.rgb,1.),plano.a);
 }`
 
 export function creaRevelado(gl) {
@@ -55,7 +55,7 @@ export function creaRevelado(gl) {
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
     },
-    fin({ exposicion = 0.85, brillo = 0.12, grano = 0.02, vineta = 0.42, hora = 0, velo = 0 } = {}) {
+    fin({ exposicion = 0.85, brillo = 0.12, grano = 0.02, vineta = 0.42, hora = 0, velo = 0, plano = [0, 0, 0, 0] } = {}) {
       gl.disable(gl.BLEND)
       gl.activeTexture(gl.TEXTURE0)
       gl.useProgram(pB.p)
@@ -97,6 +97,7 @@ export function creaRevelado(gl) {
       gl.uniform1i(pF.u.t, 0)
       gl.uniform1i(pF.u.b, 1)
       gl.uniform2f(pF.u.tam, W, H)
+      gl.uniform4fv(pF.u.plano, plano)
       for (const [k, x] of Object.entries({ exposicion, brillo, grano, vineta, hora, velo })) gl.uniform1f(pF.u[k], x)
       llena(gl)
     },
