@@ -1,6 +1,7 @@
 // El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla. Lo que se
 // contesta se va imprimiendo en un ticket (tira.js). A la mitad se pide el WhatsApp y desde ahí el
 // expediente ya existe; al final el ticket se corta, y solo cuando de veras llegó.
+import { creaAvance } from './avance.js'
 import { viste } from './boton.js'
 import { NICHOS, nicho } from '../content/nichos/index.js'
 import { adivinaGiro } from '../content/adivina.js'
@@ -108,8 +109,10 @@ function dibuja() {
     h = `<h2>${c.t}</h2><div class="ops${c.varias ? ' ops--varias' : ' ops--lista'}">${c.l.map(([k, t]) => boton(k, t, v.includes(k) ? 'es' : '')).join('')}</div>${c.varias ? `<button type="button" class="boton" data-sigue><i class="aro"></i><span>${c.si}</span></button>` : ''}`
   }
   const hoja = caja.querySelector('.cont')
-  if (!hoja.querySelector('.di-q')) hoja.innerHTML = `<div class="di"><footer><button type="button" class="liga" data-atras>Atrás</button><span class="cuanto"></span></footer><div class="di-q" aria-live="polite"></div>${CIERRA}</div>`
-  const e = hoja.querySelector('.di-q')
+  if (!hoja.querySelector('.di-q')) hoja.innerHTML = `<div class="di"><footer><button type="button" class="liga" data-atras>Atrás</button><span class="cuanto"></span><canvas class="aro-avance" aria-hidden="true"></canvas></footer><div class="di-q" aria-live="polite"></div>${CIERRA}</div>`
+  const e = hoja.querySelector('.di-q'), aro = hoja.querySelector('.aro-avance')
+  aro.pon ||= creaAvance(aro, './')
+  aro.pon(Math.max(0.04, paso / pasos.length))
   e.className = `di-q di-q--${q}`
   e.innerHTML = h
   larga()

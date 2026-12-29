@@ -7,9 +7,11 @@ import { creaPlaneta } from './motor/planeta.js'
 import { creaCelulares } from './motor/celulares.js'
 import { ANILLO, creaPlacas, deFrente, TAM } from './motor/placas.js'
 import { creaFoto } from './motor/foto.js'
+import { creaVitrina } from './motor/vitrina.js'
+import { creaCable } from './motor/cable.js'
 import { creaRevelado } from './motor/revela.js'
 import { creaSombra } from './motor/sombra.js'
-import { ANCHO, CENTRO, creaLetras } from './motor/letras.js'
+import { ANCHO, CENTRO, creaLetras, escala } from './motor/letras.js'
 import { MAPA } from './logo.js'
 
 const { sin, cos, PI, max, min, abs, floor, exp, log } = Math
@@ -51,6 +53,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
   const cuenta = (p) => p.then((x) => (alCargar?.(++van / 2), x))
   const [celulares, letras] = await cuenta(Promise.all([creaCelulares(gl, base, { chico }), creaLetras(gl, base)]))
   const placas = creaPlacas(gl), sombra = creaSombra(gl), foto = creaFoto(gl)
+  const vitrina = creaVitrina(gl), cable = creaCable(gl)
   const col = new Float32Array(N * 4)
   const planeta = creaPlaneta(gl, { pasos: chico ? 11 : 16, colores: col })
   await cuenta(planeta.carga(`${base}${chico ? 'nubes-c' : 'nubes'}.webp`))
@@ -96,6 +99,11 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       }
       const w = min(W, V * 1.85)
       return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.098 * w, cy: 0.098 * w, mira: [0, 0, 0] }
+    },
+    /** Dónde cae en la pantalla un punto del dibujo del logo (x, y), con la cámara de este cuadro. */
+    delLogo(x, y) {
+      const k = escala(P[0].radio), p = proyecta(E.cam, [(x - MAPA.o[0] + MAPA.caja[0]) * k, (MAPA.o[1] - MAPA.caja[1] - y) * k, 0])
+      return [p.x, p.y]
     },
     /** El logo completo, visto desde arriba: tan lejos que se ve plano. `cabe` es qué parte del ancho ocupa. */
     logo(cabe, cy = 0) {
@@ -159,6 +167,8 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       m.bis = mezcla(0.0035, TAM.bis, k)
     },
     foto,
+    cable,
+    camaraVitrina: ({ L, a, b }) => vitrina.camara(L, E.W, a, b, E.alta ? 0.88 : 0.86),
     /** Pegada a un celular, hasta que su pantalla tapa todo. `a` es su ángulo en el anillo. */
     adentro(s, a, f) {
       // de alto, nada más lo que queda libre entre la muesca de arriba y la orilla de abajo
@@ -171,7 +181,12 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
      * `o` (lo llena la página con el scroll): camara (función que recibe la postura y devuelve otra),
      * sinCielo, plano…
      */
+    /** Un cuadro: la escena, y encima el cable (que se acomoda ya que se sabe dónde quedó la cámara). */
     pinta(t, reloj, o = {}) {
+      E.escena(t, reloj, o)
+      if (o.cables) cable.pinta(E.W, E.H, o.cables())
+    },
+    escena(t, reloj, o) {
       const { W, H } = E
       E.lugar = null
       if (o.lugar && !(o.plano?.[3] >= 1)) {
@@ -189,6 +204,15 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
         E.ven = []
         E.cam = null
         E.feria = foto.feria(o.feria.L, W, H, { ...o.feria, V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
+        return
+      }
+      if (o.vitrina) {
+        E.ven = []
+        E.cam = null
+        const { L, a, b, mete = 0, cual = 0 } = o.vitrina, m = 1 - mete
+        const c = E.camaraVitrina({ L, a, b })
+        E.vitrina = mete > 0 ? vitrina.mete(c, L, cual, W, H, mete) : c
+        vitrina.pinta(L, W, H, { ...o.vitrina, cam: E.vitrina, corre: [(E.mira.x * 0.006 + sin(reloj * 0.41) * 0.0016) * m, (E.mira.y * 0.004 + sin(reloj * 0.33 + 1) * 0.0011) * m] })
         return
       }
       if (o.nada || o.plano?.[3] >= 1) {

@@ -61,6 +61,10 @@ main, .nav { position: relative; z-index: 2; }
 main { pointer-events: none; overflow-x: clip; }
 main :is(a, button, input, form, #pago) { pointer-events: auto; }
 
+/* ── Las paradas: donde se detenga el dedo, la página se acomoda en algo completo ── */
+.parada { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; pointer-events: none; visibility: hidden; }
+html.iman { scroll-snap-type: y mandatory; }
+
 /* ── La letra ── */
 .gigante, .titulo, .cuenta b { font-family: 'Soma Orbita', 'Jost', sans-serif; font-weight: 400; letter-spacing: -.022em; }
 .gigante { font-size: min(11.6vw, 21svh); line-height: .885; text-wrap: balance; }
@@ -102,7 +106,7 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 
 /* ── Escenas ── */
 .escena .fijo { position: sticky; top: 0; height: var(--alto); padding: calc(max(14px, env(safe-area-inset-top)) + 4.4rem) var(--orilla) max(26px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; overflow: clip; }
-#portada { height: 150svh; }
+#portada { height: 100svh; }
 #portada .fijo { justify-content: flex-end; }
 .portada-pie { display: grid; gap: 1.5em; }
 .portada-pie p { text-wrap: pretty; text-shadow: 0 0 22px rgb(0 0 0 / .9), 0 0 5px rgb(0 0 0 / .7); }
@@ -114,26 +118,25 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 #etiqueta i { font-style: normal; background: var(--azul); color: #fff; padding: .42em .85em .5em; border-radius: 99px; font-weight: 600; }
 #etiqueta.chica { padding: .46em 1em .52em; }
 
-#que { height: 260svh; }
+#que { height: 180svh; }
 #que .fijo { padding-top: 0; padding-bottom: 0; transform-origin: 0 0; }
-.dice { position: absolute; inset: 0 var(--orilla); margin: auto; height: max-content; font-family: 'Soma Orbita', sans-serif; font-size: min(8.4vw, 15svh); line-height: .95; letter-spacing: -.028em; text-wrap: balance; }
 /* lo que preocupa flota suelto y chueco; lo que hace el sistema va derecho. Es la misma letra: cambia el orden */
+.dice { position: absolute; left: var(--orilla); width: max-content; max-width: min(47vw, 7.4em); font-family: 'Soma Orbita', sans-serif; font-size: min(6.5vw, 13.6svh); line-height: .95; letter-spacing: -.028em; text-wrap: balance; }
 .w { display: inline-block; will-change: transform; }
-.penas { position: absolute; inset: 0 var(--orilla); margin: auto; height: max-content; display: grid; grid-template-columns: minmax(0, 1fr); gap: .32em; font: 400 min(6.1vw, 12svh)/1.02 'Soma Orbita', sans-serif; letter-spacing: -.028em; }
-.penas > span { display: block; width: max-content; max-width: 100%; }
-.penas > span:nth-child(2) { justify-self: end; }
-.penas > span:nth-child(3) { margin-left: 7vw; }
-.dice--3 { margin-top: 15svh; }
-.dice--2 { text-align: center; font-size: min(7.2vw, 12.4svh); max-width: 8.6em; margin-inline: auto; }
-.vueltas { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 32%; pointer-events: none; }
-.vueltas > div { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
-.vueltas span { position: absolute; white-space: nowrap; font: 400 min(1.95vw, 3.6svh)/1.3 'Soma Orbita', sans-serif; letter-spacing: -.01em; translate: -50% -50%; backface-visibility: visible; }
+.dice--2 { top: 50%; translate: 0 -48%; }
+.dice--3 { top: 14svh; }
+.cabeza { inset: 0; display: none; background: var(--azul); }
+.vueltas { position: absolute; inset: 0; pointer-events: none; }
+.vueltas, .cabeza { perspective: 1100px; perspective-origin: var(--cx) var(--cy); }
+:is(.vueltas, .cabeza) > div { position: absolute; left: var(--cx); top: var(--cy); transform-style: preserve-3d; }
+:is(.vueltas, .cabeza) span { position: absolute; white-space: nowrap; font: 400 min(1.85vw, 3.5svh)/1.3 'Soma Orbita', sans-serif; letter-spacing: -.01em; translate: -50% -50%; opacity: 0; }
+.vueltas span { text-shadow: 0 .1em .7em rgb(110 6 22 / .42); }
 /* el aro de Soma: su punto se prende cuando la cosa ya está en su lugar */
 .vueltas i { position: absolute; right: calc(100% + .5em); top: .33em; width: .72em; height: .72em; border: .12em solid #fff; border-radius: 50%; opacity: var(--n, 0); }
 .vueltas i::after { content: ''; position: absolute; inset: .1em; border-radius: 50%; background: #fff; }
 
 /* ── De cerca ── */
-#sistemas { height: calc(100svh + 5 * 76svh); }
+#sistemas { height: calc(100svh + 4 * 78svh); } /* de un lugar al otro, 78 */
 #cerca .paso, #obras .obra { position: absolute; inset: 0; padding: inherit; display: grid; visibility: hidden; }
 #cerca .paso { grid-template-columns: minmax(0, 41%) 1fr; align-items: start; padding-top: calc(max(14px, env(safe-area-inset-top)) + 5.4rem + 2svh); color: var(--c); }
 #cerca .tx { display: grid; gap: 1.15em; justify-items: start; }
@@ -141,8 +144,43 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 .queja i { font-style: normal; color: var(--g, var(--naranja)); }
 #cerca p { max-width: 28em; font-size: 1.14em; text-wrap: pretty; }
 
-/* ── Los trabajos ── */
-#trabajos { height: calc(100svh + var(--n, 4) * 72svh); }
+/* ── Los trabajos: en la página, una vitrina; adentro, cada uno en grande ── */
+#hechos { height: 100svh; }
+#hechos .fijo { justify-content: space-between; }
+#hechos .gigante { font-size: min(6.4vw, 11svh); text-shadow: 0 .02em .4em rgb(12 7 4 / .6); }
+.hechos-pie { align-self: center; }
+.vitrina button { position: absolute; left: var(--x); top: var(--y); width: var(--an); height: var(--al); border-radius: 12px; cursor: pointer; pointer-events: auto; }
+.vitrina span { position: absolute; left: 0; right: 0; bottom: 0; height: var(--ce); display: flex; align-items: center; justify-content: center; gap: .4em; font: 400 clamp(15px, calc(var(--ce) * .5), 30px)/1 'Soma Orbita', sans-serif; letter-spacing: -.02em; opacity: var(--v, 0); }
+.vitrina svg { width: .92em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .75; transition: transform .25s var(--llega), opacity .2s; }
+@media (hover: hover) { .vitrina button:hover svg { transform: translate(.1em, -.1em); opacity: 1; } }
+.vitrina button:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+html:not(.en-obras) #trabajos, .en-obras main > section:not(#trabajos) { display: none; }
+#trabajos { height: calc(100svh + var(--n, 4) * 90svh); }
+/* al final, la lista: un enlace por página */
+#obras .obra--todas { align-content: center; gap: 3.4svh; }
+.obra--todas h2 { font-size: 1.5rem; font-weight: 500; opacity: .72; }
+.obra--todas ul { list-style: none; margin: 0 calc(-.5 * var(--orilla)); padding: 0; display: grid; gap: .2svh; }
+.obra--todas li a { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1fr) auto; align-items: center; column-gap: 1.6em; padding: 1svh calc(.5 * var(--orilla)); border-radius: 99px; transition: background .18s, color .18s; }
+.obra--todas b { font: 400 min(7.2vw, 11.6svh)/1.06 'Soma Orbita', sans-serif; letter-spacing: -.04em; }
+.obra--todas li span { font-size: 1.24rem; font-weight: 500; opacity: .8; }
+.obra--todas li svg { width: min(4.6vw, 7.6svh); aspect-ratio: 1; padding: .26em; box-sizing: border-box; border-radius: 50%; background: var(--k); color: var(--tk); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .14); transition: transform .35s var(--llega); }
+@media (hover: hover) { .obra--todas li a:hover { background: var(--k); color: var(--tk); } .obra--todas li a:hover svg { transform: rotate(45deg); } }
+.obra--todas li a:focus-visible { background: var(--k); color: var(--tk); outline: 3px solid #fff; }
+#obras .obra--todas .boton { box-shadow: none; }
+/* arriba, en compu, se brinca de uno a otro */
+.nav .indice { display: none; }
+.en-obras .nav .indice { display: flex; gap: 1.7em; }
+.indice button { padding: .7em 0; font-weight: 500; opacity: .5; transition: opacity .2s; }
+.indice button:is(.es, :hover) { opacity: 1; }
+.regresa { display: none; align-items: center; gap: .5em; padding: .7em .6em .7em 0; font-weight: 600; font-size: 1.1rem; }
+.regresa svg { width: 1.35em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s var(--llega); }
+@media (hover: hover) { .regresa:hover svg { transform: translateX(-4px); } }
+.en-obras .regresa { display: inline-flex; }
+.en-obras :is(.marca, .nav nav:not(.indice)) { display: none; }
+/* el muro de letras va solo: ni logo ni menú encima, nada más el botón */
+.nav :is(.marca, nav) { transition: opacity .25s; }
+.en-muro .nav :is(.marca, nav) { opacity: 0; pointer-events: none; }
 #obras .obra { align-content: end; color: var(--c); }
 #obras .pie-obra { display: flex; align-items: end; justify-content: space-between; gap: 1.4em; font-size: 1.12em; }
 #obras .pie-obra p { max-width: 19em; }
@@ -151,7 +189,7 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 
 /* ── El ticket: un muro amarillo de letras que resulta ser papel saliendo de una impresora (ticket.js) ── */
 #ticket { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; visibility: hidden; touch-action: pan-y; }
-#giros { height: 260svh; }
+#giros { height: 190svh; }
 
 /* ── La bola: el punto final de «sistema.» prende y apaga todo ── */
 .bola { --r: calc(.0972 * var(--f)); position: absolute; left: calc(50% + 1.879 * var(--f) - var(--r)); top: calc(var(--ft) + .657 * var(--f) - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--c, var(--azul)); box-shadow: inset 0 calc(-.1 * var(--r)) 0 rgb(0 0 0 / .24), inset 0 calc(.05 * var(--r)) 0 rgb(255 255 255 / .3); pointer-events: auto; }
@@ -185,7 +223,7 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 @keyframes no { 25% { transform: translateX(-9px); } 60% { transform: translateX(7px); } }
 
 /* ── ¿Y después?: los números de focos (motor/foto.js) y lo que dice cada uno, en el piso, debajo del suyo ── */
-#luego { height: 235svh; }
+#luego { height: 100svh; }
 #luego .fijo { justify-content: flex-start; padding-top: calc(max(14px, env(safe-area-inset-top)) + 3.7rem); }
 #luego .gigante { font-size: min(7.4vw, 11.6svh); text-shadow: 0 .02em .3em rgb(14 3 26 / .55); }
 .cuenta { list-style: none; position: absolute; inset: 0; }
@@ -194,22 +232,30 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 .viva .cuenta b { display: none; }
 
 /* ── Cómo se paga: papel blanco, como el de los trajes ── */
-#pago { position: relative; background: var(--blanco); color: var(--tinta); min-height: calc(100svh + 17vw); padding: 7vw var(--orilla); border-radius: 50% / 7vw; display: grid; grid-template-columns: 1fr 1fr; align-content: center; gap: 4svh 5vw; }
-#pago .titulo { grid-column: 1 / -1; font-size: min(9.4vw, 17svh); line-height: .9; }
-#pago h3 { font: 400 min(4.1vw, 7.6svh)/1 'Soma Orbita', sans-serif; letter-spacing: -.028em; margin-bottom: .36em; color: var(--azul); }
-#pago p { font-size: clamp(1.1em, 1.62vw, 1.9em); line-height: 1.3; font-weight: 500; max-width: 21em; text-wrap: pretty; }
-#pago .nota { grid-column: 1 / -1; max-width: 37em; margin-top: 1.2svh; }
+#pago { position: relative; background: var(--blanco); color: var(--tinta); min-height: calc(100svh + 17vw); padding: calc(8.5vw + 5rem) var(--orilla) calc(8.5vw + 2.4svh); border-radius: 50% / 7vw; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 19vw; align-content: space-evenly; gap: 1.6svh 5vw; overflow: clip; }
+#pago .titulo { grid-column: 1 / -1; font-size: min(7.6vw, 14svh); line-height: .9; }
+#pago h3 { font: 400 min(3.7vw, 6.6svh)/1 'Soma Orbita', sans-serif; letter-spacing: -.028em; margin-bottom: .36em; color: var(--azul); }
+#pago p { font-size: clamp(1.08em, 1.5vw, 1.8em); line-height: 1.3; font-weight: 500; max-width: 21em; text-wrap: pretty; }
+#pago .nota { grid-column: 1 / -1; max-width: 37em; }
+/* el sol entra por una palma: solo se ve su sombra, meciéndose en el papel (herramientas/3d/sabila.py) */
+.palma { position: absolute; z-index: 1; right: 0; top: 2vw; width: min(74vw, 128svh); aspect-ratio: 1; background: url(/src/web/pago/palma.webp) 0 0 / 100% 100%; transform-origin: 100% 24%; pointer-events: none; animation: sopla 7s ease-in-out infinite alternate paused; }
+.palma + .palma { right: -9vw; top: 19svh; width: min(88vw, 150svh); opacity: .55; animation-duration: 9.7s; animation-delay: -4s; }
+.en-pago .palma { animation-play-state: running; }
+@keyframes sopla { from { transform: rotate(-1.3deg); } to { transform: rotate(1.2deg) skewX(.9deg); } }
+/* la sábila de la suerte cuelga del botón de WhatsApp: cae al llegar a «Cómo se paga» y se vuelve a subir al irse */
+.nav > .sabila { position: absolute; z-index: -1; top: calc(max(14px, env(safe-area-inset-top)) + 1.3em); left: var(--sx, 80vw); width: clamp(96px, min(17.5vw, 32svh), 300px); visibility: hidden; clip-path: inset(0 -80% -80% -80%); pointer-events: none; }
+.sabila img { display: block; width: 100%; height: auto; transform-origin: 50% 0; will-change: transform; }
 /* los recibos y la llave (herramientas/3d/pago.py) caen en el papel y se acomodan */
-.modo img { display: block; width: min(36vw, 66svh); height: auto; margin: -1.5svh 0 .6svh -1.6vw; }
+.modo img { display: block; width: min(31vw, 51svh); height: auto; margin: -1svh 0 .4svh -1.6vw; }
 
 /* ── Contacto ── */
-#contacto { height: 150svh; }
+#contacto { height: 100svh; }
 #contacto .fijo { justify-content: space-between; }
 #contacto .gigante { max-width: 6.3em; font-size: min(8.7vw, 15.4svh); text-wrap: wrap; }
 .lema2 { font-size: 1.06em; }
 .fin { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-content: start; gap: .9em 1.3em; }
 .fin p { max-width: 17em; opacity: .86; line-height: 1.3; text-wrap: balance; }
-#pie { height: 180svh; }
+#pie { height: 100svh; }
 #pie .fijo { justify-content: flex-end; }
 main footer { display: flex; flex-wrap: wrap; gap: .3em 2.4em; align-items: baseline; }
 main footer .liga { margin-right: auto; }
@@ -230,12 +276,8 @@ main footer > :not(.liga) { opacity: .82; }
   .boton.porcelana:not(.boton--nav) { --h: min(3.7em, 8.6svh); }
   .portada-pie { gap: min(.95em, 1.9svh); font-size: 1.02em; }
   .portada-pie .botones { gap: .1em 1.4em; }
-  .dice { font-size: min(13.6vw, 9.6svh); }
-  .dice--2 { font-size: min(11vw, 8svh); }
-  .dice--3 { margin-top: 12svh; }
-  .vueltas span { font-size: min(4.7vw, 2.4svh); }
-  .penas { font-size: min(11.4vw, 7.4svh); gap: .62em; }
-  .penas > span:nth-child(3) { margin-left: 0; }
+  .dice { font-size: min(11.6vw, 7svh); max-width: calc(100% - 2 * var(--orilla)); top: calc(max(14px, env(safe-area-inset-top)) + 4rem); translate: none; }
+  :is(.vueltas, .cabeza) span { font-size: min(4.7vw, 2.4svh); }
   .lema2 { display: none; } /* aquí lo dicen los celulares */
   .falta { top: auto; bottom: max(min(18px, 2svh), env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: min(.72em, 1.5svh); }
   .falta .gigante { font-size: min(12vw, 6.2svh); }
@@ -253,14 +295,27 @@ main footer > :not(.liga) { opacity: .82; }
   #cerca .botones { flex-wrap: nowrap; gap: 1em; }
   #cerca .liga { white-space: nowrap; font-size: .95em; }
   #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: min(1em, 2svh); }
-  #luego { height: 330svh; }
+  #luego { height: 250svh; }
   .cuenta li { left: var(--orilla); right: var(--orilla); width: auto; top: 73%; }
   .cuenta p { font-size: min(1.34rem, 5.6vw); max-width: 17em; }
-  #pago { grid-template-columns: 1fr; padding-top: 15svh; padding-bottom: 13svh; gap: 2.1em; }
-  #pago .titulo { font-size: 15.4vw; margin-bottom: .1em; }
-  #pago h3 { font-size: 9vw; }
-  #pago p { font-size: 1.22em; }
-  .modo img { width: 88vw; margin: -2vw 0 0 -4vw; }
+  #hechos .gigante { font-size: min(9.3vw, 5.2svh); line-height: .98; } /* la planta va a su derecha */
+  #hechos .fijo { padding-top: calc(max(14px, env(safe-area-inset-top)) + 4rem); }
+  /* en el teléfono, cada forma de pago es un renglón: su foto y lo que dice */
+  #pago { grid-template-columns: 1fr; padding-top: calc(8.5vw + 5.2rem); padding-bottom: calc(8.5vw + 2.6svh); gap: 1.4svh; }
+  #pago .titulo { font-size: min(13vw, 7.4svh); max-width: 4.4em; }
+  .palma { width: 118vw; top: 8vw; }
+  .palma + .palma { width: 140vw; right: -30vw; top: 44svh; }
+  .modo { display: grid; grid-template-columns: 43% 1fr; column-gap: 1em; align-content: center; }
+  .modo img { grid-row: 1 / 3; width: 122%; margin: 0 -4% 0 -16%; align-self: center; }
+  .modo h3 { align-self: end; }
+  #pago h3 { font-size: min(6.6vw, 3.8svh); }
+  #pago p { font-size: min(1.04em, 2.6svh); }
+  #obras .obra--todas { gap: 2.2svh; padding-top: 4rem; }
+  .obra--todas li a { grid-template-columns: 1fr auto; row-gap: .1em; padding-block: 1.1svh; border-radius: 24px; }
+  .obra--todas b { font-size: min(13.4vw, 6.4svh); }
+  .obra--todas li span { grid-row: 2; font-size: 1.04rem; }
+  .obra--todas li svg { grid-row: 1 / 3; grid-column: 2; width: min(13vw, 6.6svh); }
+  .en-obras .nav .indice { display: none; }
   #contacto .gigante { font-size: min(15.6vw, 7.6svh); max-width: none; }
   .fin { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; gap: min(.5em, .9svh); }
   .fin p { margin-bottom: min(.7em, 1.3svh); max-width: none; font-size: min(.97em, 2.4svh); }

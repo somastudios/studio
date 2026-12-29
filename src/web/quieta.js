@@ -12,18 +12,32 @@ export async function quieta({ base, trabajos, feria }) {
   // en un teléfono con las barras del navegador queda menos alto: esa portada tiene su propio encuadre
   $('.atras').append(foto(`${base}portada-${x === 'v' && innerHeight < innerWidth * 2.03 ? 'c' : x}.webp`, 'planeta'))
   $('#pie .fijo').style.backgroundImage = `url("${base}pie-${x}.webp")`
-  $$('.obra').forEach((e, i) => $('h2', e).after(foto(trabajos[i].foto || `${base}obras/${trabajos[i].id}-h.webp`)))
+  $$('.obra[data-i]').forEach((e, i) => $('h2', e).after(foto(trabajos[i].foto || `${base}obras/${trabajos[i].id}-h.webp`)))
+  // lo que da vueltas: el cerebro de cable junto a su frase, y ya en orden, el aro con su lista
+  const junto = (e, ...mas) => {
+    const c = Object.assign(document.createElement('div'), { className: 'idea' })
+    e.before(c)
+    c.append(e, ...mas)
+  }
+  const aro = Object.assign(document.createElement('div'), { className: 'aroq' }), lista = document.createElement('ul')
+  aro.append(foto(`${base}cerebro/aro.webp`), foto(`${base}cerebro/punto.webp`))
+  lista.append(...$$('.vueltas span').map((e) => Object.assign(document.createElement('li'), { textContent: e.textContent })))
+  junto($('.dice--2'), foto(`${base}cerebro/frente.webp`))
+  junto($('.dice--3'), aro, lista)
+  // y la vitrina, con sus cuatro pantallas prendidas
+  $('#hechos .fijo').style.backgroundImage = `url("${base}hechos-${x}.webp")`
 
   // de qué color va lo de arriba, según lo que le pase por debajo
   const zonas = $$('main > section')
   const pinta = () => {
-    const z = zonas.findLast((s) => s.getBoundingClientRect().top <= 50) || zonas[0]
+    const ve = zonas.filter((s) => s.offsetHeight), z = ve.findLast((s) => s.getBoundingClientRect().top <= 50) || ve[0]
     const obra = z.id === 'trabajos' && $$('.obra').findLast((o) => o.getBoundingClientRect().top <= 50)
     document.body.classList.toggle('sobre-azul', z.id === 'que')
     document.body.classList.toggle('claro', z.id === 'pago' || (!!obra && !/^#fff/.test(obra.style.getPropertyValue('--c'))))
     document.body.classList.toggle('en-papel', z.id === 'pago')
   }
   addEventListener('scroll', pinta, { passive: true })
+  new MutationObserver(pinta).observe(document.documentElement, { attributeFilter: ['class'] }) // al entrar y salir del portafolio
   pinta()
 
   // cada sistema en su lugar, con su pantalla prendida (herramientas/anillo/quietas.cjs)

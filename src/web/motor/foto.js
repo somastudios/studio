@@ -179,7 +179,7 @@ const MUEVE = {
 }
 
 /** La inversa de la homografía, por columnas, como la quiere la tarjeta de video. */
-function inversa([a, b, c, d, e, f, g, h]) {
+export function inversa([a, b, c, d, e, f, g, h]) {
   const A = e - f * h, B = c * h - b, C = b * f - c * e, D = f * g - d, E = a - c * g, F = c * d - a * f, G = d * h - e * g, I = b * g - a * h, J = a * e - b * d, k = 1 / (a * A + b * D + c * G)
   return new Float32Array([A * k, D * k, G * k, B * k, E * k, I * k, C * k, F * k, J * k])
 }

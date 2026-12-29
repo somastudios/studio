@@ -64,7 +64,7 @@ async function viva(b, t) {
       scrollTo(0, a + (s.offsetHeight - innerHeight) * k)
     }, [id, k])
   }
-  await ve('sistemas', 0.06)
+  await ve('sistemas', 0)
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.paso')).visibility === 'visible')
   await quieto(p, '.paso [data-probar="0"]')
   await p.click('.paso [data-probar="0"]')
@@ -81,9 +81,6 @@ async function viva(b, t) {
     await p.click('dialog [data-cierra]')
     await p.waitForFunction(() => !document.querySelector('dialog').open)
   }
-  await ve('trabajos', 0.12)
-  await p.waitForFunction(() => getComputedStyle(document.querySelector('.obra')).visibility === 'visible')
-  await p.foto('3-trabajos')
   // el ticket: arranca siendo un muro amarillo y al bajar resulta que es papel; el nombre se imprime y se corta
   await ve('giros', 0)
   await p.waitForFunction(() => getComputedStyle(document.querySelector('#ticket')).visibility === 'visible')
@@ -114,6 +111,25 @@ async function viva(b, t) {
   await p.waitForFunction((n) => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === n, t.cel ? 1 : 3, { timeout: 45000 })
   cierto(/Se instala/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
   await p.foto('5-luego')
+  // los trabajos: en la página nada más está la vitrina; el portafolio es opcional, con su propia dirección
+  await ve('hechos', 0)
+  await quieto(p, '.hechos-pie .boton')
+  await p.waitForFunction(() => [...document.querySelectorAll('.vitrina button:not([hidden])')].every((e) => +getComputedStyle(e).getPropertyValue('--v') > 0.9), null, { timeout: 45000 })
+  cierto((await p.evaluate(() => document.querySelectorAll('.vitrina button:not([hidden])').length)) === 4, `${n}: la vitrina enseña los cuatro trabajos`)
+  await p.foto('3-vitrina')
+  await p.click('.vitrina button:nth-of-type(2)')
+  await p.waitForFunction(() => document.documentElement.classList.contains('en-obras') && getComputedStyle(document.querySelectorAll('.obra')[1]).visibility === 'visible', null, { timeout: 45000 })
+  cierto(p.url().endsWith('#trabajos') && /skullcat/.test(await p.getAttribute('.obra:nth-child(2) .pie-obra a', 'href')), `${n}: al tocar un hueco se entra a ese trabajo, con el enlace a su página`)
+  await p.foto('3-trabajos')
+  await p.evaluate(() => scrollTo(0, 1e6))
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.obra--todas ul')).visibility === 'visible' && +getComputedStyle(document.querySelector('.obra--todas ul')).opacity > 0.9, null, { timeout: 45000 })
+  const enlaces = await p.evaluate(() => [...document.querySelectorAll('.obra--todas li a')].map((a) => a.href))
+  cierto(enlaces.length === 4 && enlaces.every((e) => /^https:/.test(e)), `${n}: al final del portafolio está el enlace de cada página`)
+  await p.foto('3-todos')
+  await p.goBack()
+  await p.waitForFunction(() => !document.documentElement.classList.contains('en-obras'), null, { timeout: 45000 })
+  await p.waitForFunction(() => Math.abs(document.querySelector('#hechos').getBoundingClientRect().top) < 40, null, { timeout: 45000 })
+  cierto(!p.url().includes('#'), `${n}: con el botón de atrás se regresa a donde iba`)
   // cómo se paga: los recibos y la llave caen en el papel
   await ve('pago', 0.6)
   const caidos = await p.waitForFunction(() => [...document.querySelectorAll('.modo img')].every((e) => e.complete && e.naturalWidth > 900 && getComputedStyle(e).opacity === '1'), null, { timeout: 45000 }).then(() => true, () => false)
@@ -168,63 +184,105 @@ async function titulo(b, t) {
   await p.context().close()
 }
 
-/** Se llegue como se llegue a un punto (de un brinco, bajando o subiendo), se lee lo mismo y lo demás ya se fue. */
+/** Se llegue como se llegue a una parada (de un brinco, bajando o subiendo), se lee lo mismo y lo demás ya se fue. */
 async function caminos(b, t) {
   const p = await abre(b, { ...t, ancho: Math.round(t.ancho * 0.5), alto: Math.round(t.alto * 0.5) }), n = t.nombre
   await p.goto(`${U}?cuadros`)
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
-  const asoma = await p.evaluate(() => [...document.querySelectorAll('.penas > span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #contacto h2')].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)))
+  const asoma = await p.evaluate(() => [...document.querySelectorAll('.vueltas span, .cabeza span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #hechos h2, .hechos-pie, .sabila, #contacto h2')].filter((e) => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0).map((e) => e.className || e.textContent.slice(0, 20)))
   cierto(!asoma.length, `${n}: recién abierta, nada de lo que sigue se asoma${asoma.length ? `: ${asoma.join(' | ')}` : ''}`)
-  const mal = await p.evaluate(([ancho, cel]) => {
-    const { s } = window.G, v = innerHeight, fin = document.documentElement.scrollHeight - v, mal = []
+  const mal = await p.evaluate(([ancho]) => {
+    const v = innerHeight, mal = [], fin = document.documentElement.scrollHeight - v
     /** Todo lo que se está leyendo, con su lugar. */
-    const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .penas > span, .dice, .queja, .paso p, .obra .pie-obra p, .falta h2, .cuenta p, #luego h2, #contacto h2, .nombre-obra')]
+    const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .vueltas span, .dice, .queja, .paso p, .falta h2, .cuenta p, #luego h2, #hechos h2, .vitrina span, #pago h2, #contacto h2, #pie .liga')]
       .filter((e) => {
         const r = e.getBoundingClientRect()
         if (r.bottom < 4 || r.top > v - 4 || getComputedStyle(e).visibility !== 'visible') return false
         for (let q = e; q && q !== document.body; q = q.parentElement) if (+getComputedStyle(q).opacity < 0.3) return false
         return true
       })
-      .map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40))
+      .map((e) => (e.closest('.vueltas') ? '·' : (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)))
+      .filter((q, i, l) => q !== '·' || l.indexOf('·') === i)
       .join(' | ')
-    const largo = (s.sistemas.b - s.sistemas.a) / 5, obra = (s.trabajos.b - s.trabajos.a) / window.E.obras.length
-    // el primero, con la página recién abierta: ahí se asomaban textos que todavía no tocaban
-    const puntos = [s.portada.b + v * 0.4, 0, s.portada.b * 0.5, s.que.a + v * 0.2, s.que.a + v * 0.9, s.que.b, s.sistemas.a + largo * 0.3, s.sistemas.a + largo * 1.3, s.sistemas.a + largo * 4.4, s.trabajos.a + obra * 0.45, s.trabajos.a + obra * 3.45, s.giros.a, s.giros.b, s.luego.a + v * 0.1, s.luego.b, s.pago.a + v * 0.12, s.pago.a + v * 0.5, s.contacto.b, fin]
-    const van = cel ? [0, s.que.a + v * 0.2, s.que.a + v * 0.9, s.sistemas.a + largo * 0.3, s.trabajos.a + obra * 0.45, s.giros.b, s.luego.b, s.pago.a + v * 0.5, s.contacto.b, fin] : []
+    const P = window.G.paradas()
+    if (P.length < 14 || P.at(-1) > fin + 2) mal.push(`las paradas no cuadran: ${P.length}, la última en ${P.at(-1)} de ${fin}`)
     // lo que debe decir cada lugar se anota antes que nada: si la página ya trae algo pegado, la respuesta saldría mal también
-    const debe = new Map([...puntos, ...van].map((y) => (window.pon(30, y), [y, [lee(), document.body.className]])))
-    for (const y of puntos) {
-      const [brinco, clases] = debe.get(y)
-      for (const [como, de] of [['bajando', Math.max(0, y - v * 1.1)], ['subiendo', Math.min(fin, y + v * 1.1)]]) {
+    const clase = () => [...document.body.classList].sort().join(' ')
+    const debe = P.map((y) => (window.pon(30, y), [lee(), clase()]))
+    if (debe.filter(([q]) => !q).length > 1) mal.push(`hay paradas sin nada que leer: ${debe.map(([q], i) => (q ? '' : i)).filter((q) => q !== '').join(', ')}`)
+    const asienta = (y, n) => { for (let i = 0; i < n; i++) window.paso(0.3, y) }
+    P.forEach((y, k) => {
+      const [brinco, clases] = debe[k]
+      for (const [como, de] of [['bajando', P[k - 1]], ['subiendo', P[k + 1]]]) {
+        if (de === undefined) continue
         window.pon(30, de)
         for (let i = 1; i <= 9; i++) {
           window.paso(1 / 20, de + ((y - de) * i) / 9)
           // si algo se sale de lado aunque sea un cuadro, un teléfono agranda la página entera y ya no la regresa
-          if (innerWidth > ancho || document.documentElement.scrollWidth > ancho) return [`en ${(y / v).toFixed(2)}, ${como}, la página se hace más ancha: ${Math.max(innerWidth, document.documentElement.scrollWidth)} en vez de ${ancho}`]
+          if (innerWidth > ancho || document.documentElement.scrollWidth > ancho) return mal.push(`parada ${k}, ${como}: la página se hace más ancha, ${Math.max(innerWidth, document.documentElement.scrollWidth)} en vez de ${ancho}`)
         }
-        for (let i = 0; i < 7; i++) window.paso(0.3, y)
+        asienta(y, 9)
         const asi = lee()
-        if (asi !== brinco) mal.push(`${(y / v).toFixed(2)} ${como}: «${asi}» en vez de «${brinco}»`)
+        if (asi !== brinco) mal.push(`parada ${k} ${como}: «${asi}» en vez de «${brinco}»`)
         // y la barra de arriba: del color que toca, y con lo que pasa por debajo desvanecido
-        if (document.body.className !== clases) mal.push(`${(y / v).toFixed(2)} ${como}: arriba quedó «${document.body.className}» en vez de «${clases}»`)
+        if (clase() !== clases) mal.push(`parada ${k} ${como}: arriba quedó «${clase()}» en vez de «${clases}»`)
       }
-    }
-    // y se baja despacio hasta un lugar y de ahí un brinco a cualquier otro: tocar arriba en un iPhone, el menú, la barra de al lado
-    const asienta = (y, n) => { for (let i = 0; i < n; i++) window.paso(0.3, y) }
-    van.forEach((de, i) => van.forEach((a, j) => {
-      if (i === j) return
-      const antes = Math.max(0, de - v * 1.1)
-      window.pon(30, antes)
-      for (let q = 1; q <= 6; q++) window.paso(1 / 20, antes + ((de - antes) * q) / 6)
-      asienta(de, 2)
+    })
+    // y de una parada, un brinco a cualquier otra: tocar arriba en un iPhone, el menú, la barra de al lado
+    const van = P.filter((_, i) => i % 2 === 0)
+    van.forEach((de) => van.forEach((a) => {
+      if (a === de) return
+      window.pon(30, de)
       window.paso(1 / 30, a)
-      asienta(a, 5)
-      const asi = lee(), era = debe.get(a)[0]
-      if (asi !== era) mal.push(`de ${(de / v).toFixed(2)} a ${(a / v).toFixed(2)} de un brinco: «${asi}» en vez de «${era}»`)
+      asienta(a, 9)
+      const asi = lee(), era = debe[P.indexOf(a)][0]
+      if (asi !== era) mal.push(`de la parada ${P.indexOf(de)} a la ${P.indexOf(a)} de un brinco: «${asi}» en vez de «${era}»`)
     }))
     return mal
-  }, [Math.round(t.ancho * 0.5), !!t.cel])
-  cierto(!mal.length, `${n}: se llegue como se llegue, se lee lo mismo${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+  }, [Math.round(t.ancho * 0.5)])
+  cierto(!mal.length, `${n}: se llegue como se llegue, se lee lo mismo${mal.length ? `:\n      ${mal.slice(0, 12).join('\n      ')}` : ''}`)
+  await p.context().close()
+}
+
+/** Un dedazo, una idea: se mueva como se mueva, la página acaba en una parada y no a la mitad de nada. */
+async function iman(b, t) {
+  const n = t.nombre, m = await abre(b, t)
+  await m.goto(`${U}?cuadros`)
+  await m.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
+  const P = await m.evaluate(() => window.G.paradas())
+  await m.context().close()
+  const p = await abre(b, t)
+  await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
+  await p.goto(U)
+  await p.waitForSelector('#carga', { state: 'detached' })
+  await p.waitForFunction(() => document.body.classList.contains('viva'))
+  if (t.cel) await p.waitForFunction(() => document.documentElement.classList.contains('iman'))
+  const cdp = await p.context().newCDPSession(p), quedo = [], x = Math.round(t.ancho / 2), y = Math.round(t.alto * 0.8)
+  const quieta = async () => {
+    for (let antes = -1, veces = 0, i = 0; veces < 4 && i < 80; i++) {
+      const a = await p.evaluate(() => scrollY)
+      veces = Math.abs(a - antes) < 0.6 ? veces + 1 : 0
+      antes = a
+      await p.waitForTimeout(140)
+    }
+    return p.evaluate(() => scrollY)
+  }
+  for (const [i, k] of [0.64, 0.3, 0.7, 0.45, -0.66, 0.7].entries()) {
+    if (t.cel) {
+      // un dedo de verdad: se apoya, se arrastra y se suelta (los gestos ya hechos de Chrome no mueven esta página)
+      const de = k > 0 ? y : Math.round(t.alto * 0.3), toca = (type, a) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: a === undefined ? [] : [{ x: 14, y: a }] })
+      await toca('touchStart', de)
+      for (let q = 1; q <= 10; q++) (await toca('touchMove', Math.round(de - (t.alto * k * q) / 10)), await p.waitForTimeout(16))
+      await toca('touchEnd')
+    }
+    else (await p.mouse.move(x, y), await p.mouse.wheel(0, t.alto * k))
+    if (!t.cel) await p.waitForTimeout(500)
+    const a = await quieta(), cerca = Math.min(...P.map((q) => Math.abs(q - a)))
+    if (cerca > 3) quedo.push(`dedazo ${i + 1}: quedó en ${Math.round(a)}, a ${Math.round(cerca)} de la parada más cercana`)
+  }
+  const van = await p.evaluate(() => scrollY)
+  const en = P.findIndex((q) => Math.abs(q - van) < 4)
+  cierto(!quedo.length && en > 1, `${n}: la página siempre se detiene en algo completo${quedo.length ? `: ${quedo.join(' · ')}` : ` (acabó en la ${en} de ${P.length} paradas)`}`)
   await p.context().close()
 }
 
@@ -235,17 +293,25 @@ async function gira(b, t) {
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
   const recorre = () => p.evaluate(() => {
     const { s } = window.G, mal = []
-    for (const id of ['portada', 'que', 'sistemas', 'trabajos', 'giros', 'luego', 'pago', 'contacto', 'pie']) window.pon(30, s[id].a + 4), window.pon(30, (s[id].a + s[id].b) / 2)
-    window.pon(30, s.trabajos.a + 0.4 * ((s.trabajos.b - s.trabajos.a) / 4))
+    for (const y of window.G.paradas()) window.pon(30, y)
+    window.abreObras(0, -1, false)
+    return mal
+  })
+  const obras = () => p.evaluate(async () => {
+    const mal = []
+    for (let i = 0; i < 90 && !window.G.modo; i++) await new Promise((r) => setTimeout(r, 50))
+    window.pon(30, 0)
     if (!window.E.obras.some((o) => o.cel.alfa > 0)) mal.push('no se ve ningún trabajo')
+    window.cierraObras()
+    for (let i = 0; i < 90 && window.G.modo; i++) await new Promise((r) => setTimeout(r, 50))
     if (document.documentElement.scrollWidth > innerWidth + 1 && getComputedStyle(document.body).overflowX !== 'clip') mal.push('se mueve de lado')
     return mal
   })
-  const mal = await recorre()
+  const mal = [...(await recorre()), ...(await obras())]
   for (const [w, h] of [[t.alto, t.ancho], [t.ancho, t.alto]]) {
     await p.setViewportSize({ width: w, height: h })
     await p.waitForFunction((k) => window.sistemas.every((s) => s.lugares[k].foto), w > h ? 'ancha' : 'alta', { timeout: 40000 })
-    mal.push(...(await recorre()))
+    mal.push(...(await recorre()), ...(await obras()))
   }
   mal.push(...p.errores)
   cierto(!mal.length, `${n}: aguanta que lo giren${mal.length ? `: ${mal.join(', ')}` : ''}`)
@@ -318,6 +384,11 @@ async function quieta(b, t) {
     return mal
   }, t.ancho)
   cierto(!mal.length, `${n}: están todas las secciones, sin huecos${mal.length ? `: ${mal.join(' · ')}` : ''}`)
+  await p.click('.hechos-pie [data-obras]')
+  const lista = await p.evaluate(() => [getComputedStyle(document.querySelector('#hechos')).display, document.querySelectorAll('.obra--todas li a').length, document.querySelectorAll('.obra[data-i] img').length].join())
+  await p.click('.nav [data-regresa]')
+  await p.waitForFunction(() => !document.documentElement.classList.contains('en-obras'))
+  cierto(lista === 'none,4,4', `${n}: el portafolio se abre aparte y se regresa${lista === 'none,4,4' ? '' : `: ${lista}`}`)
   await p.fill('.falta input', 'Barbería Don Beto')
   await p.click('.falta button[type="submit"]')
   await p.click('[data-abrir-suyo]')
@@ -338,7 +409,7 @@ async function cabe(b, t) {
     await p.goto(`${U}?cuadros`)
     await p.waitForFunction(() => document.title === 'listo')
     const mal = await p.evaluate(() => {
-      const { E, G, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
+      const { E, G, L, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
       const ve = (y) => (window.pon(20, y), window.pon(20, y))
       const celulares = () => E.ven.filter((c) => c.alfa > 0.5 && c.caja && c.caja[2] > 6 && c.caja[0] < E.W - 6).map((c) => c.caja.map((q) => q / d))
       const queda = (que, abajo, texto) => abajo > texto + 3 && mal.push(`${que}: se encima ${Math.round(abajo - texto)} px`)
@@ -351,19 +422,49 @@ async function cabe(b, t) {
       }
       G.libre = libre
       sistemas.forEach((q, i) => {
-        ve(s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * (i + 0.45)) / sistemas.length)
+        ve(G.paradas()[3 + i])
         queda(q.lugar, (E.lugar.oy + Math.max(...q.lugares.alta.esq.map((e) => e[1])) * E.lugar.s) / d, R($$('.paso .tx')[i]).top)
       })
-      E.obras.forEach((q, i) => {
-        ve(s.trabajos.a + ((s.trabajos.b - s.trabajos.a) * (i + 0.45)) / E.obras.length)
-        queda($$('.nombre-obra')[i].textContent, q.cel.caja[3] / d, R($$('.pie-obra')[i]).top)
-      })
-      ve(s.contacto.b - innerHeight * 0.06)
+      // el cerebro y el aro, abajo de su frase; los renglones, abajo del aro y dentro de la pantalla
+      const [, uno, dos] = G.paradas(), dice = $$('.dice')
+      ve(uno)
+      queda('el cerebro', R(dice[0]).bottom, L.cabeza.y - L.cabeza.w * 0.4)
+      ve(dos)
+      queda('el aro, arriba', R(dice[1]).bottom, L.cabeza.ay - L.cabeza.d / 2)
+      queda('los renglones', L.cabeza.ay + L.cabeza.d / 2, Math.min(...$$('.vueltas span').map((e) => R(e).top)))
+      queda('el último renglón', Math.max(...$$('.vueltas span').map((e) => R(e).bottom)), innerHeight - 4)
+      // la vitrina, entre su título y su botón
+      ve(s.hechos.a)
+      queda('la vitrina, arriba', R($$('#hechos h2')[0]).bottom, Math.min(...$$('.vitrina button').map((e) => R(e).top)))
+      queda('la vitrina, abajo', Math.max(...$$('.vitrina button').map((e) => R(e).bottom)), R($$('.hechos-pie')[0]).top)
+      // cómo se paga, en una sola pantalla y sin que la sábila tape nada
+      ve(G.paradas().find((y) => y > s.hechos.a + 4))
+      queda('cómo se paga', R($$('#pago .nota')[0]).bottom, innerHeight - 4)
+      const q = R($$('.sabila img')[0]), h2 = document.createRange()
+      h2.selectNodeContents($$('#pago h2')[0])
+      if ([...h2.getClientRects()].some((r) => r.right > q.left + q.width * 0.12 && r.top < q.bottom - q.height * 0.12)) mal.push('la sábila tapa el título')
+            ve(G.paradas().at(-2))
       const c = celulares()
       queda('el cierre, abajo', Math.max(...c.map((q) => q[3])), R($$('.fin')[0]).top)
       queda('el cierre, arriba', R($$('#contacto h2')[0]).bottom, Math.min(...c.map((q) => q[1])))
       return mal
     })
+    // y en el portafolio, cada celular entre el nombre y lo que se lee
+    await p.evaluate(() => window.abreObras(0, -1, false))
+    await p.waitForFunction(() => window.G.modo)
+    mal.push(...(await p.evaluate(() => {
+      const mal = [], R = (e) => e.getBoundingClientRect(), { E, G } = window
+      E.obras.forEach((q, i) => {
+        window.pon(20, i * G.largoObra)
+        window.pon(20, i * G.largoObra)
+        const de = q.cel.caja[3] / E.d - R(document.querySelectorAll('.pie-obra')[i]).top
+        if (de > 3) mal.push(`${document.querySelectorAll('.nombre-obra')[i].textContent}: se encima ${Math.round(de)} px`)
+      })
+      window.pon(20, E.obras.length * G.largoObra)
+      const e = document.querySelector('.obra--todas'), abajo = R(e.querySelector('.botones')).bottom, arriba = R(e.querySelector('h2')).top
+      if (abajo > innerHeight - 4 || arriba < 52) mal.push(`la lista de todos no cabe: de ${Math.round(arriba)} a ${Math.round(abajo)} en ${innerHeight}`)
+      return mal
+    })))
     cierto(!mal.length, `teléfono de ${w}×${v} con la barra del navegador: nada se encima${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
     await p.context().close()
   }
@@ -372,9 +473,10 @@ async function cabe(b, t) {
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [gira, CEL], [gira, LAP]] }
+  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]] }
   // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
-  const cola = cual ? [...todas[cual]] : Object.values(todas).flat()
+  // SOLO=cabe,iman corre nada más esas
+  const solo = process.env.SOLO?.split(','), cola = (cual ? [...todas[cual]] : Object.values(todas).flat()).filter(([f]) => !solo || solo.includes(f.name))
   await Promise.all([0, 1].map(async () => {
     for (let q; (q = cola.shift()); ) {
       const [f, t] = q

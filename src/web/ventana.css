@@ -40,6 +40,8 @@
 .di footer .liga { padding: .4em 0; }
 .di footer > * { opacity: 1; }
 .cuanto { margin-left: auto; font-weight: 500; font-variant-numeric: tabular-nums; }
+/* el cable que se va enrollando con cada respuesta */
+.aro-avance { width: 44px; height: 44px; margin: -8px 0 -8px -.3em; }
 .di-q { display: grid; justify-items: start; gap: 1.15em; align-content: center; max-width: 41em; animation: di .5s var(--llega); }
 @keyframes di { from { opacity: 0; transform: translateX(46px); } }
 .di-q.va { opacity: 0; transform: translateX(-40px); transition: opacity .16s, transform .2s ease-in; }

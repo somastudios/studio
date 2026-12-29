@@ -27,9 +27,7 @@ export const T = {
   'bola.apagar': 'Apagar',
   'bola.prender': 'Prender',
 
-  // van escritas a mano, cada una en su renglón
-  'que.1': 'los mensajes sin contestar\nlas citas que nadie apuntó\nlo que se acabó y nadie avisó',
-  'que.2': 'Todo eso da vueltas en la cabeza de alguien.',
+  'que.2': 'Todo esto da vueltas en la cabeza de alguien.',
   'que.3': 'Soma lo saca de ahí y lo pone en un sistema.',
   // lo que da vueltas, uno por renglón
   'que.vueltas': 'el mensaje de anoche\nla cita de las 5\nsi queda leche\nquién abre mañana\nlo que debe Beto\nel pedido de la mesa 4\ncambio para la caja\nel recibo de la luz\nel que no ha pagado\nlo del proveedor\nla fila del sábado\nquién falta hoy',
@@ -37,7 +35,12 @@ export const T = {
   'sistemas.probar': 'Probarlo',
   'sistemas.todos': 'Ver los {n} sistemas',
 
+  // la vitrina: en la página, una sola pantalla. Quien quiera, entra a ver los trabajos
+  'hechos.t': 'Estos ya tienen el suyo.',
+  'hechos.si': 'Ver los trabajos',
   'trabajos.abrir': 'Abrir la página',
+  'trabajos.regresar': 'Regresar',
+  'trabajos.todos': 'Para verlos funcionando',
 
   // el ticket: en el último renglón va el negocio de quien visita
   'falta.t': 'Falta uno.',

@@ -14,6 +14,8 @@ import { celular } from './motor/celulares.js'
 import { forma, M as MODELOS } from './motor/formas.js'
 import LUGARES from './lugares.json'
 import FERIA from './feria.json'
+import VITRINA from './vitrina.json'
+import FINAL from './final.json'
 import { deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, CUANTOS, DE_CERCA, MENSAJE, MURO, pon, T as TX, TRABAJOS, wa } from './textos.js'
 import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
@@ -51,7 +53,7 @@ const enHtml = (v, renglones) => {
   const s = v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\*([^*]+)\*/g, '<em>$1</em>')
   return renglones || s.includes('\n') ? s.split('\n').map((r) => `<span>${r}</span>`).join(' ') : s
 }
-for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t], e.matches('.lema, .penas'))
+for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t], e.matches('.lema'))
 
 // ── lo que se escribe solo: las secciones que salen de textos.js ──
 const sistemas = DE_CERCA.map((s) => ({ ...s }))
@@ -71,7 +73,13 @@ TRABAJOS.forEach((o, i) => {
   )
 })
 
-fondos.append(el('<i style="background:#ffc629"></i>')) // el del ticket
+$('.indice').innerHTML = TRABAJOS.map((o, i) => `<button type="button" data-obras="${i}">${o.t}</button>`).join('')
+// y al final, la lista: un enlace por página
+fondos.append(el('<i style="background:#0b0c11"></i>'), el('<i style="background:#ffc629"></i>')) // el de la lista y el del ticket
+const FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8.5 7H17v8.5" /></svg>'
+obras.append(
+  el(`<article class="obra obra--todas" style="--c:#fff;--f:#0b0c11"><h2 class="sube" data-t="trabajos.todos">${TX['trabajos.todos']}</h2><ul class="sube" style="--d:1">${TRABAJOS.map((o) => `<li><a href="${o.url}" target="_blank" rel="noopener" style="--k:${o.color};--tk:${o.tinta}"><b>${o.t}</b><span>${o.q}</span>${FLECHA}</a></li>`).join('')}</ul><div class="botones sube" style="--d:2"><a class="boton" data-wa="trabajos" href="https://wa.me/${CONTACTO.whatsapp}" target="_blank" rel="noopener"><i class="aro"></i><span>${TX['fin.si']}</span></a><button type="button" class="liga" data-regresa>${TX['trabajos.regresar']}</button></div></article>`),
+)
 
 /** Parte un letrero en letras y devuelve cómo ponerlo: 0 son piezas sueltas, 1 ya está armado. */
 function letrero(e) {
@@ -128,6 +136,8 @@ function sueltas(e, semilla = 1) {
   }
 }
 
+const oscura = (h) => [1, 3, 5].reduce((q, i) => q + parseInt(h.slice(i, i + 2), 16), 0) < 384
+
 const cargadas = Promise.all([document.fonts.load('80px "Soma Orbita"'), document.fonts.load('600 20px "Jost"'), document.fonts.load('40px "A mano"')])
 await Promise.race([cargadas, new Promise((r) => setTimeout(r, 2500))])
 const E = await escena
@@ -183,11 +193,32 @@ const traeFeria = () => (feria.va ||= (async () => {
   feria.foto = E.foto.sube(no)
   for (const b of [no, si, orden, prof]) b.close()
 })().catch(() => void setTimeout(() => (feria.va = null), 4000)))
+// la vitrina de los trabajos: la foto apagada, la prendida y su profundidad. Cada hueco tiene dueño: si en el panel se
+// esconde un trabajo, su hueco se queda a oscuras
+const vitrinas = Object.fromEntries(Object.entries(VITRINA).map(([k, q]) => [k, { ...q, fin: k === 'alta' ? '-alta' : '' }]))
+const HUECO = ['alvento', 'skullcat', 'fragante', 'intensity'].map((id) => TRABAJOS.findIndex((o) => o.id === id))
+const traeVitrina = () => {
+  const L = vitrinas[innerHeight > innerWidth ? 'alta' : 'ancha']
+  return (L.va ||= (async () => {
+    const r = async (n, o) => createImageBitmap(await (await fetch(`${BASE}vitrina/${n}${L.fin}.webp`)).blob(), { colorSpaceConversion: 'none', ...o })
+    const o = chico ? { resizeWidth: 900, resizeQuality: 'high' } : {}, [no, si, prof] = await Promise.all([r('apagada', o), r('prendida', o), r('prof')])
+    L.prof = E.foto.sube(prof, true)
+    L.no = E.foto.sube(no)
+    L.ancho = si.width
+    L.si = E.foto.sube(si)
+    for (const b of [no, si, prof]) b.close()
+  })().catch(() => void setTimeout(() => (L.va = null), 4000)))
+}
+const traeCable = () => E.cable.trae(BASE, chico)
+// el letrero del final: la planta y la guirnalda que van sobre las letras
+const finales = { ancha: { ...FINAL.ancha }, alta: { ...FINAL.alta } }, traeFinal = () => E.cable.traeFinal(finales[E.alta ? 'alta' : 'ancha'], BASE, E.alta ? '-alta' : '', chico)
 /** Lo que se está viendo se pide primero, aunque le tocara después. */
 const pide = (z) => {
   if (z === 'sistemas') for (const s of [sistemas[G.paso], sistemas[G.paso + 1]]) s && traeLugar(s)
-  if (z === 'trabajos' || z === 'giros') traeTicket()
+  if (z === 'giros' || (z === 'sistemas' && G.paso > 2)) traeTicket()
   if (z === 'giros' || z === 'luego') traeFeria()
+  if (z === 'luego' || z === 'hechos') traeVitrina(), carteles()
+  if (z === 'pago' || z === 'contacto') traeFinal()
 }
 // en qué celular va cada trabajo: que contraste con su pared
 const EN = { alvento: ['pixel', '#1f2125', '#292c31'], skullcat: ['ultra', '#6f6c68', '#8b8781'], fragante: ['base16', '#e4e5ea', '#f1f2f5'], intensity: ['pro17', '#d8622a', '#e26a2e'] }
@@ -212,6 +243,8 @@ if (E) {
     cel.hay = o.foto && !alta ? 0 : 1
     cel.barra = pintaBarra(E.gl, o.t, forma(m), i)
     cel.rect = [0, BARRA.arriba / forma(m), 1, (BARRA.arriba + 1.695) / forma(m)]
+    const q = MODELOS[m]
+    Object.assign(cel, { mm: [q.w - 2 * q.aro - 2 * q.bisel[0], q.h - 2 * q.aro - q.bisel[1] - q.bisel[2], q.rp], muesca: q.muesca })
     const placa = alta ? null : pantalla(o, i, 'h', { ...TAM, w: 0.64, h: 0.408, g: 0.05, esq: 0.034 })
     if (placa) placa.liso = pared // la pared que se ve a través del vidrio
     return { cel, placa, pared }
@@ -253,13 +286,14 @@ function cartel(s) {
   }
   im.src = s.cartel
 }
-const carteles = () => E.obras.forEach((q) => (cartel(q.placa), cartel(q.cel)))
-/** Solo corre el video que se está viendo; los demás duermen. */
-function videos(i) {
+/** Las fotos de los trabajos: para la vitrina bastan las de los celulares; en el portafolio van todas. */
+const carteles = (todas) => E.obras.forEach((q) => (cartel(q.cel), todas && cartel(q.placa)))
+/** Solo corre el video que se está viendo; los demás duermen. `solo`: en la vitrina, nada más el celular de un hueco. */
+function videos(i, solo = false) {
   E.obras.forEach((q, k) => {
     for (const s of [q.placa, q.cel]) {
       if (!s) continue
-      const cerca = i >= 0 && Math.abs(k - i) <= 1
+      const cerca = i >= 0 && (solo ? k === i && s === q.cel : Math.abs(k - i) <= 1)
       if (cerca) cartel(s)
       if (cerca && s.src && !s.video) {
         const v = (s.video = document.createElement('video'))
@@ -272,7 +306,7 @@ function videos(i) {
         else s.siempre = true
       }
       if (!s.video) continue
-      const ve = s.alfa > 0
+      const ve = solo ? cerca : s.alfa > 0
       if (ve && s.video.paused && !prueba) s.video.play().catch(() => {}) // con ahorro de batería se queda su foto
       if (!ve && !s.video.paused) s.video.pause()
       if (ve && (s.fresco || s.siempre) && s.video.readyState >= 2 && !s.video.seeking) sube(s, s.video), (s.fresco = false)
@@ -293,50 +327,150 @@ const cae = (c, dt) => {
   c.foto.style.opacity = c.t < 0 ? 0 : Math.min(1, c.t * 9)
   c.foto.style.transform = k === 1 ? '' : `translate(${(c.de[0] * (1 - k)).toFixed(2)}%,${(-16 * (1 - k)).toFixed(2)}%) rotate(${(c.de[1] * (1 - k)).toFixed(2)}deg) scale(${(1 + 0.12 * (1 - k)).toFixed(4)})`
 }
-const dichos = $$('.cuenta li'), luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
-// lo que preocupa: suelto; lo que dice el dueño: llega suelto y se endereza
-const penas = $$('#que .penas > span').map((e, i) => sueltas(e, 3 + i * 11)), quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9))
-const dice = $$('.dice')
-const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .penas'), azul = $('#que .fijo')
-// lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
-const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
-  const e = el(`<span><i></i>${t}</span>`)
-  rueda.append(e)
-  // van en dos órbitas cruzadas, para que nunca se encimen
-  return { e, i, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1, r: azar(i * 2.7 + 5) * 11 }
-})
-/** Dónde queda cada cosa cuando ya hay sistema: en renglones, al pie de la frase. */
-function renglones() {
-  const alta = innerHeight > innerWidth, o = $('.vueltas').getBoundingClientRect(), W = o.width, H = o.height, orilla = parseFloat(getComputedStyle($('.dice--3')).left)
-  const t = $('.dice--3'), col = alta ? 1 : 3, fil = Math.ceil(vueltas.length / col), de = alta ? Math.max(H * 0.47, t.offsetTop + t.offsetHeight + H * 0.02) : H * 0.565, alto = alta ? H * 0.955 - de : H * 0.35
-  for (const s of vueltas) {
-    const c = Math.floor(s.i / fil), f = s.i % fil, w = s.e.offsetWidth
-    s.x = orilla + (c * (W - 2 * orilla)) / col + w / 2 + s.e.offsetHeight * 0.95 - W / 2
-    s.y = de + ((f + 0.5) * alto) / fil - H / 2
+// la sábila de la suerte: cuelga del botón de WhatsApp. Cae, rebota y se mece; también cuando se mueve la página
+const sabila = $('.sabila'), penca = $('img', sabila), Q = { y: -1.2, vy: 0, a: 0, va: 0, si: false }
+function mece(si, dt) {
+  if (Q.si !== si) (Q.si = si), document.body.classList.toggle('en-pago', si), si && ((Q.va += 46), (sabila.style.visibility = 'visible'))
+  if (!si && Q.y < -1.1) return void (Q.y !== -1.2 && ((sabila.style.visibility = ''), (Q.y = -1.2), (Q.a = Q.va = Q.vy = 0)))
+  for (let q = Math.min(dt, 0.1); q > 0; q -= 0.012) {
+    const h = Math.min(q, 0.012)
+    Q.vy += ((si ? 0 : -1.2) - Q.y) * 120 * h - Q.vy * 10.5 * h
+    Q.y += Q.vy * h
+    Q.va += (-Q.a * 30 - Q.va * 1.15) * h
+    Q.a += Q.va * h
   }
-  return true
+  Q.va += ((Q.y1 ?? y) - y) * 0.09
+  Q.y1 = y
+  if (dt > 0.5 && si) (Q.y = Q.vy = Q.va = 0), (Q.a = 1.5)
+  penca.style.transform = `translate3d(0,${(Q.y * 100).toFixed(2)}%,0) rotate(${(Math.max(-24, Math.min(24, Q.a)) + Math.sin(reloj * 1.1) * 0.7).toFixed(2)}deg)`
+}
+const dichos = $$('.cuenta li'), luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante')), hechos = letrero($('#hechos .gigante'))
+// lo que dice el dueño: llega suelto y se endereza
+const quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9))
+const dice = $$('.dice')
+const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), azul = $('#que .fijo')
+// lo que da vueltas en la cabeza: cada cosa en su órbita alrededor del cerebro. Va dos veces: la de `detras` queda atrás
+// del lienzo, así que el cerebro la tapa cuando pasa por allá
+const enVueltas = $('.vueltas'), detras = el('<div class="cabeza" aria-hidden="true"><div></div></div>')
+$('.atras').append(detras)
+const vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
+  const e = el(`<span><i></i>${t}</span>`), b = el(`<span>${t}</span>`)
+  enVueltas.firstElementChild.append(e)
+  detras.firstElementChild.append(b)
+  // van en dos órbitas cruzadas, para que nunca se encimen
+  return { e, b, i, esc: 1, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1, r: azar(i * 2.7 + 5) * 11 }
+})
+/** Dónde va el cerebro, dónde el aro y en qué renglón queda cada cosa. Todo en el hueco que dejan las frases. */
+function acomodaCabeza() {
+  const alta = innerHeight > innerWidth, W = innerWidth, H = vh, orilla = parseFloat(getComputedStyle(dice3.e).left), n = vueltas.length, fil = Math.ceil(n / 2)
+  const pie = (e) => e.offsetTop + e.offsetHeight, q = {}
+  const em = parseFloat(getComputedStyle(vueltas[0].e).fontSize), an = [0, 1].map((c) => Math.max(1, ...vueltas.filter((s) => Math.floor(s.i / fil) === c).map((s) => s.e.offsetWidth)))
+  if (alta) {
+    const a = pie(dice2.e) + H * 0.02
+    q.w = Math.min(W * 0.84, (H - a) * 0.86)
+    q.x = W / 2
+    q.y = a + (H - a) * 0.41
+  } else {
+    q.w = Math.min(W * 0.43, H * 0.82)
+    q.x = W * 0.712
+    q.y = H * 0.475
+  }
+  // los renglones: en dos columnas, con su punto
+  const libre = alta ? W - 2 * orilla : W * 0.49, esc = Math.min(1, libre / (an[0] + an[1] + 4 * em)), de = alta ? 0 : pie(dice3.e) + H * 0.075
+  const paso = Math.min(em * esc * 1.86, alta ? 99 : (H * 0.945 - de) / fil), arriba = alta ? H * 0.972 - fil * paso : de
+  for (const s of vueltas) {
+    const c = Math.floor(s.i / fil)
+    s.esc = esc
+    s.x = orilla + (c ? libre - (an[1] + 1.3 * em) * esc : 0) + (1.3 * em + s.e.offsetWidth / 2) * esc - q.x
+    s.y = arriba + ((s.i % fil) + 0.5) * paso - q.y
+  }
+  // el aro: en el teléfono, entre la frase y los renglones; en compu, donde estaba el cerebro
+  if (alta) {
+    const a = pie(dice3.e), b = arriba
+    q.d = Math.min(W * 0.72, (b - a) * 0.86)
+    q.ax = W / 2
+    q.ay = (a + b) / 2
+  } else (q.d = Math.min(W * 0.385, H * 0.7)), (q.ax = q.x), (q.ay = H * 0.52)
+  for (const e of [enVueltas, detras]) e.style.setProperty('--cx', `${q.x.toFixed(1)}px`), e.style.setProperty('--cy', `${q.y.toFixed(1)}px`)
+  L.cabeza = q
 }
 dice2.pon(0)
 dice3.pon(0)
-if (E) for (const pon of [...penas, ...quejas, luego.pon, fin.pon]) pon(0) // nadie se asoma antes de que le toque
-/** `k`: 0 no están, 1 girando, y de 1 a 2 cada cosa se va a su renglón. `cae`: la rueda baja y deja libre arriba. */
-function gira(k, cae) {
-  const v = $('.vueltas'), si = k > 0
-  if (v.si !== si) (v.si = si), (v.style.visibility = si ? 'visible' : 'hidden')
+if (E) for (const pon of [...quejas, luego.pon, hechos.pon, fin.pon]) pon(0) // nadie se asoma antes de que le toque
+/** `k`: 0 no están, 1 girando, y de 1 a 2 cada cosa se va a su renglón. */
+function gira(k) {
+  const si = k > 0
+  if (enVueltas.si !== si) (enVueltas.si = si), (enVueltas.style.visibility = si ? 'visible' : 'hidden')
   if (!si) return
-  if (k > 1) L.renglones ||= renglones()
-  const e = frena(k, 2.6), alta = innerHeight > innerWidth
-  const R = (alta ? innerWidth * 0.52 : innerWidth * 0.36) * (1.9 - 0.9 * e), g = reloj * 0.36 + (1 - e) * 1.6
+  const e = frena(k, 2.6), { w } = L.cabeza, R = w * (E?.alta ? 0.55 : 0.5) * (1.7 - 0.7 * e), g = reloj * 0.36 + (1 - e) * 1.6
   for (const s of vueltas) {
     const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
     const q = k > 1 ? entre((k - 1) * 1.8 - (s.i / vueltas.length) * 0.8) : 0, p = 1 - frena(q, 3.6)
-    const x = Math.sin(a) * R, y = vh * ((alta ? 0.23 : 0.27) * (1 - 0.42 * cae) * z * s.de + 0.21 * cae)
-    s.e.style.transform = `translate3d(${mezcla(s.x || 0, x, p).toFixed(1)}px,${mezcla(s.y || 0, y, p).toFixed(1)}px,${(z * R * 0.75 * p).toFixed(1)}px) rotate(${(s.r * p).toFixed(2)}deg)`
-    s.e.style.opacity = (suave(k * 1.6) * mezcla(1, 0.16 + 0.84 * f * f, p)).toFixed(3)
+    const T = `translate3d(${mezcla(s.x, Math.sin(a) * R, p).toFixed(1)}px,${mezcla(s.y, z * s.de * w * 0.27, p).toFixed(1)}px,${(z * R * 0.75 * p).toFixed(1)}px) rotate(${(s.r * p).toFixed(2)}deg) scale(${mezcla(s.esc, 1, p).toFixed(4)})`
+    const atras = z < 0 && p === 1, o = (suave(k * 1.6) * mezcla(1, 0.34 + 0.66 * f, p)).toFixed(3)
+    ;(atras ? s.b : s.e).style.transform = T
+    s.e.style.opacity = atras ? 0 : o
+    s.b.style.opacity = atras ? o : 0
     // al llegar a su renglón se le prende su punto
     const n = prende((q - 0.72) * 0.5)
     if (s.n !== n) s.e.style.setProperty('--n', (s.n = n).toFixed(3))
   }
+}
+/**
+ * El cable: en la cabeza de alguien es un enredo; Soma lo saca de ahí y lo deja enrollado. Se dibuja y se retira a su
+ * propio paso. Le corre luz por dentro: en el cerebro, a ratos y por todos lados; en el aro, pareja y sin parar.
+ */
+const C = { cer: 0, aro: 0, dobla: 0, va: 0, golpe: -9, fin: 0, ve: 0, aire: 0.0022 }
+function cables(z, idea, dt) {
+  if (!E.cable.listo || !L.cabeza) return null
+  const brinca = dt > 0.5, h = Math.min(dt, 0.05)
+  C.cer = brinca ? +(idea === 1) : entre(C.cer + (idea === 1 ? (C.aro < 0.2 ? dt / 1.35 : 0) : -dt / 0.52))
+  C.aro = brinca ? +(idea === 2) : entre(C.aro + (idea === 2 ? (C.cer < 0.08 ? dt / 1.55 : 0) : -dt / 0.36))
+  // el tallo es un resorte: se cimbra al tocarlo y al pasar la página
+  C.va += (-C.dobla * 70 - C.va * 5) * h + ((L.y1 ?? y) - y) * 0.0016
+  L.y1 = y
+  C.dobla = brinca ? 0 : C.dobla + C.va * h
+  // ya con SOMA completo prenden los focos, uno tras otro, y la planta crece hasta abrazar las letras
+  const letrero = finales[E.alta ? 'alta' : 'ancha'], fin = z === 'contacto' && G.final > 0.985 && !!letrero.mapa
+  C.fin = brinca ? (fin ? 9 : 0) : fin ? C.fin + dt : 0
+  C.ve = brinca ? +fin : entre(C.ve + (fin ? dt / 0.4 : -dt / 0.22))
+  C.aire += (0.0022 + Math.min(0.012, Math.abs(E.mira.x - (C.mx ?? E.mira.x)) * 0.5) - C.aire) * Math.min(1, dt * 1.6)
+  C.mx = E.mira.x
+  if (!C.cer && !C.aro && !(z === 'contacto' && C.ve)) return null
+  return () => {
+    const { d } = E, q = L.cabeza, sale = []
+    // si la cámara ya se está alejando, el cable está pegado a la pantalla de ese celular
+    let k = 1, dx = 0, dy = 0, alfa = z === 'portada' ? suave((G.k - 0.84) / 0.12) : 1
+    if (z === 'sistemas' && E.lugar) {
+      const a = E.foto.camara(sistemas[0].lugares[E.alta ? 'alta' : 'ancha'], E.W, E.H, 1)
+      k = E.lugar.s / a.s
+      dx = E.lugar.ox - a.ox * k
+      dy = E.lugar.oy - a.oy * k
+      alfa = 1 - suave((G.sale - 0.4) / 0.14)
+    }
+    const pon = (que, x, y, w, h, mas) => sale.push({ que, x: x * d * k + dx, y: y * d * k + dy, w: w * d * k, h: h * d * k, alfa, ...mas })
+    if (C.cer) {
+      const alto = q.w * 1.2, golpe = reloj - C.golpe, r = golpe < 1.2 ? golpe / 1.05 : ((reloj + 0.6) % 3.1) / 1.7
+      pon('cerebro', q.x - q.w / 2, q.y - alto * 0.3875, q.w, alto, { u: 1 - (1 - C.cer) ** 2.1, luz: C.cer === 1 ? 0.46 + r * 0.9 : -9, cola: 15, cimbra: C.dobla + Math.sin(reloj * 0.9) * 0.010 + Math.sin(reloj * 1.7 + 1) * 0.004, mira: [E.mira.x * 0.05 + Math.sin(reloj * 0.5) * 0.012, E.mira.y * 0.04 + Math.sin(reloj * 0.37) * 0.008] })
+    }
+    if (C.aro) {
+      const w = q.d / 0.88, u = frena(entre((C.aro - 0.12) / 0.88), 2.2)
+      pon('aro', q.ax - w / 2, q.ay - w / 2, w, w, { u, luz: C.aro === 1 ? ((reloj * 0.42) % 1) * 1.5 : -9, cola: 5 })
+      // el punto cae en medio y el cable se le enrolla alrededor
+      const s = C.aro / 0.2, c = s < 1 ? 1 + 0.9 * (1 - s) ** 2 : 1 + 0.1 * Math.exp(-6 * (s - 1)) * Math.sin((s - 1) * 9), wp = (q.d * 0.353 * c) / 0.46
+      pon('punto', q.ax - wp / 2, q.ay - wp / 2, wp, wp, { u: 1, alfa: alfa * suave(s * 2.4) })
+    }
+    if (z === 'contacto' && C.ve && letrero.mapa) {
+      const [a, b, c2, d2] = letrero.caja, p = E.delLogo(a, b), q2 = E.delLogo(c2, d2)
+      sale.push({ que: 'final', L: letrero, x: p[0], y: p[1], w: q2[0] - p[0], h: q2[1] - p[1], alfa: suave(C.ve), u: 0.001 + frena(entre((C.fin - 0.5) / 3.4), 1.7), luz: Math.max(0.001, (C.fin - 0.25) / 0.62), hora: reloj, viento: C.aire })
+    }
+    return sale
+  }
+}
+/** Un letrero que entra y sale a su paso, no al del dedo: donde se detenga, acaba de armarse. */
+const entraLetrero = (l, si, dt, entra = 0.75) => {
+  const k = entre((l.k || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / entra : -dt / 0.2))
+  if (k !== l.k) l.pon((l.k = k))
 }
 const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP = $('.portada-pie'), nav = $('.nav'), etiqueta = $('#etiqueta')
 const formulario = $('.falta'), yaEsta = $('.falta--ya')
@@ -418,7 +552,7 @@ const nace = (b, q) => {
   b.style.opacity = suave(k / 0.12)
   b.style.scale = suave(k / 0.24) * 0.4 + 0.6
 }
-const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), bola = $('.bola'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
+const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), bola = $('.bola'), indice = $$('.indice button'), menu = $$('.nav nav:not(.indice) > *'), logoN = $('.marca svg')
 function entrada(t, fuera, reloj) {
   titulo(t, fuera, reloj)
   escribeYa(Math.min((t - TIEMPOS.mano) / 0.52, (0.1 - fuera) / 0.05))
@@ -445,6 +579,20 @@ function entrada(t, fuera, reloj) {
   logoN.style.opacity = suave(p / 0.25)
 }
 let vh = innerHeight
+// los botones de la vitrina: transparentes, encima de cada hueco, con el nombre en la cenefa
+const huecosV = HUECO.map((i, k) => {
+  const e = el(`<button type="button"${i < 0 ? ' hidden' : ''} data-obras="${i}" data-hueco="${k}" aria-label="${i < 0 ? '' : `Ver ${TRABAJOS[i].t}`}"><span>${i < 0 ? '' : TRABAJOS[i].t}${FLECHA}</span></button>`)
+  $('.vitrina').append(e)
+  return e
+})
+/** Las paradas: en el teléfono son marcas donde la página se pega sola; en compu, a donde la lleva el imán. */
+function ponParadas() {
+  L.paradas = G.paradas().map(Math.round)
+  if (!dedo) return
+  L.marcas ||= []
+  while (L.marcas.length < L.paradas.length) L.marcas.push($('main').appendChild(el('<i class="parada" aria-hidden="true"></i>')))
+  L.marcas.forEach((e, i) => ((e.style.display = i < L.paradas.length ? '' : 'none'), (e.style.top = `${L.paradas[i] || 0}px`)))
+}
 function mide() {
   vh = $('.fijo').offsetHeight || innerHeight // con la barra del navegador puesta: así nada brinca cuando se esconde
   if (!E) return
@@ -452,9 +600,11 @@ function mide() {
   // la escena se acomoda en lo que se ve con la barra del navegador puesta, y en lo que dejan libre los textos
   const alto = (e) => e.getBoundingClientRect().top - e.closest('.fijo').getBoundingClientRect().top, sello = $('#contacto h2'), F = parseFloat(getComputedStyle(h1).fontSize)
   E.mide(innerWidth, lienzo.clientHeight || innerHeight, d, vh)
-  E.huecos = E.alta ? { portada: [h1.offsetTop + F * 0.62, alto(pieP) - 8].map((v) => v * d), cierre: [alto(sello) + sello.offsetHeight + 4, alto($('.fin')) - 8].map((v) => v * d) } : null
-  sistemas.forEach((s, i) => (s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0))
-  L.paso = L.titulo = L.focos = L.renglones = 0
+  const quedan = !G.modo // en el portafolio lo demás está escondido: no hay qué medir
+  if (quedan) E.huecos = E.alta ? { portada: [h1.offsetTop + F * 0.62, alto(pieP) - 8].map((v) => v * d), cierre: [alto(sello) + sello.offsetHeight + 4, alto($('.fin')) - 8].map((v) => v * d) } : null
+  if (quedan) sistemas.forEach((s, i) => (s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0))
+  L.paso = L.titulo = L.focos = 0
+  if (quedan) acomodaCabeza()
   K?.mide()
   // el nombre de cada trabajo cabe completo, tenga las letras que tenga
   for (const { e } of nombres) {
@@ -466,9 +616,25 @@ function mide() {
   const pies = $$('.pie-obra', obras)
   E.obras.forEach((q, i) => {
     const n = nombres[i].e
-    q.caja = E.alta ? [n.offsetTop + parseFloat(getComputedStyle(n).fontSize) * 0.69, alto(pies[i]) - 9].map((v) => v * d) : null
+    q.caja = E.alta && !quedan ? [n.offsetTop + parseFloat(getComputedStyle(n).fontSize) * 0.69, alto(pies[i]) - 9].map((v) => v * d) : null
   })
   G.mide(vh)
+  ponParadas()
+  {
+    const b = botonN.getBoundingClientRect()
+    if (b.width) sabila.style.setProperty('--sx', `${Math.min(innerWidth - sabila.offsetWidth - 4, b.left + b.width / 2 - sabila.offsetWidth / 2).toFixed(1)}px`)
+  }
+  if (!quedan) return
+  // la vitrina: el mueble, entre su título y su botón. Y encima de cada hueco, un botón de verdad con su nombre
+  {
+    const Q = vitrinas[E.alta ? 'alta' : 'ancha'], t = hechos.e, b = $('.hechos-pie')
+    L.vitrina = { L: Q, a: (alto(t) + t.offsetHeight + (E.alta ? 12 : 18)) * d, b: (alto(b) - (E.alta ? 12 : 20)) * d }
+    const c = E.camaraVitrina(L.vitrina), px = (v, o, m) => `${((v * m * c.s + o) / d).toFixed(1)}px`
+    huecosV.forEach((e, i) => {
+      const [x0, y0, x1, y1] = Q.huecos[i]
+      for (const [k, v] of [['--x', px(x0, c.ox, Q.w)], ['--y', px(y0, c.oy, Q.h)], ['--an', px(x1 - x0, 0, Q.w)], ['--al', px(y1 - y0 + Q.cenefa * 1.2, 0, Q.h)], ['--ce', px(Q.cenefa, 0, Q.h)]]) e.style.setProperty(k, v)
+    })
+  }
   // lo que dice cada número va debajo del suyo, y no más ancho que lo que hay de uno a otro
   const s = Math.max(innerWidth / feria.w, vh / feria.h) * 1.02 * feria.w, orilla = parseFloat(getComputedStyle(luego.e.parentNode).paddingLeft)
   dichos.forEach((e, i) => e.style.setProperty('--x', `${Math.max(orilla, innerWidth / 2 + (feria.numeros[i][0] - 0.5) * s).toFixed(1)}px`))
@@ -488,20 +654,20 @@ const traeTicket = () => (L.trae ||= creaTicket(lienzoT, BASE, MURO).then((k) =>
   l.addEventListener('focusin', (e) => K && (K.senala = e.target.dataset.giro))
   l.addEventListener('focusout', () => K && (K.senala = null))
 }
-/** Solo se pinta mientras se ve. `r`: cuánto se ha abierto la cortina amarilla con la que entra. */
-function ticket(z, r) {
-  const si = !!K?.listo && (z === 'giros' || r > 0)
+/** El muro de letras y su ticket: solo se pinta mientras se ve. */
+function ticket(z) {
+  const si = !!K?.listo && z === 'giros'
   if (L.ticket !== si) lienzoT.style.visibility = (L.ticket = si) ? 'visible' : 'hidden'
   if (!si) return
-  const c = z === 'giros' ? '' : `circle(${(r * 76).toFixed(2)}% at 50% ${E.alta ? 45 : 53}%)`
-  if (L.cortina !== c) lienzoT.style.clipPath = L.cortina = c
-  // ya quieto, en el teléfono las letras se mueven un cuadro sí y uno no
-  const ya = z === 'giros' && G.aleja === 1 && K.corte < 0, o = z === 'giros' ? 1 - suave(G.noche) : 1
+  // las letras salen de la pantalla amarilla en la que se acaba de entrar; al irse, se apaga la luz del mostrador
+  const o = +(suave(G.nace) * (1 - suave(G.noche))).toFixed(3)
   if (L.noche !== o) lienzoT.style.opacity = L.noche = o
+  // ya quieto, en el teléfono las letras se mueven un cuadro sí y uno no
+  const ya = G.aleja === 1 && K.corte < 0
   if (ya && L.ticketYa && dedo && !prueba && ++turnoT % 2) return
   L.ticketYa = ya
   K.mouse = dedo || !E.meta ? null : [((E.meta.x + 1) / 2) * innerWidth, ((E.meta.y + 1) / 2) * innerHeight]
-  K.pinta({ baja: z === 'giros' ? G.baja : 0, aleja: z === 'giros' ? G.aleja : 0, reloj })
+  K.pinta({ baja: G.baja, aleja: G.aleja, reloj })
 }
 
 /** El celular de quien visita: ya que se sabe cómo se llama su negocio, va en el anillo con los demás. */
@@ -511,6 +677,41 @@ function laSuya(z) {
   if (!s.alfa) return
   Object.assign(s, { pos: p.pos, R: p.R, esc: p.esc, luz: p.luz })
   p.alfa = 0
+}
+
+/**
+ * La vitrina: los huecos prenden uno por uno y luego se van presentando por turnos, cada quien con su página
+ * andando. Al tocar uno, la cámara se mete a su pantalla: adentro ya es el portafolio (L.mete).
+ */
+const enHex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255), pieV = $('.hechos-pie')
+const hayV = HUECO.map((i) => i >= 0), luzV = [0, 0, 0, 0]
+if (E) muelle(pieV, 0, 9)
+function vitrina(z, dt, o) {
+  const aqui = z === 'hechos'
+  if (!aqui && !L.enVitrina) return
+  L.enVitrina = aqui
+  const m = L.mete, quieta = aqui && !m && Math.abs(y - G.s.hechos.a) < vh * 0.03
+  L.tv = aqui && G.prenden ? (dt > 0.5 ? 1.5 : (L.tv || 0) + dt) : 0
+  const vivos = [0, 1, 2, 3].filter((k) => hayV[k]), turno = L.tv > 2 && vivos.length ? vivos[Math.floor((L.tv - 2) / 3.6) % vivos.length] : -1
+  const presenta = m ? m.k : L.sobre ?? turno
+  for (let k = 0; k < 4; k++) {
+    const van = L.tv - 0.16 - (E.alta ? [0, 1, 3, 2][k] : k) * 0.27, meta = hayV[k] && van > 0 ? prende(van) * (L.sobre >= 0 && L.sobre !== k ? 0.42 : 1) : 0
+    luzV[k] = dt > 0.5 || van < 0.6 ? meta : luzV[k] + (meta - luzV[k]) * (1 - Math.exp(-dt * 9))
+    const v = quieta ? luzV[k].toFixed(2) : 0
+    if (huecosV[k].v !== v) huecosV[k].style.setProperty('--v', (huecosV[k].v = v)), (huecosV[k].style.pointerEvents = quieta && v > 0.3 ? '' : 'none')
+  }
+  muelle(pieV, quieta && L.tv > 0.9 ? 1 : 0, dt)
+  if (!aqui) return
+  videos(presenta >= 0 ? HUECO[presenta] : -1, true)
+  const liso = [0, 1, 2, 3].map(() => [0, 0, 0, 0])
+  if (m) {
+    m.v = entre(m.v + (m.va * dt) / 0.78)
+    liso[m.k] = [...enHex(TRABAJOS[HUECO[m.k]].color), suave((m.v - 0.34) / 0.4)]
+    if (m.v === 1 && m.va > 0) return void (m.listo ||= (queueMicrotask(m.alFin), true)), (o.plano = [...enHex(TRABAJOS[HUECO[m.k]].color), 1])
+    if (m.v === 0 && m.va < 0) L.mete = null
+  }
+  const q = m ? m.v : 0
+  o.vitrina = { ...L.vitrina, cel: HUECO.map((i) => E.obras[Math.max(0, i)].cel), luces: luzV, liso, asoma: G.asoma, cual: m?.k, mete: q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2 }
 }
 
 const clara = ([r, g, b]) => 0.3 * r + 0.59 * g + 0.11 * b > 0.62
@@ -524,26 +725,26 @@ function cuadro(dt) {
   // el dedo: se arrastra y sigue girando solo
   G.libre -= dt * 0.03
   if (!arrastra) (G.libre += giraVel * dt), (giraVel *= Math.exp(-dt * 1.9))
+  if (G.modo) (L.llega = dt > 0.5 ? 1 : Math.min(1, (L.llega || 0) + dt / 1.05)), (G.llega = frena(L.llega, 2.6))
   const o = G.va(y, reloj), z = G.zona
   pide(z)
+  // El dedo decide a dónde se va; cómo entra y sale cada cosa va a su propio paso, y siempre acaba. Así, donde se
+  // detenga la página nunca queda una frase a medio armar.
   // ── lo de atrás ──
   entrada(t, z === 'portada' ? G.k : 1)
-  // ── qué es Soma ──
-  // también al cambiar de zona, sea cual sea: de un brinco se puede llegar de cualquier parte
-  if (z === 'que' || z !== z0 || (z === 'sistemas' && G.sale < 1)) {
-    // tres ideas, una por pantalla: se prende, da vueltas y se acomoda
-    const k = z === 'que' ? G.k : y < G.s.que.b ? 0 : 1
-    penas.forEach((pon, i) => pon(entre((k - 0.02 - i * 0.085) / 0.1), 1))
-    const s1 = 1 - suave((k - 0.36) / 0.06)
-    hoja.style.opacity = s1.toFixed(3)
-    hoja.style.visibility = s1 && k > 0 ? 'visible' : 'hidden'
-    hoja.style.transform = `scale(${(0.62 + 0.38 * s1).toFixed(3)}) rotate(${((1 - s1) * -9).toFixed(2)}deg)`
-    dice2.pon(Math.min((k - 0.4) / 0.1, 1 - (k - 0.65) / 0.06))
-    gira(z === 'que' || y > G.s.que.b ? entre((k - 0.4) / 0.14) + entre((k - 0.72) / 0.2) : 0, suave((k - 0.665) / 0.085))
-    dice3.pon(entre((k - 0.71) / 0.13))
+  // ── qué es Soma: todo da vueltas alrededor de una frase, y luego cada cosa se va a su renglón ──
+  const idea = z === 'que' ? G.idea : z === 'sistemas' && G.sale < 1 ? 2 : 0
+  if (L.enQue !== (z === 'que')) detras.style.display = (L.enQue = z === 'que') ? 'block' : 'none'
+  if (idea || L.rueda || dice2.k || dice3.k) {
+    const de = L.rueda || 0
+    L.rueda = dt > 0.5 || !idea ? idea : de < idea ? Math.min(idea, de + dt / (de < 1 ? 1.1 : 1.35)) : Math.max(idea, de - dt / 0.7)
+    gira(L.rueda < 1 ? L.rueda : 1 + entre((L.rueda - 1 - 0.1) / 0.9))
+    entraLetrero(dice2, idea === 1, dt)
+    entraLetrero(dice3, idea === 2 && (L.rueda > 1.12 || dt > 0.5), dt)
   }
+  o.cables = cables(z, idea, dt)
   // ── los sistemas ──
-  const seVa = G.entra > 0 || (G.paso === pasos.length - 1 && G.u > 0.9) // el último se va antes de que la página lo suba
+  const seVa = G.entra > 0
   const libre = (i) => pasos.every((e, j) => j === i || !((e.q || 0) > 0.04)) // el que sigue espera a que el de antes se haya ido
   pasos.forEach((e, i) => {
     // la queja se escribe a su paso, no de golpe
@@ -552,44 +753,56 @@ function cuadro(dt) {
     if (v !== e.q) (e.q = v), quejas[i](si ? v : v * 1.4)
   })
   pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.activo === i && G.sale > 0.93 && !seVa && libre(i) ? 1 : 0, dt, G.cambio > 0 ? 16 : 7))
-  if (z === 'sistemas' && (!dedo || dt > 0.5 || ++turnoViva % 2)) vivas[G.paso].pinta(G.sale < 1 || G.cambio >= 0.5 ? 0 : entre(G.u / 0.56)) // en el teléfono, un cuadro sí y uno no
-  // ── los trabajos ──
-  const x = z === 'trabajos' ? G.obra + G.u : -1
+  if (z === 'sistemas') {
+    // la pantalla de cada lugar cuenta lo suyo sola, desde que se llega
+    if (L.cual !== G.paso) (L.cual = G.paso), (L.va = 0)
+    if (G.activo === G.paso && G.sale > 0.9) L.va = dt > 0.5 ? 1 : Math.min(1, L.va + dt / 3.6)
+    if (!dedo || dt > 0.5 || ++turnoViva % 2) vivas[G.paso].pinta(L.va) // en el teléfono, un cuadro sí y uno no
+  } else L.cual = -1
+  // ── el portafolio ──
+  const x = z === 'trabajos' ? G.obra : -1
   telones.forEach((e, i) => {
-    const r = z === 'giros' ? +(i === telones.length - 1) : x < 0 ? 0 : i === G.obra || (i === G.obra - 1 && G.u < 0.3) ? 1 : i === G.obra + 1 ? suave((G.u - 0.84) / 0.16) : 0
+    const r = z === 'giros' ? +(i === telones.length - 1) : x < 0 ? 0 : i === x || (i === x - 1 && G.u < 0.3) ? 1 : i === x + 1 && x < TRABAJOS.length ? suave((G.u - 0.84) / 0.16) : 0
     const v = (r * 76).toFixed(2)
     if (e.v !== v) (e.v = v), (e.style.clipPath = `circle(${v}% at 50% ${E.alta ? 45 : 53}%)`)
   })
-  fichas.forEach((e, i) => muelle(e, z === 'trabajos' && G.obra === i && G.u > 0.2 && G.u < 0.72 ? 1 : 0, dt))
-  nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.74) / 0.11)) : 0))
-  if (E.obras.some((q) => q.cel.video) || z === 'trabajos' || (z === 'sistemas' && G.paso >= 3)) videos(z === 'trabajos' ? G.obra : z === 'sistemas' ? 0 : -1)
+  fichas.forEach((e, i) => muelle(e, z === 'trabajos' && G.obra === i && G.u > 0.2 && G.u < 0.7 ? 1 : 0, dt))
+  nombres.forEach((n, i) => n.pon(z !== 'trabajos' ? 0 : i === G.obra ? entre((G.u - 0.02) / 0.3) * (1 - entre((G.u - 0.68) / 0.12)) : 0))
+  if (z === 'trabajos' || (z !== 'hechos' && E.obras.some((q) => q.cel.video || q.placa?.video))) videos(z === 'trabajos' ? G.obra : -1)
   // ── el ticket ──
-  ticket(z, x > TRABAJOS.length - 1 ? suave((G.u - 0.84) / 0.16) : 0)
+  ticket(z)
   const enfrente = z === 'giros' && G.aleja > 0.86 && y < G.s.giros.b + vh * (E.alta ? 0.02 : 0.1), hace = L.suya === undefined ? -1 : reloj - L.suya
   muelle(formulario, enfrente && hace < 0 ? 1 : 0, dt)
   muelle(yaEsta, enfrente && hace > 1.7 ? 1 : 0, dt)
   // ── lo demás ──
-  if (y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
+  if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
+  mece(z === 'pago', dt)
   // ── ¿y después?: se prende un número y con él lo que dice ──
+  entraLetrero(luego, z === 'luego' && G.prenden, dt)
   if (z === 'luego' || z0 === 'luego') {
     const dl = z === 'luego' ? dt : 9 // si ya se fue, de una vez
-    luego.pon(entre((y - G.s.luego.a + vh * 0.5) / (vh * 0.42)) * (1 - entre((y - G.s.luego.b + vh * 0.04) / (vh * 0.08)))) // se desarma antes de llegar al logo
+    L.cuenta = z === 'luego' && G.prenden ? (dl > 0.5 ? 9 : (L.cuenta || 0) + dl) : 0
     for (let i = 0; i < 3; i++) {
-      const si = z === 'luego' && i < G.prendidos
+      const si = z === 'luego' && i < G.prendidos && (E.alta || L.cuenta > 0.1 + i * 0.95) // en compu, uno tras otro
       feria.van[i] = si ? (dl > 0.5 ? 9 : feria.van[i] + dl) : feria.fuerza[i] ? feria.van[i] : 0
       feria.fuerza[i] = si ? 1 : dl > 0.5 ? 0 : Math.max(0, feria.fuerza[i] - dl / 0.22)
-      muelle(dichos[i], si && y < G.s.luego.b + vh * 0.03 && (!E.alta || Math.abs(G.van - i) < 0.12) ? 1 : 0, dl, 5) // al irse la sección se van primero: si no, pasarían encima de los números
+      muelle(dichos[i], si && (!E.alta || Math.abs(G.van - i) < 0.12) ? 1 : 0, dl, 5)
     }
     if (z === 'luego') o.feria = { L: feria, x: mezcla(feria.numeros[0][0] + feria.numeros[0][1], feria.numeros[2][0] + feria.numeros[2][1], G.van / 2) / 2, van: feria.van, fuerza: feria.fuerza, luz: G.luz }
   }
-  if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)) * (1 - entre((y - G.s.contacto.b + vh * 0.03) / (vh * 0.08))))
+  // ── la vitrina y el final ──
+  entraLetrero(hechos, z === 'hechos' && !L.mete && y > G.s.hechos.a - vh * 0.3 && y < G.s.hechos.a + vh * 0.05, dt)
+  vitrina(z, dt, o)
+  entraLetrero(fin, z === 'contacto' && y > G.s.contacto.a - vh * 0.34 && y < G.s.contacto.b + vh * 0.05, dt)
   // ── de qué color va lo de arriba ──
-  const curva = innerWidth * 0.022, enPago = y + 40 > G.s.pago.a + curva && y + 40 < G.s.pago.a + G.s.pago.alto - curva // las esquinas del papel son redondas
+  const curva = innerWidth * 0.022, enPago = !G.modo && y + 40 > G.s.pago.a + curva && y + 40 < G.s.pago.a + G.s.pago.alto - curva // las esquinas del papel son redondas
   // en los lugares manda la pared; de cerca, el color de la pantalla
   const enLugar = z === 'sistemas' && (G.pega > 0.68 ? clara(G.liso) : sistemas[G.paso].tinta !== '#ffffff')
-  const claro = enPago || enLugar || (z === 'giros' && G.aleja < 0.16) || (z === 'trabajos' && G.obra >= 0 && TRABAJOS[G.u > 0.88 && G.obra < TRABAJOS.length - 1 ? G.obra + 1 : G.obra].tinta !== '#ffffff' && TRABAJOS[G.obra].tinta !== '#fff4ea')
+  const claro = enPago || enLugar || (z === 'giros' && G.aleja < 0.16) || (z === 'trabajos' && oscura(TRABAJOS[G.u > 0.9 ? G.obra + 1 : G.obra]?.tinta || '#ffffff'))
   document.body.classList.toggle('claro', claro)
   document.body.classList.toggle('en-papel', enPago && y > G.s.pago.a + 40 && y + 120 < G.s.pago.a + G.s.pago.alto - curva)
+  document.body.classList.toggle('en-muro', z === 'giros' && G.aleja < 0.3)
+  if (z === 'trabajos') indice.forEach((e, i) => e.classList.toggle('es', i === (G.u > 0.86 ? G.obra + 1 : G.obra)))
   document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'giros' && G.aleja > 0.5 && G.noche < 0.5) || (z === 'portada' && G.k > 0.93))
   // la cámara descansa mientras el papel tapa todo; lo que se lee, nunca
   if (G.duerme && L.duerme) return
@@ -690,7 +903,7 @@ function abreGiro(giro, t) {
 const enCelular = (e) => !!E.lugar && G.pega < 0.3 && E.foto.toca(sistemas[G.paso].lugares[E.alta ? 'alta' : 'ancha'], E.lugar, e.clientX * E.d, e.clientY * E.d)
 const abreCerca = (i) => abreSistema({ ruta: sistemas[i].ruta, giro: sistemas[i].giro, titulo: E?.P.find((p) => p.ruta === sistemas[i].ruta)?.t || '' })
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-probar],[data-giro],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-diagnostico]')
+  const b = e.target.closest('[data-probar],[data-giro],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-diagnostico],[data-obras],[data-regresa]')
   if (!b) return
   if (b.dataset.probar) abreCerca(+b.dataset.probar)
   else if (b.dataset.giro) abreGiro(b.dataset.giro, b.textContent)
@@ -699,9 +912,11 @@ document.addEventListener('click', (e) => {
   else if ('abrirSuyo' in b.dataset) abreSuyo()
   else if ('otro' in b.dataset) otroNombre()
   else if ('diagnostico' in b.dataset) diagnostico({ negocio: L.nombre })
+  else if ('obras' in b.dataset) e.preventDefault(), abreObras(+b.dataset.obras || 0, b.dataset.hueco ? +b.dataset.hueco : -1)
+  else if ('regresa' in b.dataset) regresa()
 })
 const alCerrar = () => {
-  if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search)
+  if (/^#(expediente|diagnostico)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search)
   comoVa()
 }
 const diagnostico = (o) => import('./diagnostico.js').then((m) => m.abreDiagnostico({ ...o, alCerrar })).catch(() => (location.href = wa(MENSAJE.problema)))
@@ -714,7 +929,7 @@ function comoVa() {
 if (mio()) queueMicrotask(comoVa)
 document.addEventListener('click', (e) => {
   if (e.target.closest('a[href^="https://wa.me"]')) cuenta('whatsapp')
-  if (e.target.closest('.obra a')) cuenta('trabajo')
+  if (e.target.closest('.obra a:not([data-wa])')) cuenta('trabajo')
 })
 
 // ── el que falta ──
@@ -766,13 +981,12 @@ formulario.addEventListener('submit', (e) => {
 // ── WhatsApp: el mensaje ya va escrito, según lo que se esté viendo ──
 const mensaje = (de) => {
   if (de === 'idea') return MENSAJE.idea
-  if (L.nombre && G && ['giros', 'luego', 'pago', 'contacto'].includes(G.zona)) return pon(MENSAJE.negocio, { negocio: L.nombre })
+  if (L.nombre && G && ['giros', 'luego', 'hechos', 'pago', 'contacto'].includes(G.zona)) return pon(MENSAJE.negocio, { negocio: L.nombre })
   if (de === 'nav' && G?.zona === 'sistemas') return pon(MENSAJE.sistema, { sistema: E.P.find((p) => p.ruta === sistemas[G.paso].ruta).t })
   return MENSAJE.problema
 }
 // de qué tono es el botón de cada trabajo: del de su tinta
-const oscura = (h) => [1, 3, 5].reduce((q, i) => q + parseInt(h.slice(i, i + 2), 16), 0) < 384
-for (const a of $$('.boton')) viste(a, a.closest('.obra') ? (oscura(TRABAJOS[a.closest('.obra').dataset.i].tinta) ? 'negro' : 'blanco') : undefined)
+for (const a of $$('.boton')) viste(a, a.closest('.obra[data-i]') ? (oscura(TRABAJOS[a.closest('.obra').dataset.i].tinta) ? 'negro' : 'blanco') : undefined)
 for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'click']) a.addEventListener(ev, () => (a.href = wa(mensaje(a.dataset.wa))))
 
 // ── el scroll ──
@@ -780,25 +994,111 @@ for (const a of $$('[data-wa]')) for (const ev of ['pointerdown', 'focus', 'clic
 // despegan. En el teléfono la página la mueve el dedo, y la escena también va justo ahí.
 const rueda1 = E && !dedo && !quieto && !prueba ? new Lenis({ lerp: 0.12, wheelMultiplier: 0.95, prevent: (n) => !!n.closest?.('dialog') }) : null
 const corte = $('#corte')
+/** Pone la página en un punto, sin rodar. */
+const pone = (top) => (rueda1 ? (rueda1.resize(), rueda1.scrollTo(top, { immediate: true, force: true })) : scrollTo({ top, behavior: 'instant' }))
 /** Va a un lugar: si está cerca, rodando; si está lejos, con un corte, para no pasar volando por todo. */
 function ve(top) {
   const lejos = Math.abs(top - scrollY) > vh * 2.5
   if (!lejos) return rueda1 ? rueda1.scrollTo(top, { duration: 0.9 }) : scrollTo({ top, behavior: 'smooth' })
-  corte.classList.add('si')
-  setTimeout(() => {
-    rueda1 ? rueda1.scrollTo(top, { immediate: true, force: true }) : scrollTo({ top, behavior: 'instant' })
-    L.brinco = true
-    setTimeout(() => corte.classList.remove('si'), 90)
-  }, 190)
+  conCorte('#000', () => (pone(top), (L.brinco = true)))
 }
+/** Un corte: se tapa todo de un color, pasa lo que tenga que pasar y se destapa. */
+function conCorte(color, fn) {
+  corte.style.background = color
+  corte.classList.add('si')
+  setTimeout(() => (fn(), setTimeout(() => corte.classList.remove('si'), 90)), 190)
+}
+
+// ── el imán ──
+// Un dedazo, una idea: la página nunca se queda a la mitad de nada. En el teléfono la pega el navegador (las marcas de
+// ponParadas); en compu, cuando la rueda se detiene, se va a la parada que sigue hacia donde se iba.
+const raiz = document.documentElement
+const iman = (si) => raiz.classList.toggle('iman', si && !!E && dedo && !prueba && !raiz.classList.contains('con-ventana'))
+let movida = 0, hacia = 0
+const parada = (y, s) => {
+  const P = L.paradas, i = P.findIndex((p) => p > y + 1), b = P[i < 0 ? P.length - 1 : i], a = P[Math.max(0, (i < 0 ? P.length : i) - 1)], k = b > a ? (y - a) / (b - a) : 0
+  return k < 0.004 ? a : s > 0 ? (k > 0.08 ? b : a) : s < 0 ? (k < 0.92 ? a : b) : k > 0.5 ? b : a
+}
+/** En compu: si ya nadie mueve la rueda y quedó entre dos paradas, acaba el camino. */
+function acomoda(ahora) {
+  if (L.yAntes !== scrollY) (L.yAntes = scrollY), (L.yDesde = ahora)
+  if (raiz.classList.contains('con-ventana') || ahora - movida < 90) return
+  // sin rueda (la barra de al lado, buscar en la página, el teclado de un lector): si se quedó a la mitad, se va a la más cercana
+  if (!hacia && ahora - L.yDesde < 650) return
+  const meta = parada(scrollY, hacia), falta = Math.abs(meta - scrollY)
+  hacia = 0
+  if (falta > 2) rueda1.scrollTo(meta, { duration: 0.55 + 0.6 * Math.min(1, falta / vh), easing: (k) => 1 - (1 - k) ** 3.4 })
+}
+if (rueda1) {
+  addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.target.closest?.('dialog') || Math.abs(e.deltaY) < 4) return // los últimos suspiros del panel táctil no cuentan
+    movida = performance.now()
+    hacia = Math.sign(e.deltaY)
+  }, { passive: true })
+  // con el teclado, una tecla es una parada
+  addEventListener('keydown', (e) => {
+    if (e.target.closest?.('input, textarea, dialog, [contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return
+    const s = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !e.target.closest?.('button, a') ? (e.shiftKey ? -1 : 1) : 0)
+    if (!s) return
+    e.preventDefault()
+    const P = L.paradas, en = L.tecla && performance.now() - L.tecla[1] < 900 ? L.tecla[0] : scrollY, meta = s > 0 ? P.find((p) => p > en + 4) : P.findLast((p) => p < en - 4)
+    if (meta === undefined) return
+    L.tecla = [meta, performance.now()]
+    rueda1.scrollTo(meta, { duration: 1, easing: (k) => 1 - (1 - k) ** 3.4 })
+  })
+}
+// al escribir, el teclado del teléfono mueve la página: ahí el imán estorba
+addEventListener('focusin', (e) => e.target.matches?.('input, textarea') && iman(false))
+addEventListener('focusout', (e) => e.target.matches?.('input, textarea') && setTimeout(() => iman(true), 500))
+
+// ── el portafolio: su propio lugar, con su propia dirección (#trabajos) ──
+// Se entra desde el menú, desde la vitrina o con el enlace; se sale con «Regresar», con Escape o con el botón de atrás.
+const enObras = () => raiz.classList.contains('en-obras')
+/** Entra en el trabajo `i`. Si se tocó un hueco de la vitrina, la cámara se mete por su pantalla. */
+function abreObras(i = 0, hueco = -1, empuja = true) {
+  i = Math.min(TRABAJOS.length - 1, Math.max(0, i))
+  if (enObras()) return ve(i * (G?.largoObra || 0))
+  if (L.mete) return
+  if (empuja) history.pushState({ obras: 1 }, '', '#trabajos')
+  const cambia = () => {
+    L.regreso = scrollY
+    iman(false)
+    raiz.classList.add('en-obras')
+    L.mete = null
+    if (E) (G.modo = true), (G.llega = L.llega = 0), mide()
+    pone(E ? i * G.largoObra : $$('.obra')[i].getBoundingClientRect().top + scrollY)
+    if (E) carteles(true), setTimeout(() => iman(true), 80)
+  }
+  if (E && hueco >= 0 && G.zona === 'hechos') L.mete = { k: hueco, v: 0, va: 1, alFin: cambia }
+  else if (E) conCorte(TRABAJOS[i].color, cambia)
+  else cambia()
+}
+function cierraObras() {
+  if (!enObras()) return
+  const i = Math.min(TRABAJOS.length - 1, G?.obra ?? 0), k = HUECO.indexOf(i), cambia = () => {
+    iman(false)
+    raiz.classList.remove('en-obras')
+    if (E) (G.modo = false), mide()
+    pone(L.regreso ?? (E ? G.s.hechos.a : $('#hechos').getBoundingClientRect().top + scrollY))
+    if (!E) return
+    // de vuelta en la vitrina, la cámara sale de la pantalla del último que se vio
+    if (k >= 0 && Math.abs(scrollY - G.s.hechos.a) < 4) L.mete = { k, v: 1, va: -1 }
+    L.brinco = true
+    setTimeout(() => iman(true), 80)
+  }
+  E ? conCorte(TRABAJOS[i].color, cambia) : cambia()
+}
+const regresa = () => (history.state?.obras ? history.back() : (history.replaceState(null, '', location.pathname + location.search), cierraObras()))
+addEventListener('popstate', () => (location.hash === '#trabajos' ? enObras() || abreObras(0, -1, false) : cierraObras()))
+addEventListener('keydown', (e) => e.key === 'Escape' && enObras() && !raiz.classList.contains('con-ventana') && regresa())
 
 // ── ir a una sección, sin perderse el viaje ──
 for (const a of $$('a[href^="#"]'))
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href').slice(1), s = G?.s[id]
-    if (!s) return
+    if (!s || 'obras' in a.dataset) return
     e.preventDefault()
-    ve(id === 'portada' ? 0 : s.a + (id === 'trabajos' ? s.alto * 0.09 : 0))
+    ve(id === 'portada' ? 0 : s.a)
   })
 
 // ── andando ──
@@ -812,9 +1112,11 @@ if (E) {
     alto0 = innerHeight
     mide()
     L.duerme = false
-    if (L.lugares) traeLugares() // si se giró, son otras fotos
+    if (L.lugares) traeLugares().then(traeVitrina) // si se giró, son otras fotos
+    if (!L.muda) pone(L.paradas[L.enParada || 0] ?? scrollY) // y se queda en la misma idea
   })
   document.body.classList.add('viva')
+  iman(true)
 }
 // Un teléfono le puede quitar la memoria de video a la página que se queda atrás (al irse a WhatsApp, por ejemplo).
 // Al volver se carga otra vez donde iba, sin la intro; y si vuelve a pasar, sale la versión quieta.
@@ -865,6 +1167,7 @@ const irAlExpediente = () => {
   const id = location.hash.match(/^#expediente\/([\w-]{36})$/)?.[1]
   if (id) diagnostico({ expediente: id })
   else if (location.hash === '#diagnostico') diagnostico({ negocio: L.nombre })
+  else if (location.hash === '#trabajos') enObras() || abreObras(0, -1, false)
 }
 addEventListener('hashchange', irAlExpediente)
 irAlExpediente()
@@ -883,12 +1186,12 @@ if (E && !prueba) {
     // se destapa cuando la escena ya va corriendo pareja
     if (!L.destapada && ((++van0 > 3 && ms < 40) || t > LOGO.suelta - 0.06)) (L.destapada = true), destapa()
     const dt = Math.min(0.05, ms / 1000)
-    rueda1?.raf(ahora)
+    rueda1?.raf(ahora), rueda1 && acomoda(ahora)
     y = scrollY
     // quien baja con todo apagado, lo prende
     if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
     // ya con todo quieto, se bajan las fotos de los trabajos: así ninguno aparece apagado
-    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), navigator.connection?.saveData || (carteles(), traeLugares().then(traeTicket).then(traeFeria)) // quien ahorra datos baja cada foto cuando va a verla
+    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), navigator.connection?.saveData || traeCable().then(traeLugares).then(traeTicket).then(traeFeria).then(traeVitrina).then(() => carteles()).then(traeFinal) // quien ahorra datos baja cada foto cuando va a verla
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
@@ -903,6 +1206,9 @@ if (E && !prueba) {
     }
     cuadro(L.brinco ? 1 : dt)
     L.brinco = false
+    // en qué parada va: si se gira el teléfono, ahí se queda
+    const e = L.paradas.findIndex((p) => Math.abs(p - y) < 6)
+    if (e >= 0) L.enParada = e
   }
   requestAnimationFrame(da)
 } else if (E) {
@@ -927,15 +1233,15 @@ if (E && !prueba) {
   window.reloj = (tt) => ((t = tt), (reloj = tt))
   // cada video en el momento que le toca
   window.antes = () => Promise.all(E.obras.flatMap((q) => [q.placa, q.cel]).filter((s) => s?.alfa > 0 && s.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
-  await Promise.all([traeTicket(), traeLugares(), traeFeria()])
+  Object.assign(window, { abreObras, cierraObras, vitrinas })
+  await Promise.all([traeCable(), traeTicket(), traeLugares(), traeFeria(), traeVitrina(), carteles(true), traeFinal()])
   document.title = 'listo'
 }
 if (!E) {
   // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
   const { quieta } = await import('./quieta.js')
   luna.style.backgroundPositionX = '100%'
-  for (const pon of penas) pon(1, 0.8)
-  for (const pon of [escribeYa, escribeMemoria, ...quejas, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
+  for (const pon of [escribeYa, escribeMemoria, ...quejas, dice2.pon, dice3.pon, luego.pon, hechos.pon, fin.pon]) pon(1)
   quieta({ base: BASE, trabajos: TRABAJOS, feria: FERIA })
   arranca()
   await traeTicket()

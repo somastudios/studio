@@ -32,6 +32,14 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
       await cuadro(p)
       await p.screenshot({ path: path.join(SALE, `${cual}-${n}.png`), omitBackground: true })
     }
+    // la vitrina, con las cuatro páginas en su pantalla y el nombre de cada quien
+    if (!solo) {
+      const s = await p.addStyleTag({ content: 'main { opacity: 1 !important } main * { visibility: hidden !important } .vitrina, .vitrina * { visibility: visible !important }' })
+      await p.evaluate(() => (window.pon(30, window.G.s.hechos.a), window.pon(30, window.G.s.hechos.a)))
+      await cuadro(p)
+      await p.screenshot({ path: path.join(SALE, `hechos-${n}.png`) })
+      await s.evaluate((e) => e.remove())
+    }
     // cada sistema en su lugar, con la pantalla ya completa
     for (let i = 0; !solo && i < (await p.evaluate(() => window.sistemas.length)); i++) {
       await p.evaluate((i) => {

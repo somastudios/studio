@@ -24,6 +24,8 @@ SALIDA = os.environ.get('SOMA_3D', '/tmp/soma-3d')
 BORRADOR = '--borrador' in sys.argv  # rápido y chico, para acomodar
 FOTO = '--foto' in sys.argv  # solo la foto del set, sin los cuadros
 PROF = '--profundidad' in sys.argv  # solo qué tan lejos está cada punto (segundos, sin renderizar)
+MAPAS = '--mapas' in sys.argv  # solo los mapas, sin volver a hacer las fotos
+RECORTE = next(([float(v) for v in a[10:].split(',')] for a in sys.argv if a.startswith('--recorte=')), None)  # nada más ese pedazo (x0,y0,x1,y1 de 0 a 1), para ver de cerca
 
 
 class Set:
@@ -52,6 +54,7 @@ class Set:
         s.render.use_persistent_data = True  # no vuelve a armar la escena en cada cuadro
         s.render.resolution_x, s.render.resolution_y = self.W, self.H
         s.render.resolution_percentage = 100
+        s.render.dither_intensity = 0  # sin ruidito: los mapas son datos
         s.render.image_settings.file_format = 'PNG'
         s.view_settings.view_transform = 'AgX'
         s.view_settings.look = look
@@ -348,9 +351,11 @@ class Set:
 
     def foto(self, nombre='foto', muestras=None):
         t = time.time()
+        if MAPAS:
+            return
         if PROF:
             return self._prof(nombre + '-p', paso=self.fino)
-        self._render(os.path.join(self.dir, nombre + '.png'), muestras or self.muestras)
+        self._render(os.path.join(self.dir, nombre + '.png'), muestras or self.muestras, RECORTE and [int(v * d) for v, d in zip(RECORTE, (self.W, self.H) * 2)])
         print(f'[{self.nombre}] {nombre} {self.W}x{self.H} en {time.time() - t:.0f} s', flush=True)
 
     def _tinte(self, nombre, objetos, region):

@@ -3,7 +3,7 @@
 .quieta :is(#cielo, .nombre-obra, .fondos, .vueltas, .nohay, #etiqueta) { display: none; }
 .quieta .atras { position: absolute; height: 100svh; }
 .quieta .atras .planeta { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.quieta main > .escena:is(#portada, #que, #sistemas, #trabajos, #giros, #luego, #contacto, #pie) { height: auto; }
+.quieta main > .escena:is(#portada, #que, #sistemas, #trabajos, #giros, #luego, #hechos, #contacto, #pie) { height: auto; }
 .quieta .escena .fijo { position: relative; height: auto; overflow: visible; overflow-x: clip; padding-block: 15svh; }
 .quieta #portada .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); }
 .quieta .aro::after { animation: none; }
@@ -11,9 +11,14 @@
 
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { padding-block: 15svh; }
-.quieta #que .fijo { display: grid; gap: 13svh; }
-.quieta #que :is(.penas, .dice) { position: static; margin: 0; max-width: 12em; text-align: start; }
-.quieta #que .penas { max-width: none; }
+.quieta #que .fijo { display: grid; gap: 12svh; }
+.quieta .dice { position: static; translate: none; max-width: 7.4em; }
+.idea { display: grid; grid-template-columns: 1fr min(43vw, 70svh); align-items: center; gap: 4vw; }
+.idea > img, .aroq img { display: block; width: 100%; height: auto; }
+.aroq { position: relative; }
+.aroq img + img { position: absolute; inset: 0; width: 67.5%; margin: auto; }
+.idea ul { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; columns: 3; gap: 3em; font: 400 min(1.85vw, 3.5svh)/1.75 'Soma Orbita', sans-serif; }
+.idea li::before { content: ''; display: inline-block; width: .5em; height: .5em; margin-right: .6em; border-radius: 50%; background: #fff; }
 
 .quieta :is(#cerca, #obras) { display: block; padding: 0; }
 .quieta #cerca .paso, .quieta #obras .obra { position: static; visibility: visible; padding: 13svh var(--orilla); }
@@ -28,11 +33,23 @@
 .quieta #luego .fijo { height: 100svh; min-height: 34em; padding-block: 5.2rem 0; background: #170722 var(--foto) center / cover no-repeat; }
 .quieta .cuenta li { visibility: visible; }
 .quieta .cuenta b { display: none; }
+/* la vitrina: el fondo es la misma toma, con sus nombres; se entra por el botón */
+.quieta #hechos .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); background: #0d0705 50% 50% / cover no-repeat; display: flex; flex-direction: column; justify-content: space-between; }
+.quieta #hechos .gigante { padding-top: calc(max(14px, env(safe-area-inset-top)) + 4rem); }
+.quieta .vitrina { display: none; }
+.quieta .hechos-pie { visibility: visible; }
+/* la sábila y la sombra de la palma van quietas */
+.quieta .palma { animation: none; }
+.quieta .en-papel .sabila { visibility: visible; }
 .quieta #contacto .fijo { min-height: 90svh; gap: 3em; }
 .quieta #pie .fijo { min-height: 78svh; background: center 40% / cover no-repeat; }
 
 @media (max-aspect-ratio: 1/1) {
   .quieta .atras .planeta { object-position: 50% 0; }
+  .idea { grid-template-columns: 1fr; gap: 3svh; }
+  .idea > img { width: 84vw; margin-inline: auto; }
+  .aroq { width: 66vw; margin-inline: auto; }
+  .idea ul { columns: 2; gap: 1.2em; font-size: min(4vw, 2.3svh); }
   /* aquí no tiene que caber en una pantalla: la foto va completa y el texto, abajo del celular */
   .quieta #cerca .paso { min-height: max(100svh, 126vw + 17rem); padding-block: 0 7svh; background-position: 50% 0; }
   /* parado no caben los tres a lo ancho: van arriba, y abajo lo que dice cada uno */
