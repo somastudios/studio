@@ -51,7 +51,10 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
       })
       .catch(() => {})
     f.s = T.alta ? W / f.w : max(W / f.w, H / f.h)
-    f.oy = T.alta ? parseFloat(getComputedStyle(lienzo).getPropertyValue('--ranura')) / 100 * H - f.y * f.h * f.s : H - f.h * f.s
+    // los márgenes de la tira dicen, ya en pixeles, a qué altura sale el papel y hasta dónde llega el ticket cortado
+    const margen = getComputedStyle(lienzo)
+    T.hueco = parseFloat(margen.scrollMarginBottom)
+    f.oy = T.alta ? parseFloat(margen.scrollMarginTop) - f.y * f.h * f.s : H - f.h * f.s
     f.an = (f.papel[1] - f.papel[0]) * f.w * f.s
     await f.va
     T.listo = true
@@ -134,9 +137,9 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
     const llego = T.corte >= 0 && T.reloj - T.corte > 1.4, donde = T.corte < 0 ? 'imprime' : llego ? 'enfrente' : ''
     x.save()
     if (donde && donde === T.donde) {
-      const an = T.alta ? min(W * 0.62, (H * 0.5) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo), al = T.largo * an, a = (an + al * 0.06) / 2 + 100, b = (al + an * 0.06) / 2 + 110
+      const an = T.alta ? min(W * 0.62, (T.hueco * 0.862) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo), al = T.largo * an, a = (an + al * 0.06) / 2 + 100, b = (al + an * 0.06) / 2 + 110
       x.beginPath()
-      if (llego) x.rect((T.alta ? W * 0.5 : W * 0.24) - a, (T.alta ? H * 0.31 : H * 0.5) - b, a * 2, b * 2)
+      if (llego) x.rect((T.alta ? W * 0.5 : W * 0.24) - a, (T.alta ? T.hueco * 0.535 : H * 0.5) - b, a * 2, b * 2)
       else x.rect(f.papel[0] * f.w * s - 80, 0, f.an + 160, f.oy + f.led[1] * f.h * s + f.an * 0.17)
       x.clip()
     }
@@ -179,8 +182,8 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
     }
     // se corta y viene al frente, completo
     const q = quieto ? 1 : entre((T.reloj - T.corte - 0.12) / 1.1), e = q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2
-    const an2 = T.alta ? min(W * 0.62, (H * 0.5) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo), a = mezcla(an, an2, e) * (1 + 0.06 * sin(PI * q))
-    const cx = mezcla(iz + an / 2, T.alta ? W * 0.5 : W * 0.24, e), cy = mezcla(y1 - (T.largo * an) / 2, T.alta ? H * 0.31 : H * 0.5, e) - sin(PI * q) * H * 0.05
+    const an2 = T.alta ? min(W * 0.62, (T.hueco * 0.862) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo), a = mezcla(an, an2, e) * (1 + 0.06 * sin(PI * q))
+    const cx = mezcla(iz + an / 2, T.alta ? W * 0.5 : W * 0.24, e), cy = mezcla(y1 - (T.largo * an) / 2, T.alta ? T.hueco * 0.535 : H * 0.5, e) - sin(PI * q) * H * 0.05
     x.save()
     x.translate(cx, cy)
     x.rotate((T.alta ? -0.03 : -0.04) * e + sin(PI * q) * 0.1 + (quieto ? 0 : sin(T.reloj * 0.9) * 0.007 * e))

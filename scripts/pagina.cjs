@@ -25,7 +25,8 @@ async function abre(b, { nombre, ancho, alto, cel, quieta }) {
   await ctx.route('**/rest/v1/rpc/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }))
   const p = await ctx.newPage()
   p.setDefaultTimeout(45000)
-  p.on('pageerror', (e) => fallas.push(`${nombre}: ${e.message.slice(0, 200)}`))
+  p.errores = [] // los de esta página: varias pruebas corren a la vez
+  p.on('pageerror', (e) => (p.errores.push(e.message), fallas.push(`${nombre}: ${e.message.slice(0, 200)}`)))
   p.on('console', (m) => m.type() === 'error' && !/favicon|net::/.test(m.text()) && fallas.push(`${nombre}, consola: ${m.text().slice(0, 200)}`))
   p.foto = (n) => fotos && p.screenshot({ path: path.join(fotos, `${nombre}-${n}.jpg`), type: 'jpeg', quality: 85 })
   return p
@@ -214,7 +215,7 @@ async function caminos(b, t) {
 
 /** Girar el teléfono a media página: cambian las fotos y la composición, y nada truena. */
 async function gira(b, t) {
-  const p = await abre(b, t), n = t.nombre, antes = fallas.length
+  const p = await abre(b, t), n = t.nombre
   await p.goto(`${U}?cuadros`)
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
   const recorre = () => p.evaluate(() => {
@@ -231,7 +232,8 @@ async function gira(b, t) {
     await p.waitForFunction((k) => window.sistemas.every((s) => s.lugares[k].foto), w > h ? 'ancha' : 'alta', { timeout: 40000 })
     mal.push(...(await recorre()))
   }
-  cierto(!mal.length && fallas.length === antes, `${n}: aguanta que lo giren${mal.length ? `: ${mal.join(', ')}` : ''}`)
+  mal.push(...p.errores)
+  cierto(!mal.length, `${n}: aguanta que lo giren${mal.length ? `: ${mal.join(', ')}` : ''}`)
   await p.context().close()
 }
 
@@ -263,7 +265,7 @@ async function diagnostico(b, t) {
   await p.waitForSelector('.di-q--giro')
   cierto(true, `${n}: el diagnóstico arranca con el nombre que ya se puso`)
   await p.click('.op[data-v="taqueria"]')
-  const vistas = []
+  const vistas = [], cortadas = []
   for (let k = 0; k < 420 && !(await p.$('.di--ticket')); k++) {
     const q = await p.evaluate(() => document.querySelector('.di-q:not(.va)')?.innerText.split('\n').slice(0, 2).join(' '))
     if (!q || vistas.at(-1) === q || /Mandando/.test(q)) {
@@ -271,6 +273,8 @@ async function diagnostico(b, t) {
       continue
     }
     vistas.push(q)
+    // completa y con sus botones: las listas largas se recorren solas, lo demás no debe pedir que se baje
+    if (await p.$('.di.larga')) cortadas.push(q)
     await p.evaluate((k) => {
       const e = document.querySelector('.di-q'), f = e.querySelector('form'), ops = [...e.querySelectorAll('.op')], s = e.querySelector('[data-sigue]')
       if (f?.tel) (f.tel.value = '3411234567'), f.requestSubmit()
@@ -278,8 +282,10 @@ async function diagnostico(b, t) {
       else s?.click() // si ya se está mandando, no hay nada que picar
     }, vistas.length)
   }
+  if (await p.$('.di--ticket.larga')) cortadas.push('el expediente')
   cierto(!!(await p.$('.di--ticket')), `${n}: el diagnóstico llega hasta su expediente (${vistas.length} preguntas)`)
   cierto(new Set(vistas).size === vistas.length, `${n}: ninguna pregunta sale dos veces`)
+  cierto(!cortadas.length, `${n}: cada pregunta cabe completa${cortadas.length ? `, menos ${cortadas.join(' | ')}` : ''}`)
   await p.foto('8-diagnostico')
   await p.context().close()
 }
@@ -305,10 +311,53 @@ async function quieta(b, t) {
   await p.context().close()
 }
 
+/** Un teléfono con las barras del navegador a la vista enseña menos alto que el lienzo: aun así, nada se encima con lo que se lee. */
+async function cabe(b, t) {
+  for (const [w, v, h] of [[390, 664, 745], [360, 640, 640], [412, 780, 836], [320, 568, 568]]) {
+    const p = await abre(b, { ...t, ancho: w, alto: v })
+    await p.addInitScript((h) => new MutationObserver((_, o) => {
+      if (!document.head) return
+      o.disconnect()
+      document.head.append(Object.assign(document.createElement('style'), { textContent: `#cielo,#ticket{height:${h}px!important}` }))
+    }).observe(document, { childList: true, subtree: true }), h)
+    await p.goto(`${U}?cuadros`)
+    await p.waitForFunction(() => document.title === 'listo')
+    const mal = await p.evaluate(() => {
+      const { E, G, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
+      const ve = (y) => (window.pon(20, y), window.pon(20, y))
+      const celulares = () => E.ven.filter((c) => c.alfa > 0.5 && c.caja && c.caja[2] > 6 && c.caja[0] < E.W - 6).map((c) => c.caja.map((q) => q / d))
+      const queda = (que, abajo, texto) => abajo > texto + 3 && mal.push(`${que}: se encima ${Math.round(abajo - texto)} px`)
+      const libre = G.libre
+      // el anillo da vueltas: en ninguna debe tapar lo que se lee
+      for (const g of [0, 0.09, 0.18, 0.27, 0.36, 0.45]) {
+        G.libre = libre + g
+        ve(0)
+        queda('la portada', Math.max(...celulares().map((c) => c[3])), R($$('.portada-pie')[0]).top)
+      }
+      G.libre = libre
+      sistemas.forEach((q, i) => {
+        ve(s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * (i + 0.45)) / sistemas.length)
+        queda(q.lugar, (E.lugar.oy + Math.max(...q.lugares.alta.esq.map((e) => e[1])) * E.lugar.s) / d, R($$('.paso .tx')[i]).top)
+      })
+      E.obras.forEach((q, i) => {
+        ve(s.trabajos.a + ((s.trabajos.b - s.trabajos.a) * (i + 0.45)) / E.obras.length)
+        queda($$('.nombre-obra')[i].textContent, q.cel.caja[3] / d, R($$('.pie-obra')[i]).top)
+      })
+      ve(s.contacto.b - innerHeight * 0.06)
+      const c = celulares()
+      queda('el cierre, abajo', Math.max(...c.map((q) => q[3])), R($$('.fin')[0]).top)
+      queda('el cierre, arriba', R($$('#contacto h2')[0]).bottom, Math.min(...c.map((q) => q[1])))
+      return mal
+    })
+    cierto(!mal.length, `teléfono de ${w}×${v} con la barra del navegador: nada se encima${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+    await p.context().close()
+  }
+}
+
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [titulo, LAP]], scroll: [[caminos, CEL], [gira, CEL], [gira, LAP]] }
+  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [gira, CEL], [gira, LAP]] }
   // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
   const cola = cual ? [...todas[cual]] : Object.values(todas).flat()
   await Promise.all([0, 1].map(async () => {

@@ -8,7 +8,7 @@ import { abre } from './motor/gl.js'
 
 const FOTOS = {
   ancha: { src: 'mostrador', w: 2400, h: 1500, papel: [1092.6, 322.8, 1377.4, 322.8, 1375.3, 898, 1093.9, 898], arriba: 281, sin: [218, 220, 1357, 779], led: [1084, 914] },
-  alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056] },
+  alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [416.8, 301.7, 783.2, 301.7, 774.5, 1031.3, 425.5, 1031.3], arriba: 242, sin: [0, 181, 1015, 951], led: [413, 1056], cosas: 1560 },
 }
 const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
 const { min, max, sin, cos, exp, log, PI, floor } = Math
@@ -16,7 +16,7 @@ const { min, max, sin, cos, exp, log, PI, floor } = Math
 export async function creaTicket(lienzo, base, filas) {
   const x = lienzo.getContext('2d'), letra = await traeLetras(base), HUECO = 0.17
   const largo = (f) => f.reduce((q, [, t]) => q + [...t].reduce((z, l) => z + mide1(letra(l), media) + AIRE, 0), 0) + (f.length - 1) * HUECO
-  const T = { W: 0, H: 0, d: 1, listo: false, filas: [], nombre: '', senala: null, mouse: null, corte: -1, fotos: {} }
+  const T = { W: 0, H: 0, V: 0, d: 1, listo: false, filas: [], nombre: '', senala: null, mouse: null, corte: -1, fotos: {} }
 
   /** Baja la foto que toca según la forma de la pantalla. */
   T.trae = async () => {
@@ -35,6 +35,7 @@ export async function creaTicket(lienzo, base, filas) {
     T.d = d
     T.W = innerWidth
     T.H = lienzo.clientHeight || innerHeight
+    T.V = min(T.H, document.querySelector('.fijo')?.offsetHeight || T.H) // lo que se ve con la barra del navegador puesta
     T.donde = ''
     lienzo.width = Math.round(T.W * d)
     lienzo.height = Math.round(T.H * d)
@@ -55,11 +56,12 @@ export async function creaTicket(lienzo, base, filas) {
     })
     // la cámara: pegada al papel, y la foto completa
     f.s1 = max(T.W / min(x1 - x0, x2 - x3), T.H / (y2 - y0)) * 1.004
-    const cubre = max(T.W / f.w, T.H / f.h)
+    const cubre = max(T.W / f.w, T.V / f.h)
     f.s0 = cubre * (T.alta ? 1 : 1.04)
-    // en teléfono manda lo de arriba: abajo se escribe
-    const cy = T.alta ? min(f.h - T.H / f.s0 / 2, T.H / f.s0 / 2 + 60) : f.h * 0.5
-    f.c0 = [entre(f.w / 2, T.W / f.s0 / 2, f.w - T.W / f.s0 / 2), entre(cy, T.H / f.s0 / 2, f.h - T.H / f.s0 / 2)]
+    // en teléfono abajo se escribe: la foto sube hasta que las cosas del mostrador quedan arriba de la caja
+    const lh = T.V / f.s0 / 2, caja = document.querySelector('form.falta'), libre = T.alta && caja ? caja.offsetTop - 8 : 0
+    const cy = T.alta ? max(lh + 60, libre ? min(f.cosas - (libre - T.V / 2) / f.s0, f.arriba + (T.V / 2 - 40) / f.s0) : 0) : f.h * 0.5 // y la punta del papel, siempre a la vista
+    f.c0 = [entre(f.w / 2, T.W / f.s0 / 2, f.w - T.W / f.s0 / 2), entre(cy, lh, f.h - lh)]
     T.listo = true
   }
 
@@ -67,7 +69,7 @@ export async function creaTicket(lienzo, base, filas) {
   const camara = (baja, aleja) => {
     const f = T.f, [x0, y0, x1, , , y2] = f.papel, s = exp(mezcla(log(f.s1), log(f.s0), aleja)), v = suave(aleja)
     const medio = T.H / f.s1 / 2, py = mezcla(min(y0 + medio, (y0 + y2) / 2), max(y2 - medio, (y0 + y2) / 2), baja), px = (x0 + x1) / 2
-    return { s, ox: T.W / 2 + v * (px - f.c0[0]) * f.s0 - px * s, oy: T.H / 2 + v * (py - f.c0[1]) * f.s0 - py * s }
+    return { s, ox: T.W / 2 + v * (px - f.c0[0]) * f.s0 - px * s, oy: T.H / 2 + v * ((T.V - T.H) / 2 + (py - f.c0[1]) * f.s0) - py * s }
   }
 
   /** Dibuja un renglón en `c`: cada letra con su ancho, y entre todas llenan el papel. `y` es donde se paran. */
@@ -184,7 +186,7 @@ export async function creaTicket(lienzo, base, filas) {
   }
 
   /** Dónde queda el ticket cortado, ya enfrente: centro, ancho y ladeo. */
-  const enfrente = () => (T.alta ? { x: T.W * 0.5, y: T.H * 0.36, an: min(T.W * 0.6, (T.H * 0.54) / (T.f.V + 0.2)), g: -0.035 } : { x: T.W * 0.73, y: T.H * 0.545, an: min(T.W * 0.3, (T.H * 0.82) / (T.f.V + 0.2)), g: 0.05 })
+  const enfrente = () => (T.alta ? { x: T.W * 0.5, y: T.V * 0.36, an: min(T.W * 0.6, (T.V * 0.54) / (T.f.V + 0.2)), g: -0.035 } : { x: T.W * 0.73, y: T.H * 0.545, an: min(T.W * 0.3, (T.H * 0.82) / (T.f.V + 0.2)), g: 0.05 })
 
   /**
    * Pinta. `o.baja` y `o.aleja` mueven la cámara (de 0 a 1); `o.reloj`, los segundos que llevan andando
@@ -211,6 +213,9 @@ export async function creaTicket(lienzo, base, filas) {
     }
     // a lo ancho no siempre hay foto: la pared sigue del mismo azul
     x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
+    // y si la barra del navegador se esconde, abajo sigue el mostrador
+    const fin = oy + f.h * s
+    if (fin < T.H) x.drawImage(f.img, 0, f.h - 3, f.w, 2, ox, fin - 1, f.w * s, T.H - fin + 2)
     const px = (v) => ox + v * s, py = (v) => oy + v * s
     const en = (v) => { const t = v / f.V; return [px(mezcla(x0, x3, t)), px(mezcla(x1, x2, t)), py(mezcla(y0, y2, t))] }
     const pega = 1 - aleja

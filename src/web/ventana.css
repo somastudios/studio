@@ -33,7 +33,7 @@
 /* ── el diagnóstico: la impresora de un lado y la pregunta en la pared; en teléfono, la pregunta va en el
    cuerpo de la impresora y el papel sube por arriba (tira.js) ── */
 .ventana--diagnostico .hoja { position: relative; height: 100%; border-radius: 0; background: #0448ad; }
-.tira { --ranura: 31; position: absolute; inset: 0; width: 100%; height: 100%; }
+.tira { scroll-margin: var(--sale, 31svh) 0 var(--expediente, 58svh); position: absolute; inset: 0; width: 100%; height: 100%; }
 .cont { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .di { position: relative; flex: 1; min-height: 0; display: grid; align-items: center; padding: 0 var(--orilla) 0 46%; }
 .di footer { position: absolute; left: 46%; right: 92px; top: 26px; display: flex; align-items: center; gap: 1.2em; margin: 0; }
@@ -54,8 +54,9 @@
 @media (hover: hover) { .op:hover { background: #ffc629; } }
 .ops--chicas { max-height: 52svh; overflow: auto; }
 .ops--chicas .op { font-size: 1.02rem; min-height: 2.7em; padding-inline: 1.15em; }
+.ops--lista .op { flex: none; } /* si no caben, se recorren: nunca se aplastan */
 .ops--lista { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: min(100%, 28em); max-height: 58svh; overflow: auto; }
-.ops--chicas, .ops--lista { margin: -.4em -1.4em 0; padding: .7em 1.4em 1.2em; scrollbar-width: none; }
+.ops--chicas, .ops--lista { margin: -.4em -1.4em 0; padding: .7em 1.4em 1.4em; scrollbar-width: none; mask: linear-gradient(#000 calc(100% - 1.5em), transparent); }
 .di-q form { display: grid; gap: .9em; width: min(100%, 27em); justify-items: start; }
 .di-q input { width: 100%; height: 3em; border: 0; border-radius: 99px; padding: 0 1.15em .06em; background: #fff; box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 14px 34px rgb(0 10 70 / .24); color: var(--tinta); font: 500 1.4rem/1 'Jost', sans-serif; outline: 0; transition: box-shadow .2s; }
 .di-q input:focus { box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 0 0 4px #ffc629; }
@@ -88,10 +89,21 @@
   .ventana--sistema header .boton span { font-size: .95rem; }
   .pared { grid-template-columns: repeat(3, 1fr); padding-inline: 16px; gap: 18px 12px; }
   .pared span { font-size: .9rem; }
-  .di { padding: calc(31svh + 6.4rem) var(--orilla) max(20px, env(safe-area-inset-bottom)); align-items: end; }
-  .di footer { left: var(--orilla); right: var(--orilla); top: calc(31svh + 3.5rem); }
-  .di-q { width: 100%; align-content: end; gap: .95em; }
-  .di-q h2 { font-size: min(9.4vw, 6svh); }
+  /* `--sale`: a qué altura sale el papel (tira.js la lee del margen de la tira, ya en pixeles). En un teléfono chaparro, o
+     con las barras del navegador a la vista, sale más arriba: así cabe la pregunta con todos sus botones */
+  .ventana--diagnostico { --sale: clamp(118px, 62svh - 268px, 31svh); --expediente: min(58svh, 100svh - 19.5rem); }
+  .di { padding: calc(var(--sale) + min(6.4rem, 14svh)) var(--orilla) max(min(20px, 2.4svh), env(safe-area-inset-bottom)); align-items: end; }
+  .di.larga { overflow: hidden auto; }
+  .di footer { left: var(--orilla); right: var(--orilla); top: calc(var(--sale) + min(3.5rem, 7.4svh)); }
+  .di-q { width: 100%; align-content: end; gap: min(.95em, 1.9svh); }
+  .di-q h2 { font-size: min(9.4vw, 5.6svh); }
+  .di-q input { height: min(3em, 8.8svh); }
+  .di-q:is(.di-q--wa, .di-q--wa2) h2 { font-size: min(8.5vw, 5.6svh); } /* en dos renglones: abajo van dos cajas, sus botones y el aviso */
+  .di-q--wa > .liga, .di-q--wa2 > .liga, .di-q--wa form .mal:empty, .di-q--wa2 form .mal:empty { margin-block: -.5em; }
+  .di-q form { gap: min(.9em, 1.7svh); }
+  .ops:not(.ops--chicas) .op { min-height: min(3.1em, 8.2svh); }
+  .di-q:has(.ops--lista) { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; min-height: 0; }
+  .ops--lista { max-height: none; min-height: 0; }
   .di-q > p { font-size: 1.04em; }
   .ops--tres, .ops--dos { width: 100%; }
   .ops--tres .op:first-child { flex: 1 0 100%; text-align: center; }
@@ -99,7 +111,9 @@
   .di-q--giro { align-self: stretch; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
   .ops--chicas { max-height: none; align-content: start; }
   .ops--chicas .op { font-size: 1rem; padding-inline: 1.05em; min-height: 2.6em; }
-  .di--ticket { padding-top: 58svh; }
+  .di--ticket { padding-top: var(--expediente); }
+  .di-q form .botones { flex-wrap: nowrap; gap: 1em; }
+  .di-q form .liga { white-space: nowrap; font-size: .95em; }
   /* el estado del expediente es largo: va sin impresora, en hoja azul */
   .hoja:has(.di--va) .tira { display: none; }
   .di--va { padding-top: 74px; }

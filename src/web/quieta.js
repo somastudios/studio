@@ -9,7 +9,8 @@ export async function quieta({ base, trabajos, feria }) {
   document.documentElement.classList.add('quieta')
   $('#giros .fijo').prepend($('#ticket'))
   const x = innerHeight > innerWidth ? 'v' : 'h'
-  $('.atras').append(foto(`${base}portada-${x}.webp`, 'planeta'))
+  // en un teléfono con las barras del navegador queda menos alto: esa portada tiene su propio encuadre
+  $('.atras').append(foto(`${base}portada-${x === 'v' && innerHeight < innerWidth * 2.03 ? 'c' : x}.webp`, 'planeta'))
   $('#pie .fijo').style.backgroundImage = `url("${base}pie-${x}.webp")`
   $$('.obra').forEach((e, i) => $('h2', e).after(foto(trabajos[i].foto || `${base}obras/${trabajos[i].id}-h.webp`)))
 
@@ -28,7 +29,7 @@ export async function quieta({ base, trabajos, feria }) {
   // cada sistema en su lugar, con su pantalla prendida (herramientas/anillo/quietas.cjs)
   $$('.paso').forEach((e, i) => (e.style.backgroundImage = `url("${base}lugar-${i}-${x}.webp")`))
   // y los números de focos, ya prendidos: cada texto, debajo del suyo
-  $('#luego .fijo').style.backgroundImage = `url("${base}feria/prendida.webp")`
+  $('#luego .fijo').style.setProperty('--foto', `url("${new URL(`${base}feria/prendida.webp`, location)}")`)
   const acomoda = () => {
     const s = Math.max(innerWidth / feria.w, innerHeight / feria.h) * feria.w
     $$('.cuenta li').forEach((e, i) => e.style.setProperty('--x', `${Math.max(20, innerWidth / 2 + (feria.numeros[i][0] - 0.5) * s).toFixed(1)}px`))

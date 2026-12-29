@@ -38,7 +38,7 @@ barra = S.mat('barra', tuple(min(1, v * 1.06) for v in C), rug=0.30, relieve=(1.
 S.caja('muro', (90, 0.4, 60), (0, 7.2, 20), muro, radio=0)
 S.caja('barra', (90, 60, 1.2), (0, -22.8, -0.6), barra, radio=0.16, pasos=6)
 c = utileria(S, r)
-# en teléfono, lo de los lados se junta alrededor del celular. `S.plano`: lo que la página va a mover (src/web/motor/foto.js)
+# en teléfono, lo de los lados se junta alrededor del celular, y enfrente no va nada: ahí se lee. `S.plano`: lo que la página va a mover (src/web/motor/foto.js)
 A = ALTO
 
 if CUAL == 'taqueria':
@@ -46,14 +46,14 @@ if CUAL == 'taqueria':
     if A:
         c.molcajete(-2.25, 1.6, 0.92); c.salsera(2.05, 1.7, k=0.98); c.limon(1.60, -0.70, (60, 0, -34), 1.2); c.medio(2.25, -1.75, (68, 0, -20), 1.25); c.cebolla(-1.75, -1.25, 0.86)
     else:
-        c.molcajete(-2.75, 1.25); c.cebolla(-4.75, -0.35, 0.94); c.salsera(2.75, 1.5, (0.92, 0.50, 0.012)); c.salsera(3.6, 3.1)
+        c.molcajete(-2.35, 0.55, 0.80); c.cebolla(-4.75, -0.45, 0.90); c.salsera(2.75, 1.5, (0.92, 0.50, 0.012)); c.salsera(3.6, 3.1)
         c.limon(-2.05, -1.40, (58, 0, -30), 1.2); c.limon(-1.30, -0.55, (118, 0, 62), 1.2); c.medio(-3.10, -2.00, (72, 0, 14), 1.3)
 elif CUAL == 'barberia':
     c.locion(0.35, 1.95, 1.0)
     if A:
-        S.plano('poste', c.poste(2.1, 1.9, 0.9)); c.jabonera(-2.0, 1.1, 0.92); c.brocha(-3.35, -0.75, (0, 90, 7), 0.80, 0.37); c.tijeras(0.55, -2.0, (0, 0, 68), 0.74)
+        S.plano('poste', c.poste(2.1, 1.9, 0.9)); c.jabonera(-2.0, 1.1, 0.92); c.brocha(-3.35, -0.62, (0, 90, 7), 0.80, 0.37)
     else:
-        S.plano('poste', c.poste(2.15, 1.75, 0.98)); c.jabonera(-2.45, 0.05, 0.92); c.brocha(-3.35, -1.15, (0, 90, 158), 0.86, 0.40)
+        S.plano('poste', c.poste(2.15, 1.75, 0.98)); c.jabonera(-2.20, -0.10, 0.80); c.brocha(-3.35, -1.15, (0, 90, 158), 0.86, 0.40)
         c.tijeras(-1.35, -2.05, (0, 0, 64), 0.80)
 elif CUAL == 'abarrotes':
     c.leche(-0.22 if A else -1.15, 2.4, 6 if A else 9)
@@ -68,7 +68,7 @@ elif CUAL == 'caja':
     S.caja('cajita-t', (3.56, 2.06, 0.34), (0.35, 1.85, 2.06), verde, radio=0.12, pasos=5)
     c.alambre('cajita-a', [(-0.45, 1.6, 2.25), (-0.40, 1.6, 2.52), (0.35, 1.6, 2.58), (1.10, 1.6, 2.52), (1.15, 1.6, 2.25)], 0.06, c.cepillado)
     if A:
-        c.calculadora(-2.15, 0.9, 12, 0.78); c.clavo(2.25, 1.9, 0.86); c.pila(1.55, -0.85, 8); c.pila(2.15, -1.75, 4); c.pila(0.95, -1.7, 3); c.rollo(-1.9, -1.55, (90, 0, 62), 0.9, z=0.50)
+        c.calculadora(-2.15, 1.05, 12, 0.78); c.clavo(2.25, 1.9, 0.86); c.pila(1.62, 0.02, 8); c.pila(2.56, 0.95, 13); c.rollo(-2.05, -0.20, (90, 0, 74), 0.70, z=0.39)
     else:
         c.calculadora(-3.0, 0.35, 11, 0.94); c.clavo(2.75, 1.5, 0.92); c.pila(-1.35, -1.2, 9); c.pila(-2.25, -2.0, 5); c.pila(-0.95, -2.2, 3); c.moneda(-3.2, -2.35, 0)
         c.rollo(-4.75, -1.45, (90, 0, 58), 1.0, z=0.52); c.pluma(2.05, -1.75, (90, 0, -34), 0.9)
@@ -78,7 +78,7 @@ else:
     if A:
         c.lampara(2.7, 3.3, 0.82, fuerza=1700); S.plano('reloj', c.despertador(-1.70, 0.30, 14, 0.66)); c.taza(1.66, 0.10, 0.46)
     else:
-        c.lampara(3.0, 2.9, 0.95, fuerza=2100); S.plano('reloj', c.despertador(-1.86, -0.05, 13, 0.55)); c.taza(1.88, 0.15, 0.50); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
+        c.lampara(3.0, 2.9, 0.95, fuerza=2100); S.plano('reloj', c.despertador(-1.66, -0.05, 13, 0.53)); c.taza(1.88, 0.15, 0.50); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
 
 pantalla = c.celular(modelo, 0, 0, 14, -7 if not A else -4, hexa(marco), hexa(brilla), fuerza)
 

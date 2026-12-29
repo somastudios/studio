@@ -197,7 +197,8 @@ if (E) {
   // los trabajos: en compu, una placa con la página completa y un celular enfrente; en el teléfono, el puro celular
   const pantalla = (o, i, x, s) => {
     Object.assign(s, { obra: i, pos: [0, -4, 0], R: deFrente(0), esc: 1, luz: 1, alfa: 0, lisa: 0, pix: x === 'v' ? 432 : 832, tex: textura(E.gl, { mip: true }) }) // con su versión borrosa: es la que se refleja en el canto
-    E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, 1, 1, 0, E.gl.RGBA, E.gl.UNSIGNED_BYTE, new Uint8Array([20, 22, 28, 255]))
+    // mientras llega su foto, la pantalla es de su color: en negro parecería descompuesta
+    E.gl.texImage2D(E.gl.TEXTURE_2D, 0, E.gl.RGBA, 1, 1, 0, E.gl.RGBA, E.gl.UNSIGNED_BYTE, new Uint8Array([...[1, 3, 5].map((k) => parseInt(o.color.slice(k, k + 2), 16)), 255]))
     E.gl.generateMipmap(E.gl.TEXTURE_2D)
     // las que se agregan desde el panel traen su foto; las de casa, su video
     s.src = o.foto ? '' : `${BASE}obras/${o.id}-${x}.mp4`
@@ -307,7 +308,7 @@ const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((
 /** Dónde queda cada cosa cuando ya hay sistema: en renglones, al pie de la frase. */
 function renglones() {
   const alta = innerHeight > innerWidth, o = $('.vueltas').getBoundingClientRect(), W = o.width, H = o.height, orilla = parseFloat(getComputedStyle($('.dice--3')).left)
-  const col = alta ? 1 : 3, fil = Math.ceil(vueltas.length / col), de = H * (alta ? 0.47 : 0.565), alto = H * (alta ? 0.485 : 0.35)
+  const t = $('.dice--3'), col = alta ? 1 : 3, fil = Math.ceil(vueltas.length / col), de = alta ? Math.max(H * 0.47, t.offsetTop + t.offsetHeight + H * 0.02) : H * 0.565, alto = alta ? H * 0.955 - de : H * 0.35
   for (const s of vueltas) {
     const c = Math.floor(s.i / fil), f = s.i % fil, w = s.e.offsetWidth
     s.x = orilla + (c * (W - 2 * orilla)) / col + w / 2 + s.e.offsetHeight * 0.95 - W / 2
@@ -329,7 +330,7 @@ function gira(k, cae) {
   for (const s of vueltas) {
     const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
     const q = k > 1 ? entre((k - 1) * 1.8 - (s.i / vueltas.length) * 0.8) : 0, p = 1 - frena(q, 3.6)
-    const x = Math.sin(a) * R, y = innerHeight * ((alta ? 0.23 : 0.27) * (1 - 0.42 * cae) * z * s.de + 0.21 * cae)
+    const x = Math.sin(a) * R, y = vh * ((alta ? 0.23 : 0.27) * (1 - 0.42 * cae) * z * s.de + 0.21 * cae)
     s.e.style.transform = `translate3d(${mezcla(s.x || 0, x, p).toFixed(1)}px,${mezcla(s.y || 0, y, p).toFixed(1)}px,${(z * R * 0.75 * p).toFixed(1)}px) rotate(${(s.r * p).toFixed(2)}deg)`
     s.e.style.opacity = (suave(k * 1.6) * mezcla(1, 0.16 + 0.84 * f * f, p)).toFixed(3)
     // al llegar a su renglón se le prende su punto
@@ -445,10 +446,14 @@ function entrada(t, fuera, reloj) {
 }
 let vh = innerHeight
 function mide() {
-  vh = innerHeight
+  vh = $('.fijo').offsetHeight || innerHeight // con la barra del navegador puesta: así nada brinca cuando se esconde
   if (!E) return
   const d = Math.min(devicePixelRatio || 1, chico ? 1.6 : 2) * calidad
-  E.mide(innerWidth, lienzo.clientHeight || innerHeight, d)
+  // la escena se acomoda en lo que se ve con la barra del navegador puesta, y en lo que dejan libre los textos
+  const alto = (e) => e.getBoundingClientRect().top - e.closest('.fijo').getBoundingClientRect().top, sello = $('#contacto h2'), F = parseFloat(getComputedStyle(h1).fontSize)
+  E.mide(innerWidth, lienzo.clientHeight || innerHeight, d, vh)
+  E.huecos = E.alta ? { portada: [h1.offsetTop + F * 0.62, alto(pieP) - 8].map((v) => v * d), cierre: [alto(sello) + sello.offsetHeight + 4, alto($('.fin')) - 8].map((v) => v * d) } : null
+  sistemas.forEach((s, i) => (s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0))
   L.paso = L.titulo = L.focos = L.renglones = 0
   K?.mide()
   // el nombre de cada trabajo cabe completo, tenga las letras que tenga
@@ -457,6 +462,12 @@ function mide() {
     const w = [...e.children].reduce((q, c) => q + c.offsetWidth, 0), cabe = innerWidth * 0.93
     if (w > cabe) e.style.fontSize = `${((parseFloat(getComputedStyle(e).fontSize) * cabe) / w).toFixed(1)}px`
   }
+  // en teléfono, cada celular cabe entre el nombre (lo pisa tantito) y lo que se lee (nunca), sea del modelo que sea
+  const pies = $$('.pie-obra', obras)
+  E.obras.forEach((q, i) => {
+    const n = nombres[i].e
+    q.caja = E.alta ? [n.offsetTop + parseFloat(getComputedStyle(n).fontSize) * 0.69, alto(pies[i]) - 9].map((v) => v * d) : null
+  })
   G.mide(vh)
   // lo que dice cada número va debajo del suyo, y no más ancho que lo que hay de uno a otro
   const s = Math.max(innerWidth / feria.w, vh / feria.h) * 1.02 * feria.w, orilla = parseFloat(getComputedStyle(luego.e.parentNode).paddingLeft)
@@ -560,7 +571,7 @@ function cuadro(dt) {
   if (y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
   // ── ¿y después?: se prende un número y con él lo que dice ──
   if (z === 'luego' || z0 === 'luego') {
-    luego.pon(entre((y - G.s.luego.a + vh * 0.5) / (vh * 0.42)))
+    luego.pon(entre((y - G.s.luego.a + vh * 0.5) / (vh * 0.42)) * (1 - entre((y - G.s.luego.b + vh * 0.04) / (vh * 0.08)))) // se desarma antes de llegar al logo
     for (let i = 0; i < 3; i++) {
       const si = z === 'luego' && i < G.prendidos
       feria.van[i] = si ? (dt > 0.5 ? 9 : feria.van[i] + dt) : feria.fuerza[i] ? feria.van[i] : 0
@@ -569,7 +580,7 @@ function cuadro(dt) {
     }
     if (z === 'luego') o.feria = { L: feria, x: mezcla(feria.numeros[0][0] + feria.numeros[0][1], feria.numeros[2][0] + feria.numeros[2][1], G.van / 2) / 2, van: feria.van, fuerza: feria.fuerza, luz: G.luz }
   }
-  if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)))
+  if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)) * (1 - entre((y - G.s.contacto.b + vh * 0.03) / (vh * 0.08))))
   // ── de qué color va lo de arriba ──
   const curva = innerWidth * 0.022, enPago = y + 40 > G.s.pago.a + curva && y + 40 < G.s.pago.a + G.s.pago.alto - curva // las esquinas del papel son redondas
   // en los lugares manda la pared; de cerca, el color de la pantalla

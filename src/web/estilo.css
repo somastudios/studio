@@ -208,7 +208,7 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 #contacto .gigante { max-width: 6.3em; font-size: min(8.7vw, 15.4svh); text-wrap: wrap; }
 .lema2 { font-size: 1.06em; }
 .fin { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-content: start; gap: .9em 1.3em; }
-.fin p { max-width: 17em; opacity: .86; line-height: 1.3; }
+.fin p { max-width: 17em; opacity: .86; line-height: 1.3; text-wrap: balance; }
 #pie { height: 180svh; }
 #pie .fijo { justify-content: flex-end; }
 main footer { display: flex; flex-wrap: wrap; gap: .3em 2.4em; align-items: baseline; }
@@ -224,8 +224,11 @@ main footer > :not(.liga) { opacity: .82; }
   .nav nav { display: none; }
   .gigante { font-size: min(21.6vw, 19svh); }
   .lema { font-size: min(5.5vw, 3svh); }
-  .nombre-obra { font-size: min(26vw, 17svh); top: 10svh; }
-  .portada-pie { gap: .95em; font-size: 1.02em; }
+  .nombre-obra { font-size: min(26vw, 17svh); top: max(10svh, 4.3rem); } /* debajo del botón, aunque el teléfono sea chaparro */
+  /* con las barras del navegador a la vista queda poco alto: lo de abajo se aprieta y arriba cabe la escena */
+  .escena .fijo { padding-bottom: max(min(26px, 2.6svh), env(safe-area-inset-bottom)); }
+  .boton.porcelana:not(.boton--nav) { --h: min(3.7em, 8.6svh); }
+  .portada-pie { gap: min(.95em, 1.9svh); font-size: 1.02em; }
   .portada-pie .botones { gap: .1em 1.4em; }
   .dice { font-size: min(13.6vw, 9.6svh); }
   .dice--2 { font-size: min(11vw, 8svh); }
@@ -234,19 +237,21 @@ main footer > :not(.liga) { opacity: .82; }
   .penas { font-size: min(11.4vw, 7.4svh); gap: .62em; }
   .penas > span:nth-child(3) { margin-left: 0; }
   .lema2 { display: none; } /* aquí lo dicen los celulares */
-  .falta { top: auto; bottom: max(18px, env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: .72em; }
-  .falta .gigante { font-size: min(12vw, 6.4svh); }
+  .falta { top: auto; bottom: max(min(18px, 2svh), env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: min(.72em, 1.5svh); }
+  .falta .gigante { font-size: min(12vw, 6.2svh); }
   .falta--ya .gigante { font-size: min(9vw, 5svh); white-space: nowrap; }
   .falta p { font-size: 1em; max-width: none; }
   form.falta p { display: none; } /* el título y la caja se explican solos, y abajo no hay más lugar */
   .falta label, .falta input { width: 100%; }
+  .falta input { height: min(3em, 8.4svh); }
   #cerca .paso { grid-template-columns: 1fr; align-items: end; }
-  #cerca .tx { gap: .85em; }
-  .queja { font-size: min(9.6vw, 5.5svh); }
-  #cerca p { font-size: 1.04em; }
+  #cerca .tx { gap: min(.85em, 1.7svh); }
+  .queja { font-size: min(9.6vw, 5.1svh); }
+  #cerca p, .cuenta p { text-wrap: balance; } /* sin una palabra sola en el último renglón */
+  #cerca p { font-size: min(1.04em, 2.55svh); line-height: 1.38; }
   #cerca .botones { flex-wrap: nowrap; gap: 1em; }
   #cerca .liga { white-space: nowrap; font-size: .95em; }
-  #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: 1em; }
+  #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: min(1em, 2svh); }
   #luego { height: 330svh; }
   .cuenta li { left: var(--orilla); right: var(--orilla); width: auto; top: 73%; }
   .cuenta p { font-size: min(1.34rem, 5.6vw); max-width: 17em; }
@@ -255,12 +260,25 @@ main footer > :not(.liga) { opacity: .82; }
   #pago h3 { font-size: 9vw; }
   #pago p { font-size: 1.22em; }
   .modo img { width: 88vw; margin: -2vw 0 0 -4vw; }
-  #contacto .gigante { font-size: min(15.6vw, 8.4svh); max-width: none; }
-  .fin { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; gap: .5em; }
-  .fin p { margin-bottom: .7em; max-width: none; font-size: .97em; }
+  #contacto .gigante { font-size: min(15.6vw, 7.6svh); max-width: none; }
+  .fin { grid-auto-flow: row; grid-template-columns: 1fr; grid-template-rows: none; gap: min(.5em, .9svh); }
+  .fin p { margin-bottom: min(.7em, 1.3svh); max-width: none; font-size: min(.97em, 2.4svh); }
   .fin .boton { justify-self: start; }
   main footer { gap: 0 1.6em; font-size: .95em; }
-  main footer .liga { flex: 1 0 100%; }
+  main footer .liga { flex: 1 0 100%; white-space: nowrap; font-size: min(1em, 4vw); }
+}
+/* ── La tableta parada: la caja y su botón, en el mismo renglón ── */
+@media (max-aspect-ratio: 1/1) and (min-width: 640px) {
+  form.falta { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1em; }
+  form.falta .gigante { grid-column: 1 / -1; }
+}
+@media (max-width: 345px) {
+  .marca { font-size: .86rem; }
+  .boton--nav { font-size: .9rem; }
+}
+/* ── La tableta acostada: el enlace baja un renglón, que al lado del botón ya hay cosas ── */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  #cerca .botones { flex-direction: column; align-items: flex-start; }
 }
 /* ── El teléfono acostado: todo más chico, para que quepa ── */
 @media (min-aspect-ratio: 1/1) and (max-height: 500px) {

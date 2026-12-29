@@ -86,17 +86,20 @@ export function creaFoto(gl) {
     sube,
     /**
      * Dónde está la cámara. `L`: el lugar (w, h, esq: las esquinas de la pantalla en pixeles de la foto, de arriba a
-     * la izquierda y como el reloj). `pega`: 0 la foto completa, 1 pegada a la pantalla.
+     * la izquierda y como el reloj). `pega`: 0 la foto completa, 1 pegada a la pantalla. `V`: cuánto del alto se ve;
+     * de ahí para abajo la mesa se sigue. `tope`: dónde empieza el texto, para que el celular quede arriba.
      */
-    camara(L, W, H, pega) {
-      const alta = H > W, [a, b, c, d] = L.esq, x0 = Math.max(a[0], d[0]), x1 = Math.min(b[0], c[0]), y0 = Math.max(a[1], b[1]), y1 = Math.min(c[1], d[1])
-      const w = x1 - x0, h = y1 - y0, s0 = Math.max(W / L.w, H / L.h) * (alta ? 1 : 1.02)
+    camara(L, W, H, pega, V = H, tope = 0) {
+      const alta = V > W, [a, b, c, d] = L.esq, x0 = Math.max(a[0], d[0]), x1 = Math.min(b[0], c[0]), y0 = Math.max(a[1], b[1]), y1 = Math.min(c[1], d[1])
+      const w = x1 - x0, h = y1 - y0, s0 = Math.max(W / L.w, V / L.h) * (alta ? 1 : 1.02)
       // pegada: que quepa entre la muesca y la orilla de abajo
       const s1 = Math.max(W / (w * 0.95), H / (h * 0.86)), P = [(x0 + x1) / 2, y0 + h * 0.52]
-      // parada (una tableta), el celular se sube lo necesario para que abajo quepa el texto
-      const c0 = [Math.min(L.w - W / s0 / 2, Math.max(W / s0 / 2, L.w / 2 + (alta ? 0 : L.w * 0.02))), Math.min(L.h - H / s0 / 2, Math.max(H / s0 / 2, alta ? y1 - (0.62 - 0.5) * (H / s0) : L.h / 2))]
+      // parada, el celular se sube lo necesario para que abajo quepa el texto
+      const lw = W / s0 / 2, lh = V / s0 / 2, cabe = (v, l, m) => Math.min(l - m, Math.max(m, v))
+      const c0 = [cabe(L.w / 2 + (alta ? 0 : L.w * 0.02), L.w, lw), cabe(alta ? y1 - 0.24 * lh : L.h / 2, L.h, lh)]
+      if (alta && tope) c0[1] = Math.max(c0[1], Math.min(L.h - lh * 0.88, y1 + h * 0.035 - (tope - V / 2) / s0))
       const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * pega), v = 1 - pega * pega * (3 - 2 * pega)
-      return { s, ox: W / 2 + v * (P[0] - c0[0]) * s0 - P[0] * s, oy: H / 2 + v * (P[1] - c0[1]) * s0 - P[1] * s, s1, P }
+      return { s, ox: W / 2 + v * (P[0] - c0[0]) * s0 - P[0] * s, oy: H / 2 + v * ((V - H) / 2 + (P[1] - c0[1]) * s0) - P[1] * s, s1, P }
     },
     /** `L.foto`, `L.prof`: texturas ya subidas; `viva`: la textura del sistema; `liso` y `plano`: [r, g, b, cuánto]. */
     pinta(L, W, H, { cam, viva, liso, plano, corre, reloj }) {
@@ -132,9 +135,9 @@ export function creaFoto(gl) {
       llena(gl)
     },
     /** Los números de focos. `x`: qué punto de la foto va en medio, de 0 a 1. `van`: cuántos segundos lleva prendido cada uno. */
-    feria(L, W, H, { x, van, fuerza, luz, corre, reloj }) {
-      const s = Math.max(W / L.w, H / L.h) * 1.02, a = W / s / 2, b = H / s / 2, c = [Math.min(L.w - a, Math.max(a, x * L.w)), L.h / 2]
-      const cam = { s, ox: W / 2 - c[0] * s, oy: H / 2 - c[1] * s }
+    feria(L, W, H, { x, van, fuerza, luz, corre, reloj, V = H }) {
+      const s = Math.max(W / L.w, V / L.h) * 1.02, a = W / s / 2, c = [Math.min(L.w - a, Math.max(a, x * L.w)), L.h / 2]
+      const cam = { s, ox: W / 2 - c[0] * s, oy: V / 2 - c[1] * s }
       gl.useProgram(p)
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, L.orden)

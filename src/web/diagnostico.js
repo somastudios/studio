@@ -112,11 +112,18 @@ function dibuja() {
   const e = hoja.querySelector('.di-q')
   e.className = `di-q di-q--${q}`
   e.innerHTML = h
+  larga()
   hoja.querySelector('[data-atras]').style.visibility = paso ? 'visible' : 'hidden'
   const faltan = pasos.length - paso
   hoja.querySelector('.cuanto').textContent = paso < 2 ? '' : faltan > 1 ? `Faltan ${faltan}` : 'La última'
   const i = e.querySelector('input')
   if (i && matchMedia('(pointer: fine)').matches) i.focus()
+}
+
+/** La hoja se recorre solo si algo de verdad no cabe: la sombra de un botón no cuenta. */
+function larga() {
+  const di = caja.querySelector('.di'), q = di.querySelector('.di-q')
+  di.classList.toggle('larga', q.offsetTop + q.offsetHeight > di.clientHeight + 2)
 }
 
 /** Contestar: se marca, se imprime y entra la que sigue. */
@@ -230,6 +237,7 @@ async function termina() {
   const m = elPesado(), s = solucion(m)
   conTira((t) => t.corta())
   hoja.innerHTML = `<div class="di di--ticket"><div class="di-q"><h2>El expediente ya llegó.</h2><p>El equipo lo va a leer y contesta por WhatsApp en cuanto pueda.</p><div class="botones"><a class="boton" href="${wa(`Soma, acabo de mandar el expediente de ${d.negocio}, folio ${folio()}.`)}" target="_blank" rel="noopener" data-wa-ticket><i class="aro"></i><span>Mandar WhatsApp</span></a><button type="button" class="liga" data-vercomo>Ver cómo va</button>${s ? `<button type="button" class="liga" data-demo>Probar ${seguro(s.nombre)}</button>` : ''}</div>${CIERRA}</div></div>`
+  larga()
 }
 
 // ── cómo va ──

@@ -65,7 +65,7 @@ export const T = {
   'fin.d': 'Ese mensaje ya va escrito, solo falta decir cuál.',
   'fin.si': 'Mandar WhatsApp',
   'fin.no': 'Hacer el diagnóstico',
-  'fin.no.d': 'Toma menos de diez minutos y llega con todo anotado.',
+  'fin.no.d': 'Menos de diez minutos y llega todo anotado.',
   'fin.idea': '¿Es una idea y no un problema? También se vale.',
   'pie.privacidad': 'Aviso de privacidad',
 }
@@ -101,7 +101,7 @@ export const CUANTOS = 59
 /** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. Cada uno pasa en su
  *  `lugar` (herramientas/3d/lugares.py); `tinta` y `acento` son del texto y `fondo`, el color de su pantalla. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar todos los mensajes', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
+  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
   { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
   { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
   { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },

@@ -19,23 +19,25 @@
 .quieta #cerca .paso, .quieta #obras .obra { position: static; visibility: visible; padding: 13svh var(--orilla); }
 .quieta #cerca .paso { min-height: 100svh; background: 58% 50% / cover no-repeat; }
 .quieta #obras .obra { background: var(--f); gap: 1.8em; }
-.quieta .obra h2 { position: static; width: auto; height: auto; clip-path: none; font: 400 min(19vw, 30svh)/.86 'Soma Orbita', sans-serif; letter-spacing: -.045em; }
+.quieta .obra h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font: 400 min(19vw, 30svh)/.86 'Soma Orbita', sans-serif; letter-spacing: -.045em; }
 .quieta .obra img { display: block; width: min(100%, 72em); border-radius: clamp(14px, 1.6vw, 28px); }
 
 .quieta #giros .fijo { height: 100svh; min-height: 34em; padding: 0; overflow: clip; }
 .quieta #ticket { position: absolute; height: 100%; visibility: visible; z-index: 0; }
 .quieta .falta { visibility: visible; }
-.quieta #luego .fijo { height: 100svh; min-height: 34em; padding-block: 5.2rem 0; background: #170722 center / cover no-repeat; }
+.quieta #luego .fijo { height: 100svh; min-height: 34em; padding-block: 5.2rem 0; background: #170722 var(--foto) center / cover no-repeat; }
 .quieta .cuenta li { visibility: visible; }
 .quieta .cuenta b { display: none; }
 .quieta #contacto .fijo { min-height: 90svh; gap: 3em; }
 .quieta #pie .fijo { min-height: 78svh; background: center 40% / cover no-repeat; }
 
 @media (max-aspect-ratio: 1/1) {
-  .quieta #cerca .paso { padding-block: 0 7svh; background-position: 50% 0; }
+  .quieta .atras .planeta { object-position: 50% 0; }
+  /* aquí no tiene que caber en una pantalla: la foto va completa y el texto, abajo del celular */
+  .quieta #cerca .paso { min-height: max(100svh, 126vw + 17rem); padding-block: 0 7svh; background-position: 50% 0; }
   /* parado no caben los tres a lo ancho: van arriba, y abajo lo que dice cada uno */
-  .quieta #luego .fijo { height: auto; padding-bottom: 9svh; background-size: 148vw auto; background-position: 50% 6.4rem; }
-  .quieta .cuenta { position: static; display: grid; gap: 1.7em; margin-top: 62vw; }
+  .quieta #luego .fijo { height: auto; padding-bottom: 9svh; background: linear-gradient(#170722, rgb(23 7 34 / 0) 14%, rgb(23 7 34 / 0) 70%, #170722 99%) 50% 8.2rem / 100% 79.4vw no-repeat, var(--foto) 50% 8.2rem / 148vw auto no-repeat, #170722; }
+  .quieta .cuenta { position: static; display: grid; gap: 1.7em; margin-top: calc(79vw + 1.4rem); }
   .quieta .cuenta li { position: static; width: auto; display: grid; grid-template-columns: 1.5em 1fr; gap: .6em; }
   .quieta .cuenta b { display: block; font-size: 2.5rem; line-height: .9; color: #ffc629; }
 }

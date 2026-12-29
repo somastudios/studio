@@ -11,6 +11,7 @@ const ESCONDE = '.atras, main, .nav, #etiqueta, #ticket { opacity: 0 !important 
 const TOMAS = [
   { n: 'h', w: 1296, h: 810, d: 1.5 },
   { n: 'v', w: 390, h: 844, d: 2 },
+  { n: 'c', w: 390, h: 664, d: 2, solo: true }, // un teléfono con las barras del navegador: nada más la portada
 ]
 const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
 
@@ -23,16 +24,16 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
     await p.waitForFunction(() => document.title === 'listo', null, { timeout: 50000 })
     return p
   }
-  const fondos = async ({ n, w, h, d }) => {
+  const fondos = async ({ n, w, h, d, solo }) => {
     const p = await abre(w, h, d)
     await p.addStyleTag({ content: ESCONDE })
-    for (const [cual, y] of [['portada', 0], ['pie', 1e6]]) {
+    for (const [cual, y] of [['portada', 0], ['pie', 1e6]].slice(0, solo ? 1 : 2)) {
       await p.evaluate((y) => window.pon(30, Math.min(y, document.documentElement.scrollHeight - innerHeight)), y)
       await cuadro(p)
       await p.screenshot({ path: path.join(SALE, `${cual}-${n}.png`), omitBackground: true })
     }
     // cada sistema en su lugar, con la pantalla ya completa
-    for (let i = 0; i < (await p.evaluate(() => window.sistemas.length)); i++) {
+    for (let i = 0; !solo && i < (await p.evaluate(() => window.sistemas.length)); i++) {
       await p.evaluate((i) => {
         const { a, b } = window.G.s.sistemas
         window.pon(30, a + ((b - a) * (i + 0.55)) / window.sistemas.length)

@@ -35,10 +35,10 @@ export function creaGuion(E, { cerca, trabajos }) {
 
   // ── las posturas ──
   const polo = () => {
-    const { W, H, alta } = E, f = E.portada().f
-    // el anillo cabe completo, visto desde arriba: es el logo
-    const r = alta ? min(0.34 * W, 0.155 * H) : 0.335 * H
-    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.262 * W, cy: alta ? 0.012 * H : 0.04 * H, mira: [0, 0, 0] }
+    const { W, V, alta } = E, f = E.portada().f
+    // el anillo cabe completo, visto desde arriba: es el logo. En teléfono, en el hueco que queda entre el título y los botones
+    const [a, b] = E.huecos?.cierre || [0.3 * V, 0.67 * V], r = alta ? min(0.34 * W, (b - a) / 2.4) : 0.335 * V
+    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.262 * W, cy: alta ? (a + b - E.H) / 2 : E.medio + 0.04 * V, mira: [0, 0, 0] }
   }
   /** Lee el scroll y devuelve lo que hay que pintar. */
   G.va = (y, reloj) => {
@@ -113,12 +113,13 @@ export function creaGuion(E, { cerca, trabajos }) {
       o.brillo = 0.03 // contra una pared clara el resplandor se vuelve neblina
       // una luz de estudio, de arriba a la derecha y de frente
       o.sol = SOL_ESTUDIO
-      const { W, H, alta } = E, f = E.portada().f, m = E.obras[0]
+      const { W, H, V, alta } = E, f = E.portada().f, m = E.obras[0]
       const dos = !alta && !!m.placa // la página en grande y su celular; si no, el puro celular
-      const d = dos ? max((m.placa.w * f) / (0.5 * W), (m.placa.h * f) / (0.51 * H)) : (m.cel.h * f) / ((alta ? 0.56 : 0.66) * H)
-      o.camara = () => ({ lejos: d, rumbo: E.mira.x * 3, alza: E.mira.y * 2, rueda: 0, f, cx: 0, cy: (alta ? -0.005 : 0.075) * H, mira: [0, -4, 0] })
+      const d = dos ? max((m.placa.w * f) / (0.5 * W), (m.placa.h * f) / (0.51 * V)) : (m.cel.h * f) / ((alta ? 0.56 : 0.66) * V)
+      const cy = E.medio + (alta ? -0.005 : 0.075) * V, px = f / d // px: lo que mide en pantalla una unidad
+      o.camara = () => ({ lejos: d, rumbo: E.mira.x * 3, alza: E.mira.y * 2, rueda: 0, f, cx: 0, cy, mira: [0, -4, 0] })
       o.pared = E.obras[i].pared
-      E.obras.forEach(({ placa: grande, cel }, j) => {
+      E.obras.forEach(({ placa: grande, cel, caja }, j) => {
         const placa = dos ? grande : null
         if (grande && !dos) grande.alfa = 0
         // cada una entra de canto, se planta de frente meciéndose y se va cuando la otra ya viene
@@ -133,8 +134,10 @@ export function creaGuion(E, { cerca, trabajos }) {
         // el celular llega tantito después, dando la vuelta: primero se le ve la espalda
         const c = frena((w + (placa ? 0.06 : 0.2)) / 0.5, 2.8), x0 = placa ? 0.315 : 0
         cel.alfa = si && w > (placa ? -0.06 : -0.2) ? cel.hay : 0
-        cel.esc = placa ? 0.56 : 1
-        cel.pos = [x0 + l * (placa ? -1.35 * (1 - c) - q * 1.2 : mezcla(0.62, 0, c) - q * 0.78), -4 - (placa ? 0.17 : 0) - 0.4 * (1 - c) - 0.3 * q, (placa ? -0.045 : 0) + mezcla(0.1, 0, c)]
+        // solo, ocupa justo el lugar que hay entre el nombre y el texto
+        const solo = !placa && caja
+        cel.esc = placa ? 0.56 : solo ? min(1.15, (caja[1] - caja[0]) / (cel.h * px * 1.04)) : 1
+        cel.pos = [x0 + l * (placa ? -1.35 * (1 - c) - q * 1.2 : mezcla(0.62, 0, c) - q * 0.78), -4 - (placa ? 0.17 : 0) - 0.4 * (1 - c) - 0.3 * q, (placa ? -0.045 : solo ? (0.5 * H + cy - (caja[0] + caja[1]) / 2) / px : 0) + mezcla(0.1, 0, c)]
         cel.R = deFrente(mezcla(l * 3.6, placa ? 0.2 : -0.24 * l, c) + (w - 0.4) * (placa ? -0.2 : 0.3 * l) - l * q * 1.1, 0.04 + sin(reloj * 0.8 + 1) * 0.014, mezcla(-0.4 * l, placa ? 0.05 : -0.035 * l, c) - l * q * 0.2)
         cel.luz = 1
       })
@@ -189,7 +192,7 @@ export function creaGuion(E, { cerca, trabajos }) {
         o.polvo = 1 - suave(w / 0.55)
         o.letras = { alfa: suave((w - 0.05) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
       }
-      o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, (E.alta ? -0.03 : -0.045) * E.H), m, 1) : entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: 0.06 * E.H, alza: 18 }, polo(), q))
+      o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, E.medio + (E.alta ? -0.03 : -0.045) * E.V), m, 1) : entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: E.medio + 0.06 * E.V, alza: 18 }, polo(), q))
     }
     if (G.zona !== 'pago') G.duerme = false
     return o

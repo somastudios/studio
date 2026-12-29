@@ -76,18 +76,25 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
     /** Lo que no es del anillo: los trabajos (cada uno con su `placa` y su `cel`) y otros celulares. */
     obras: [],
     otras: [],
-    mide(w, h, d) {
+    /** `v` es el alto que de verdad se ve: en un teléfono el lienzo es más largo y lo de abajo lo tapa la barra del navegador. */
+    mide(w, h, d, v = h) {
       lienzo.width = E.W = Math.round(w * d)
       lienzo.height = E.H = Math.round(h * d)
+      E.V = min(E.H, Math.round(v * d))
+      E.medio = (E.V - E.H) / 2 // de la mitad del lienzo a la mitad de lo que se ve
       E.d = d
-      E.alta = h > w
+      E.alta = v > w
       revela.mide(E.W, E.H)
     },
     /** La portada, acomodada para cada forma de pantalla. `f` va en anchos. */
     portada() {
-      const { W, H } = E
-      if (E.alta) return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f: 1.94 * min(W, H * 0.56), cx: 0.02 * W, cy: -0.088 * H, mira: [0, 0, 0] }
-      const w = min(W, H * 1.85)
+      const { W, V } = E
+      if (E.alta) {
+        // en el hueco que hay: el planeta asoma detrás del letrero y el celular más bajo queda arriba del texto
+        const [a, b] = E.huecos?.portada || [0.224 * V, 0.71 * V], f = min(1.94 * min(W, V * 0.56), (b - a) / 0.51)
+        return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f, cx: 0.02 * W, cy: a + 0.209 * f - E.H / 2, mira: [0, 0, 0] }
+      }
+      const w = min(W, V * 1.85)
       return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.098 * w, cy: 0.098 * w, mira: [0, 0, 0] }
     },
     /** El logo completo, visto desde arriba: tan lejos que se ve plano. `cabe` es qué parte del ancho ocupa. */
@@ -172,7 +179,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
         const { L, pega } = o.lugar, m = 1 - pega
         E.ven = []
         E.cam = null
-        E.lugar = foto.camara(L, W, H, pega)
+        E.lugar = foto.camara(L, W, H, pega, E.V, L.tope)
         // lo de cerca se recorre más que lo de atrás: con el cursor, con el scroll y tantito solo, que nunca está quieta
         const corre = [(E.mira.x * 0.011 + sin(reloj * 0.41) * 0.0026) * m, (E.mira.y * 0.007 + sin(reloj * 0.33 + 1) * 0.0018 + (o.lugar.u - 0.3) * 0.016) * m]
         foto.pinta(L, W, H, { cam: E.lugar, viva: o.lugar.viva, liso: o.lugar.liso, plano: o.plano || [0, 0, 0, 0], corre, reloj })
@@ -181,7 +188,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       if (o.feria) {
         E.ven = []
         E.cam = null
-        E.feria = foto.feria(o.feria.L, W, H, { ...o.feria, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
+        E.feria = foto.feria(o.feria.L, W, H, { ...o.feria, V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
         return
       }
       if (o.nada || o.plano?.[3] >= 1) {
@@ -225,7 +232,7 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
       // ── la cámara ──
       // de noche el planeta va más abajo, y sube con el sol
       const noche = intro ? { ...port, cy: port.cy + 0.32 * H * (1 - E.sube(t)) } : port
-      let c = intro ? E.cae(E.logo(E.alta ? 0.8 : 0.5, -0.02 * H), noche, E.cayo(t), para) : port
+      let c = intro ? E.cae(E.logo(E.alta ? 0.8 : 0.5, E.medio - 0.02 * E.V), noche, E.cayo(t), para) : port
       if (o.camara) c = o.camara(c, port)
       const k = camara({ ...c, f: c.f }, W, H)
       E.cam = k

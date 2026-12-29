@@ -144,6 +144,11 @@ Alex: «quiero que revises que no haya bugs de scroll», «sigue puliendo hasta 
 - Si el teléfono le quita la memoria de video a la página (al irse a WhatsApp, por ejemplo), se quedaba en negro. Ahora regresa a donde iba, y si vuelve a pasar sale la versión quieta.
 - La palabra gigante de la portada se quedaba pegada si un cuadro caía justo en el último pixel.
 
+- **El alto que de verdad se ve.** Un iPhone de 844 de alto, con las barras de Safari puestas, enseña 664. El lienzo mide más y lo de abajo queda tapado. Antes la escena se acomodaba al lienzo y los textos a lo visible, y se encimaban: el planeta con la frase, el celular con la queja, los focos con su texto. Ahora `E.V` es el alto visible, y `mide()` le pasa a la escena el hueco que dejan los textos (`E.huecos`, `tope`, `caja`). Todo se revisa en 390×664, no en 390×844.
+- El diagnóstico cortaba botones en ese mismo tamaño. La impresora sube y cada pregunta cabe completa.
+
+Donde se lee no hay nada atrás: en las fotos de compu la pared de la izquierda va limpia, y en las de teléfono, la mesa de enfrente.
+
 Cómo se cazaron: se llega al mismo punto de la página recién abierta, bajando, subiendo y a jalones, y se comparan las fotos. Si cambia algo, algo se quedó pegado.
 
 ## Las luces
