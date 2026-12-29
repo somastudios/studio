@@ -16,6 +16,8 @@ Ahora es también la herramienta completa de visita y el CRM de Soma: se prepara
 | Demos de un negocio | `#/demos?p=<id>` | Todas las demostraciones con su nombre y su giro. Cada una se abre en grande o se le manda por WhatsApp para que la pruebe en su teléfono. |
 | Presentación general | `#/general` | Las diez escenas originales. No pide cuenta. |
 
+La página pública de Soma vive aparte, en `web/`: es la que se comparte. De ahí llegan los WhatsApp y los diagnósticos, y todo cae en «Web», dentro del CRM, donde también se le cambian los textos y los trabajos.
+
 Y lo que abre el cliente con un enlace, en su teléfono y sin cuenta:
 
 | Página | Dónde | Cuándo se manda |

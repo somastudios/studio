@@ -24,7 +24,7 @@ const GIROS: Record<string, string> = {
   consultorio: 'Consultorio médico', dentista: 'Consultorio dental', optica: 'Óptica', veterinaria: 'Veterinaria',
   hotel: 'Hotel o hospedaje', eventos: 'Salón de eventos o banquetes', escuela: 'Escuela o academia', general: 'Otro giro',
 }
-const ORIGENES: Record<string, string> = { caminando: 'Pasamos por ahí', recomendado: 'Nos recomendaron', redes: 'Redes o internet', conocido: 'Conocido', claude: 'Lo buscó Claude', otro: 'Otro' }
+const ORIGENES: Record<string, string> = { caminando: 'Pasamos por ahí', recomendado: 'Nos recomendaron', web: 'Por nuestra página', redes: 'Redes o internet', conocido: 'Conocido', claude: 'Lo buscó Claude', otro: 'Otro' }
 const TIPOS_CITA = ['visita1', 'visita2', 'seguimiento', 'llamada', 'cobro', 'otro']
 
 const s = (tipo: string, descripcion: string, extra: Record<string, unknown> = {}) => ({ type: tipo, description: descripcion, ...extra })

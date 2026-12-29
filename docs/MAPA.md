@@ -11,6 +11,8 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `/crm/prospecto/:id/operacion` | `vistaOperacion` | src/crm/rutas.js |
 | `/crm/prospecto/:id` | `vistaExpediente` | src/crm/rutas.js |
 | `/crm/agenda` | `vistaAgenda` | src/crm/rutas.js |
+| `/crm/web` | `vistaWeb` | src/crm/rutas.js |
+| `/crm/web/:id` | `vistaExpedienteWeb` | src/crm/rutas.js |
 | `/crm/cobranza` | `vistaCobranza` | src/crm/rutas.js |
 | `/crm/gastos` | `vistaGastos` | src/crm/rutas.js |
 | `/crm/sistemas` | `vistaSistemas` | src/crm/rutas.js |
@@ -53,7 +55,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `config.js` | 28 | Conexión con el proyecto de Supabase "SOMA CRM", en la organización SOMA | SUPABASE_URL, SUPABASE_KEY, FUNCIONES, PUBLICO, MONEDA, REGION, ESPACIOS_EN_OBRA, MINUTOS_VISITA |
 | `main.js` | 46 | Arranque |  |
 
-### src/content · 9 archivos, 1217 líneas
+### src/content · 9 archivos, 1219 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -61,7 +63,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `adivina.js` | 44 | De qué es un negocio, por su nombre: «Barbería Don Beto» es una barbería y «Mariscos El Farito», un restaurante | adivinaGiro |
 | `base.js` | 53 | Piezas comunes del contenido: áreas, familias de nichos y vocabulario | AREAS, AREA, FAMILIAS, VOCAB, vocab, txt |
 | `es.js` | 202 | Todo el texto de la presentación vive aquí | CONTACT, C |
-| `para.js` | 100 | Los textos de la página del dueño (para/index.html): la que se manda por WhatsApp después de la primera visita | PARA, PROPUESTA |
+| `para.js` | 102 | Los textos de la página del dueño (para/index.html): la que se manda por WhatsApp después de la primera visita | PARA, PROPUESTA |
 | `recibo.js` | 39 | Los textos del recibo y de la página donde el cliente lo abre (recibo/index.html) | RECIBO |
 | `soluciones.js` | 379 | Catálogo de soluciones | EJES, SOLUCIONES, SOL, MODULOS |
 | `sonidos.js` | 12 | Cómo suena Soma | ELECCION |
@@ -87,7 +89,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `trazo-vivo.js` | 31 | El trazo vivo dentro de la app |  |
 | `trazo.js` | 637 | Trazo vivo · el motor |  |
 
-### src/crm · 50 archivos, 9952 líneas
+### src/crm · 52 archivos, 10360 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
@@ -106,14 +108,14 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `emblemas.js` | 191 | Emblemas: el dibujo que encabeza cada sección del CRM | emblemaFecha, emblemaOrbita, emblemaHoja, emblemaDona, emblemaPulso, emblemaEngranes, emblemaGiro, chispa, animaEmblema, ponHora |
 | `escenas.js` | 25 | Las películas de «Hoy» | escena |
 | `expediente.js` | 495 | El expediente de un prospecto: lo que dijo, lo que se le propuso, lo que tiene y lo que debe | vistaExpediente |
-| `fila.js` | 47 | Un pendiente en pantalla: su icono, qué pasa y el botón que lo resuelve | ASPECTO, filaPendiente, filaSigue |
+| `fila.js` | 48 | Un pendiente en pantalla: su icono, qué pasa y el botón que lo resuelve | ASPECTO, filaPendiente, filaSigue |
 | `firma.js` | 352 | La escena al pie de Ajustes: suena el teléfono, Claude contesta (llama Soma), camina a la computadora, escribe el programa, lo co… | firma, montarFirma |
 | `fotos.js` | 130 | Las fotos de cada negocio: su fachada, su menú, su logotipo | achica, pideFotos, guardaFoto, fotosDe, urlFoto, tarjetaFotos, ponFotos, tomarFoto, verFoto |
 | `gastos.js` | 244 | «Lo que pagamos»: los dominios, el hospedaje, la base de datos y los correos | PAGINA, filaServicio, renovado, dlgDominio, dlgServicio, agregaA, deja, vistaGastos, accionesServicio |
 | `hacer.js` | 59 | Lo que pasa al tocar el botón de un pendiente | conVuelta, haz |
 | `hoy.js` | 220 | «Hoy»: lo primero que se abre | semana, vistaHoy |
 | `iconos.js` | 43 | Los iconos de línea del CRM: todos con el mismo grosor y las mismas formas redondas, para que puestos juntos se lean como un juego | ico |
-| `marco.js` | 422 | El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el contenido, que entra con su propia coreog… | marco, enRuta |
+| `marco.js` | 426 | El marco del CRM: la navegación, que no se vuelve a dibujar al cambiar de sección, y el contenido, que entra con su propia coreog… | marco, enRuta |
 | `mas.js` | 29 | El «+» del teléfono: lo que se hace en la calle, a dos toques | abreMas |
 | `material.js` | 259 | Lo que hace falta juntar de un negocio para construir lo suyo: su logotipo, sus colores, fotos, su carta, sus datos, su dominio y… | marcaDe, logoDe, materialDe, HAZ, pedirMaterial, coloresDe, archivosDe, enlacesDe, carpeta, bajaMaterial, tarjetaMaterial |
 | `mensajes.js` | 119 | Los mensajes que se le mandan al cliente, en el orden en que pasan con un negocio | MENSAJES, nombreMensaje, dlgMensajes |
@@ -126,7 +128,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `peli-cobrado.js` | 224 | «Cayó el pago»: la película de la ficha de Cobrado | peliCobrado |
 | `peli-cobro.js` | 242 | «Se acerca el día»: la película de la ficha de Por cobrar | peliCobro |
 | `peli-puertas.js` | 372 | «De puerta en puerta»: la película de la ficha de Prospectos | peliPuertas |
-| `pendientes.js` | 270 | Qué toca hoy | dejaParaManana, pendientes, siguientePaso, estoyEn, miLugar, yo, esMio |
+| `pendientes.js` | 274 | Qué toca hoy | dejaParaManana, pendientes, siguientePaso, estoyEn, miLugar, yo, esMio |
 | `pixel.js` | 273 | Pixel art animado, sin imágenes | PALETA, lienzo, punto, pon, raya, caja, linea, elipse, sombra, tramos, tinte, calca, … (25) |
 | `prompt.js` | 232 | El encargo para Claude: se arma solo con lo que hay en el expediente y se pega tal cual | ENCARGOS, decisorDe, promptDe |
 | `propuesta.js` | 202 | La propuesta después de escribirla: mandarla por enlace (propuesta/index.html), anotar qué contestó y, si dijo que sí, dejar anda… | enlacePropuesta, propuestaDe, modulosDe, editarPropuesta, faltaEnPropuesta, mandarPropuesta, dlgRespuesta, activa, dlgQueda, estadoPropuesta |
@@ -135,19 +137,21 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `reparto.js` | 668 | El reparto y la utilería que comparten las películas de «Hoy» | W, H, FPS, PASOS, DALI, ALEX, DON, DO, AGENTE, AGENTE_2, busto, nuca, … (27) |
 | `respaldo.js` | 94 | Una copia de todo, en un archivo que se queda en el dispositivo | ultimoRespaldo, hoja, hojas, copiaCompleta, dlgRespaldo |
 | `ruta.js` | 72 | Salir a visitar: los negocios que faltan, del más cercano al más lejano, y la ruta completa en Google Maps | ubicame, dlgRuta |
-| `rutas.js` | 25 |  | registrarCrm |
+| `rutas.js` | 28 |  | registrarCrm |
 | `servicios.js` | 113 | Lo que Soma paga para que los sistemas de sus clientes sigan abiertos: dominios, hospedaje, base de datos y correos | TIPOS, tipoDe, CADA, cadaCuanto, DOMINIOS, CORREO, limpiaDominio, esDominio, precioDominio, sugiereDominio, dolar, enPesos, … (23) |
 | `sistemas.js` | 78 | Sistemas: lo que ya se entregó | senal, filaSistema, accionesSistema, vistaSistemas |
 | `tareas.js` | 74 | Lo que alguien tiene que hacer: los pendientes que se anotan a mano y la lista de entrega, que sale sola al vender un sistema (se… | lineaEntrega, creaEntrega, porHacer, tareasDe, cambiaTarea, nombreDe, filaTarea, dlgTarea |
+| `timbre.js` | 46 | Que este teléfono suene cuando alguien escribe en la web, aunque el CRM esté cerrado | comoSuena, prendeTimbre, apagaTimbre |
 | `vinetas.js` | 558 | Viñetas: la animación que encabeza cada sección del CRM | vineta, animaVinetas |
 | `vistas.js` | 57 | Las pantallas del CRM, menos el expediente y los ajustes (que tienen su propio archivo) | cab |
+| `web.js` | 350 | «Web»: lo que llega por la página pública (web/index.html) y lo que se ve en ella | VA, deLaWeb, sinAbrir, vistaWeb, pasaAProspectos, vistaExpedienteWeb |
 
-### src/data · 3 archivos, 994 líneas
+### src/data · 3 archivos, 1003 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `archivos.js` | 151 | Archivos (grabaciones y comprobantes) | archivos |
-| `esquema.js` | 192 | El mapa de datos | ESQUEMA, TABLAS, SIN_TEXTO, ETAPAS, EN_PROCESO, ORIGENES, MOTIVOS, TIPOS_FOTO, MODALIDADES, METODOS, AJUSTES_BASE |
+| `esquema.js` | 201 | El mapa de datos | ESQUEMA, TABLAS, SIN_TEXTO, ETAPAS, EN_PROCESO, ORIGENES, MOTIVOS, TIPOS_FOTO, MODALIDADES, METODOS, AJUSTES_BASE |
 | `store.js` | 651 | Almacén local primero | store |
 
 ### src/deck · 2 archivos, 216 líneas
@@ -215,7 +219,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `proceso.js` | 373 | Iconos de proceso | PROCESO |
 | `render.js` | 40 | Dos familias de iconos, las dos con el mismo trazo que hierve: · Proceso — retícula de 24 | NICHO_ICO, icoProceso, icoNicho, hayIconoNicho, hayIconoProceso |
 
-### src/icons/nichos · 8 archivos, 750 líneas
+### src/icons/nichos · 8 archivos, 765 líneas
 
 `_crm.js` · `_ejemplo.js` · `comida.js` · `cuidado.js` · `estancia.js` · `salud.js` · `servicios.js` · `tiendas.js`
 
@@ -338,6 +342,43 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `precio.js` | 515 | «Cómo se paga»: de día, en la azotea de su negocio | ENTRA, montaPrecio |
 | `sistema.js` | 400 | «Su sistema»: una pieza a la vez, en su propio local y de noche | sistema |
 
+### src/web · 14 archivos, 2332 líneas
+
+| Archivo | Líneas | Qué es | Exporta |
+|---|---|---|---|
+| `boton.js` | 73 | Los botones: porcelana de Blender (herramientas/anillo/boton.py) con un riel donde rueda una canica de luz | viste |
+| `diagnostico.js` | 271 | El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla | abreDiagnostico |
+| `escena.js` | 252 | El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la cámara que va de una a otra | entre, mezcla, suave, frena, VUELTA, N, entrePosturas, LOGO, TIEMPOS, AZUL_LUZ, creaEscena |
+| `escribe.js` | 94 | Lo escrito a mano | aMano |
+| `foco.js` | 36 | Cómo prende y cómo se apaga una luz de verdad | foco, prende, titubea, amago, funde, brasa |
+| `guion.js` | 232 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
+| `index.js` | 778 | La web de Soma, de la pantalla que carga al WhatsApp |  |
+| `logo.js` | 8 | Sale de herramientas/anillo/logo.py | CAJA, TRAZO, logo, MAPA |
+| `privacidad.js` | 20 | El aviso de privacidad de la web | aviso |
+| `quieta.js` | 37 | Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas | quieta |
+| `servidor.js` | 104 | Lo que la web le pregunta y le manda al servidor | mio, guardaMio, manda, pendiente, ver, cuenta, panel, traePanel |
+| `textos.js` | 113 | Todo lo que dice la web de Soma | CONTACTO, T, MENSAJE, MURO, MURO_CEL, DE_CERCA, TRABAJOS, pon, wa |
+| `ventana.js` | 69 | Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad | ventana, barra, seguro, abreSistema, abrePared, abrePrivacidad |
+| `vivas.js` | 245 | Las pantallas que trabajan: conforme se baja, en cada una pasa lo que el sistema hace | creaViva, pintaSuya |
+
+### src/web/letra · 1 archivos, 5 líneas
+
+| Archivo | Líneas | Qué es | Exporta |
+|---|---|---|---|
+| `mano.js` | 5 | Sale de herramientas/anillo/mano.py: por dónde pasa la pluma en cada letra, en milésimas de em | GRUESO, LETRAS |
+
+### src/web/motor · 7 archivos, 727 líneas
+
+| Archivo | Líneas | Qué es | Exporta |
+|---|---|---|---|
+| `camara.js` | 34 | La cámara, con las mismas cuentas que en Blender (herramientas/anillo/escena.py): el planeta está en el centro del mundo y mide 1… | resta, suma, punto, cruz, norma, camara, proyecta |
+| `gl.js` | 52 | Lo mínimo para pintar con la tarjeta de video: programas, texturas y un cuadro que llena la pantalla | contexto, programa, textura, abre, abreBlob, PANTALLA, llena |
+| `letras.js` | 68 | La S, la M y la A del logo: metal de verdad, con su grueso y su bisel, flotando en el mismo plano que el anillo | escala, CENTRO, creaLetras |
+| `metal.js` | 42 | La plata del logo, igual para las letras y para el aro: cepillada, con una luz que la recorre | METAL, luces |
+| `placas.js` | 245 | Los bloques de acrílico con una pantalla adentro | TAM, ANILLO, deFrente, creaPlacas |
+| `planeta.js` | 180 | El planeta y el polvo de su anillo | PISO, creaPlaneta |
+| `revela.js` | 106 | El revelado: lo que se pinta va en luz de verdad (sin tope) y aquí se vuelve imagen, con el resplandor de un lente, la curva de u… | creaRevelado |
+
 ## Estilos (`src/styles/`)
 
 Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-…` las cartas, etcétera.
@@ -345,7 +386,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | Hoja | Líneas | Qué es | Prefijos de clase más usados |
 |---|---|---|---|
 | `app.css` | 1107 | La parte interna: presala, CRM, galerías | `a-` `demo-` `an-` `dlg-` `ico-` `gal-` `aviso-` |
-| `crm-piezas.css` | 2983 | Las piezas del CRM para el trabajo de todos los días: la lista de «Para hoy», los pendientes, | `pend-` `crm-` `a-` `num-` `hoy-` `dem-` `exp-` `camino-` `es-` `msj-` `c-` `pros-` `con-` `alista-` |
+| `crm-piezas.css` | 3017 | Las piezas del CRM para el trabajo de todos los días: la lista de «Para hoy», los pendientes, | `pend-` `crm-` `a-` `num-` `hoy-` `dem-` `exp-` `web-` `camino-` `es-` `msj-` `c-` `pros-` `con-` |
 | `crm-volumen.css` | 620 | El resto del CRM, con el mismo lenguaje que «Hoy»: las cosas se levantan del papel | `vn-` `a-` `crm-` |
 | `crm.css` | 1372 | El CRM | `crm-` `a-` `emb-` `es-` |
 | `demo-escenas.css` | 1709 | Las escenas en 3D de las demos | `es-` `mo-` `ck-` `sl-` `pz-` `dv-` |
@@ -365,6 +406,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 |---|---|---|
 | `acuerdo.cjs` | Fotografía «Antes de empezar»: la escena completa en cada compromiso y el dibujo grande en varios instantes, incluidas las transf… | suelto |
 | `ancho.cjs` | node scripts/ancho.cjs <puerto> [anchos separados por coma] Busca desplazamiento lateral en el CRM de la manera que lo sufre un t… | suelto |
+| `cajon.mjs` | De la página pública al CRM y de regreso, con un Postgres de verdad (scripts/lib/nube.mjs) | de planta |
 | `cambio.cjs` | Cambio: qué pantallas se ven distinto ahora que en el último commit | de planta |
 | `celulares.cjs` | De cerca, toda mano que sostiene un celular: en los problemas y en los resueltos de «Por dentro», en los 22 giros | suelto |
 | `configurador.cjs` | Prueba el configurador de operación del CRM de punta a punta, en un navegador: llena mesas, arrastra una, la renombra, agrega equ… | de planta |
@@ -380,7 +422,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `foto.cjs` | Toma una captura de una ruta de la app y reporta errores de consola | suelto |
 | `fotos.mjs` | Prueba a qué producto le toca qué foto (src/demos/fotos.js), sin abrir el navegador | de planta |
 | `fps.cjs` | FPS: qué tan fluida corre una pantalla con el procesador frenado, como si fuera una tableta modesta | suelto |
-| `funciones.mjs` | Las seis funciones del servidor, las de verdad, contra un Postgres de verdad y un Stripe de mentira | de planta |
+| `funciones.mjs` | Las siete funciones del servidor, las de verdad, contra un Postgres de verdad y un Stripe de mentira | de planta |
 | `hoja.cjs` | La hoja general: recorre una visita lámina por lámina y paso por paso en varios tamaños de pantalla, mide si algo se sale y arma… | de planta |
 | `hoy.cjs` | node scripts/hoy.cjs <puerto> <carpeta> [ancho] [alto] [hora 0-23] Fotos de «Hoy» para revisar el sello del día y las fichas: la… | suelto |
 | `humo.cjs` | Prueba de humo: abre todas las demos y arranca una visita en cada giro, buscando errores | de planta |
@@ -399,6 +441,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `mapa.mjs` | El mapa del código: un solo archivo que dice qué hay y dónde, para no andar buscando | de planta |
 | `ojo.cjs` | El ojo: ver cualquier pantalla de Soma en segundos, en varios tamaños, sin recorrer la app | de planta |
 | `operacion.mjs` | Prueba las reglas de la operación (src/operacion/): la plantilla por giro, los agotados en cascada, el turno en la cola, juntar m… | de planta |
+| `pagina.cjs` | La página pública (web/index.html), como la usa la gente, en laptop y en teléfono: carga, entra, prueba un sistema del anillo, ap… | de planta |
 | `para.cjs` | La página del dueño, de punta a punta: la abre como la abriría él y la recorre con su botón | de planta |
 | `parpadeo.cjs` | node scripts/parpadeo.cjs <puerto> [ancho] [alto] [ruta] [segundos] Mide posibles parpadeos en el CRM: cuadros en que un trazo bo… | suelto |
 | `parpadeo2.cjs` | node scripts/parpadeo2.cjs <puerto> [ancho] [alto] [minutos que se adelanta el reloj] Simula una cuenta con sesión iniciada (la n… | suelto |
@@ -418,6 +461,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `video.cjs` | Graba en video un pedazo de la presentación, cuadro por cuadro: sale parejo aunque la máquina vaya lenta, porque el reloj de la p… | suelto |
 | `vinetas.cjs` | node scripts/vinetas.cjs <puerto> <carpeta> Fotos de las viñetas de cada sección: doce momentos repartidos a lo largo de la anima… | suelto |
 | `visita2.cjs` | Recorre la segunda visita con datos de ejemplo y captura cada escena | de planta |
+| `web.mjs` | El buzón de la web, contra un Postgres de verdad (scripts/lib/nube.mjs) | de planta |
 
 «De planta» son los que se usan todos los días o corre `listo.mjs`. Los «sueltos» sirvieron para una revisión puntual.
 
