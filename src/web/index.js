@@ -146,7 +146,9 @@ const pinta1 = (e, k) => {
   for (const s of (e.subes ||= $$('.sube', e))) {
     const d = +(s.style.getPropertyValue('--d') || 0), q = entre(k * 1.35 - d * 0.12)
     s.style.opacity = suave(q * 1.4 - 0.2).toFixed(3)
-    s.style.transform = `translate3d(0,${((1 - frena(q, 2)) * 44).toFixed(1)}px,0)`
+    // ya en su lugar se le quita todo: así el navegador vuelve a dibujar la letra, nítida
+    s.style.transform = q >= 1 ? '' : `translate3d(0,${((1 - frena(q, 2)) * 44).toFixed(1)}px,0)`
+    s.style.willChange = q > 0 && q < 1 ? 'transform, opacity' : ''
   }
 }
 
@@ -158,6 +160,7 @@ function traeLugar(s) {
   return (L.va ||= (async () => {
     const r = async (n, o) => createImageBitmap(await (await fetch(`${BASE}lugares/${n}.webp`)).blob(), { colorSpaceConversion: 'none', ...o })
     const [a, b] = await Promise.all([r(L.id, chico ? { resizeWidth: 900, resizeQuality: 'high' } : {}), r(`${L.id}-p`)])
+    L.ancho = a.width
     L.foto = E.foto.sube(a)
     L.prof = E.foto.sube(b, true)
     a.close()
@@ -176,6 +179,7 @@ const traeFeria = () => (feria.va ||= (async () => {
   feria.orden = E.foto.sube(orden, false, true)
   feria.prof = E.foto.sube(prof, true)
   feria.si = E.foto.sube(si)
+  feria.ancho = no.width
   feria.foto = E.foto.sube(no)
   for (const b of [no, si, orden, prof]) b.close()
 })().catch(() => void setTimeout(() => (feria.va = null), 4000)))
@@ -277,6 +281,17 @@ function videos(i) {
 
 // ── cada quien en su lugar ──
 const nombres = $$('.nombre-obra').map(letrero)
+// los recibos y la llave: caen en el papel de «Cómo se paga», giran tantito de más y se acomodan
+const caen = $$('.modo').map((e, i) => ({ e, foto: $('img', e), de: i ? [-5, -19] : [7, 13], t: -1, y: 0 }))
+const cae = (c, dt) => {
+  if (y + vh * 0.78 - (c.de[0] < 0 && !E.alta ? vh * 0.05 : 0) > c.y) c.t = dt > 0.5 ? 9 : Math.max(0, c.t) + dt
+  else if (y + vh < c.y) c.t = -1 // ya que salió de la pantalla, puede volver a caer
+  const k = c.t < 0 ? 0 : c.t > 1.4 ? 1 : 1 - Math.exp(-c.t * 7.5) * Math.cos(c.t * 10)
+  if (c.k === k) return
+  c.k = k
+  c.foto.style.opacity = c.t < 0 ? 0 : Math.min(1, c.t * 9)
+  c.foto.style.transform = k === 1 ? '' : `translate(${(c.de[0] * (1 - k)).toFixed(2)}%,${(-16 * (1 - k)).toFixed(2)}%) rotate(${(c.de[1] * (1 - k)).toFixed(2)}deg) scale(${(1 + 0.12 * (1 - k)).toFixed(4)})`
+}
 const dichos = $$('.cuenta li'), luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
 // lo que preocupa: suelto; lo que dice el dueño: llega suelto y se endereza
 const penas = $$('#que .penas > span').map((e, i) => sueltas(e, 3 + i * 11)), quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9))
@@ -302,7 +317,7 @@ function renglones() {
 }
 dice2.pon(0)
 dice3.pon(0)
-if (E) for (const pon of [...penas, ...quejas]) pon(0)
+if (E) for (const pon of [...penas, ...quejas, luego.pon, fin.pon]) pon(0) // nadie se asoma antes de que le toque
 /** `k`: 0 no están, 1 girando, y de 1 a 2 cada cosa se va a su renglón. `cae`: la rueda baja y deja libre arriba. */
 function gira(k, cae) {
   const v = $('.vueltas'), si = k > 0
@@ -446,6 +461,7 @@ function mide() {
   // lo que dice cada número va debajo del suyo, y no más ancho que lo que hay de uno a otro
   const s = Math.max(innerWidth / feria.w, vh / feria.h) * 1.02 * feria.w, orilla = parseFloat(getComputedStyle(luego.e.parentNode).paddingLeft)
   dichos.forEach((e, i) => e.style.setProperty('--x', `${Math.max(orilla, innerWidth / 2 + (feria.numeros[i][0] - 0.5) * s).toFixed(1)}px`))
+  for (const c of caen) c.y = c.e.getBoundingClientRect().top + scrollY
   dichos[0].parentNode.style.setProperty('--w', `${((feria.numeros[1][0] - feria.numeros[0][0]) * s - 30).toFixed(1)}px`)
 }
 let calidad = 1
@@ -541,6 +557,7 @@ function cuadro(dt) {
   muelle(formulario, enfrente && hace < 0 ? 1 : 0, dt)
   muelle(yaEsta, enfrente && hace > 1.7 ? 1 : 0, dt)
   // ── lo demás ──
+  if (y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
   // ── ¿y después?: se prende un número y con él lo que dice ──
   if (z === 'luego' || z0 === 'luego') {
     luego.pon(entre((y - G.s.luego.a + vh * 0.5) / (vh * 0.42)))
@@ -553,6 +570,15 @@ function cuadro(dt) {
     if (z === 'luego') o.feria = { L: feria, x: mezcla(feria.numeros[0][0] + feria.numeros[0][1], feria.numeros[2][0] + feria.numeros[2][1], G.van / 2) / 2, van: feria.van, fuerza: feria.fuerza, luz: G.luz }
   }
   if (z === 'contacto' || z0 === 'contacto') fin.pon(entre((y - G.s.contacto.a + vh * 0.5) / (vh * 0.6)))
+  // ── de qué color va lo de arriba ──
+  const curva = innerWidth * 0.022, enPago = y + 40 > G.s.pago.a + curva && y + 40 < G.s.pago.a + G.s.pago.alto - curva // las esquinas del papel son redondas
+  // en los lugares manda la pared; de cerca, el color de la pantalla
+  const enLugar = z === 'sistemas' && (G.pega > 0.68 ? clara(G.liso) : sistemas[G.paso].tinta !== '#ffffff')
+  const claro = enPago || enLugar || (z === 'giros' && G.aleja < 0.16) || (z === 'trabajos' && G.obra >= 0 && TRABAJOS[G.u > 0.88 && G.obra < TRABAJOS.length - 1 ? G.obra + 1 : G.obra].tinta !== '#ffffff' && TRABAJOS[G.obra].tinta !== '#fff4ea')
+  document.body.classList.toggle('claro', claro)
+  document.body.classList.toggle('en-papel', enPago && y > G.s.pago.a + 40 && y + 120 < G.s.pago.a + G.s.pago.alto - curva)
+  document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'giros' && G.aleja > 0.5 && G.noche < 0.5) || (z === 'portada' && G.k > 0.93))
+  // la cámara descansa mientras el papel tapa todo; lo que se lee, nunca
   if (G.duerme && L.duerme) return
   L.duerme = G.duerme
   const ponP = o.placas
@@ -575,14 +601,6 @@ function cuadro(dt) {
       c.style.opacity = 1 - suave((G.sale - 0.4) / 0.14)
     } else (c.style.transform = ''), (c.style.opacity = z === 'sistemas' ? 0 : '')
   }
-  // ── de qué color va lo de arriba ──
-  const curva = innerWidth * 0.022, enPago = y + 40 > G.s.pago.a + curva && y + 40 < G.s.pago.a + G.s.pago.alto - curva // las esquinas del papel son redondas
-  // en los lugares manda la pared; de cerca, el color de la pantalla
-  const enLugar = z === 'sistemas' && (G.pega > 0.55 ? clara(G.liso) : sistemas[G.paso].tinta !== '#ffffff')
-  const claro = enPago || enLugar || (z === 'giros' && G.aleja < 0.16) || (z === 'trabajos' && G.obra >= 0 && TRABAJOS[G.u > 0.88 && G.obra < TRABAJOS.length - 1 ? G.obra + 1 : G.obra].tinta !== '#ffffff' && TRABAJOS[G.obra].tinta !== '#fff4ea')
-  document.body.classList.toggle('claro', claro)
-  document.body.classList.toggle('en-papel', enPago && y > G.s.pago.a + 40 && y + 120 < G.s.pago.a + G.s.pago.alto - curva)
-  document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'giros' && G.aleja > 0.5 && G.noche < 0.5) || (z === 'portada' && G.k > 0.93))
   marca(z)
 }
 
@@ -784,9 +802,6 @@ if (E) {
     if (L.lugares) traeLugares() // si se giró, son otras fotos
   })
   document.body.classList.add('viva')
-  // lo que cae sobre el papel de «Cómo se paga»
-  const cae = new IntersectionObserver((l) => l.forEach((e) => e.isIntersecting && (e.target.firstElementChild.classList.add('ya'), cae.unobserve(e.target))), { threshold: 0.3 })
-  $$('.modo').forEach((e) => cae.observe(e))
 }
 // Un teléfono le puede quitar la memoria de video a la página que se queda atrás (al irse a WhatsApp, por ejemplo).
 // Al volver se carga otra vez donde iba, sin la intro; y si vuelve a pasar, sale la versión quieta.
@@ -860,7 +875,7 @@ if (E && !prueba) {
     // quien baja con todo apagado, lo prende
     if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
     // ya con todo quieto, se bajan las fotos de los trabajos: así ninguno aparece apagado
-    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), carteles(), traeLugares().then(traeTicket).then(traeFeria)
+    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa'), navigator.connection?.saveData || (carteles(), traeLugares().then(traeTicket).then(traeFeria)) // quien ahorra datos baja cada foto cuando va a verla
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))

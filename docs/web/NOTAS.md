@@ -106,7 +106,7 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | El suyo | El nombre se imprime conforme se escribe; se corta y el ticket vuela hasta enfrente | Ya no falta ninguno |
 | Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
 | ¿Y después? | Se apaga la luz del mostrador. Una cortina de flecos morada y tres números gigantes de focos, como los de las fiestas. Prenden foco por foco: 3, 2, 1 (en teléfono la cámara va de uno al otro) | Qué pasa después del mensaje; cada número alumbra lo suyo |
-| Cómo se paga | El papel blanco sube y tapa todo | Por mes, o de una sola vez |
+| Cómo se paga | El papel blanco sube y tapa todo. Encima caen los recibos de tres meses con su clip, y unas llaves con la O de Soma de llavero | Por mes, o de una sola vez |
 | Contacto | El anillo visto desde arriba, y al final el logo completo | Soma, tenemos un problema. |
 
 La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide unas 20 pantallas; en la primera versión eran 31.
@@ -133,14 +133,18 @@ Alex: «quiero que revises que no haya bugs de scroll», «sigue puliendo hasta 
 - **Los objetos cuentan algo.** La calculadora marca lo mismo que el corte. En la charola queda un huevo. El reloj dice 10:30, la hora a la que llega el reporte.
 - **En cada foto hay algo vivo:** el poste del barbero gira, el segundero camina, el último huevo tiembla. Lo demás se mueve apenas, con el cursor y con el scroll, porque cada foto trae su profundidad.
 - **¿Y después? es una fiesta.** Los números de focos los conoce cualquiera que haya ido a unos quince años, y aquí hacen la cuenta regresiva.
-- **Lo que no quedó:** un bolillo que salió caracol de mar. Se cambió por jitomates.
+- **El papel de la página es papel.** Los recibos y la llave salen de Blender sin fondo y con su sombra, así que se ven puestos encima.
+- **Lo que no quedó:** un bolillo que salió caracol de mar (ahora son jitomates), y un hueso para la veterinaria que, cortado por la orilla, parecía otra cosa (ahora es una pelota de tenis). Antes de publicar, ver cada foto como la vería alguien con malicia.
 
 **Los bugs que había,** cada uno con su prueba en `scripts/pagina.cjs`:
 
-- Al abrir la página se asomaban textos de la sección que sigue, y al bajar se iban y volvían a entrar.
+- En teléfono, si algo se sale de lado aunque sea un cuadro, el navegador hace más ancha la página entera y ya no la regresa: se ve corrida y con el botón de arriba cortado. Ahora `main` recorta de lado.
+- Al abrir la página se asomaban textos de la sección que sigue, y al bajar se iban y volvían a entrar. Regla: todo lo que no toca todavía empieza escondido.
 - Al girar el teléfono en los trabajos, la página tronaba.
 - Si el teléfono le quita la memoria de video a la página (al irse a WhatsApp, por ejemplo), se quedaba en negro. Ahora regresa a donde iba, y si vuelve a pasar sale la versión quieta.
 - La palabra gigante de la portada se quedaba pegada si un cuadro caía justo en el último pixel.
+
+Cómo se cazaron: se llega al mismo punto de la página recién abierta, bajando, subiendo y a jalones, y se comparan las fotos. Si cambia algo, algo se quedó pegado.
 
 ## Las luces
 

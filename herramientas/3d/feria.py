@@ -14,7 +14,7 @@ import bpy
 import numpy as np
 from base import PROF, Set, azar
 
-S = Set('feria', 2800, 1500, muestras=72, fondo=(0.24, 0.09, 0.32), luz_fondo=0.05)
+S = Set('feria', 2240, 1200, muestras=72, fondo=(0.24, 0.09, 0.32), luz_fondo=0.05)
 r = azar(8)
 ALTO, SEPARA, GRUESO = 6.0, 6.61, 0.95  # de los números, de centro a centro, y su fondo
 

@@ -20,7 +20,7 @@ from cosas import utileria
 ALTO = '--alto' in sys.argv
 # para el diagnóstico: `--cerca` es la pura impresora, con la pared libre; `--ranura`, por donde sale el papel, para teléfono
 CERCA, RANURA = '--cerca' in sys.argv, '--ranura' in sys.argv
-S = Set('impresora' if CERCA else 'ranura' if RANURA else 'mostrador-alto' if ALTO else 'mostrador', *((1200, 900) if RANURA else (1200, 2200) if ALTO else (2400, 1500)), muestras=150, fondo=(0.10, 0.13, 0.24), luz_fondo=0.30)
+S = Set('impresora' if CERCA else 'ranura' if RANURA else 'mostrador-alto' if ALTO else 'mostrador', *((1200, 900) if RANURA else (1200, 2200) if ALTO else (2400, 1500)), muestras=90, fondo=(0.10, 0.13, 0.24), luz_fondo=0.30)
 r = azar(11)
 
 # ── El cuarto: todo del mismo azul, como foto de estudio ──
@@ -78,7 +78,7 @@ elif ALTO:
 else:
     campana(-3.35, -1.15); limon(-6.0, -2.35, (70, 20, 30)); limon(-6.75, -1.25, (30, 80, 120)); medio(-4.85, -3.15, (52, 0, 24))
     tijeras(-1.1, -3.75, (0, 0, 62)); peine(2.05, -4.35, (0, 0, 8))
-    taza(-7.7, 1.25, 1.08); hueso(-7.95, -3.75, (0, 0, 22), 0.9)
+    taza(-7.7, 1.25, 1.08); pelota(-8.35, -2.9, (24, 18, 40), 0.95)
     lata(-10.9, 1.9, 0, (0.62, 0.012, 0.016), 1.05); lata(-9.5, 3.4, 0, (0.02, 0.26, 0.11), 1.05); lata(-10.85, 1.95, 2.06, (0.90, 0.40, 0.02), 1.05, 40)
     mancuerna(6.5, -0.45, (0, 0, 24)); globo(8.7, 2.8, 6.9, (6.95, -0.1, 0.9), k=1.28)
     frasco(4.35, 1.9, 1.12); vaso(9.75, 1.9, 1.12); lentes(8.15, -3.35, (6, 0, -20), 0.88)

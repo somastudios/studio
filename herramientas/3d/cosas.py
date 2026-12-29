@@ -284,20 +284,24 @@ def utileria(S, r):
         for dx, dy, g, m in ((-1.05, -0.55, 20, p1), (-0.78, -0.98, 70, p2)):
             S.torno('suelta', [(0.0001, -0.08), (0.12, -0.065), (0.155, 0), (0.12, 0.065), (0.0001, 0.08)], m, (x + dx * k, y + dy * k, 0.08), 32, (0, 0, g))
 
-    # ── El hueso ──
-    def hueso(x, y, giro, k=1):
+    # ── La pelota del perro ──
+    def pelota(x, y, giro=(24, 18, 40), k=1):
+        """De tenis: el fieltro son pelitos de verdad y la costura es la curva de siempre."""
         import numpy as np
-        from skimage import measure
-        q = 0.035
-        X, Y, Z = np.meshgrid(np.arange(-1.7, 1.7, q), np.arange(-0.95, 0.95, q), np.arange(-0.45, 0.45, q), indexing='ij')
-        def une(a, b, s): h = np.clip(0.5 + 0.5 * (b - a) / s, 0, 1); return b + (a - b) * h - s * h * (1 - h)
-        d = np.hypot(np.hypot(np.maximum(np.abs(X) - 0.95, 0), Y), Z * 1.25) - 0.27
-        for sx in (1, -1):
-            for sy in (1, -1): d = une(d, np.sqrt((X - 1.12 * sx) ** 2 + (Y - 0.31 * sy) ** 2 + (Z * 1.25) ** 2) - 0.37, 0.14)
-        v, f, *_ = measure.marching_cubes(d.astype('f4'), 0, spacing=(q,) * 3)
-        me = bpy.data.meshes.new('hueso'); me.from_pydata([tuple(p) for p in v - np.array([1.7, 0.95, 0.45])], [], [tuple(int(i) for i in t[::-1]) for t in f])
-        for p in me.polygons: p.use_smooth = True
-        o = S._pon('hueso', me, S.mat('galleta', (0.60, 0.33, 0.13), rug=0.72, relieve=(9, 0.35)), (x, y, 0.33 * k), giro); o.scale = (k, k, k)
+        g = np.random.default_rng(12); R = 0.84
+        t = np.linspace(0, 2 * np.pi, 400, endpoint=False)
+        cost = np.stack([0.75 * np.cos(t) + 0.25 * np.cos(3 * t), 0.75 * np.sin(t) - 0.25 * np.sin(3 * t), 0.866 * np.sin(2 * t)], 1)
+        n = 34000; p = g.normal(size=(n, 3)); p /= np.linalg.norm(p, axis=1, keepdims=True)
+        cerca = np.concatenate([np.min(np.linalg.norm(q[:, None] - cost[None, ::4], axis=2), axis=1) for q in np.array_split(p, 40)])
+        p = p[cerca > 0.075]; n = len(p)
+        tan = np.cross(p, g.normal(size=(n, 3))); tan /= np.linalg.norm(tan, axis=1, keepdims=True); otro = np.cross(p, tan)
+        largo = g.uniform(0.022, 0.062, (n, 1)); punta = p * (R + largo * 0.55) + otro * largo * g.uniform(0.3, 1.2, (n, 1)); base = p * (R - 0.012)
+        v = np.stack([base - tan * 0.0075, base + tan * 0.0075, punta], 1).reshape(-1, 3)
+        me = bpy.data.meshes.new('fieltro'); me.from_pydata(v.tolist(), [], np.arange(3 * n).reshape(-1, 3).tolist())
+        ps = [S._pon('fieltro', me, S.mat('fieltro', (0.60, 0.74, 0.055), rug=0.95, Subsurface_Weight=0.25, Subsurface_Scale=0.03)),
+              bola('pelota', lambda a, _: ((R - 0.004) * math.sin(a), (R - 0.004) * math.cos(a)), S.mat('pelota', (0.46, 0.60, 0.04), rug=0.95), 72, 48),
+              alambre('costura', [tuple(q * (R - 0.006)) for q in cost[::10]], 0.030, S.mat('costura', (0.84, 0.84, 0.80), rug=0.7), cierra=True)]
+        o = junta('g-pelota', ps, (x, y, R * k), giro); o.scale = (k, k, k)
 
     # ── Latas de la tienda ──
     def lata(x, y, z, color, k=1, g=0):

@@ -24,7 +24,7 @@ async function abre(b, { nombre, ancho, alto, cel, quieta }) {
   const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, isMobile: !!cel, hasTouch: !!cel, reducedMotion: quieta ? 'reduce' : 'no-preference' })
   await ctx.route('**/rest/v1/rpc/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: 'null' }))
   const p = await ctx.newPage()
-  p.setDefaultTimeout(20000)
+  p.setDefaultTimeout(45000)
   p.on('pageerror', (e) => fallas.push(`${nombre}: ${e.message.slice(0, 200)}`))
   p.on('console', (m) => m.type() === 'error' && !/favicon|net::/.test(m.text()) && fallas.push(`${nombre}, consola: ${m.text().slice(0, 200)}`))
   p.foto = (n) => fotos && p.screenshot({ path: path.join(fotos, `${nombre}-${n}.jpg`), type: 'jpeg', quality: 85 })
@@ -55,7 +55,7 @@ async function viva(b, t) {
   await p.click('.bola')
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.nohay')).display === 'none', null, { timeout: 40000 })
   // nada se sale de lado
-  cierto(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1 || getComputedStyle(document.body).overflowX === 'clip'), `${n}: no se mueve de lado`)
+  cierto((await p.evaluate(() => document.scrollingElement.scrollWidth)) <= t.ancho + 1, `${n}: no se mueve de lado`)
   // los sistemas, los trabajos y lo demás
   const ve = async (id, k = 0.5) => {
     await p.evaluate(([id, k]) => {
@@ -113,6 +113,11 @@ async function viva(b, t) {
   await p.waitForFunction((n) => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === n, t.cel ? 1 : 3, { timeout: 45000 })
   cierto(/Se instala/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
   await p.foto('5-luego')
+  // cómo se paga: los recibos y la llave caen en el papel
+  await ve('pago', 0.6)
+  const caidos = await p.waitForFunction(() => [...document.querySelectorAll('.modo img')].every((e) => e.complete && e.naturalWidth > 900 && getComputedStyle(e).opacity === '1'), null, { timeout: 45000 }).then(() => true, () => false)
+  cierto(caidos, `${n}: los recibos y la llave caen en su lugar`)
+  await p.foto('5-pago')
   await ve('contacto', 0.8)
   await p.dispatchEvent('#contacto [data-wa]', 'pointerdown')
   cierto(/wa\.me\/52\d{10}\?text=Soma/.test(await p.getAttribute('#contacto [data-wa]', 'href')), `${n}: el WhatsApp ya lleva el mensaje escrito`)
@@ -167,7 +172,9 @@ async function caminos(b, t) {
   const p = await abre(b, { ...t, ancho: Math.round(t.ancho * 0.5), alto: Math.round(t.alto * 0.5) }), n = t.nombre
   await p.goto(`${U}?cuadros`)
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
-  const mal = await p.evaluate(() => {
+  const asoma = await p.evaluate(() => [...document.querySelectorAll('.penas > span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #contacto h2')].filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30)))
+  cierto(!asoma.length, `${n}: recién abierta, nada de lo que sigue se asoma${asoma.length ? `: ${asoma.join(' | ')}` : ''}`)
+  const mal = await p.evaluate((ancho) => {
     const { s } = window.G, v = innerHeight, fin = document.documentElement.scrollHeight - v, mal = []
     /** Todo lo que se está leyendo, con su lugar. */
     const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .penas > span, .dice, .queja, .paso p, .obra .pie-obra p, .falta h2, .cuenta p, #luego h2, #contacto h2, .nombre-obra')]
@@ -181,20 +188,26 @@ async function caminos(b, t) {
       .join(' | ')
     const largo = (s.sistemas.b - s.sistemas.a) / 5, obra = (s.trabajos.b - s.trabajos.a) / window.E.obras.length
     // el primero, con la página recién abierta: ahí se asomaban textos que todavía no tocaban
-    const puntos = [s.portada.b + v * 0.4, 0, s.portada.b * 0.5, s.que.a + v * 0.2, s.que.a + v * 0.9, s.que.b, s.sistemas.a + largo * 0.3, s.sistemas.a + largo * 1.3, s.sistemas.a + largo * 4.4, s.trabajos.a + obra * 0.45, s.trabajos.a + obra * 3.45, s.giros.a, s.giros.b, s.luego.a + v * 0.1, s.luego.b, s.pago.a + v * 0.3, s.contacto.b, fin]
+    const puntos = [s.portada.b + v * 0.4, 0, s.portada.b * 0.5, s.que.a + v * 0.2, s.que.a + v * 0.9, s.que.b, s.sistemas.a + largo * 0.3, s.sistemas.a + largo * 1.3, s.sistemas.a + largo * 4.4, s.trabajos.a + obra * 0.45, s.trabajos.a + obra * 3.45, s.giros.a, s.giros.b, s.luego.a + v * 0.1, s.luego.b, s.pago.a + v * 0.12, s.pago.a + v * 0.5, s.contacto.b, fin]
     for (const y of puntos) {
       window.pon(30, y)
-      const brinco = lee()
+      const brinco = lee(), clases = document.body.className
       for (const [como, de] of [['bajando', Math.max(0, y - v * 1.1)], ['subiendo', Math.min(fin, y + v * 1.1)]]) {
         window.pon(30, de)
-        for (let i = 1; i <= 9; i++) window.paso(1 / 20, de + ((y - de) * i) / 9)
+        for (let i = 1; i <= 9; i++) {
+          window.paso(1 / 20, de + ((y - de) * i) / 9)
+          // si algo se sale de lado aunque sea un cuadro, un teléfono agranda la página entera y ya no la regresa
+          if (innerWidth > ancho || document.documentElement.scrollWidth > ancho) return [`en ${(y / v).toFixed(2)}, ${como}, la página se hace más ancha: ${Math.max(innerWidth, document.documentElement.scrollWidth)} en vez de ${ancho}`]
+        }
         for (let i = 0; i < 7; i++) window.paso(0.3, y)
         const asi = lee()
         if (asi !== brinco) mal.push(`${(y / v).toFixed(2)} ${como}: «${asi}» en vez de «${brinco}»`)
+        // y la barra de arriba: del color que toca, y con lo que pasa por debajo desvanecido
+        if (document.body.className !== clases) mal.push(`${(y / v).toFixed(2)} ${como}: arriba quedó «${document.body.className}» en vez de «${clases}»`)
       }
     }
     return mal
-  })
+  }, Math.round(t.ancho * 0.5))
   cierto(!mal.length, `${n}: se llegue como se llegue, se lee lo mismo${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
   await p.context().close()
 }
@@ -276,8 +289,14 @@ async function quieta(b, t) {
   await p.goto(U)
   await p.waitForSelector('#carga', { state: 'detached' })
   await p.waitForSelector('.quieta .planeta')
-  const alto = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight)
-  cierto(alto > 9 && alto < 26, `${n}: están todas las secciones, sin huecos`)
+  const mal = await p.evaluate((ancho) => {
+    const mal = [...document.querySelectorAll('main > .escena')].filter((s) => Math.abs(s.offsetHeight - s.querySelector('.fijo').offsetHeight) > 4).map((s) => `${s.id} mide ${s.offsetHeight} y lo de adentro ${s.querySelector('.fijo').offsetHeight}`)
+    if (document.querySelectorAll('main > section').length < 9) mal.push('faltan secciones')
+    // contra el ancho del aparato: si algo se sale, un teléfono agranda la página entera y `innerWidth` crece con ella
+    if (document.documentElement.scrollWidth > ancho + 1) mal.push(`se sale de lado ${document.documentElement.scrollWidth - ancho} px`)
+    return mal
+  }, t.ancho)
+  cierto(!mal.length, `${n}: están todas las secciones, sin huecos${mal.length ? `: ${mal.join(' · ')}` : ''}`)
   await p.fill('.falta input', 'Barbería Don Beto')
   await p.click('.falta button[type="submit"]')
   await p.click('[data-abrir-suyo]')
@@ -290,7 +309,14 @@ async function quieta(b, t) {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
   const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [titulo, LAP]], scroll: [[caminos, CEL], [gira, CEL], [gira, LAP]] }
-  await Promise.all((cual ? todas[cual] : Object.values(todas).flat()).map(([f, t]) => f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))))
+  // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
+  const cola = cual ? [...todas[cual]] : Object.values(todas).flat()
+  await Promise.all([0, 1].map(async () => {
+    for (let q; (q = cola.shift()); ) {
+      const [f, t] = q
+      await f(b, t).catch((e) => cierto(false, `${t.nombre}: se detuvo, ${e.message.split('\n')[0]} ${(e.stack || '').split('\n').find((l) => l.includes('pagina.cjs')) || ''}`))
+    }
+  }))
   await b.close()
   console.log(`\n${bien} bien, ${fallas.length} con fallas${fallas.length ? `:\n${[...new Set(fallas)].map((f) => `  ✗ ${f}`).join('\n')}` : ''}`)
   process.exit(fallas.length ? 1 : 0)

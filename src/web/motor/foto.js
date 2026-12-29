@@ -5,12 +5,12 @@ import { llena, PANTALLA, programa, textura } from './gl.js'
 import { cae, homografia } from '../perspectiva.js'
 
 const FRAG = `in vec2 v;out vec4 sale;
-uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
+uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
 // un foco: jala de más al prender y se asienta. t: segundos desde que le tocó
 vec3 foco1(vec3 t){vec3 q=max(t,0.);return step(0.,t)*(1.-exp(-q*26.))*(1.+.55*exp(-q*7.));}
 float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
 void main(){
-  vec2 p=(vec2(v.x,1.-v.y)*tam-vista.yz)/vista.x,q=p/dim;vec3 c=pared;float tapa=0.;
+  vec2 p=(vec2(v.x,1.-v.y)*tam-vista.yz)/vista.x,q=p/dim;vec3 c=pared;
   if(hay>.5){
     if(conprof>.5){
       // recorre la profundidad de adelante hacia atrás hasta topar con algo; lo que está a la altura del celular no se mueve
@@ -18,15 +18,10 @@ void main(){
       for(int i=0;i<N;i++){if(z>=h)break;ha=h;za=z;h-=1./float(N);a+=n;z=textureLod(prof,a,0.).r;}
       float x=clamp((z-h)/max(1e-4,(z-h)+(ha-za)),0.,1.);q=a-n*x*step(h,z);
     }
-    float lod=max(0.,-log2(vista.x)-.6);vec2 g=q*dim;
+    float lod=max(0.,borra);vec2 g=q*dim;
     // el último huevo tiembla: se ladea alrededor de donde está sentado
-    if(cual>2.5){vec2 e=(g-va.zw)/vb.xy;float an=-vb.z*(1.-smoothstep(.75,1.25,length(e)));g=va.xy+mat2(cos(an),sin(an),-sin(an),cos(an))*(g-va.xy);}
+    if(cual>2.5&&cual<3.5){vec2 e=(g-va.zw)/vb.xy;float an=-vb.z*(1.-smoothstep(.75,1.25,length(e)));g=va.xy+mat2(cos(an),sin(an),-sin(an),cos(an))*(g-va.xy);}
     c=textureLod(foto,clamp(g/dim,.0008,.9992),lod).rgb;
-    if(conprof>.5&&cual<3.5){
-      // ¿hay algo enfrente de la pantalla? Lo dice la profundidad; la orilla exacta la da la foto, que ahí es negra
-      vec2 e=vec2(3.,0.)/dim;float z=max(textureLod(prof,q,0.).r,max(max(textureLod(prof,q+e.xy,0.).r,textureLod(prof,q-e.xy,0.).r),max(textureLod(prof,q+e.yx,0.).r,textureLod(prof,q-e.yx,0.).r)));
-      tapa=smoothstep(.010,.022,z-dot(pl,vec3(q,1.)))*smoothstep(.05,.14,max(c.r,max(c.g,c.b)));
-    }
     if(cual>3.5){
       // los números de la fiesta: cada pedacito de foto prende cuando prende el foco que le queda más cerca
       vec3 m=textureLod(orden,g/dim,0.).rgb,b=textureLod(viva,clamp(g/dim,.0008,.9992),lod).rgb,w=vec3(m.g,m.b,max(0.,1.-m.g-m.b));
@@ -34,6 +29,8 @@ void main(){
       // y ya prendidos, una lucecita les sigue dando la vuelta
       k*=1.+ya*.13*pow(max(0.,cos((m.r*2.-tt*.34)*6.2832)),6.);
       float i=dot(w,k);c=sqrt(max(vec3(0.),mix(c*c,b*b,i)))*luz;
+      // a media luz, lo que en la foto salió casi blanco se vería gris: ahí se le regresa el color
+      c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+.9*clamp(min(i*9.,1.)*(1.-i)*1.3,0.,1.)));
       // arriba va el título y abajo el texto: ahí, más oscuro
       float y=v.y;c*=1.-.62*smoothstep(.70,1.,y)-.30*smoothstep(.26,0.,y);
     }else if(cual>.5&&cual<1.5){
@@ -55,7 +52,7 @@ void main(){
   }
   // la pantalla: en milímetros, con sus esquinas redondas y su muesca
   vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.);
-  if(en>0.){
+  if(cual<3.5&&en>0.){
     float arr=u.y*mm.y,k=1e3;
     if(muesca>.5&&muesca<1.5)k=rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
     else if(muesca>1.5&&muesca<2.5)k=rr(vec2(m.x,arr),vec2(15.6,6.),3.);
@@ -63,8 +60,12 @@ void main(){
     else if(muesca>3.5&&muesca<4.5)k=min(length(vec2(m.x,arr-2.6))-2.1,rr(vec2(m.x,arr),vec2(2.1,2.6),0.));
     vec3 x=mix(texture(viva,clamp(u,.002,.998)).rgb,liso.rgb,liso.a);
     en*=mix(clamp(.5+k/w,0.,1.),1.,step(.999,liso.a));
-    // si algo tapa el celular (un limón, por ejemplo), ahí no hay pantalla
-    en*=mix(1.-tapa,1.,step(.999,liso.a));
+    if(conprof>.5&&liso.a<.999){
+      // si algo tapa el celular (un limón, por ejemplo), ahí no hay pantalla. Que está enfrente lo dice la
+      // profundidad; su orilla exacta la da la foto, que en el vidrio es negra
+      vec2 e=vec2(3.,0.)/dim;float z=max(textureLod(prof,q,0.).r,max(max(textureLod(prof,q+e.xy,0.).r,textureLod(prof,q-e.xy,0.).r),max(textureLod(prof,q+e.yx,0.).r,textureLod(prof,q-e.yx,0.).r)));
+      en*=1.-smoothstep(.010,.022,z-dot(pl,vec3(q,1.)))*smoothstep(.05,.14,max(c.r,max(c.g,c.b)));
+    }
     c=mix(c,x+c*(1.-x)*.8,en);
   }
   sale=vec4(mix(c,plano.rgb,plano.a),1.);
@@ -115,6 +116,8 @@ export function creaFoto(gl) {
       gl.uniform4fv(u.liso, liso)
       gl.uniform4fv(u.plano, plano)
       gl.uniformMatrix3fv(u.H, false, (L.inversa ||= inversa(homografia(1, 1, L.esq))))
+      // qué tan chica se ve la foto, contando la medida a la que de verdad se subió
+      gl.uniform1f(u.borra, Math.log2((L.ancho || L.w) / L.w / cam.s) - 0.6)
       gl.uniform1f(u.foco, L.foco)
       gl.uniform3fv(u.pl, L.pl || [0, 0, 9])
       gl.uniform1f(u.muesca, L.muesca)

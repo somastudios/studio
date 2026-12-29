@@ -20,7 +20,7 @@ function pincel(x) {
     },
     /** Pinta toda la pantalla, y se acuerda de qué color va la hora. */
     fondo(c, tinta = '#fff') {
-      T.tinta = tinta
+      T.tinta = T.pie = tinta
       T.caja(-2, -TOPE - 2, W + 4, H + TOPE + PIE + 4, 0, c)
     },
     /** La hora, la señal y la pila, y la rayita de abajo. */
@@ -31,7 +31,7 @@ function pincel(x) {
       T.caja(d - 60, y - 26, 52, 27, 9, c)
       T.caja(d - 6, y - 18, 5, 11, 2, c)
       x.globalAlpha = 0.85
-      T.caja(W / 2 - 105, H + PIE - 21, 210, 10, 5, c)
+      T.caja(W / 2 - 105, H + PIE - 21, 210, 10, 5, T.pie)
       x.globalAlpha = 1
     },
     letra(t, a, b, s, c, { al = 'left', max = 0, aire = -0.02 } = {}) {
@@ -158,7 +158,7 @@ const DIBUJA = {
     })
     const e = suave((k - 0.42) / 0.18), y = H - 392 * e
     T.caja(0, y, W, 420 + PIE + 40, [44, 44, 0, 0], '#ffc629')
-    if (e > 0.9) T.tinta = '#17120a'
+    if (e > 0.9) T.pie = '#17120a' // la rayita queda sobre lo amarillo; la hora sigue arriba, sobre lo negro
     T.letra('Hay que pedir', M, y + 88, 52, '#17120a')
     ;[['Leche', '24'], ['Café', '12']].forEach(([n, q], i) =>
       T.brota(entre((k - 0.6 - i * 0.07) / 0.1), M, y + 180 + i * 84, () => {
@@ -251,7 +251,7 @@ export function pintaBarra(gl, nombre, forma, i) {
   const x = c.getContext('2d'), T = pincel(x), tex = textura(gl, { mip: true })
   x.fillStyle = '#0b0c0f'
   x.fillRect(0, 0, W, h)
-  T.tinta = '#fff'
+  T.tinta = T.pie = '#fff'
   x.translate(0, TOPE - 14)
   H = h - TOPE - PIE + 14
   T.marco(['10:24', '1:07', '6:45', '9:12'][i % 4])

@@ -223,7 +223,7 @@ La que ve cualquiera, en `/web/`. Va aparte de la app, la compila `vite.web.conf
 - **Los textos** están en `textos.js`. En el HTML llevan `data-t` para que el panel los pueda cambiar; lo que va entre `*asteriscos*` sale escrito a mano (`escribe.js`).
 - **Sin 3D o con «reducir movimiento»** sale la misma página quieta (`quieta.js`).
 - **Para revisarla cuadro por cuadro** en desarrollo: `/web/?cuadros` deja `window.pon(segundo, pixeles)`.
-- **Lo que se hizo con Blender y Python** vive en `herramientas/anillo/`: el planeta, las pantallas de los celulares, las letras que se estiran, los botones, la letra Soma Orbita, el logo de metal, por dónde pasa la pluma en la letra a mano y las fases de la luna. En `herramientas/3d/`: el mostrador y la impresora (`mostrador.py`), los cinco lugares (`lugares.py`), los números de focos (`feria.py`) y la utilería que comparten (`cosas.py`).
+- **Lo que se hizo con Blender y Python** vive en `herramientas/anillo/`: el planeta, las pantallas de los celulares, las letras que se estiran, los botones, la letra Soma Orbita, el logo de metal, por dónde pasa la pluma en la letra a mano y las fases de la luna. En `herramientas/3d/`: el mostrador y la impresora (`mostrador.py`), los cinco lugares (`lugares.py`), los números de focos (`feria.py`), los recibos y la llave (`pago.py`) y la utilería que comparten (`cosas.py`). Cada uno tiene su `_hojas.py`, que deja las fotos listas para la página.
 
 ### Lo que llega de ella
 

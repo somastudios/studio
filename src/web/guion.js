@@ -76,13 +76,13 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.k = tr(s.que.a - 0.4 * v, s.que.b)
       o.plano = [...AZUL, 1]
       E.gira = G.libre
-    } else if (y < s.sistemas.b + v * 0.98) {
+    } else if (y < s.sistemas.b + v * 0.63) {
       // ── los sistemas, cada uno en su lugar ──
       // Se entra en la pantalla de un celular y se sale por la de otro: en medio todo es del color de la pantalla.
       G.zona = 'sistemas'
       const n = cerca.length, largo = (s.sistemas.b - s.sistemas.a) / n, x = entre((y - s.sistemas.a) / largo, 0, n - 0.0001), i = floor(x), u = x - i
       const sale = tr(s.que.b + 0.08 * v, s.sistemas.a - 0.04 * v)
-      const entra = tr(s.sistemas.b + 0.06 * v, s.sistemas.b + 0.86 * v)
+      const entra = tr(s.sistemas.b + 0.04 * v, s.sistemas.b + 0.7 * v)
       const cambio = i < n - 1 ? entre((u - 0.62) / 0.38) : 0, ya = cambio >= 0.5 ? i + 1 : i
       G.u = u
       G.cambio = cambio
@@ -100,12 +100,12 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.liso = liso
       o.lugar = { L: c.lugares[E.alta ? 'alta' : 'ancha'], pega, liso, viva: c.tex, u: sale < 1 ? 0 : cambio >= 0.5 ? u - 1 : u }
       E.gira = G.libre
-      o.plano = entra > 0 ? [...hex(trabajos[0].color), suave((entra - 0.86) / 0.13)] : [...AZUL, 1 - suave(sale / 0.1)]
+      o.plano = entra > 0 ? [...hex(trabajos[0].color), suave((entra - 0.74) / 0.13)] : [...AZUL, 1 - suave(sale / 0.1)]
     } else if (y < s.trabajos.b + 0.02 * v) {
       // ── los trabajos: color plano, el nombre gigante atrás y la placa con su video enfrente ──
       G.zona = 'trabajos'
       const largo = (s.trabajos.b - s.trabajos.a) / ob, x = entre((y - s.trabajos.a) / largo, 0, ob - 0.0001), i = floor(x), u = x - i
-      const antes = tr(s.sistemas.b + v * 0.9, s.trabajos.a)
+      const antes = tr(s.sistemas.b + v * 0.58, s.trabajos.a)
       G.obra = i
       G.u = i === 0 && y < s.trabajos.a ? antes * 0.16 : i === 0 ? 0.16 + u * 0.84 : u
       o.sinCielo = o.sinAnillo = true

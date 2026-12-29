@@ -58,7 +58,7 @@ elif CUAL == 'barberia':
 elif CUAL == 'abarrotes':
     c.leche(-0.22 if A else -1.15, 2.4, 6 if A else 9)
     if A:
-        c.bolsa(2.15, 1.7, -14); S.plano('huevo', c.charola(-2.2, 1.6, (0, 0, -16), [(3, 1)], 0.68)); c.jitomate(-1.75, -1.0, (24, 10, 30), 0.80); c.jitomate(1.75, -0.95, (26, -12, 10), 0.80); c.jitomate(2.35, -1.85, (30, 12, 80), 0.74)
+        c.bolsa(2.15, 1.7, -14); S.plano('huevo', c.charola(-2.48, 1.75, (0, 0, -16), [(3, 1)], 0.68)); c.jitomate(-1.75, -1.0, (24, 10, 30), 0.80); c.jitomate(1.75, -0.95, (26, -12, 10), 0.80); c.jitomate(2.35, -1.85, (30, 12, 80), 0.74)
     else:
         c.bolsa(2.45, 1.9, -16); S.plano('huevo', c.charola(-3.0, 0.75, (0, 0, -13), [(3, 1)], 0.80))
         c.jitomate(-4.75, -1.0, (24, -10, 30), 0.98); c.jitomate(-3.55, -1.75, (30, 12, 90), 0.92); c.jitomate(-1.35, -1.55, (26, -14, 10), 0.86); c.lata(2.75, -0.55, 0, (0.62, 0.02, 0.03), 0.80)
@@ -76,9 +76,9 @@ elif CUAL == 'caja':
 else:
     c.libro(0.15, 1.78, 0, 4, (0.32, 0.03, 0.04)); c.libro(0.10, 1.80, 0.52, -5, (0.55, 0.36, 0.05), (3.2, 2.4, 0.46))
     if A:
-        c.lampara(2.7, 3.3, 0.82, fuerza=1700); S.plano('reloj', c.despertador(-1.70, 0.30, 14, 0.66)); c.vasoagua(1.56, 0.55, 0.62); c.llave(0.75, -1.35, (0, 0, 22), 0.5)
+        c.lampara(2.7, 3.3, 0.82, fuerza=1700); S.plano('reloj', c.despertador(-1.70, 0.30, 14, 0.66)); c.taza(1.66, 0.10, 0.46)
     else:
-        c.lampara(3.0, 2.9, 0.95, fuerza=2100); S.plano('reloj', c.despertador(-1.86, -0.05, 13, 0.55)); c.vasoagua(1.72, 0.55, 0.62); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
+        c.lampara(3.0, 2.9, 0.95, fuerza=2100); S.plano('reloj', c.despertador(-1.86, -0.05, 13, 0.55)); c.taza(1.88, 0.15, 0.50); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
 
 pantalla = c.celular(modelo, 0, 0, 14, -7 if not A else -4, hexa(marco), hexa(brilla), fuerza)
 

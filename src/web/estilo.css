@@ -57,7 +57,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .lema em { display: inline-block; font: 400 1.14em/1.3 'A mano', cursive; letter-spacing: -.03em; white-space: nowrap; margin: -.2em 0; padding: 0 .3em .1em .1em; }
 .nombre-obra { left: 0; right: 0; top: 10svh; text-align: center; font: 400 min(23.5vw, 42svh)/.9 'Soma Orbita', sans-serif; letter-spacing: -.045em; white-space: nowrap; }
 main, .nav { position: relative; z-index: 2; }
-main { pointer-events: none; }
+/* nada se sale de lado: si algo asoma aunque sea un cuadro, un teléfono hace más ancha la página entera y así se queda */
+main { pointer-events: none; overflow-x: clip; }
 main :is(a, button, input, form, #pago) { pointer-events: auto; }
 
 /* ── La letra ── */
@@ -134,7 +135,6 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 /* ── De cerca ── */
 #sistemas { height: calc(100svh + 5 * 76svh); }
 #cerca .paso, #obras .obra { position: absolute; inset: 0; padding: inherit; display: grid; visibility: hidden; }
-.sube { will-change: transform, opacity; }
 #cerca .paso { grid-template-columns: minmax(0, 41%) 1fr; align-items: start; padding-top: calc(max(14px, env(safe-area-inset-top)) + 5.4rem + 2svh); color: var(--c); }
 #cerca .tx { display: grid; gap: 1.15em; justify-items: start; }
 .queja { font: 400 clamp(36px, min(4.7vw, 8.8svh), 90px)/1 'Soma Orbita', sans-serif; letter-spacing: -.03em; margin: 0 0 .12em; text-wrap: balance; }
@@ -200,10 +200,7 @@ main :is(a, button, input, form, #pago) { pointer-events: auto; }
 #pago p { font-size: clamp(1.1em, 1.62vw, 1.9em); line-height: 1.3; font-weight: 500; max-width: 21em; text-wrap: pretty; }
 #pago .nota { grid-column: 1 / -1; max-width: 37em; margin-top: 1.2svh; }
 /* los recibos y la llave (herramientas/3d/pago.py) caen en el papel y se acomodan */
-.modo img { display: block; width: min(36vw, 66svh); height: auto; margin: -1.5svh 0 .6svh -1.6vw; transition: opacity .2s, transform .75s cubic-bezier(.3, 1.45, .5, 1); }
-.viva .modo img:not(.ya) { opacity: 0; transform: translate(7%, -15%) rotate(13deg) scale(1.12); }
-.viva .modo + .modo img { transition-delay: .09s; }
-.viva .modo + .modo img:not(.ya) { transform: translate(-5%, -17%) rotate(-19deg) scale(1.12); }
+.modo img { display: block; width: min(36vw, 66svh); height: auto; margin: -1.5svh 0 .6svh -1.6vw; }
 
 /* ── Contacto ── */
 #contacto { height: 150svh; }
@@ -247,6 +244,8 @@ main footer > :not(.liga) { opacity: .82; }
   #cerca .tx { gap: .85em; }
   .queja { font-size: min(9.6vw, 5.5svh); }
   #cerca p { font-size: 1.04em; }
+  #cerca .botones { flex-wrap: nowrap; gap: 1em; }
+  #cerca .liga { white-space: nowrap; font-size: .95em; }
   #obras .pie-obra { font-size: 1.05em; display: grid; justify-content: start; gap: 1em; }
   #luego { height: 330svh; }
   .cuenta li { left: var(--orilla); right: var(--orilla); width: auto; top: 73%; }
