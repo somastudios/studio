@@ -6,7 +6,8 @@
 .quieta main > .escena:is(#portada, #que, #sistemas, #trabajos, #giros, #falta, #contacto, #pie) { height: auto; }
 .quieta .escena .fijo { position: relative; height: auto; overflow: visible; padding-block: 15svh; }
 .quieta #portada .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); }
-.quieta .sello > svg:first-of-type, .quieta .flecha, .quieta .aro::after { animation: none; }
+.quieta .aro::after { animation: none; }
+.quieta .bola { pointer-events: none; }
 
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { display: grid; gap: 13svh; }

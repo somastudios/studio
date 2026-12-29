@@ -22,7 +22,9 @@ export const T = {
   'portada.d': 'Páginas y sistemas\npara negocios que todavía\nse llevan *de memoria.*',
   'portada.si': 'Mandar WhatsApp',
   'portada.no': 'Verlo con mi negocio',
-  'portada.baja': 'bajar para entrar al anillo',
+  // la bola del final de «sistema.»
+  'bola.apagar': 'Apagar',
+  'bola.prender': 'Prender',
 
   // van escritas a mano, cada una en su renglón
   'que.1': 'los mensajes sin contestar\nlas citas que nadie apuntó\nlo que se acabó y nadie avisó',

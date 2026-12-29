@@ -26,15 +26,20 @@
 @font-face{font-family:'Soma Orbita';src:url(/src/web/letra/soma-orbita.woff2) format('woff2');font-display:block}
 #carga{position:fixed;inset:0;z-index:50;background:#000;transition:opacity .3s linear}
       #carga.fuera{opacity:0}
-      #carga svg{position:absolute;left:50%;top:48%;width:var(--lo);translate:-50% -50%;overflow:visible;color:#595c64}
-      #carga .lo-punto{fill:#595c64}
+      #carga svg{position:absolute;left:50%;top:48%;width:var(--lo);translate:-50% -50%;overflow:visible;color:#7d828e}
+      #carga .lo-aro{stroke:#2b2d34}
+      #carga .lo-punto{fill:#7d828e}
+      #carga :is(.lo-s,.lo-m,.lo-a,.lo-punto){animation:tubo 1.7s steps(1) infinite}
+      #carga .lo-m{animation-delay:-.62s}#carga .lo-a{animation-delay:-1.31s}#carga .lo-punto{animation-delay:-.98s}
+      @keyframes tubo{0%{opacity:1}14%{opacity:.18}18%{opacity:.9}21%{opacity:.1}27%{opacity:1}58%{opacity:.4}62%{opacity:1}71%{opacity:.75}76%{opacity:1}}
+      @media(prefers-reduced-motion:reduce){#carga *{animation:none!important}}
       #carga .llena{fill:none;stroke:#e9ebef;transform-box:fill-box;transform-origin:50% 50%;transform:rotate(-90deg)}
       :root{--lo:51.4vw}@media(max-aspect-ratio:1/1){:root{--lo:82.2vw}}
     </style>
   </head>
   <body>
     <div id="carga" role="status">
-      <svg class="logo" viewBox="0 0 652 140" aria-hidden="true"><path class="lo-s" d="M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9" fill="none" stroke="currentColor" stroke-width="15.6" /><circle class="lo-aro" cx="224.9" cy="69.8" r="56.6" fill="none" stroke="currentColor" stroke-width="13.6" /><circle class="llena" cx="224.9" cy="69.8" r="56.6" stroke-width="13.6" pathLength="100" stroke-dasharray="0 100" /><circle class="lo-punto" cx="224.9" cy="69.8" r="22.4" /><path d="M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4ZM581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z" fill="currentColor" /></svg>
+      <svg class="logo" viewBox="0 0 652 140" aria-hidden="true"><path class="lo-s" d="M100 28C89.2 20.2 74.5 14.3 58.6 14.3C36 14.3 20.3 24.2 20.3 42.2C20.3 60.4 39.5 65.2 59.4 68.9C81.6 73 101 78.4 101 96.9C101 115.8 83.2 125.4 59.8 125.4C42 125.4 27.4 119.6 14.3 108.9" fill="none" stroke="currentColor" stroke-width="15.6" /><circle class="lo-aro" cx="224.9" cy="69.8" r="56.6" fill="none" stroke="currentColor" stroke-width="13.6" /><circle class="llena" cx="224.9" cy="69.8" r="56.6" stroke-width="13.6" pathLength="100" stroke-dasharray="0 100" /><circle class="lo-punto" cx="224.9" cy="69.8" r="22.4" /><path class="lo-m" d="M350.6 9.6L364.4 9.6L412.8 83.2L461.2 9.6L475 9.6L475 130.4L460.6 130.4L460.6 36.4L412.8 106.8L365 36.4L365 130.4L350.6 130.4Z" fill="currentColor" /><path class="lo-a" d="M581 9.6L594.2 9.6L643.4 130.4L627.8 130.4L587.4 31.2L547 130.4L531.6 130.4Z" fill="currentColor" /></svg>
     </div>
     <!-- Lo que va detrás del lienzo: la letra gigante, para que el planeta y las pantallas le pasen por enfrente -->
     <div class="atras">
@@ -61,13 +66,13 @@
       <section id="portada" class="escena" data-cam="portada">
         <div class="fijo">
           <div class="portada-pie">
-            <p class="lema"><span>Páginas y sistemas</span> <span>para negocios que todavía</span> <span>se llevan <em>de memoria.</em></span></p>
+            <p class="lema" data-t="portada.d"><span>Páginas y sistemas</span> <span>para negocios que todavía</span> <span>se llevan <em>de memoria.</em></span></p>
             <div class="botones">
               <a class="boton" data-wa="portada" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="portada.si">Mandar WhatsApp</span></a>
               <a class="liga" href="#falta" data-t="portada.no">Verlo con mi negocio</a>
             </div>
           </div>
-          <a class="sello" href="#que" aria-label="Bajar"><svg viewBox="0 0 200 200" aria-hidden="true"><defs><path id="ruedo" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1 -152 0" /></defs><text><textPath href="#ruedo" textLength="470" data-t="portada.baja">bajar para entrar al anillo ·</textPath></text></svg><svg class="flecha" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6v46M11 34l19 19 19-19" /></svg></a>
+          <button type="button" class="bola" aria-pressed="true" aria-label="Apagar el sistema"><i></i><span aria-hidden="true">Apagar</span></button>
         </div>
       </section>
 

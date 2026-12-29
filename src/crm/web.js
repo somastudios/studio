@@ -16,6 +16,7 @@ import { base } from './cobranza.js'
 import { enlaceDemo } from './demos.js'
 import { achica } from './fotos.js'
 import { ico } from './iconos.js'
+import { icoNicho } from '../icons/render.js'
 import { botonMas, menu } from './menu.js'
 import { apagaTimbre, comoSuena, prendeTimbre } from './timbre.js'
 
@@ -69,9 +70,10 @@ async function traeConteo(alLlegar) {
 function lectura(n) {
   if (!sesion.usuario) return 'Aquí llegará quien escriba en la página, primero entra con tu cuenta.'
   const w = conteo?.whatsapp || 0, meta = store.ajuste('metas')?.web ?? 20
-  if (n) return `Hay ${plural(n, 'negocio que nadie ha abierto', 'negocios que nadie ha abierto')}, deberías contestarles hoy.`
+  if (n) return n === 1 ? 'Hay un negocio que nadie ha abierto, deberías contestarle hoy.' : `Hay ${n} negocios que nadie ha abierto, deberías contestarles hoy.`
   if (!conteo) return 'Lo que se conteste en la página llega aquí al momento.'
-  return w >= meta ? `Este mes ya escribieron ${w}, se cumplió la meta.` : `Este mes ${w === 1 ? 'ha escrito 1' : `han escrito ${w}`}, la meta son ${meta}.`
+  if (!w) return `Este mes todavía no escribe nadie, la meta son ${meta}.`
+  return w >= meta ? `Este mes ya escribieron ${w}, se cumplió la meta.` : `Este mes ${w === 1 ? 'escribió uno' : `escribieron ${w}`}, la meta son ${meta}.`
 }
 
 // ───────────────────────── lo que se ve en la página ─────────────────────────
@@ -192,6 +194,7 @@ export function vistaWeb() {
       ${cab({
         k: l.length ? `${plural(l.length, 'negocio ha escrito', 'negocios han escrito')}` : '',
         t: 'Web',
+        emblema: icoNicho('crm-web'),
         extra: `<p class="hoy-lectura">${esc(lectura(sinAbrir().length))}</p>`,
         acc: `<a class="a-btn hoy-boton" href="${PAGINA()}" target="_blank" rel="noopener">${ico('ojo')}<span>Ver la página</span></a><button type="button" class="a-btn hoy-boton" data-textos>${ico('lapiz')}<span>Cambiar los textos</span></button>`,
       })}
@@ -293,6 +296,7 @@ export function vistaExpedienteWeb({ id }) {
       ${cab({
         k: `<a class="a-enlace" href="#/crm/web">Web</a> / llegó ${esc(relativo(x.creado))}`,
         t: esc(x.negocio || 'Sin nombre'),
+        emblema: icoNicho(nichoDe(x).icono),
         extra: `<p class="hoy-lectura">${esc([giroDe(x), x.contacto, telBonito(x.telefono)].filter(Boolean).join(' · '))}${x.completo ? '' : `. Lo dejó al ${x.avance || 0} %, pero su WhatsApp ya está aquí.`}</p>`,
         acc: `<a class="a-btn a-btn--pri a-btn--g" href="${esc(enlaceWhatsApp(x.telefono, hola))}" target="_blank" rel="noopener">${ico('mensaje')}Contestarle</a>${p ? `<a class="a-btn" href="#/crm/prospecto/${p.id}">Ver su expediente</a>` : '<button type="button" class="a-btn" data-pasa>Pasar a prospectos</button>'}`,
       })}

@@ -43,11 +43,11 @@ if (cambios.trabajos?.length) {
 }
 $('#trabajos').style.setProperty('--n', TRABAJOS.length)
 /** Un renglón por línea, y lo que va entre asteriscos se escribe a mano. */
-const enHtml = (v) => {
+const enHtml = (v, renglones) => {
   const s = v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\*([^*]+)\*/g, '<em>$1</em>')
-  return s.includes('\n') ? s.split('\n').map((r) => `<span>${r}</span>`).join(' ') : s
+  return renglones || s.includes('\n') ? s.split('\n').map((r) => `<span>${r}</span>`).join(' ') : s
 }
-for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t])
+for (const e of $$('[data-t]')) if (cambios.textos?.[e.dataset.t]) e.innerHTML = enHtml(cambios.textos[e.dataset.t], e.matches('.lema, .amano'))
 
 // ── lo que se escribe solo: las secciones que salen de textos.js ──
 const sistemas = DE_CERCA.map((s) => ({ ...s }))
@@ -213,8 +213,8 @@ const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP
 const formulario = $('.falta'), yaEsta = $('.falta--ya')
 // ── la portada: «No hay sistema.», hasta que alguien lo arregla ──
 const impreso = $('.impreso'), nohay = $('.nohay'), lema = $$('.lema > span')
-const escribeYa = aMano($('.plumon'), { junta: -40 }), escribeMemoria = aMano($('.lema em'), { junta: -30 })
-const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo'), pto = $('.pto')
+const escribeYa = aMano($('.plumon'), { junta: -40 }), escribeMemoria = $('.lema em') ? aMano($('.lema em'), { junta: -30 }) : () => {}
+const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo')
 function titulo(t, fuera) {
   const T = TIEMPOS, baja = suave(fuera / 0.34), s = E.sube(t), q = (t - T.letrero) / 0.42
   // el letrero prende como tubo viejo, titubeando, y al ratito a «No hay» se le acaba la luz
@@ -234,7 +234,12 @@ function titulo(t, fuera) {
   // la luz le entra de lado, por donde sale el sol
   impreso.style.backgroundImage = luz > 0 && luz < 1 ? `linear-gradient(98deg,${NOCHE} ${x.toFixed(1)}%,#a9b8dc ${(x + 22).toFixed(1)}%,#f4f6fb ${(x + 42).toFixed(1)}%)` : 'none'
   impreso.style.webkitTextFillColor = luz > 0 && luz < 1 ? 'transparent' : luz ? '' : NOCHE
-  pto.style.webkitTextFillColor = luz > 0.06 ? 'var(--azul)' : NOCHE
+  // el punto final va pegado a la palabra: es un botón, así que vive en la capa de enfrente
+  const F = paso / 0.86, dy = paso * (1 - s) + baja * vh * 0.58
+  bola.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
+  bola.style.opacity = falla * (1 - suave(fuera / 0.1))
+  bola.style.setProperty('--c', luz > 0.04 ? 'var(--azul)' : NOCHE)
+  bola.style.transform = `translate3d(${(1.879 * F * (z - 1)).toFixed(2)}px,${(0.257 * F * (z - 1) + dy).toFixed(2)}px,0) scale(${z.toFixed(4)})`
 }
 // un botón nace siendo su puro aro, y de ahí se desenrolla
 const nace = (b, q) => {
@@ -247,16 +252,16 @@ const nace = (b, q) => {
   b.style.opacity = suave(k / 0.12)
   b.style.scale = suave(k / 0.24) * 0.4 + 0.6
 }
-const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), sello = $('.sello'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
+const botonP = $('.portada-pie .boton'), botonN = $('.boton--nav'), ligaP = $('.portada-pie .liga'), bola = $('.bola'), menu = $$('.nav nav > *'), logoN = $('.marca svg')
 function entrada(t, fuera) {
   titulo(t, fuera)
   escribeYa(Math.min((t - TIEMPOS.mano) / 0.52, (0.1 - fuera) / 0.05))
-  const p = t - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s && fuera.toFixed(4)}`
+  if (t >= TIEMPOS.listo) L.salio = true
+  const p = (L.salio ? 9 : t) - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s && fuera.toFixed(4)}`
   if (L.pie === w) return
   L.pie = w
   pieP.style.opacity = s
   pieP.style.visibility = s > 0 && p > 0 ? 'visible' : 'hidden'
-  sello.style.visibility = s > 0 && p > -0.1 ? 'visible' : 'hidden'
   lema.forEach((e, i) => {
     const q = frena((p - i * 0.09) / 0.85, 3.6)
     e.style.clipPath = q < 1 ? 'inset(-10% -20% 0 -5%)' : ''
@@ -266,10 +271,6 @@ function entrada(t, fuera) {
   escribeMemoria((p - 0.38) / 0.6)
   nace(botonP, (p - 0.24) / 0.85)
   ligaP.style.opacity = suave((p - 0.6) / 0.35)
-  // el anillo del punto final sube con él y se abre dando la vuelta
-  const g = frena((p + 0.1) / 1.2, 3)
-  sello.style.transform = `translate3d(0,${(E.alta ? 0 : (L.paso || 0) * (1 - E.sube(t)) + suave(fuera / 0.34) * vh * 0.58).toFixed(2)}px,0) rotate(${((1 - g) * -150).toFixed(1)}deg) scale(${(0.36 + 0.64 * g).toFixed(4)})`
-  sello.style.opacity = s * suave((p + 0.1) / 0.3)
   nace(botonN, p / 0.85)
   menu.forEach((e, i) => (e.style.opacity = suave((p - 0.18 - i * 0.06) / 0.35) || 0))
   // el logo de arriba sale de su O
@@ -350,7 +351,9 @@ function laSuya(z) {
 
 function cuadro(dt) {
   reloj += dt
-  t += dt * prisa
+  // apagado: la entrada corre para atrás hasta que otra vez no hay sistema
+  if (L.apagado) t = Math.max(TIEMPOS.noche + 0.36, Math.min(t, TIEMPOS.listo) - dt * 2.7)
+  else t += dt * prisa
   if (t > TIEMPOS.listo) prisa = 1
   const z0 = G?.zona
   // el dedo: se arrastra y sigue girando solo
@@ -429,6 +432,17 @@ function marca(z) {
   const x = entre(s.x / d - w / 2, 12, innerWidth - w - 12), yy = Math.max(74, s.caja[1] / d - 62)
   etiqueta.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0)`
 }
+
+// ── el apagador ──
+function apagador(si = !L.apagado) {
+  if (t < TIEMPOS.listo && !L.apagado) return
+  L.apagado = si
+  bola.classList.remove('avisa')
+  bola.setAttribute('aria-pressed', String(!si))
+  bola.setAttribute('aria-label', `${TX[si ? 'bola.prender' : 'bola.apagar']} el sistema`)
+  $('span', bola).textContent = TX[si ? 'bola.prender' : 'bola.apagar']
+}
+bola.addEventListener('click', () => apagador())
 
 // ── tocar ──
 const abre = (s) => (s.suya ? abreSuyo() : abreSistema({ ruta: s.ruta, titulo: s.t }))
@@ -580,7 +594,7 @@ addEventListener('hashchange', irAlExpediente)
 irAlExpediente()
 if (E && !prueba) {
   // que alcance a verse el logo, aunque todo cargue de golpe
-  setTimeout(arranca, visto ? 0 : Math.max(0, 500 - (performance.now() - inicio)))
+  setTimeout(arranca, visto ? 0 : Math.max(0, 1150 - (performance.now() - inicio)))
   // quien tenga prisa, que baje: la intro se apura sola
   const apura = () => t < TIEMPOS.listo && (prisa = 3.2)
   for (const ev of ['wheel', 'touchmove', 'keydown']) addEventListener(ev, apura, { passive: true })
@@ -593,6 +607,9 @@ if (E && !prueba) {
     const dt = Math.min(0.05, ms / 1000)
     y += (scrollY - y) * (1 - Math.exp(-dt * (dedo ? 16 : 9)))
     if (Math.abs(scrollY - y) < 0.3) y = scrollY
+    // quien baja con todo apagado, lo prende
+    if (L.apagado && y > vh * 0.05) apagador(false), (prisa = 3.2)
+    if (!L.aviso && t > TIEMPOS.listo) (L.aviso = true), bola.classList.add('avisa')
     const m = E.meta || { x: 0, y: 0 }
     E.mira.x += (m.x - E.mira.x) * (1 - Math.exp(-dt * 3.4))
     E.mira.y += (m.y - E.mira.y) * (1 - Math.exp(-dt * 3.4))
@@ -620,6 +637,7 @@ if (E && !prueba) {
     carga.style.display = tt > 0.3 ? 'none' : ''
     carga.style.opacity = tt < 0 ? 1 : 1 - tt / 0.3
     aro.setAttribute('stroke-dasharray', `${100 * entre(1.25 + tt)} 100`)
+    if (tt < 0.4) $$('.lo-s, .lo-m, .lo-a, .lo-punto', carga).forEach((e, k) => (e.style.animation = `tubo 1.7s steps(1) ${(-(tt + 9 + [0, 0.98, 0.62, 1.31][k])).toFixed(3)}s infinite paused`))
     scrollTo(0, yy)
     y = yy
     t = tt - dt
@@ -627,6 +645,7 @@ if (E && !prueba) {
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
+  window.apagador = apagador
   window.reloj = (tt) => ((t = tt), (reloj = tt))
   // cada video en el momento que le toca
   window.antes = () => Promise.all(E.obras.filter((s) => s.alfa > 0 && s.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
@@ -638,7 +657,6 @@ if (!E) {
   // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
   const { quieta } = await import('./quieta.js')
   for (const pon of [escribeYa, escribeMemoria, ...amano, ...quejas, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
-  pto.style.webkitTextFillColor = 'var(--azul)'
   quieta({ base: BASE, sistemas, trabajos: TRABAJOS })
   arranca()
   otrasLetras.then(armaMuro)
