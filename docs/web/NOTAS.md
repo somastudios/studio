@@ -44,6 +44,7 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 - **Momento fuerte:** alguien escribe «ya hay» y amanece.
 - **Mensaje:** «mira esta página, entras y dice que no hay sistema».
 - **Cierre:** falta una pantalla en el anillo, la de quien está leyendo. Escribe el nombre de su negocio y se prende. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
+- **Los dos puntos de «sistema.»:** el de la i es la luna, con la misma luz que el planeta, y le crece al amanecer. El del final es azul, es el punto de la O de Soma, y es el apagador: se le pica y otra vez no hay sistema. Al pasarle encima se le cierra el aro.
 - **La letra:** lo que le preocupa a una persona va escrito a mano, con la tinta dispareja (Homemade Apple). Lo que dice el sistema va impreso (Soma Orbita, hecha para esto).
 
 ## Treinta razones por las que algo es de buen gusto
@@ -81,7 +82,7 @@ Alex pidió pensarlas para la intro (29 dic). Sirven para cualquier pieza: si un
 29. Se puede quitar algo y sigue en pie, hasta que ya no.
 30. Dan ganas de enseñársela a alguien.
 
-Lo que reprobó en la intro: el tachón (2, 3 y 7), «No hay sistema.» en la carga y otra vez en grande (3), el vuelo del logo de casi dos segundos (7 y 8), la letra a mano redibujada con plumón limpio (20) y SISTEMA en metal, que era una transición bonita sin nadie adentro (1 y 21).
+Lo que reprobó en la intro: el tachón (2, 3 y 7), el texto girando alrededor del punto final, que nadie alcanza a leer (9 y 10), «No hay sistema.» en la carga y otra vez en grande (3), el vuelo del logo de casi dos segundos (7 y 8), la letra a mano redibujada con plumón limpio (20) y SISTEMA en metal, que era una transición bonita sin nadie adentro (1 y 21).
 
 ## Sus tres referencias, vistas completas (28 dic)
 
@@ -95,7 +96,7 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 
 | | Qué se ve | Qué se lee |
 |---|---|---|
-| Carga | El logo, su aro se llena | |
+| Carga | El logo parpadea como tubo viejo y su aro se llena | |
 | Noche | La cámara cae por la O. Eclipse, pantallas apagadas | No hay sistema. |
 | Portada | Amanece, se prenden las 59 pantallas | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
 | Qué es Soma | La cámara se mete a una pantalla azul. Color plano | Lo que da vueltas en la cabeza de alguien, y dónde lo pone Soma |
@@ -113,6 +114,7 @@ La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por ot
 ## Cómo está hecha
 
 - Blender (`herramientas/anillo/`) decide cómo se ve: planeta, atmósfera, acrílico, polvo, luz. La página lo pinta en vivo con su propio motor (`src/web/motor/`), sin librerías, y se ve igual.
+- La luna sale del mapa y el relieve de la NASA (vienen en el paquete `globe.gl`), en Blender, en 24 fases (`luna.py`). Las nubes del planeta vienen en `three-globe`. Falta confirmar el crédito de las dos.
 - La letra a mano se escribe trazo por trazo: `herramientas/anillo/mano.py` saca por dónde pasa la pluma en cada letra y `src/web/escribe.js` la destapa por ahí, más despacio en las curvas.
 - Sin 3D, o para quien pidió menos movimiento, sale la misma página quieta (`src/web/quieta.js`).
 - Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`), y en el CRM viven en «Web», aparte de los prospectos.

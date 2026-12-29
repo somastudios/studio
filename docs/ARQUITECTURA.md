@@ -214,6 +214,25 @@ Estas dos sí se leen del servidor, porque llevan precios y pagos. El enlace tra
 - El recibo se dibuja en un lienzo (`src/recibo/papel.js`) para que la página, la vista previa del CRM y la imagen sean la misma. Si el pago con tarjeta todavía no se confirma, la página pregunta cada pocos segundos y se sella sola.
 - Si no existe, si venció o si no hay señal, lo dicen con sus palabras y ofrecen escribirle a Soma.
 
+## La página pública (`web/`)
+
+La que ve cualquiera, en `/web/`. Va aparte de la app, la compila `vite.web.config.js` al final de `vite build` y queda en `dist/web/` (no se sube al repo). La idea, las decisiones y las treinta razones de buen gusto están en `docs/web/NOTAS.md`.
+
+- **Tres capas:** atrás la letra gigante y los colores planos (`.atras`), en medio el lienzo con el planeta y las pantallas (`#cielo`), y enfrente lo que se lee y se toca. Por eso el planeta le pasa por enfrente a las letras.
+- **Quién hace qué** en `src/web/`: `escena.js` pinta un momento (el planeta, el anillo, la luz y la cámara), `guion.js` decide a dónde va la cámara según lo que se ha bajado, `index.js` junta todo y acomoda lo que se lee, `motor/` son los shaders. No usa librerías.
+- **Los textos** están en `textos.js`. En el HTML llevan `data-t` para que el panel los pueda cambiar; lo que va entre `*asteriscos*` sale escrito a mano (`escribe.js`).
+- **Sin 3D o con «reducir movimiento»** sale la misma página quieta (`quieta.js`).
+- **Para revisarla cuadro por cuadro** en desarrollo: `/web/?cuadros` deja `window.pon(segundo, pixeles)`.
+- **Lo que se hizo con Blender y Python** vive en `herramientas/anillo/`: el planeta y las pantallas, la letra Soma Orbita, el logo de metal, por dónde pasa la pluma en la letra a mano y las fases de la luna.
+
+### Lo que llega de ella
+
+Los expedientes entran por un buzón que deja meter y no deja ver (`supabase/migrations/008_la_web.sql`). El navegador inventa el id; con él se escribe, se corrige y se ve ese expediente y ninguno más. Lo que escribe el equipo (`va`, `mensaje`, `demo`, `nota`) no lo toca quien lo mandó, y la nota nunca sale.
+
+En el CRM están en «Web» (`src/crm/web.js`), aparte de los prospectos. «Pasar a prospectos» crea el negocio, la visita y los hallazgos con lo que contestó. Ahí mismo se cambian los textos y los trabajos (un solo ajuste, `web`), y un trabajo sin la palomita de que su dueño dijo que sí no sale.
+
+El teléfono del equipo suena con `supabase/functions/aviso-web`: la base le avisa cuando entra un expediente y ella le manda el aviso cifrado a cada teléfono anotado (`src/crm/timbre.js`, `public/sw.js`).
+
 ## El CRM por dentro
 
 - **«Para hoy» se calcula, no se captura.** `src/crm/pendientes.js` lee citas, membresías, propuestas, visitas, pagos, sistemas y tareas, y devuelve qué hay que hacer y con quién. `hacer.js` es lo que pasa al tocar su botón; `fila.js`, cómo se ve. El mismo pendiente sale en «Hoy», en Prospectos y en «Qué sigue» del expediente.

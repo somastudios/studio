@@ -50,7 +50,7 @@ const dir = mkdtempSync(join(tmpdir(), 'listo-'))
  * Sale del contenido y no del commit: lo que pasó en una foto o antes de guardar sigue valiendo.
  */
 function huella() {
-  const que = 'src scripts supabase index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js public'
+  const que = 'src scripts supabase index.html para recibo propuesta package.json package-lock.json vite.config.js vite.para.config.js vite.web.config.js web public'
   const como = { env: { ...process.env, GIT_INDEX_FILE: join(dir, 'indice') }, maxBuffer: 1 << 28 }
   try {
     execSync('git read-tree HEAD', como)
@@ -67,7 +67,7 @@ try {
   pasaron = JSON.parse(readFileSync(ARCHIVO_HUELLAS, 'utf8'))
 } catch {}
 
-const TODOS = ['datos', 'visita', 'visita2', 'intro', 'para', 'demos', 'crm']
+const TODOS = ['datos', 'visita', 'visita2', 'intro', 'para', 'demos', 'crm', 'web']
 const pedidos = args.includes('todo') ? TODOS : args.includes('rapido') ? ['datos'] : args.length ? args : grupos_.gruposDeComprobar()
 // lo que ya pasó con este mismo código no se repite (lo que no abre navegador sí: son segundos y compila)
 const yaPasaron = otraVez || !HUELLA ? [] : pedidos.filter((g) => g !== 'datos' && pasaron[g] === HUELLA)
@@ -150,7 +150,11 @@ if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin señal', '
 if (grupos.includes('crm')) conNavegador.push(() => corre('crm · dos dispositivos', 'node', ['scripts/sincroniza.mjs', P]))
 if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin almacén', 'node', ['scripts/sin-almacen.cjs']))
 // las funciones de Supabase, las de verdad, con esa misma base y un Stripe de mentira
-if (grupos.includes('crm')) conNavegador.push(() => corre('crm · servidor', 'node', ['scripts/funciones.mjs']))
+if (grupos.includes('crm') || grupos.includes('web')) conNavegador.push(() => corre('crm · servidor', 'node', ['scripts/funciones.mjs']))
+// la página pública, como la usa la gente, y el camino completo de ahí al CRM
+if (grupos.includes('web')) conNavegador.push(() => corre('web · la página', 'node', ['scripts/pagina.cjs', P]))
+if (grupos.includes('web')) conNavegador.push(() => corre('web · de la página al CRM', 'node', ['scripts/cajon.mjs', P]))
+if (grupos.includes('web')) conNavegador.push(() => corre('web · el buzón', 'node', ['scripts/web.mjs']))
 
 let servidor = null
 if (conNavegador.length) {
@@ -169,7 +173,7 @@ if (conNavegador.length) {
 
 // 3. El resumen. De cada grupo que pasó completo se guarda la huella.
 const malas = resultados.filter(falla)
-const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^página del dueño/, 'para'], [/^demos/, 'demos'], [/^(configurador|crm)/, 'crm']]
+const GRUPO_DE = [[/^visita 1/, 'visita'], [/^visita 2/, 'visita2'], [/^intro/, 'intro'], [/^página del dueño/, 'para'], [/^demos/, 'demos'], [/^web/, 'web'], [/^(configurador|crm)/, 'crm']]
 if (HUELLA) {
   const conFalla = new Set(malas.map((r) => GRUPO_DE.find(([re]) => re.test(r.nombre))?.[1] || 'datos'))
   for (const g of grupos) if (g !== 'datos' && !conFalla.has(g) && !conFalla.has('datos')) pasaron[g] = HUELLA
