@@ -6,6 +6,7 @@ import { ANILLO, deFrente } from './motor/placas.js'
 import { entre, entrePosturas, frena, mezcla, N, suave, VUELTA } from './escena.js'
 
 export const AZUL = [10 / 255, 75 / 255, 1]
+export const AMARILLO = [1, 198 / 255, 41 / 255]
 export const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 const { sin, cos, PI, max, min, floor } = Math
 const SOL_ESTUDIO = norma([0.62, -0.62, 0.55])
@@ -104,7 +105,7 @@ export function creaGuion(E, { cerca, trabajos }) {
       const la = 1
       o.placas = () => {
         // apagadas todas menos la que se está viendo: así no le estorban a lo que se lee
-        const noche = mezcla(1, 0.012, suave((sale - 0.35) / 0.4)) + entra * 0
+        const noche = mezcla(1, 0.004, suave((sale - 0.35) / 0.4)) + entra * 0
         P.forEach((p, j) => (p.luz *= j === paradas[i] ? 1 : noche))
         const p = P[paradas[i]]
         const fuera = 1 - suave(cambio / 0.45)
@@ -135,7 +136,7 @@ export function creaGuion(E, { cerca, trabajos }) {
         return k
       }
       o.plano = entra > 0 ? [...hex(trabajos[0].color), suave((entra - 0.86) / 0.13)] : [...AZUL, 1 - suave(sale / 0.1)]
-    } else if (y < s.trabajos.b + 0.1 * v) {
+    } else if (y < s.trabajos.b + 0.02 * v) {
       // ── los trabajos: color plano, el nombre gigante atrás y la placa con su video enfrente ──
       G.zona = 'trabajos'
       const largo = (s.trabajos.b - s.trabajos.a) / ob, x = entre((y - s.trabajos.a) / largo, 0, ob - 0.0001), i = floor(x), u = x - i
@@ -159,24 +160,32 @@ export function creaGuion(E, { cerca, trabajos }) {
         p.R = deFrente(l * (mezcla(-1.75, -0.2, e) + (w - 0.4) * 0.34 + q * 1.15), mezcla(0.25, 0.05, e) + sin(reloj * 0.7) * 0.012, l * (mezcla(0.3, -0.035, e) + q * 0.2))
         p.luz = 1
       })
+    } else if (y < s.giros.b + 0.05 * v) {
+      // ── el muro: puro amarillo, el lienzo descansa ──
+      G.zona = 'giros'
+      G.k = tr(s.trabajos.b, s.giros.b)
+      o.nada = true
+      E.gira = giroDe(hueco - 1)
     } else if (y < s.falta.b + 1.05 * v) {
-      // ── falta uno ──
+      // ── falta uno: se sale por una pantalla amarilla, y junto a ella está el hueco ──
       G.zona = 'falta'
-      const sale = tr(s.trabajos.b + 0.1 * v, s.falta.a - 0.02 * v)
+      const sale = tr(s.giros.b + 0.05 * v, s.falta.a - 0.02 * v), puerta = hueco - 1
       G.k = tr(s.falta.a, s.falta.b)
       G.sale = sale
       const l = P[hueco]
-      E.gira = giroDe(hueco) + (1 - vaiven(sale)) * 0.5 + G.k * 0.03
-      o.placas = () => (l.alfa = 0)
+      E.gira = mezcla(giroDe(puerta), giroDe(hueco) + G.k * 0.03, vaiven(sale))
+      o.placas = () => {
+        l.alfa = 0
+        P[puerta].liso = AMARILLO
+        P[puerta].lisa = 1 - suave((sale - 0.14) / 0.35)
+      }
       o.camara = () => {
         const f = falta()
         f.rumbo += E.mira.x * 3 - (G.k - 0.5) * 4
         f.alza += E.mira.y * 2
-        return entrePosturas({ ...f, lejos: f.lejos * 0.42, alza: 24, rueda: 16, cy: f.cy - 0.1 * E.H }, f, frena(sale, 2.4))
+        return entrePosturas(E.adentro(P[puerta], P[puerta].a, f.f), f, vaiven(sale))
       }
-      o.cielo = suave(sale / 0.4)
-      o.luz = suave(sale / 0.3)
-      o.prende = suave(sale / 0.25)
+      o.plano = [...AMARILLO, 1 - suave(sale / 0.09)]
     } else if (y < s.contacto.a - 1.02 * v) {
       G.zona = 'luego'
       G.duerme = true

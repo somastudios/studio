@@ -17,8 +17,10 @@ export const T = {
   'portada.d': 'Soma hace páginas y sistemas para negocios. Cada pantalla que gira es uno, y todas se abren.',
   'portada.si': 'Mandar WhatsApp',
   'portada.no': 'Verlo con mi negocio',
+  'portada.baja': 'bajar para entrar al anillo',
 
-  'que.1': 'Los mensajes sin contestar. Las citas que nadie apuntó. Lo que se acabó y nadie avisó.',
+  // van escritas a mano, cada una en su renglón
+  'que.1': 'los mensajes sin contestar\nlas citas que nadie apuntó\nlo que se acabó y nadie avisó',
   'que.2': 'Todo eso da vueltas en la cabeza de alguien.',
   'que.3': 'Soma lo saca de ahí y lo pone en un sistema.',
   // lo que da vueltas, uno por renglón
@@ -28,6 +30,8 @@ export const T = {
   'sistemas.todos': 'Ver los {n} sistemas',
 
   'trabajos.abrir': 'Abrir la página',
+
+  'giros.pie': 'y el que falta',
 
   'falta.t': 'Falta uno.',
   'falta.d': 'Con el nombre del negocio basta para verlo en su propia pantalla.',
@@ -64,6 +68,20 @@ export const MENSAJE = {
   sistema: 'Soma, quiero algo como «{sistema}» para mi negocio.',
   negocio: 'Soma, quiero ver funcionando el sistema de {negocio}.',
 }
+
+/** El muro: para quién es. Cada renglón llena el ancho de la pantalla. */
+export const MURO = [
+  [['taqueria', 'taquerías'], ['barberia', 'barberías'], ['ferreteria', 'ferreterías']],
+  [['consultorio', 'consultorios'], ['hotel', 'hoteles'], ['escuela', 'escuelas'], ['spa', 'spas']],
+  [['papeleria', 'papelerías'], ['gimnasio', 'gimnasios'], ['bar', 'bares'], ['optica', 'ópticas']],
+  [['restaurante', 'restaurantes'], ['veterinaria', 'veterinarias'], ['ropa', 'boutiques']],
+  [['cafeteria', 'cafeterías'], ['farmacia', 'farmacias'], ['salon', 'estéticas'], ['dentista', 'dentistas']],
+  [['abarrotes', 'abarrotes'], ['eventos', 'salones de fiestas'], ['carniceria', 'carnicerías']],
+]
+export const MURO_CEL = [
+  [['taqueria', 'taquerías'], ['bar', 'bares']], [['barberia', 'barberías'], ['spa', 'spas']], [['ferreteria', 'ferreterías']], [['hotel', 'hoteles'], ['escuela', 'escuelas']], [['consultorio', 'consultorios']], [['papeleria', 'papelerías'], ['optica', 'ópticas']],
+  [['restaurante', 'restaurantes']], [['gimnasio', 'gimnasios'], ['ropa', 'ropa']], [['veterinaria', 'veterinarias']], [['cafeteria', 'cafés'], ['farmacia', 'farmacias']], [['salon', 'estéticas'], ['dentista', 'dentistas']], [['carniceria', 'carnicerías']], [['eventos', 'eventos'], ['abarrotes', 'abarrotes']],
+]
 
 /** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. */
 export const DE_CERCA = [

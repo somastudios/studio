@@ -117,10 +117,10 @@ export async function creaEscena(lienzo, base, { chico = false, alCargar } = {})
      */
     pinta(t, reloj, o = {}) {
       const { W, H } = E
-      if (o.plano?.[3] >= 1) {
+      if (o.nada || o.plano?.[3] >= 1) {
         // puro color: no hay nada que calcular
         gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        gl.clearColor(...o.plano)
+        gl.clearColor(...(o.nada ? [0, 0, 0, 0] : o.plano))
         gl.clear(gl.COLOR_BUFFER_BIT)
         E.ven = []
         return

@@ -31,7 +31,7 @@ vec3 nor(vec3 p){
 vec3 lee(vec2 uv,float k){vec2 a=clamp(uv,.004,.996);a.y=1.-a.y;if(vli.a>.998)return vli.rgb;vec3 c=vex.z>.5?textureLod(propia,a,k).rgb:textureLod(atlas,vrect.xy+a*vrect.zw,k).rgb;if(vr0.w>0.)c=mix(c,textureLod(propia,a,vr1.w).rgb,vr0.w);return mix(c,vli.rgb,vli.a);}
 vec3 lin(vec3 c){return pow(c,vec3(2.2));}
 // lo que brilla por el canto: la luz de su propia pantalla que se escapa por el acrílico
-vec3 canto(vec3 p,vec3 n){float c=clamp((.93-abs(n.y))/.68,0.,1.);if(c<=0.)return vec3(0);vec2 uv=clamp(p.xz/(2.*MED.xz)+.5,vec2(.04,.03),vec2(.96,.97));return lin(lee(uv,nivel+2.))*fuerza*.62*c*vex.x;}
+vec3 canto(vec3 p,vec3 n){float c=clamp((.93-abs(n.y))/.68,0.,1.);if(c<=0.)return vec3(0);vec2 uv=clamp(p.xz/(2.*MED.xz)+.5,vec2(.04,.03),vec2(.96,.97));return lin(lee(uv,nivel+3.4))*fuerza*.62*c*vex.x;}
 vec3 ent(vec3 p,vec3 r){
   // en el estudio: dos cajas de luz, una arriba y otra de lado
   if(estudio>.5){vec3 R=r.x*vr0.xyz+r.y*vr1.xyz+r.z*vr2.xyz;return vec3(1.,.98,.96)*(smoothstep(.55,.8,R.z)*1.5+smoothstep(.62,.8,R.x)*smoothstep(-.3,.1,R.z)*1.1+.05);}
@@ -53,8 +53,8 @@ vec4 mira(vec2 px){
   float B=dot(ojo,D),C=length(ojo-D*B),vis=1.;if(B<0.&&-B<t0)vis=smoothstep(1.-.7/f*-B,1.+.7/f*-B,C);
   if(vis<=0.)return vec4(0);
   t0=max(t0,0.);float t=t0;vec3 p=o+d*t;float s=sd(p);
-  for(int i=0;i<22&&s>4e-5*max(1.,t);i++){t+=s;if(t>t1+1e-3)return vec4(0);p=o+d*t;s=sd(p);}
-  if(s>8e-4)return vec4(0);
+  float fi=max(4e-5,t0/f*.2);for(int i=0;i<34&&s>fi;i++){t+=s;if(t>t1+1e-3)return vec4(0);p=o+d*t;s=sd(p);}
+  if(s>max(8e-4,t/f*.7))return vec4(0);
   vec3 n=nor(p),col=vec3(0),pasa=vec3(1);
   // de metal: es opaca, no hay nada que ver adentro
   float me=vr2.w;if(me>.999){vec3 nw=n.x*vr0.xyz+n.y*vr1.xyz+n.z*vr2.xyz,P=vve.xyz+p.x*vr0.xyz+p.y*vr1.xyz+p.z*vr2.xyz;return vec4(plata(P,nw,-D,barre,claro,t/f),1.)*vis*vve.w;}
@@ -72,7 +72,7 @@ vec4 mira(vec2 px){
     float tl=d.y!=0.?-p.y/d.y:-1.;
     if(tl>1e-5){vec3 h=p+d*tl;if(rr(h.xz,MED.xz-METE,max(.001,ESQ-METE))<0.){
       vec2 uv=h.xz/(2.*(MED.xz-METE))+.5;if(d.y<0.)uv.x=1.-uv.x;
-      col+=pasa*lin(lee(uv,nivel))*fuerza*vex.x;pasa=vec3(0);break;}}
+      col+=pasa*lin(lee(uv,nivel+(k==0?0.:2.6+float(k)*1.1)))*fuerza*vex.x;pasa=vec3(0);break;}}
     // la siguiente cara por dentro
     vec3 iv=1./(d+vec3(1e-7)*(step(0.,d)*2.-1.)),hi=max((-MED-p)*iv,(MED-p)*iv);float te=min(min(hi.x,hi.y),hi.z);
     float tt=te;vec3 h=p+d*tt;
