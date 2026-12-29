@@ -28,7 +28,7 @@ const sistemas = DE_CERCA.map((s) => ({ ...s }))
 const cerca = $('#cerca'), obras = $('#obras'), fondos = $('.fondos'), atras = $('.atras')
 sistemas.forEach((s, i) => {
   cerca.append(
-    el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja">${s.queja.split(' ').map((q) => `<span>${q}</span>`).join(' ')}</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
+    el(`<article class="paso" data-i="${i}"><div class="tx"><h2 class="queja">${s.queja}</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: N })}</button>` : ''}</div></div></article>`),
   )
 })
 TRABAJOS.forEach((o, i) => {
@@ -155,29 +155,16 @@ function videos(i) {
 const tituloFalta = letrero($('#titulo-falta')), nombres = $$('.nombre-obra').map(letrero)
 const luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante'))
 // lo escrito a mano se va escribiendo, un renglón tras otro
-const amano = $$('#que .amano span')
-function escribe(k) {
-  amano.forEach((e, i) => {
-    const q = quieto ? +(k > i / 3) : entre(k * 3 - i), v = (q * 108).toFixed(1)
-    if (e.v === v) return
-    e.v = v
-    e.style.webkitMaskImage = e.style.maskImage = q >= 1 ? 'none' : `linear-gradient(97deg,#000 ${v - 7}%,transparent ${v}%)`
-  })
-}
-/** Escribe una frase palabra por palabra. */
-function escribeEn(ps, k) {
-  ps.forEach((e, i) => {
-    const q = quieto ? +(k > 0) : entre(k * ps.length * 1.1 - i), v = (q * 112).toFixed(0)
-    if (e.v === v) return
-    e.v = v
-    e.style.webkitMaskImage = e.style.maskImage = q >= 1 ? 'none' : `linear-gradient(97deg,#000 ${v - 12}%,transparent ${v}%)`
-  })
-}
+const LAPIZ = { grueso: 78, punta: [0.6, -38] }
+const amano = $$('#que .amano span').map((e) => aMano(e, LAPIZ)), quejas = $$('.queja').map((e) => aMano(e, LAPIZ))
+const escribe = (k) => amano.forEach((pon, i) => pon(quieto ? +(k > i / 3) : k * 3 - i))
+aMano($('.muro-pie'), LAPIZ)(1)
 const dice = $$('.dice')
 const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), hoja = $('#que .amano')
 // lo que da vueltas en la cabeza: cada cosa en su lugar de un anillo que gira alrededor de la frase
 const rueda = $('.vueltas > div'), vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
   const e = el(`<span>${t}</span>`)
+  aMano(e, LAPIZ)(1)
   rueda.append(e)
   // van en dos órbitas cruzadas, para que nunca se encimen
   return { e, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1 }
@@ -245,12 +232,12 @@ function entrada(t, fuera) {
   titulo(t, fuera)
   tacha(quieto ? 0 : (t - TIEMPOS.tacha) / 0.34)
   escribeYa(Math.min(quieto ? 1 : (t - TIEMPOS.mano) / 0.72, (0.1 - fuera) / 0.05))
-  const p = t - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s.toFixed(3)}`
+  const p = t - TIEMPOS.pie, s = 1 - suave((fuera - 0.03) / 0.12), w = `${Math.min(p, 3).toFixed(3)}|${s && fuera.toFixed(4)}`
   if (L.pie === w) return
   L.pie = w
   pieP.style.opacity = s
   pieP.style.visibility = s > 0 && p > 0 ? 'visible' : 'hidden'
-  sello.style.visibility = s > 0 && p > -0.25 ? 'visible' : 'hidden'
+  sello.style.visibility = s > 0 && p > -0.1 ? 'visible' : 'hidden'
   lema.forEach((e, i) => {
     const q = quieto ? 1 : frena((p - i * 0.09) / 0.85, 3.6)
     e.style.clipPath = q < 1 ? 'inset(-10% -20% 0 -5%)' : ''
@@ -260,10 +247,10 @@ function entrada(t, fuera) {
   escribeMemoria(quieto ? 1 : (p - 0.55) / 0.7)
   nace(botonP, (p - 0.4) / 0.95)
   ligaP.style.opacity = suave((p - 0.95) / 0.4)
-  const g = frena((p + 0.25) / 1.1, 3)
-  sello.style.scale = 0.5 + 0.5 * g
-  sello.style.rotate = `${((1 - g) * -140).toFixed(1)}deg`
-  sello.style.opacity = s * suave((p + 0.25) / 0.3)
+  // el anillo del punto final sube con él y se abre dando la vuelta
+  const g = frena((p + 0.1) / 1.2, 3)
+  sello.style.transform = quieto ? 'none' : `translate3d(0,${(E.alta ? 0 : (L.paso || 0) * (1 - E.sube(t)) + suave(fuera / 0.34) * vh * 0.58).toFixed(2)}px,0) rotate(${((1 - g) * -150).toFixed(1)}deg) scale(${(0.36 + 0.64 * g).toFixed(4)})`
+  sello.style.opacity = s * suave((p + 0.1) / 0.3)
   nace(botonN, (p - 0.1) / 0.95)
   menu.forEach((e, i) => (e.style.opacity = suave((p - 0.35 - i * 0.07) / 0.4) || 0))
   // el logo de arriba sale de su O
@@ -378,7 +365,7 @@ function cuadro(dt) {
     // la queja se escribe a su paso, no de golpe
     const si = z === 'sistemas' && G.paso === i && G.sale > 0.62 && G.entra < 0.12 && G.cambio < 0.1
     const v = entre((e.q || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / 1.15 : -dt / 0.22))
-    if (v !== e.q) (e.q = v), escribeEn((e.ps ||= $$('.queja span', e)), si ? v : v * 1.4)
+    if (v !== e.q) (e.q = v), quejas[i](quieto ? +(v > 0) : si ? v : v * 1.4)
   })
   pasos.forEach((e, i) => muelle(e, z === 'sistemas' && G.paso === i && G.sale > 0.72 && G.entra < 0.12 && G.cambio < 0.12 ? 1 : 0, dt))
   if (z === 'sistemas') vivas[G.paso].pinta(entre((G.sale < 1 ? 0 : G.u) / 0.56))

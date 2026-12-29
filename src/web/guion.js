@@ -33,11 +33,12 @@ export function creaGuion(E, { cerca, trabajos }) {
   }
 
   // ── las posturas ──
-  /** De cerca: una placa sale del anillo y la cámara se planta frente a ella. */
+  /** De cerca: una placa sale del anillo y la cámara se planta frente a ella. La cámara siempre ve al mismo
+   *  lugar: es el anillo el que gira y le trae la siguiente. */
   const cercaDe = (i, u, lado) => {
     const { W, H, alta } = E, f = E.portada().f
     const s = P[i], sube = alta ? 0.44 : 0.7
-    return { lejos: (s.h * s.esc * f) / (sube * H), rumbo: (alta ? 13 : 19) * lado - (u - 0.4) * 9 * lado, alza: 5 + (u - 0.4) * 3, rueda: (alta ? 3 : 4) * lado, f, cx: alta ? 0 : 0.2 * W, cy: alta ? -0.175 * H : 0.01 * H, mira: [...s.pos] }
+    return { lejos: (s.h * s.esc * f) / (sube * H), rumbo: (alta ? 13 : 19) * lado - (u - 0.4) * 9 * lado, alza: 5 + (u - 0.4) * 3, rueda: (alta ? 3 : 4) * lado, f, cx: alta ? 0 : 0.2 * W, cy: alta ? -0.175 * H : 0.01 * H, mira: [0, -ANILLO - 0.42, 0.02] }
   }
   const saca = (i, k, extra = 0.42) => {
     const s = P[i]
@@ -107,7 +108,13 @@ export function creaGuion(E, { cerca, trabajos }) {
       o.placas = () => {
         // apagadas todas menos la que se está viendo: así no le estorban a lo que se lee
         const noche = mezcla(1, 0.004, suave((sale - 0.35) / 0.4)) + entra * 0
-        P.forEach((p, j) => (p.luz *= j === paradas[i] ? 1 : noche))
+        // mientras gira, cada una se prende al pasar por enfrente
+        const gira = i < n - 1 ? sin(PI * cambio) ** 0.7 : 0
+        P.forEach((p, j) => {
+          if (j === paradas[i]) return
+          const de = ((((p.a + 0.1) % VUELTA) + VUELTA * 1.5) % VUELTA) - PI
+          p.luz *= max(noche, gira * Math.exp(-((de / 0.5) ** 2)))
+        })
         const p = P[paradas[i]]
         const fuera = 1 - suave(cambio / 0.45)
         saca(paradas[i], fuera * suave(sale / 0.9))

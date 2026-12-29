@@ -80,7 +80,7 @@ export function aMano(e, { texto = e.textContent.trim(), grueso = GRUESO, junta 
       }
       if (o.v === v) return
       o.v = v
-      caminos[i].style.visibility = v > 0 ? 'visible' : 'hidden'
+      caminos[i].style.visibility = v > 0 ? '' : 'hidden'
       if (!o.punto) caminos[i].style.strokeDashoffset = (o.L - v).toFixed(1)
     })
   }

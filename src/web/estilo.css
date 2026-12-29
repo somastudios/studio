@@ -41,7 +41,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
 .plumon { position: absolute; left: calc(50% - 4.98em); top: -.42em; font-size: .39em; line-height: 1; rotate: -6deg; color: var(--naranja); }
 .pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; }
-.pluma + .pluma { margin-left: .24em; }
 .plumon .pluma + .pluma { margin-left: .4em; }
 .pluma path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
 .lema { font-size: clamp(1.28rem, 1.72vw, 1.95rem); line-height: 1.26; font-weight: 500; letter-spacing: -.006em; }
@@ -127,8 +126,7 @@ main :is(a, button, input, form, #luego) { pointer-events: auto; }
 .sube { will-change: transform, opacity; }
 #cerca .paso { grid-template-columns: minmax(0, 43%) 1fr; align-items: center; }
 #cerca .tx { display: grid; gap: 1.15em; justify-items: start; }
-.queja { font: 400 clamp(38px, min(5vw, 9.4svh), 96px)/1.24 'A mano', cursive; letter-spacing: -.03em; rotate: -2deg; margin: 0 0 .1em -.06em; text-wrap: balance; }
-.queja span { display: inline-block; padding: .1em .14em .26em .06em; margin: -.1em -.14em -.26em -.06em; }
+.queja { font: 400 clamp(38px, min(5vw, 9.4svh), 96px)/1.24 'A mano', cursive; letter-spacing: -.03em; rotate: -2deg; margin: 0 0 .1em .06em; text-wrap: balance; }
 #cerca p { max-width: 25em; font-size: 1.16em; text-wrap: pretty; }
 
 /* ── Los trabajos ── */
