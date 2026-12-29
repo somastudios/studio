@@ -34,10 +34,15 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 #titulo .impreso { display: inline-block; -webkit-background-clip: text; background-clip: text; padding: .14em .06em .2em; margin: -.14em -.06em -.2em; }
 /* el punto final se pinta aparte: es un botón (.bola), y aquí solo guarda su lugar */
 .pto { font-style: normal; margin-left: .06em; opacity: 0; }
+/* el punto de la i es la luna: sus fases van en una tira (herramientas/anillo/luna.py) */
+.conluna { position: relative; margin: 0 .0225em; }
+.luna { position: absolute; left: .134em; top: .23em; width: .204em; height: .204em; margin: -.102em; border-radius: 50%; background: url('./letra/luna.webp') 0 0 / 2400% 100%; }
 /* el letrero de la ventanilla, un renglón arriba: se funde, y alguien escribe en su lugar */
 .nohay { position: absolute; left: calc(50% - 1.985em); top: -.86em; color: rgb(70 76 94); }
 /* «ya hay», escrito encima con plumón: lo dice alguien, no la máquina */
-.plumon { position: absolute; left: max(4.9vw, calc(50% - 79svh)); top: -.12em; font: 400 .375em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
+.plumon { position: absolute; left: calc(50% - 5.42em); top: -.12em; font: 400 .375em/1.5 'A mano', cursive; letter-spacing: -.04em; rotate: -7deg; color: var(--naranja); padding: 0 .3em .1em .12em; margin: -.25em 0 0 -.12em; }
+/* «hay» brinca la luna */
+.plumon .pluma + .pluma { margin-left: .54em; }
 .pluma { display: inline-block; height: 1em; overflow: visible; vertical-align: baseline; letter-spacing: 0; }
 .pluma text { font-family: 'A mano', cursive; fill: currentColor; }
 .pluma mask path { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
@@ -207,7 +212,6 @@ main footer > :not(.liga) { opacity: .82; }
   :root { --f: min(23.8vw, 16svh); --ft: 15.6svh; }
   .nav nav { display: none; }
   .gigante { font-size: min(21.6vw, 19svh); }
-  .plumon { left: 5vw; top: -.36em; font-size: .57em; }
   .lema { font-size: min(5.5vw, 3svh); }
   #titulo-falta { font-size: min(20.4vw, 13svh); top: 10.6svh; white-space: nowrap; }
   .nombre-obra { font-size: min(26vw, 17svh); top: 10svh; }

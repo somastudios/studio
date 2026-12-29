@@ -214,7 +214,7 @@ const formulario = $('.falta'), yaEsta = $('.falta--ya')
 // ── la portada: «No hay sistema.», hasta que alguien lo arregla ──
 const impreso = $('.impreso'), nohay = $('.nohay'), lema = $$('.lema > span')
 const escribeYa = aMano($('.plumon'), { junta: -40 }), escribeMemoria = $('.lema em') ? aMano($('.lema em'), { junta: -30 }) : () => {}
-const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo')
+const NOCHE = 'rgb(70 76 94)', h1 = $('#titulo'), luna = $('.luna')
 function titulo(t, fuera) {
   const T = TIEMPOS, baja = suave(fuera / 0.34), s = E.sube(t), q = (t - T.letrero) / 0.42
   // el letrero prende como tubo viejo, titubeando, y al ratito a «No hay» se le acaba la luz
@@ -234,6 +234,8 @@ function titulo(t, fuera) {
   // la luz le entra de lado, por donde sale el sol
   impreso.style.backgroundImage = luz > 0 && luz < 1 ? `linear-gradient(98deg,${NOCHE} ${x.toFixed(1)}%,#a9b8dc ${(x + 22).toFixed(1)}%,#f4f6fb ${(x + 42).toFixed(1)}%)` : 'none'
   impreso.style.webkitTextFillColor = luz > 0 && luz < 1 ? 'transparent' : luz ? '' : NOCHE
+  // la luna crece conforme le sale el sol
+  luna.style.backgroundPositionX = `${((Math.round(suave((t - T.amanece) / 1.5) * 23) / 23) * 100).toFixed(2)}%`
   // el punto final va pegado a la palabra: es un botón, así que vive en la capa de enfrente
   const F = paso / 0.86, dy = paso * (1 - s) + baja * vh * 0.58
   bola.style.visibility = falla && baja < 1 ? 'visible' : 'hidden'
@@ -645,7 +647,7 @@ if (E && !prueba) {
     cuadro(dt)
   }
   window.paso = (dt, yy) => (scrollTo(0, yy), (y = yy), cuadro(dt))
-  window.apagador = apagador
+  window.L = L
   window.reloj = (tt) => ((t = tt), (reloj = tt))
   // cada video en el momento que le toca
   window.antes = () => Promise.all(E.obras.filter((s) => s.alfa > 0 && s.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
@@ -656,6 +658,7 @@ if (E && !prueba) {
 if (!E) {
   // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
   const { quieta } = await import('./quieta.js')
+  luna.style.backgroundPositionX = '100%'
   for (const pon of [escribeYa, escribeMemoria, ...amano, ...quejas, dice2.pon, dice3.pon, luego.pon, fin.pon]) pon(1)
   quieta({ base: BASE, sistemas, trabajos: TRABAJOS })
   arranca()

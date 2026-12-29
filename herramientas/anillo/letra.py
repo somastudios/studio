@@ -347,7 +347,7 @@ def construye(sale):
     fb.setupOS2(sTypoAscender=940, sTypoDescender=-240, sTypoLineGap=0, usWinAscent=1010, usWinDescent=260, sxHeight=X, sCapHeight=CAP, usWeightClass=800, achVendID='SOMA', fsSelection=0x40)
     fb.setupPost(isFixedPitch=0)
     # el espacio entre pares, y lo mismo para las que llevan acento
-    fam = {'a': 'aá', 'e': 'eé', 'o': 'oó', 'u': 'uúü', 'i': 'ií', 'A': 'AÁ', 'O': 'OÓ', 'n': 'nñ'}
+    fam = {'a': 'aá', 'e': 'eé', 'o': 'oó', 'u': 'uúü', 'i': 'iíı', 'A': 'AÁ', 'O': 'OÓ', 'n': 'nñ'}
     reglas = {}
     for r in PARES.split('|'):
         x, y, k = r.split(' ')
