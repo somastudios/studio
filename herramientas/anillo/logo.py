@@ -1,6 +1,6 @@
 """El logo de SOMA, reconstruido: sale en vector para la página y como mapa de distancias para el 3D.
 
-    python logo.py <logo original.png o -> <src/web/logo.js> <public/web/logo.png>
+    python logo.py <logo original.png o -> <src/web/logo.js> <public/web/logo.webp>
 
 Las medidas son las del original (1024 × 585), con el centro de la O en (424.9, 279.8)."""
 import sys
@@ -69,6 +69,6 @@ export const MAPA = {{ caja: [200, 210, 852, 350], o: [{OX}, {OY}], aro: {ARO}, 
     m = np.asarray(pinta(E, (200, 210, 852, 350), False)) > 127
     d = (nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) / E
     d = d.reshape(d.shape[0] // 4, 4, d.shape[1] // 4, 4).mean((1, 3))
-    Image.fromarray((np.clip(d / 32 + 0.5, 0, 1) * 255 + 0.5).astype('u1')).save(mapa, optimize=True)
+    Image.fromarray((np.clip(d / 32 + 0.5, 0, 1) * 255 + 0.5).astype('u1')).save(mapa, lossless=True, exact=True, quality=100, method=6)
     import os
     print(d.shape, os.path.getsize(mapa) // 1024, 'KB')

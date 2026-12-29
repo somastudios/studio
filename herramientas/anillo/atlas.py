@@ -22,7 +22,7 @@ for nombre, w, h, q in (('pantallas', 256, 444, 86), ('pantallas-c', 128, 222, 8
     print(nombre, o.size, os.path.getsize(f) // 1024, 'KB')
 json.dump([dict(ruta=x['ruta'], color=x['color']) for x in L], open(os.path.join(A, 'pantallas.json'), 'w'), separators=(',', ':'))
 n = Image.open(NUBES).convert('L')
-for nombre, w, q in (('nubes', 4096, 74), ('nubes-c', 2048, 72)):
+for nombre, w, q in (('nubes', 4096, 74), ('nubes-c', 2048, 72), ('nubes-t', 1536, 60)):
     f = os.path.join(A, nombre + '.webp')
     n.resize((w, w // 2), Image.LANCZOS).save(f, quality=q, method=6)
     print(nombre, w, os.path.getsize(f) // 1024, 'KB')

@@ -76,8 +76,8 @@ export function creaRueda({ paradas, alMover }) {
   })
 
   // ── el dedo ──
-  const acercado = () => (visualViewport?.scale || 1) > 1.02 // con la página ampliada, el dedo la recorre como siempre
-  visualViewport?.addEventListener('resize', () => raiz.classList.toggle('acercada', acercado()))
+  const acercado = () => (window.visualViewport?.scale || 1) > 1.02 // con la página ampliada, el dedo la recorre como siempre
+  window.visualViewport?.addEventListener('resize', () => raiz.classList.toggle('acercada', acercado()))
   addEventListener('touchstart', (e) => {
     if (e.touches.length > 1 || acercado() || e.target.closest?.('dialog')) return void (dedo &&= suelta(0))
     const { clientX: x, clientY: y } = e.touches[0]

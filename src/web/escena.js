@@ -57,7 +57,7 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
   const vitrina = creaVitrina(gl), cable = creaCable(gl)
   const col = new Float32Array(N * 4)
   const planeta = creaPlaneta(gl, { pasos: chico ? 11 : 16, colores: col, cuadro: revela.cuadro }), capa = creaCapa(gl, revela, planeta)
-  await cuenta(planeta.carga(`${base}${sobrio ? 'nubes-c' : 'nubes'}.webp`))
+  await cuenta(planeta.carga(`${base}${chico ? 'nubes-t' : sobrio ? 'nubes-c' : 'nubes'}.webp`))
   const P = celulares.celulares, M = placas.metal(N)
 
   /** Antes de ser planeta es el punto de la O: apagado hasta que le cae la luz. */

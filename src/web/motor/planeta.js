@@ -79,8 +79,9 @@ void main(){
   }else col=vec4(luzAire,1.-dot(pasa,vec3(.333)));
   // de lejos es el punto del logo
   if(plana.a>0.)col=mix(col,vec4(plana.rgb*borde,borde),plana.a);
-  // el polvo va detrás o delante, según a cuál se llega primero
-  if(po.a+po.r+po.b>0.){float tpl=borde>0.?-dot(o,d):1e9;col=tp<tpl?vec4(po.rgb+col.rgb*(1.-po.a),po.a+col.a*(1.-po.a)):vec4(col.rgb+po.rgb*(1.-col.a),col.a+po.a*(1.-col.a));}
+  // el polvo va detrás o delante, según a cuál se llega primero; y el aire también cuenta como planeta: si no, en la
+  // orilla el polvo saltaba de atrás a adelante y se veía en escalerita
+  if(po.a+po.r+po.b>0.){float tpl=borde>0.||A.y>0.&&A.x<1e8?-dot(o,d):1e9;col=tp<tpl?vec4(po.rgb+col.rgb*(1.-po.a),po.a+col.a*(1.-po.a)):vec4(col.rgb+po.rgb*(1.-col.a),col.a+po.a*(1.-col.a));}
   // el disco como horizonte: en su lugar no se ve lo que va detrás del lienzo
   if(canto>0.&&tp>0.){float r=length((o+d*tp).xy),an=2.*px*tp/max(.05,abs(d.z));col.a=max(col.a,canto*smoothstep(2.95+an,2.95-an,r));}
   sale=col*prende;

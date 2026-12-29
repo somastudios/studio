@@ -51,10 +51,16 @@ export function textura(gl, { filtro = gl.LINEAR, repite = false, mip = false, a
 }
 
 /** Baja una imagen y la abre en otro hilo, sin que la página dé un tirón. */
-export async function abre(url, { premultiplica = false, voltea = false, ...mas } = {}) {
-  const r = await fetch(url, mas)
+/** Baja un archivo. Los primeros ya vienen en camino: los pidió la página antes de que llegara el programa (web/index.html). */
+export async function pide(url, mas) {
+  const ya = window.pronto?.[url]
+  if (ya) delete window.pronto[url]
+  const r = (await ya?.catch(() => null)) || (await fetch(url, mas))
   if (!r.ok) throw new Error(`${url}: ${r.status}`)
-  return abreBlob(await r.blob(), { premultiplica, voltea })
+  return r
+}
+export async function abre(url, { premultiplica = false, voltea = false, ...mas } = {}) {
+  return abreBlob(await (await pide(url, mas)).blob(), { premultiplica, voltea })
 }
 export const abreBlob = (b, { premultiplica = false, voltea = false } = {}) => createImageBitmap(b, { premultiplyAlpha: premultiplica ? 'premultiply' : 'none', colorSpaceConversion: 'none', imageOrientation: voltea ? 'flipY' : 'from-image' })
 

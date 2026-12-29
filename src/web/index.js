@@ -20,7 +20,7 @@ import FINAL from './final.json'
 import { deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, CUANTOS, DE_CERCA, MENSAJE, MURO, pon, T as TX, TRABAJOS, wa } from './textos.js'
 import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
-import { adivinaGiro } from '../content/adivina.js'
+import planta from './pago/sabila.webp'
 import { cuenta, mio, panel, pendiente, traePanel } from './servidor.js'
 
 const $ = (s, e = document) => e.querySelector(s)
@@ -141,7 +141,7 @@ function sueltas(e, semilla = 1) {
 
 const oscura = (h) => [1, 3, 5].reduce((q, i) => q + parseInt(h.slice(i, i + 2), 16), 0) < 384
 
-const cargadas = Promise.all([document.fonts.load('80px "Soma Orbita"'), document.fonts.load('600 20px "Jost"'), document.fonts.load('40px "A mano"')])
+const cargadas = Promise.all([document.fonts.load('80px "Soma Orbita"'), document.fonts.load('600 20px "Jost"'), document.fonts.load('40px "A mano"', ($('.lema em')?.textContent || '') + $('.plumon').textContent)])
 await Promise.race([cargadas, new Promise((r) => setTimeout(r, 2500))])
 const E = await escena
 
@@ -226,13 +226,16 @@ const traeFinal = () => {
   const Q = finales[E.alta ? 'alta' : 'ancha'], [a, , b] = Q.caja
   return E.cable.traeFinal(Q, BASE, E.alta ? '-alta' : '', (E.W * 0.88 * (b - a)) / 634, yaToca('pie'))
 }
+// lo que cuelga y la sombra de «Cómo se paga»
+const traePago = () => (document.body.classList.add('trae-pago'), ($('.sabila img').src ||= planta))
 /** Todas, en el orden en que se van a ver: [en qué tramo se usan, cómo se traen, qué se suelta cuando ya quedaron lejos]. */
 const FOTOS = () => [
   ['que', traeCable],
   ...sistemas.map((s, i) => [`lugar${i}`, () => traeLugar(s), () => suelta(s.lugares[E.alta ? 'alta' : 'ancha'], ['foto', 'prof'])]),
-  ['giros', () => traeTicket()],
+  ['giros', () => (traeTicket(), traeAdivina())],
   ['luego', traeFeria, () => suelta(feria, ['foto', 'si', 'orden', 'prof'])],
   ['hechos', () => (carteles(), traeVitrina()), () => suelta(vitrinas[E.alta ? 'alta' : 'ancha'], ['no', 'si', 'prof'])],
+  ['pago', traePago],
   ['pie', traeFinal, () => suelta(finales[E.alta ? 'alta' : 'ancha'], ['planta', 'lumbre', 'mapa'])],
 ]
 const traeTodas = () => Promise.all([...FOTOS().map(([, trae]) => trae()), carteles(true)])
@@ -260,6 +263,7 @@ const pide = (z) => {
   if (z === 'giros' || (z === 'sistemas' && G.paso > 2)) traeTicket()
   if (z === 'giros' || z === 'luego') traeFeria()
   if (z === 'luego' || z === 'hechos') traeVitrina(), carteles()
+  if (z === 'hechos' || z === 'pago') traePago()
   if (z === 'pago' || z === 'contacto') traeFinal()
 }
 /** Los archivos se bajan todos desde el principio, en el orden en que se van a ver: abrirlos es lo que ocupa memoria, tenerlos no. */
@@ -718,7 +722,7 @@ function ticket(z) {
   const o = +(suave(G.nace) * (1 - suave(G.noche))).toFixed(3)
   if (L.noche !== o) lienzoT.style.opacity = L.noche = o
   // ya quieto, en el teléfono las letras se mueven un cuadro sí y uno no
-  const ya = G.aleja === 1 && K.corte < 0
+  const ya = K.corte < 0 && (G.aleja === 1 || (G.aleja === 0 && E.fuerza > 30))
   if (ya && L.ticketYa && dedo && !prueba && ++turnoT % 2) return
   L.ticketYa = ya
   K.mouse = dedo || !E.meta ? null : [((E.meta.x + 1) / 2) * innerWidth, ((E.meta.y + 1) / 2) * innerHeight]
@@ -919,7 +923,7 @@ function cuadro(dt) {
 // ── la inclinación: en el teléfono no hay cursor, pero la mano se mueve ──
 // Lo que se ve se asoma hacia donde se incline. No importa cómo se agarre: el centro es la postura en la que se queda.
 // Y el pulso no cuenta, o la escena nunca estaría quieta. (En iPhone el sistema obliga a preguntar primero: ahí no se usa.)
-if (E && dedo && !quieto && !prueba && 'DeviceOrientationEvent' in window && !DeviceOrientationEvent.requestPermission) {
+if (E && dedo && !quieto && !prueba && window.DeviceOrientationEvent && !window.DeviceOrientationEvent.requestPermission) {
   const I = { c: null, a: [0, 0], t: 0 }
   addEventListener('deviceorientation', (e) => {
     if (e.gamma === null || e.beta === null || arrastra || E.fuerza > 24) return // un teléfono modesto mejor lo gasta en ir parejo
@@ -1046,10 +1050,12 @@ document.addEventListener('click', (e) => {
 })
 
 // ── el que falta ──
+// adivinar el giro por el nombre pesa lo suyo: llega cuando ya se está cerca de ponerlo
+const traeAdivina = () => import('../content/adivina.js')
 /** Qué sistema se le enseña a cada giro y qué dice el botón de su pantalla. */
 const SUYO = { restaurante: ['pedidos/cliente', 'Ver el menú'], bar: ['comandero/mesas', 'Pedir otra ronda'], cafeteria: ['pedidos/cliente', 'Pedir para llevar'], taqueria: ['pedidos/cliente', 'Pedir aquí'], barberia: ['agenda/reservar', 'Apartar mi hora'], salon: ['agenda/reservar', 'Apartar mi cita'], spa: ['agenda/reservar', 'Apartar mi cita'], dentista: ['agenda/reservar', 'Agendar mi cita'], consultorio: ['agenda/reservar', 'Agendar mi cita'], veterinaria: ['agenda/reservar', 'Agendar su cita'], optica: ['agenda/reservar', 'Agendar mi examen'], gimnasio: ['mensualidades/acceso', 'Entrar'], escuela: ['mensualidades/control', 'Ver mi grupo'], hotel: ['agenda/anticipo', 'Reservar'], eventos: ['cotizador/cotizar', 'Cotizar mi evento'], ropa: ['catalogo/tienda', 'Ver la tienda'], abarrotes: ['caja/venta', 'Ver lo que hay'], ferreteria: ['cotizador/cotizar', 'Cotizar material'], papeleria: ['catalogo/whatsapp', 'Ver el catálogo'], farmacia: ['inventario/caducidades', 'Ver lo que hay'], carniceria: ['pedidos/mostrador', 'Pedir para recoger'] }
-function lanza(nombre) {
-  const giro = adivinaGiro(nombre) || 'general', [ruta, que] = SUYO[giro] || ['tablero/hoy', 'Entrar']
+async function lanza(nombre) {
+  const giro = (await traeAdivina().catch(() => null))?.adivinaGiro(nombre) || 'general', [ruta, que] = SUYO[giro] || ['tablero/hoy', 'Entrar']
   L.nombre = nombre
   L.su = { ruta, giro }
   L.suya = reloj
@@ -1340,6 +1346,7 @@ if (E && !prueba) {
   document.title = 'listo'
 }
 if (!E) {
+  traePago()
   // sin gráficos 3D, o para quien pidió menos movimiento: la misma página, quieta
   const { quieta } = await import('./quieta.js')
   luna.style.backgroundPositionX = '100%'

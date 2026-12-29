@@ -1,7 +1,7 @@
 // Los celulares del anillo: doce modelos de los que trae la gente, con sus medidas en milímetros. No son
 // mallas: a cada pixel se le lanza un rayo contra la forma exacta, así se ven nítidos de lejos y a pantalla
 // completa. El metal, el vidrio y las cámaras reflejan las mismas luces que el planeta.
-import { abre, programa, textura } from './gl.js'
+import { abre, programa, textura, pide } from './gl.js'
 import { proyecta, punto, resta } from './camara.js'
 import { M, MM } from './formas.js'
 
@@ -210,7 +210,7 @@ void main(){
 const F = 52
 
 export async function creaCelulares(gl, base, { chico = false } = {}) {
-  const [lista, img] = await Promise.all([fetch(`${base}celulares.json`).then((r) => r.json()), abre(`${base}${chico ? 'celulares-c' : 'celulares'}.webp`)])
+  const [lista, img] = await Promise.all([pide(`${base}celulares.json`).then((r) => r.json()), abre(`${base}${chico ? 'celulares-c' : 'celulares'}.webp`)])
   const { p, u } = programa(gl, VERT, FRAG)
   const atlas = textura(gl, { mip: true })
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)

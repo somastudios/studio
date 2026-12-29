@@ -13,7 +13,7 @@ COL = 8
 FIL = -(-len(L) // COL)
 IM = [Image.open(os.path.join(DE, x['ruta'].replace('/', '-') + '.png')).convert('RGB') for x in L]
 alto = max(i.height for i in IM)
-for nombre, w, q in (('celulares', 480, 84), ('celulares-c', 256, 82)):
+for nombre, w, q in (('celulares', 480, 84), ('celulares-c', 256, 76)):
     k = w / IM[0].width
     h = round(alto * k)
     o = Image.new('RGB', (COL * w, FIL * h))

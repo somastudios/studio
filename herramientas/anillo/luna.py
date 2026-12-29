@@ -94,4 +94,10 @@ for i in range(N):
     bpy.ops.render.render(write_still=True)
     tira.paste(Image.open(s.render.filepath), (i * LADO, 0))
 tira.save(salida, quality=84, method=6)
+# y la del teléfono, donde mide 19 puntos: letra/luna-t.webp
+n = tira.width // tira.height
+chica = Image.new(tira.mode, (n * 64, 64))
+for i in range(n):
+    chica.paste(tira.crop((i * tira.height, 0, (i + 1) * tira.height, tira.height)).resize((64, 64), Image.LANCZOS), (i * 64, 0))
+chica.save(salida.replace('.webp', '-t.webp'), quality=80, method=6)
 print(f'{N} fases de {LADO} px, {os.path.getsize(salida) / 1024:.0f} KB')

@@ -163,8 +163,9 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue') {
    * se dibujan directo. Lo demás del tiempo cada renglón vive en su tira y se turnan: en cada cuadro solo se
    * vuelve a dibujar la cuarta parte (más los que están junto al cursor), y las tiras nada más se ponen.
    */
-  function renglones(en, reloj, sube = 0, directo = false) {
-    const w = T.alta ? Math.round(T.W * T.d) : Math.round(T.f.an * T.f.s0 * T.d * 2), m = T.toca2, toca = (T.turno = ((T.turno || 0) + 1) % 4), ven = []
+  function renglones(en, reloj, sube = 0, directo = false, lejos = false) {
+    // las tiras miden lo que se van a ver: de cerca, el ancho de la pantalla; de lejos, el del ticket
+    const w = Math.round((T.alta && !lejos ? T.W : T.f.an * T.f.s0 * (T.alta ? 1.7 : 2)) * T.d), m = T.toca2, toca = (T.turno = ((T.turno || 0) + 1) % 4), ven = []
     for (const f of T.filas) {
       const [iz, de, y] = en(f.y - sube), an = de - iz
       if (y < -an * 0.1 || y - f.s * an > T.H * 2) continue
@@ -176,17 +177,19 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue') {
       ven.push([f, iz, an, y])
       // cada quien en su propio lienzo: así ponerlo no obliga a copiar los demás
       const h = (f.hoja ||= document.createElement('canvas'))
-      if (h.width !== w) (h.width = w), (h.height = Math.ceil(f.s * w * 1.3)), (f.lista = false)
+      // cambia de medida cuando le toca su turno, para que no sean todas en el mismo cuadro
+      if (h.width !== w && (!f.lista || f.j % 4 === toca)) (h.width = w), (h.height = Math.ceil(f.s * w * 1.3)), (f.lista = false)
+      const w1 = h.width
       const suyo = f.p.some((p) => p.giro === T.senala)
       if (!f.lista || f.j % 4 === toca || suyo || f.tuvo || (m && Math.abs(f.y - m[1]) < 0.3)) {
         const c = h.getContext('2d')
-        c.clearRect(0, 0, w, h.height)
-        renglon(c, f, 0, w, f.s * w * 0.98, reloj)
+        c.clearRect(0, 0, w1, h.height)
+        renglon(c, f, 0, w1, f.s * w1 * 0.98, reloj)
         f.lista = true
       }
       f.tuvo = suyo
     }
-    for (const [f, iz, an, y] of ven) x.drawImage(f.hoja, iz, y - f.s * an * 0.98, an, (f.hoja.height / w) * an)
+    for (const [f, iz, an, y] of ven) x.drawImage(f.hoja, iz, y - f.s * an * 0.98, an, (f.hoja.height / f.hoja.width) * an)
   }
 
   /** El nombre en uno o dos renglones: como quede más grande. */
@@ -264,10 +267,12 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue') {
       x.clip()
     }
     // a lo ancho no siempre hay foto: la pared sigue del mismo azul
-    x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
+    // (pegada al papel, el papel la tapa toda: ni se pone)
+    const tapada = aleja < 0.002 && q < 0
+    if (!tapada) x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
     // y si la barra del navegador se esconde, abajo sigue el mostrador
     const fin = oy + f.h * s
-    if (fin < T.H) x.drawImage(f.img, 0, f.h - 3, f.w, 2, ox, fin - 1, f.w * s, T.H - fin + 2)
+    if (fin < T.H && !tapada) x.drawImage(f.img, 0, f.h - 3, f.w, 2, ox, fin - 1, f.w * s, T.H - fin + 2)
     const px = (v) => ox + v * s, py = (v) => oy + v * s
     const en = (v) => { const t = v / f.V; return [px(mezcla(x0, x3, t)), px(mezcla(x1, x2, t)), py(mezcla(y0, y2, t))] }
     const pega = 1 - aleja
@@ -291,7 +296,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue') {
       if (v > -0.05 && v < 1) T.toca2 = [(T.mouse[0] - iz) / (de - iz), v * f.V]
     }
     if (q < 0) {
-      renglones(en, reloj, 0, !T.alta && aleja < 0.92)
+      renglones(en, reloj, 0, !T.alta && aleja < 0.92, aleja > 0.7)
       T.nombre ? ultimo(en, reloj, f.V, tiempo) : espera(en, reloj, tiempo, aleja)
       x.restore()
       return

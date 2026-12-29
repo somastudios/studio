@@ -21,6 +21,14 @@
     <link rel="preload" href="/src/web/letra/soma-orbita.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" as="image" href="/src/web/logo/apagado.webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/src/web/logo/alumbrado.webp" fetchpriority="high" />
+    <!-- Lo que pesa se pide desde ya, sin esperar a que baje el programa (motor/gl.js, abre). A cada pantalla, su medida. -->
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('soma-quieta')) {
+        var chico = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700, sobrio = chico || innerWidth * Math.min(devicePixelRatio || 1, 2) < 1760
+        window.pronto = {}
+        ;['celulares.json', 'logo.webp', sobrio ? 'celulares-c.webp' : 'celulares.webp', chico ? 'nubes-t.webp' : sobrio ? 'nubes-c.webp' : 'nubes.webp'].forEach(function (n) { pronto['./' + n] = fetch('./' + n) })
+      }
+    </script>
     <!-- Lo primero que se ve no espera a nada: el logo. -->
     <style>
       html{background:#000;color:#fff}
@@ -74,7 +82,7 @@
         <button type="button" data-diagnostico data-t="nav.diagnostico">Diagnóstico</button>
       </nav>
       <nav class="indice" aria-label="Los trabajos"></nav>
-      <div class="sabila" aria-hidden="true"><img src="/src/web/pago/sabila.webp" width="560" height="933" alt="" loading="lazy" /></div>
+      <div class="sabila" aria-hidden="true"><img width="560" height="933" alt="" /></div>
       <a class="boton boton--nav" data-wa="nav" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="nav.whatsapp">WhatsApp</span></a>
     </header>
 

@@ -55,11 +55,12 @@ caso('anotar', '/crm', async (t) => {
 // En un teléfono lento la foto y el GPS tardan: quien toca «Guardar» antes no los pierde.
 caso('anotar-rapido', '/crm', async (t) => {
   await t.p.evaluate(() => {
-    const luego = (ms) => new Promise((r) => setTimeout(r, ms))
+    // no llegan hasta que la prueba lo diga: así no depende de qué tan rápida ande la máquina
+    const lento = new Promise((r) => (window.queLleguen = r))
     const bitmap = window.createImageBitmap
-    window.createImageBitmap = async (...a) => (await luego(1500), bitmap(...a))
+    window.createImageBitmap = async (...a) => (await lento, bitmap(...a))
     const donde = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation)
-    navigator.geolocation.getCurrentPosition = (...a) => void luego(1500).then(() => donde(...a))
+    navigator.geolocation.getCurrentPosition = (...a) => void lento.then(() => donde(...a))
     document.querySelector('[data-anotar]').click()
   })
   await t.espera(300)
@@ -72,6 +73,7 @@ caso('anotar-rapido', '/crm', async (t) => {
   await t.hasta(() => t.negocio('Tortas La Prisa'), 'no se guardó el negocio')
   const p = await t.negocio('Tortas La Prisa')
   cierto(!p.ubicacion, 'la ubicación llegó antes de tiempo: este caso ya no prueba nada')
+  await t.p.evaluate(() => window.queLleguen())
   await t.hasta(async () => (await t.negocio('Tortas La Prisa')).ubicacion?.lat, 'se perdió la ubicación')
   await t.hasta(async () => (await t.lista('fotos')).some((f) => f.prospecto_id === p.id), 'se perdió la foto')
 })

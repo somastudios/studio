@@ -157,7 +157,7 @@ async function viva(b, t) {
 async function anillo(b, t) {
   const p = await abre(b, t), n = t.nombre
   await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
-  await p.route('**/logo.png', async (r) => (await new Promise((q) => setTimeout(q, 1500)), r.continue()))
+  await p.route('**/logo.webp', async (r) => (await new Promise((q) => setTimeout(q, 1500)), r.continue()))
   await p.goto(U)
   await p.waitForSelector('#carga', { state: 'detached' })
   await p.waitForTimeout(1500)
