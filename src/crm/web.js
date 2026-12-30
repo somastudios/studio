@@ -90,11 +90,11 @@ const guardaTrabajos = (l) => guardaPagina({ trabajos: l })
 const GRUPOS = [
   ['La entrada', ['portada.d', 'portada.d2', 'portada.si', 'portada.no', 'sigue']],
   ['Qué es Soma', ['que.2', 'que.3', 'que.vueltas']],
-  ['El ticket con su negocio', ['falta.sigue', 'falta.t', 'falta.d', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.preguntas']],
-  ['Qué pasa después', ['luego.t', 'luego.3', 'luego.2', 'luego.1']],
+  ['El ticket con su negocio', ['muro.t', 'falta.sigue', 'falta.t', 'falta.d', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.preguntas']],
+  ['Cómo se hace', ['pasos.t', 'pasos.1.t', 'pasos.1.d', 'pasos.2.t', 'pasos.2.d', 'pasos.3.t', 'pasos.3.d']],
   ['Los trabajos', ['hechos.t', 'hechos.si', 'trabajos.abrir', 'trabajos.todos']],
   ['Cómo se paga', ['luego.pago.t', 'luego.pago.mes.t', 'luego.pago.mes.d', 'luego.pago.todo.t', 'luego.pago.todo.d', 'luego.pago.nota']],
-  ['El final', ['fin.t', 'fin.d', 'fin.si', 'fin.no', 'fin.no.d', 'fin.idea']],
+  ['El final', ['fin.t', 'fin.d', 'fin.si', 'fin.no', 'fin.idea']],
 ]
 async function dlgTextos() {
   const p = deLaPagina(), van = p.textos || {}

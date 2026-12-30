@@ -18,6 +18,7 @@ peso = lambda f: f'{os.path.getsize(f) // 1024} KB'
 sale = {}
 for carpeta, n in (('mostrador', 'mostrador'), ('mostrador-alto', 'mostrador-c')):
     d = os.path.join(DE, carpeta)
+    if not os.path.exists(d + '/set.json'): continue
     foto = lin(np.asarray(Image.open(d + '/foto.png').convert('RGB')).astype('f4') / 255)
     m = np.asarray(Image.open(d + '/tinte.png').convert('L')).astype('f4') / 255
     m = np.clip((m - 0.02) / 0.96, 0, 1)
@@ -40,6 +41,6 @@ for carpeta, n in (('mostrador', 'mostrador'), ('mostrador-alto', 'mostrador-c')
     Image.open(d + '/sin.png').convert('RGB').save(s, quality=82, method=6)
     r = Image.open(d + '/sin.png').size
     sx, sy = round(q['sin'][0] * W), round(q['sin'][1] * H)
-    sale[n] = {'w': W, 'h': H, 'papel': [round(v * (W if i % 2 == 0 else H), 1) for i, v in enumerate(q['planos']['ticket'][:8])], 'sin': [sx, sy, *r]}
+    sale[n] = {'w': W, 'h': H, 'papel': [round(v * (W if i % 2 == 0 else H), 1) for i, v in enumerate(q['planos']['ticket'][:8])], 'sin': [sx, sy, *r], **{k: q[k] for k in ('arriba', 'led', 'cosas')}}
     print(n, im.size, peso(f), '· sin', peso(s))
 print(json.dumps(sale))

@@ -30,19 +30,18 @@
 .quieta #giros .fijo { height: 100svh; min-height: 34em; padding: 0; overflow: clip; }
 .quieta #ticket { position: absolute; height: 100%; visibility: visible; z-index: 0; }
 .quieta .falta { visibility: visible; }
-.quieta #luego .fijo { height: 100svh; min-height: 34em; padding-block: 5.2rem 0; background: #170722 var(--foto) center / cover no-repeat; }
+.quieta #luego .fijo { height: 100svh; min-height: 34em; padding-block: 5.2rem 0; }
 .quieta .cuenta li { visibility: visible; }
-.quieta .cuenta b { display: none; }
 /* la vitrina: el fondo es la misma toma, con sus nombres; se entra por el botón */
 .quieta #hechos .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); background: #0d0705 50% 50% / cover no-repeat; display: flex; flex-direction: column; justify-content: space-between; }
 .quieta #hechos .gigante { padding-top: calc(max(14px, env(safe-area-inset-top)) + 4rem); }
 .quieta .vitrina { display: none; }
-.quieta .hechos-pie { visibility: visible; }
-/* la sábila y la sombra de la palma van quietas */
+.quieta :is(.hechos-pie, .fin-d) { visibility: visible; }
+/* la sombra de la palma va quieta */
 .quieta .palma { animation: none; }
-.quieta .en-papel .sabila { visibility: visible; }
+.quieta .ya-hay-boton .boton--nav { visibility: hidden; }
 .quieta #contacto .fijo { min-height: 90svh; gap: 3em; }
-.quieta #pie .fijo { min-height: 78svh; background: center 40% / cover no-repeat; }
+.quieta #pie .fijo { min-height: 98svh; background: center 40% / cover no-repeat; }
 @media (max-aspect-ratio: 1/1) { .quieta #pie .fijo { min-height: 100svh; background-position: 50% 50%; } }
 
 @media (max-aspect-ratio: 1/1) {
@@ -54,8 +53,4 @@
   /* aquí no tiene que caber en una pantalla: la foto va completa y el texto, abajo del celular */
   .quieta #cerca .paso { min-height: max(100svh, 126vw + 17rem); padding-block: 0 7svh; background-position: 50% 0; }
   /* parado no caben los tres a lo ancho: van arriba, y abajo lo que dice cada uno */
-  .quieta #luego .fijo { height: auto; padding-bottom: 9svh; background: linear-gradient(#170722, rgb(23 7 34 / 0) 14%, rgb(23 7 34 / 0) 70%, #170722 99%) 50% 8.2rem / 100% 79.4vw no-repeat, var(--foto) 50% 8.2rem / 148vw auto no-repeat, #170722; }
-  .quieta .cuenta { position: static; display: grid; gap: 1.7em; margin-top: calc(79vw + 1.4rem); }
-  .quieta .cuenta li { position: static; width: auto; display: grid; grid-template-columns: 1.5em 1fr; gap: .6em; }
-  .quieta .cuenta b { display: block; font-size: 2.5rem; line-height: .9; color: #ffc629; }
 }

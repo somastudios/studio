@@ -21,18 +21,19 @@ void main(){
     float lod=max(0.,borra);vec2 g=q*dim;
     // el último huevo tiembla: se ladea alrededor de donde está sentado
     if(cual>2.5&&cual<3.5){vec2 e=(g-va.zw)/vb.xy;float an=-vb.z*(1.-smoothstep(.75,1.25,length(e)));g=va.xy+mat2(cos(an),sin(an),-sin(an),cos(an))*(g-va.xy);}
-    c=textureLod(foto,clamp(g/dim,.0008,.9992),lod).rgb;
+    // más allá de la foto, la pared se sigue como espejo: arriba en todas, y a la derecha en los números
+    vec2 e2=abs(g/dim);if(cual>3.5)e2.x=1.-abs(1.-e2.x);c=textureLod(foto,clamp(e2,.0008,.9992),lod).rgb;
     if(cual>3.5){
-      // los números de la fiesta: cada pedacito de foto prende cuando prende el foco que le queda más cerca
-      vec3 m=textureLod(orden,g/dim,0.).rgb,b=textureLod(viva,clamp(g/dim,.0008,.9992),lod).rgb,w=vec3(m.g,m.b,max(0.,1.-m.g-m.b));
-      vec3 k=foco1(van-m.r*.72)*fv,ya=smoothstep(1.1,2.2,van);
-      // y ya prendidos, una lucecita les sigue dando la vuelta
-      k*=1.+ya*.13*pow(max(0.,cos((m.r*2.-tt*.34)*6.2832)),6.);
+      // los números de focos: junto a cada foco la luz llega de un jalón; en la pared, conforme se van juntando
+      vec3 m=textureLod(orden,e2,0.).rgb,b=textureLod(viva,clamp(e2,.0008,.9992),lod).rgb,w=vec3(max(0.,1.-2.*m.g),0.,max(0.,2.*m.g-1.));w.y=1.-w.x-w.z;
+      float ab=m.b*.68+.004;vec3 q0=van/.72,junta=smoothstep(m.r-ab-.02,m.r+ab+.06,q0)*(1.+.22*smoothstep(1.,1.25,q0)*exp(-max(q0-1.,0.)*4.)),k=mix(foco1(van-m.r*.72),junta,smoothstep(.06,.30,m.b))*fv,ya=smoothstep(1.1,2.2,van);
+      // y ya prendidos, una lucecita les sigue dando la vuelta: nada más a los focos, que en la pared se vería como una raya
+      k*=1.+ya*.16*smoothstep(.80,.97,b.g)*pow(max(0.,cos((m.r*2.-tt*.34)*6.2832)),6.);
       float i=dot(w,k);c=sqrt(max(vec3(0.),mix(c*c,b*b,i)))*luz;
       // a media luz, lo que en la foto salió casi blanco se vería gris: ahí se le regresa el color
       c=max(vec3(0.),mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.+.9*clamp(min(i*9.,1.)*(1.-i)*1.3,0.,1.)));
-      // arriba va el título y abajo el texto: ahí, más oscuro
-      float y=v.y;c*=1.-.62*smoothstep(.70,1.,y)-.30*smoothstep(.26,0.,y);
+      // arriba va el título: ahí, tantito más oscuro
+      c*=1.-.20*smoothstep(.70,1.,v.y);
     }else if(cual>.5&&cual<1.5){
       // el poste gira: en una hélice, girar es lo mismo que subir. Se mezclan dos vueltas para que nunca se acabe
       vec2 e=va.zw-va.xy;float l=length(e);e/=l;vec2 n=vec2(-e.y,e.x);float t=dot(g-va.xy,e)/l,s=dot(g-va.xy,n)/mix(vb.x,vb.y,t);
@@ -87,9 +88,9 @@ export function creaFoto(gl) {
     /**
      * Dónde está la cámara. `L`: el lugar (w, h, esq: las esquinas de la pantalla en pixeles de la foto, de arriba a
      * la izquierda y como el reloj). `pega`: 0 la foto completa, 1 pegada a la pantalla. `V`: cuánto del alto se ve;
-     * de ahí para abajo la mesa se sigue. `tope`: dónde empieza el texto, para que el celular quede arriba.
+     * de ahí para abajo la mesa se sigue. `tope`: dónde empieza el texto, y `techo`, dónde acaba el menú: el celular va en medio.
      */
-    camara(L, W, H, pega, V = H, tope = 0) {
+    camara(L, W, H, pega, V = H, tope = 0, techo = 0) {
       const alta = V > W, [a, b, c, d] = L.esq, x0 = Math.max(a[0], d[0]), x1 = Math.min(b[0], c[0]), y0 = Math.max(a[1], b[1]), y1 = Math.min(c[1], d[1])
       const w = x1 - x0, h = y1 - y0, s0 = Math.max(W / L.w, V / L.h) * (alta ? 1 : 1.02)
       // pegada: que quepa entre la muesca y la orilla de abajo
@@ -97,7 +98,14 @@ export function creaFoto(gl) {
       // parada, el celular se sube lo necesario para que abajo quepa el texto
       const lw = W / s0 / 2, lh = V / s0 / 2, cabe = (v, l, m) => Math.min(l - m, Math.max(m, v))
       const c0 = [cabe(L.w / 2 + (alta ? 0 : L.w * 0.02), L.w, lw), cabe(alta ? y1 - 0.24 * lh : L.h / 2, L.h, lh)]
-      if (alta && tope) c0[1] = Math.max(c0[1], Math.min(L.h - lh * 0.88, y1 + h * 0.035 - (tope - V / 2) / s0))
+      if (alta && tope) {
+        const mide = h * 1.063 * s0, abajo = Math.min(tope, Math.max(techo + mide, (techo + tope + mide) / 2))
+        c0[1] = cabe(y1 + h * 0.035 - (abajo - V / 2) / s0, L.h + lh * 0.12, lh - (0.04 * V) / s0)
+      } else if (techo) {
+        // en compu el celular va aparte del texto: nada más que ni toque el menú ni se corte abajo
+        const sube = y0 - h * 0.028 - (techo - V / 2) / s0, baja = y1 + h * 0.035 - (V * 0.488) / s0
+        c0[1] = cabe(Math.min(sube, Math.max(baja, L.h / 2)), L.h, lh - (0.05 * V) / s0)
+      }
       const s = Math.exp(Math.log(s0) + (Math.log(s1) - Math.log(s0)) * pega), v = 1 - pega * pega * (3 - 2 * pega)
       return { s, ox: W / 2 + v * (P[0] - c0[0]) * s0 - P[0] * s, oy: H / 2 + v * ((V - H) / 2 + (P[1] - c0[1]) * s0) - P[1] * s, s1, P }
     },
@@ -135,10 +143,14 @@ export function creaFoto(gl) {
       gl.bindVertexArray(null)
       llena(gl)
     },
-    /** Los números de focos. `x`: qué punto de la foto va en medio, de 0 a 1. `van`: cuántos segundos lleva prendido cada uno. */
-    feria(L, W, H, { x, van, fuerza, luz, corre, reloj, V = H }) {
-      const s = Math.max(W / L.w, V / L.h) * 1.02, a = W / s / 2, c = [Math.min(L.w - a, Math.max(a, x * L.w)), L.h / 2]
-      const cam = { s, ox: W / 2 - c[0] * s, oy: V / 2 - c[1] * s }
+    /** Dónde está la cámara de los números: la foto llena la pantalla, el primero empieza en `iz`, donde empieza el título, y ninguno sube más allá de `bajo`, donde acaba. */
+    camaraFocos(L, W, V, iz, bajo = 0) {
+      const s = Math.max(W / L.w, V / L.h) * 1.02, a = W / s / 2, x = Math.min(...L.numeros.map((n) => n[0])) * L.w + (W / 2 - iz) / s
+      return { s, ox: W / 2 - Math.min(L.w - a + (V > W ? 0 : L.w * 0.12), Math.max(a, x)) * s, oy: Math.max(V / 2 - (L.h / 2) * s, bajo - L.numeros[0][2] * L.h * s) }
+    },
+    /** Los números de focos. `van`: cuántos segundos lleva prendido cada uno. */
+    focos(L, W, H, { iz, bajo, van, fuerza, luz, corre, reloj, V = H }) {
+      const cam = F.camaraFocos(L, W, V, iz, bajo)
       gl.useProgram(p)
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, L.orden)

@@ -45,22 +45,26 @@ export const T = {
   // abajo a la derecha, por si alguien cree que ahí acaba la página
   'sigue': 'Sigue abajo',
 
-  // el ticket: en el último renglón va el negocio de quien visita
+  // el muro de giros se lee de corrido: ya hay para taquerías, bares, barberías… y el que sigue es quien está viendo la página
+  'muro.t': 'ya hay para',
   'falta.sigue': 'el que sigue',
   'falta.t': 'Falta uno.',
   'falta.d': 'Con el nombre del negocio sale su ticket y se ve cómo quedaría su sistema.',
   'falta.ph': '¿Cómo se llama el negocio?',
-  'falta.si': 'Sacar su ticket',
+  'falta.si': 'Ver cómo quedaría',
   'falta.ya': 'Ya no falta ninguno.',
-  'falta.ya.d': 'Con unas preguntas se sabe qué le conviene a {negocio}. Son menos de diez minutos.',
+  'falta.ya.d': 'El sistema de {negocio} ya se puede abrir. Con unas preguntas se sabe qué más le conviene.',
   'falta.preguntas': 'Contestar las preguntas',
   'falta.abrir': 'Ver su sistema',
   'falta.otro': 'Poner otro nombre',
 
-  'luego.t': '¿Y después?',
-  'luego.3': 'Una plática de lo que pasa en el negocio, por WhatsApp, por llamada o en persona.',
-  'luego.2': 'Una demo con sus datos. Ya que se ve funcionando, se habla de dinero.',
-  'luego.1': 'Queda instalado, se enseña a usar, y después se regresa a ver qué falta.',
+  'pasos.t': 'Cómo se hace',
+  'pasos.1.t': 'Se platica',
+  'pasos.1.d': 'Lo que pasa en el negocio. Por WhatsApp, por llamada o en persona.',
+  'pasos.2.t': 'Se ve funcionando',
+  'pasos.2.d': 'Es una demo con sus datos. Ya que la vieron, se habla de dinero.',
+  'pasos.3.t': 'Se queda instalado',
+  'pasos.3.d': 'Se enseña a usar, y después se regresa a ver qué falta.',
   'luego.pago.t': 'Cómo se paga',
   'luego.pago.mes.t': 'Por mes',
   'luego.pago.mes.d': 'Se usa el sistema completo, con soporte y mejoras incluidos.',
@@ -72,7 +76,6 @@ export const T = {
   'fin.d': 'Ese mensaje ya va escrito, solo falta decir cuál.',
   'fin.si': 'Mandar WhatsApp',
   'fin.no': 'Hacer el diagnóstico',
-  'fin.no.d': 'Casi todo se contesta con un toque, son menos de diez minutos.',
   'fin.idea': '¿Es una idea y no un problema? También se vale.',
   'pie.privacidad': 'Aviso de privacidad',
 }
@@ -108,11 +111,11 @@ export const CUANTOS = 59
 /** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. Cada uno pasa en su
  *  `lugar` (herramientas/3d/lugares.py); `tinta` y `acento` son del texto y `fondo`, el color de su pantalla. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada. Cuando alguien pide hablar con una persona, avisa.' },
-  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje para confirmar. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
+  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada.' },
+  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
   { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
-  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados con hora y nombre. Al cerrar nada más se cuenta el cajón.' },
-  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Al cerrar llega un mensaje con lo que se vendió, quién vino y qué falta. Se lee igual desde la playa.' },
+  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados, con hora y con nombre.' },
+  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Al cerrar llega un mensaje con lo que se vendió y lo que falta. Se lee igual desde la playa.' },
 ]
 
 /** Los trabajos. En el panel se agregan, se ordenan y se esconden. */

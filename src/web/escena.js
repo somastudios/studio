@@ -181,7 +181,8 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
         return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f, cx: 0.02 * W, cy: a + 0.209 * f - E.H / 2, mira: [0, 0, 0] }
       }
       const w = min(W, V * 1.85)
-      return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.098 * w, cy: 0.098 * w, mira: [0, 0, 0] }
+      // en una ventana ancha y bajita sobra a los lados: el anillo se recorre para que el texto quede libre
+      return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.112 * w + 0.34 * (W - w), cy: 0.095 * w, mira: [0, 0, 0] }
     },
     /** Dónde cae en la pantalla un punto del dibujo del logo (x, y), con la cámara de este cuadro. */
     delLogo(x, y) {
@@ -277,16 +278,16 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
         const { L, pega } = o.lugar, m = 1 - pega
         E.ven = []
         E.cam = null
-        E.lugar = foto.camara(L, W, H, pega, E.V, L.tope)
+        E.lugar = foto.camara(L, W, H, pega, E.V, L.tope, L.techo)
         // lo de cerca se recorre más que lo de atrás: con el cursor, con el scroll y tantito solo, que nunca está quieta
         const corre = [(E.mira.x * 0.011 + sin(reloj * 0.41) * 0.0026) * m, (E.mira.y * 0.007 + sin(reloj * 0.33 + 1) * 0.0018 + (o.lugar.u - 0.3) * 0.016) * m]
         foto.pinta(L, W, H, { cam: E.lugar, viva: o.lugar.viva, liso: o.lugar.liso, plano: o.plano || [0, 0, 0, 0], corre, reloj })
         return
       }
-      if (o.feria) {
+      if (o.focos) {
         E.ven = []
         E.cam = null
-        E.feria = foto.feria(o.feria.L, W, H, { ...o.feria, V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
+        foto.focos(o.focos.L, W, H, { ...o.focos, V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
         return
       }
       if (o.vitrina) {

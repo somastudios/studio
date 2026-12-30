@@ -39,8 +39,8 @@ export function creaGuion(E, { cerca, trabajos }) {
   const polo = () => {
     const { W, V, alta } = E, f = E.portada().f
     // el anillo cabe completo, visto desde arriba: es el logo. En teléfono, en el hueco que queda entre el título y los botones
-    const [a, b] = E.huecos?.cierre || [0.3 * V, 0.67 * V], r = alta ? min(0.34 * W, (b - a) / 2.4) : 0.335 * V
-    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.262 * W, cy: alta ? (a + b - E.H) / 2 : E.medio + 0.04 * V, mira: [0, 0, 0] }
+    const [a, b] = E.huecos?.cierre || [0.3 * V, 0.67 * V], r = alta ? min(0.34 * W, (b - a) / 2.4) : min(0.335 * V, 0.186 * W) // que ni toque el título ni se salga por la derecha
+    return { lejos: (ANILLO * f) / r, rumbo: 0, alza: 90, rueda: 0, f, cx: alta ? 0 : 0.266 * W, cy: alta ? (a + b - E.H) / 2 : E.medio + 0.04 * V, mira: [0, 0, 0] }
   }
   /**
    * Las paradas, de arriba abajo: donde se detenga el dedo, la página se acomoda en una de ellas. Cada una es una
@@ -55,8 +55,7 @@ export function creaGuion(E, { cerca, trabajos }) {
       ['portada', 0], ['que', s.que.a], ['que', s.que.b],
       ...cerca.map((_, i) => [`lugar${i}`, s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * i) / n]),
       ['giros', s.giros.a], ['giros', s.giros.b],
-      ...(E.alta ? [0, 0.5, 1] : [0]).map((k) => ['luego', mezcla(s.luego.a, s.luego.b, k)]),
-      ['hechos', s.hechos.a], ...pago.map((y) => ['pago', y]), ['contacto', s.contacto.a], ['pie', s.pie.a],
+      ['luego', s.luego.a], ['hechos', s.hechos.a], ...pago.map((y) => ['pago', y]), ['contacto', s.contacto.a], ['pie', s.pie.a],
     ]
   }
   G.paradas = () => (G.modo ? [...trabajos, 0].map((_, i) => i * G.largoObra) : lista().map((q) => q[1]))
@@ -138,11 +137,10 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.zona = 'giros'
       o.nada = true
       G.nace = tr(s.sistemas.b + 0.7 * v, s.giros.a - 0.04 * v)
-      // en compu el muro se recorre solo, de arriba al último renglón; en el teléfono cabe casi completo y nada más respira
+      // el muro se recorre solo, de arriba al último renglón; en el teléfono cabe casi completo
       if (antes !== 'giros') desde = reloj
       {
-        const k = 0.5 - 0.5 * cos((reloj - desde) * (E.alta ? 0.5 : 0.3))
-        G.baja = E.alta ? 1 - 0.4 * k : k
+        G.baja = 0.5 - 0.5 * cos(max(0, reloj - desde - 1.6) * 0.3) // primero se está quieto, para que se lea dónde empieza
       }
       G.aleja = vaiven(tr(s.giros.a + 0.05 * v, s.giros.b - 0.03 * v))
       // al irse, se apaga la luz del mostrador
@@ -150,13 +148,9 @@ export function creaGuion(E, { cerca, trabajos }) {
       o.negro = G.noche > 0
       E.gira = G.libre
     } else if (y < s.luego.b + 0.46 * v) {
-      // ── ¿y después?: tres números de focos que se prenden uno por uno ──
+      // ── cómo se hace: tres números de focos que se prenden uno por uno ──
       G.zona = 'luego'
-      // en compu salen los tres y prenden solos; en el teléfono la cámara va de uno al otro
-      const q = E.alta ? 2 * tr(s.luego.a, s.luego.b) : 0, i = min(1, floor(q))
-      G.van = E.alta ? i + vaiven((q - i - 0.08) / 0.84) : 1
       G.prenden = y > s.luego.a - 0.14 * v && y < s.luego.b + 0.08 * v
-      G.prendidos = !G.prenden ? 0 : E.alta ? 1 + (q > 0.5) + (q > 1.5) : 3
       G.luz = suave(tr(s.giros.b + 0.4 * v, s.luego.a - 0.12 * v)) * (1 - suave(tr(s.luego.b + 0.1 * v, s.luego.b + 0.44 * v)))
       E.gira = G.libre
     } else if (y < s.pago.a + esq) {

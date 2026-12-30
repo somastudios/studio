@@ -8,7 +8,7 @@ const path = require('path')
 const { chromium } = require('playwright')
 
 const [puerto = '5180', ...mas] = process.argv.slice(2)
-const cual = ['laptop', 'telefono', 'quieta', 'scroll'].includes(mas[0]) ? mas.shift() : ''
+const cual = ['laptop', 'telefono', 'quieta', 'scroll', 'compu'].includes(mas[0]) ? mas.shift() : ''
 const fotos = mas[0]
 if (fotos) fs.mkdirSync(fotos, { recursive: true })
 const U = `http://localhost:${puerto}/web/`
@@ -117,10 +117,10 @@ async function viva(b, t) {
   cierto(/b=Tacos/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: con el nombre de su negocio se abre su sistema`)
   await p.click('dialog [data-cierra]')
   await p.waitForFunction(() => !document.querySelector('dialog').open)
-  // ¿y después?: el 3, el 2 y el 1 se prenden con lo que dice cada uno
+  // cómo se hace: el 1, el 2 y el 3 se prenden con lo que pasa en cada paso
   await ve('luego', 0.99)
-  await p.waitForFunction((n) => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === n, t.cel ? 1 : 3, { timeout: 45000 })
-  cierto(/Queda instalado/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los números se prenden hasta el 1`)
+  await p.waitForFunction(() => [...document.querySelectorAll('.cuenta li')].filter((e) => getComputedStyle(e).visibility === 'visible').length === 3, null, { timeout: 45000 })
+  cierto(/instalado/.test(await p.textContent('.cuenta li:nth-child(3)')) && (await p.isVisible('.cuenta li:nth-child(3) p')), `${n}: los tres pasos se prenden, del 1 al 3`)
   await p.foto('5-luego')
   // los trabajos: en la página nada más está la vitrina; el portafolio es opcional, con su propia dirección
   await ve('hechos', 0)
@@ -200,7 +200,7 @@ async function caminos(b, t) {
   const p = await abre(b, { ...t, ancho: Math.round(t.ancho * 0.5), alto: Math.round(t.alto * 0.5) }), n = t.nombre
   await p.goto(`${U}?cuadros`)
   await p.waitForFunction(() => document.title === 'listo', null, { timeout: 45000 })
-  const asoma = await p.evaluate(() => [...document.querySelectorAll('.vueltas span, .cabeza span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #hechos h2, .hechos-pie, .sabila, #contacto h2')].filter((e) => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0).map((e) => e.className || e.textContent.slice(0, 20)))
+  const asoma = await p.evaluate(() => [...document.querySelectorAll('.vueltas span, .cabeza span, .dice, .queja, .paso .sube, .obra .sube, .falta, .cuenta li, #luego h2, #hechos h2, .hechos-pie, #contacto h2, .fin-d p')].filter((e) => getComputedStyle(e).visibility === 'visible' && +getComputedStyle(e).opacity > 0).map((e) => e.className || e.textContent.slice(0, 20)))
   cierto(!asoma.length, `${n}: recién abierta, nada de lo que sigue se asoma${asoma.length ? `: ${asoma.join(' | ')}` : ''}`)
   const mal = await p.evaluate(([ancho]) => {
     const v = innerHeight, mal = [], fin = document.documentElement.scrollHeight - v
@@ -474,12 +474,36 @@ async function cabe(b, t) {
       ve(s.hechos.a)
       queda('la vitrina, arriba', R($$('#hechos h2')[0]).bottom, Math.min(...$$('.vitrina button').map((e) => R(e).top)))
       queda('la vitrina, abajo', Math.max(...$$('.vitrina button').map((e) => R(e).bottom)), R($$('.hechos-pie')[0]).top)
-      // cómo se paga, en una sola pantalla y sin que la sábila tape nada
+      // cómo se paga, en una sola pantalla
       ve(G.paradas().find((y) => y > s.hechos.a + 4))
       queda('cómo se paga', R($$('#pago .nota')[0]).bottom, innerHeight - 4)
-      const q = R($$('.sabila img')[0]), h2 = document.createRange()
-      h2.selectNodeContents($$('#pago h2')[0])
-      if ([...h2.getClientRects()].some((r) => r.right > q.left + q.width * 0.12 && r.top < q.bottom - q.height * 0.12)) mal.push('la sábila tapa el título')
+      // los tres pasos: cada uno junto a su número, dentro de la pantalla y sin encimarse con el que sigue
+      ve(s.luego.a)
+      const pasos = $$('.cuenta li > div').map(R)
+      pasos.forEach((r, i) => {
+        queda(`el paso ${i + 1}`, r.bottom, i < 2 ? pasos[i + 1].top : innerHeight - 4)
+        if (r.right > innerWidth - 6) mal.push(`el paso ${i + 1} se sale de lado`)
+      })
+      queda('el título de los pasos', R($$('#luego h2')[0]).bottom, pasos[0].top + 2)
+      // debajo del menú siempre hay aire: ni un celular, ni el ticket, ni un título llegan al botón de arriba
+      const menu = R($$('.boton--nav')[0]).bottom, libreArriba = (que, a) => a < menu + 1 && mal.push(`${que}: choca con el menú, le faltan ${Math.ceil(menu + 1 - a)} px`)
+      sistemas.forEach((q, i) => {
+        ve(G.paradas()[3 + i])
+        libreArriba(q.lugar, (E.lugar.oy + Math.min(...q.lugares.alta.esq.map((e) => e[1])) * E.lugar.s) / d)
+      })
+      ve(s.giros.b)
+      libreArriba('el ticket', window.K.c.oy + window.K.f.arriba * window.K.c.s)
+      for (const q of ['.dice--2', '.dice--3', '#luego h2', '#hechos h2']) libreArriba(q, $$(q)[0].offsetTop)
+      // y un solo botón de WhatsApp por pantalla
+      const altoV = innerHeight
+      G.paradas().forEach((y, i) => {
+        ve(y)
+        const van = $$('.boton[data-wa]').filter((e) => {
+          const r = R(e)
+          return r.width && r.top < altoV && r.bottom > 0 && getComputedStyle(e).visibility === 'visible' && !e.closest('.obra')
+        }).length
+        if (van !== 1) mal.push(`parada ${i}: ${van} botones de WhatsApp`)
+      })
       // donde sale la flecha no hay nada que leer ni que picar (en la segunda, las palabras le pasan por atrás dando vueltas)
       G.paradas().forEach((y, i) => i !== 1 && (ve(y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`))))
       ve(G.paradas().at(-2))
@@ -510,10 +534,80 @@ async function cabe(b, t) {
   }
 }
 
+/** Lo mismo en compu, en ventanas de verdad: una laptop con la barra de Chrome es más ancha y bajita que su pantalla. */
+async function cabeAncha(b, t) {
+  const faltan = [[1536, 730], [1366, 650], [1920, 945], [1440, 900], [1280, 600]]
+  const una = async ([w, v]) => {
+    const p = await abre(b, { ...t, ancho: w, alto: v })
+    await p.goto(`${U}?cuadros`)
+    await p.waitForFunction(() => document.title === 'listo')
+    const mal = await p.evaluate(() => {
+      const { E, G, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
+      const ve = (y) => (window.pon(20, y), window.pon(20, y)), P = G.paradas(), alto = innerHeight, menu = R($$('.boton--nav')[0]).bottom
+      const letras = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((q) => q.width > 2) }
+      const celulares = () => E.ven.filter((c) => c.alfa > 0.5 && c.caja && c.caja[2] > 6 && c.caja[0] < E.W - 6).map((c) => c.caja.map((q) => q / d))
+      const libra = (que, arriba, tope) => arriba < tope - 1 && mal.push(`${que}: le faltan ${Math.ceil(tope - arriba)} px`)
+      const encima = (que, l) => {
+        const c = celulares(), peor = Math.max(0, ...l.flatMap((r) => c.map((q) => Math.min(q[2] - r.left, r.right - q[0], q[3] - r.top, r.bottom - q[1]))))
+        if (peor > 3) mal.push(`${que}: un celular se le encima ${Math.round(peor)} px`)
+      }
+      const libre = G.libre
+      for (const g of [0, 0.09, 0.18, 0.27, 0.36, 0.45]) {
+        G.libre = libre + g
+        ve(0)
+        encima('la portada', [...$$('.lema > span, .lema2').flatMap(letras), ...$$('.portada-pie .botones > *').map(R)])
+      }
+      G.libre = libre
+      sistemas.forEach((q, i) => {
+        ve(P[3 + i])
+        const y = q.lugares.ancha.esq.map((e) => (E.lugar.oy + e[1] * E.lugar.s) / d)
+        libra(`${q.lugar}, del menú`, Math.min(...y), menu)
+        libra(`${q.lugar}, de abajo`, alto - 4, Math.max(...y))
+        libra(`${q.lugar}, su texto`, R($$('.paso .tx')[i]).top, menu)
+      })
+      ve(s.giros.b)
+      libra('el ticket', window.K.c.oy + window.K.f.arriba * window.K.c.s, menu)
+      ve(s.luego.a)
+      libra('los pasos, de abajo', alto - 4, Math.max(...$$('.cuenta li > div').map((e) => R(e).bottom)))
+      const [Q, c] = [window.L.pasos, E.foto.camaraFocos(window.L.pasos, innerWidth, alto, window.L.orilla, window.L.bajo)]
+      libra('el 1, del título', Q.numeros[0][2] * Q.h * c.s + c.oy, R($$('#luego h2')[0]).bottom)
+      ve(s.hechos.a)
+      libra('la vitrina, del título', Math.min(...$$('.vitrina button:not([hidden])').map((e) => R(e).top)), Math.max(...letras($$('#hechos h2')[0]).map((r) => r.bottom)) - 8)
+      const pago = P.slice(12, -2)
+      if (pago.length !== 1) mal.push('cómo se paga: no cabe en una pantalla')
+      ve(pago[0])
+      libra('cómo se paga, del menú', R($$('#pago h2')[0]).top, menu)
+      libra('cómo se paga, de abajo', alto - 8, R($$('#pago .nota')[0]).bottom)
+      ve(s.contacto.a)
+      encima('el cierre', [...letras($$('#contacto h2')[0]), ...$$('.fin > *').map(R)])
+      libra('el anillo, de la derecha', innerWidth, Math.max(...celulares().map((q) => q[2])))
+      return mal
+    })
+    // el portafolio: la flecha va a un lado de su botón, no encima, y todo cabe
+    await p.evaluate(() => (window.pon(20, 0), window.abreObras(0)))
+    await p.waitForFunction(() => window.G.modo)
+    const obras = await p.evaluate(() => {
+      const { G } = window, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
+      $$('.pie-obra').forEach((e, i) => {
+        window.pon(20, i * G.largoObra)
+        window.pon(20, i * G.largoObra)
+        const b = R(e.querySelector('.boton')), f = R($$('.sigue svg')[0]), n = $$('.nombre-obra')[i].textContent
+        if (b.right > f.left - 2) mal.push(`${n}: el botón le quita ${Math.round(b.right - f.left + 2)} px a la flecha`)
+        if (Math.max(b.bottom, R(e.querySelector('p')).bottom) > innerHeight - 4) mal.push(`${n}: lo de abajo no cabe`)
+      })
+      return mal
+    })
+    mal.push(...obras)
+    cierto(!mal.length, `compu de ${w}×${v}: nada se encima${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+    await p.context().close()
+  }
+  await Promise.all([0, 1].map(async () => { for (let q; (q = faltan.shift()); ) await una(q) }))
+}
+
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]] }
+  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [diagnostico, { nombre: 'laptop chica', ancho: 1366, alto: 650 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]], compu: [[cabeAncha, LAP]] }
   // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
   // SOLO=cabe,iman corre nada más esas
   const solo = process.env.SOLO?.split(','), cola = (cual ? [...todas[cual]] : Object.values(todas).flat()).filter(([f]) => !solo || solo.includes(f.name))

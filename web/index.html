@@ -82,7 +82,6 @@
         <button type="button" data-diagnostico data-t="nav.diagnostico">Diagnóstico</button>
       </nav>
       <nav class="indice" aria-label="Los trabajos"></nav>
-      <div class="sabila" aria-hidden="true"><img width="560" height="933" alt="" /></div>
       <a class="boton boton--nav" data-wa="nav" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="nav.whatsapp">WhatsApp</span></a>
     </header>
 
@@ -120,23 +119,23 @@
             <h2 class="gigante sube" data-t="falta.t">Falta uno.</h2>
             <p class="sube" style="--d:1" data-t="falta.d">Con el nombre del negocio sale su ticket y se ve cómo quedaría su sistema.</p>
             <label class="sube" style="--d:2"><span class="oculto" data-t="falta.ph">¿Cómo se llama el negocio?</span><input name="negocio" type="text" maxlength="40" enterkeyhint="go" autocomplete="organization" data-ph="falta.ph" placeholder="¿Cómo se llama el negocio?" /></label>
-            <button class="boton sube" style="--d:3" type="submit"><i class="aro"></i><span data-t="falta.si">Sacar su ticket</span></button>
+            <button class="boton sube" style="--d:3" type="submit"><i class="aro"></i><span data-t="falta.si">Ver cómo quedaría</span></button>
           </form>
           <div class="falta falta--ya">
             <h2 class="gigante sube" data-t="falta.ya">Ya no falta ninguno.</h2>
             <p class="sube" style="--d:1"></p>
-            <div class="botones sube" style="--d:2"><button type="button" class="boton" data-diagnostico><i class="aro"></i><span data-t="falta.preguntas">Contestar las preguntas</span></button><button type="button" class="liga" data-abrir-suyo data-t="falta.abrir">Ver su sistema</button><button type="button" class="liga" data-otro data-t="falta.otro">Poner otro nombre</button></div>
+            <div class="botones sube" style="--d:2"><button type="button" class="boton" data-abrir-suyo><i class="aro"></i><span data-t="falta.abrir">Ver su sistema</span></button><button type="button" class="liga" data-diagnostico data-t="falta.preguntas">Contestar las preguntas</button><button type="button" class="liga" data-otro data-t="falta.otro">Poner otro nombre</button></div>
           </div>
         </div>
       </section>
 
       <section id="luego" class="escena">
         <div class="fijo">
-          <h2 class="gigante" data-t="luego.t">¿Y después?</h2>
+          <h2 class="gigante" data-t="pasos.t">Cómo se hace</h2>
           <ol class="cuenta">
-            <li><b aria-hidden="true">3</b><p class="sube" data-t="luego.3">Una plática de lo que pasa en el negocio, por WhatsApp, por llamada o en persona.</p></li>
-            <li><b aria-hidden="true">2</b><p class="sube" data-t="luego.2">Una demo con sus datos. Ya que se ve funcionando, se habla de dinero.</p></li>
-            <li><b aria-hidden="true">1</b><p class="sube" data-t="luego.1">Queda instalado, se enseña a usar, y después se regresa a ver qué falta.</p></li>
+            <li><div><h3 class="sube" data-t="pasos.1.t">Se platica</h3><p class="sube" style="--d:1" data-t="pasos.1.d">Lo que pasa en el negocio. Por WhatsApp, por llamada o en persona.</p></div></li>
+            <li><div><h3 class="sube" data-t="pasos.2.t">Se ve funcionando</h3><p class="sube" style="--d:1" data-t="pasos.2.d">Es una demo con sus datos. Ya que la vieron, se habla de dinero.</p></div></li>
+            <li><div><h3 class="sube" data-t="pasos.3.t">Se queda instalado</h3><p class="sube" style="--d:1" data-t="pasos.3.d">Se enseña a usar, y después se regresa a ver qué falta.</p></div></li>
           </ol>
         </div>
       </section>
@@ -164,12 +163,13 @@
 
       <section id="contacto" class="escena" data-cam="contacto">
         <div class="fijo">
-          <h2 class="gigante" data-t="fin.t">Soma, tenemos un problema.</h2>
-          <div class="fin">
+          <div class="fin-t">
+            <h2 class="gigante" data-t="fin.t">Soma, tenemos un problema.</h2>
+            <div class="fin-d"><p class="sube" data-t="fin.d">Ese mensaje ya va escrito, solo falta decir cuál.</p></div>
+          </div>
+          <div class="fin botones">
             <a class="boton boton--g" data-wa="fin" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="fin.si">Mandar WhatsApp</span></a>
-            <p data-t="fin.d">Ese mensaje ya va escrito, solo falta decir cuál.</p>
-            <button type="button" class="boton boton--b" data-diagnostico><i class="aro"></i><span data-t="fin.no">Hacer el diagnóstico</span></button>
-            <p data-t="fin.no.d">Casi todo se contesta con un toque, son menos de diez minutos.</p>
+            <button type="button" class="liga" data-diagnostico data-t="fin.no">Hacer el diagnóstico</button>
           </div>
         </div>
       </section>

@@ -73,14 +73,14 @@ if CERCA or RANURA:
     pass
 elif ALTO:
     campana(-2.75, -1.9, 0.95); limon(2.6, -2.55, (70, 20, 30)); medio(1.45, -3.15, (64, 0, -14))  # enfrente no va nada más: ahí se escribe
-    mancuerna(3.15, 0.4, (0, 0, 28), 0.82); globo(2.75, 3.4, 8.2, (3.3, 0.5, 0.8), k=1.15); taza(-3.35, 1.2, 0.86); frasco(2.75, 2.9, 0.95)
+    mancuerna(3.15, 0.4, (0, 0, 28), 0.82); taza(-3.35, 1.2, 0.86); frasco(2.75, 2.9, 0.95)
     vaso(-2.75, 3.6, 1.0)
 else:
     campana(-3.35, -1.15); limon(-6.0, -2.35, (70, 20, 30)); limon(-6.75, -1.25, (30, 80, 120)); medio(-4.85, -3.15, (52, 0, 24))
     tijeras(-1.1, -3.75, (0, 0, 62)); peine(2.05, -4.35, (0, 0, 8))
     taza(-7.7, 1.25, 1.08); pelota(-8.35, -2.9, (24, 18, 40), 0.95)
     lata(-10.9, 1.9, 0, (0.62, 0.012, 0.016), 1.05); lata(-9.5, 3.4, 0, (0.02, 0.26, 0.11), 1.05); lata(-10.85, 1.95, 2.06, (0.90, 0.40, 0.02), 1.05, 40)
-    mancuerna(6.5, -0.45, (0, 0, 24)); globo(8.7, 2.8, 6.9, (6.95, -0.1, 0.9), k=1.28)
+    mancuerna(6.5, -0.45, (0, 0, 24))
     frasco(4.35, 1.9, 1.12); vaso(9.75, 1.9, 1.12); lentes(8.15, -3.35, (6, 0, -20), 0.88)
     llave(5.35, -3.55, (0, 0, 22), 0.80); inglesa(-3.4, 3.1, (0, 0, 12), 0.95)
 
@@ -99,10 +99,13 @@ elif RANURA:
     S.camara((IX, -21, 8.6), (IX, -0.35, 1.72), lente=226)
     S.cam.data.shift_y = (0.66 - S.px(punto(0, 0))[1] / S.H) * S.H / S.W
 elif ALTO:
-    S.camara((0.0, -21, 9.4), (0.0, 0.2, 1.15), lente=52, enfoque=(0, -0.1, 4), f=5.6)
+    S.camara((0.0, -21, 9.4), (0.0, 0.2, 1.15), lente=48.5, enfoque=(0, -0.1, 4), f=5.6)  # con aire arriba: el papel nunca llega al menú
 else:
     S.camara((0.7, -20.5, 7.4), (0.7, 0.6, 2.95), lente=36.5, enfoque=(1, -0.1, 4), f=5.0)
 
+# lo que la página necesita saber: hasta dónde sube el papel, dónde está el foquito y hasta dónde llegan las cosas
+cosas = [o for o in bpy.data.objects if o.type in ('MESH', 'CURVE') and o.name.split('.')[0] not in ('muro', 'barra', 'ticket') and not o.name.startswith('imp-')]
+MIDE = dict(arriba=round(S.caja_de([ticket], 0)[1]), led=[round(v) for v in S.px((IX - 1.28, IY - 1.24, 1.80))], cosas=round(S.caja_de(cosas, 0)[3])) if not (CERCA or RANURA) else {}
 S.plano('ticket', [punto(-1, LARGO), punto(1, LARGO), punto(1, 0), punto(-1, 0)])
 if CERCA or RANURA:
     ticket.hide_render = True
@@ -119,4 +122,4 @@ if '--borrador' not in sys.argv:
     ticket.hide_render = True
     S._render(os.path.join(S.dir, 'sin.png'), S.muestras, reg)
     S.datos['sin'] = [reg[0] / S.W, reg[1] / S.H, reg[2] / S.W, reg[3] / S.H]
-S.guarda(largo=LARGO, ancho_papel=AN)
+S.guarda(largo=LARGO, ancho_papel=AN, **MIDE)

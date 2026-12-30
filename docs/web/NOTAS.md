@@ -101,16 +101,16 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
 | Qué es Soma | La cámara se mete a un celular azul. Desde abajo sube un cable y se teje solo hasta que es un cerebro; lo pendiente le da vueltas, por delante y por detrás. Luego el cable se retira, cae el punto y se le enrolla alrededor: es el aro de Soma, y cada pendiente vuela a su renglón | Todo esto da vueltas en la cabeza de alguien. Soma lo saca de ahí y lo pone en un sistema |
 | Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular recargado en el servilletero de una taquería. De ahí se entra en su pantalla y se sale por la de otro: una barbería, una tienda, una caja, el buró del dueño a las 10:30. Cada lugar de un solo color, con el sistema trabajando adentro de la foto | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
-| Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Taquerías, barberías, ferreterías… Falta uno. |
+| Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Ya hay para taquerías, bares, barberías… el que sigue. Falta uno. |
 | El suyo | El nombre se imprime conforme se escribe; se corta y el ticket vuela hasta enfrente | Ya no falta ninguno |
 | Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
-| ¿Y después? | Se apaga la luz del mostrador. Una cortina de flecos morada y tres números gigantes de focos, como los de las fiestas. Prenden foco por foco: 3, 2, 1 (en teléfono la cámara va de uno al otro) | Qué pasa después del mensaje; cada número alumbra lo suyo |
+| Cómo se hace | Se apaga la luz del mostrador. Una pared violeta y tres números de focos que prenden foco por foco, 1, 2 y 3, cada uno con lo suyo: dos cafés, un celular que dice «Su negocio» y una lista palomeada. En teléfono, cada uno en su repisa y los tres en una sola pantalla | Se platica · Se ve funcionando · Se queda instalado |
 | Estos ya tienen el suyo | Una vitrina con cuatro huecos que prenden uno por uno, cada uno del color de una marca, con sus cosas y su página andando en el celular. Encima, una guirnalda de focos y un teléfono sembrado en una lata de chiles | Los cuatro nombres, y el botón del portafolio |
 | El portafolio (opcional) | Al tocar un hueco la cámara se mete en su pantalla. Color plano, uno por trabajo: la página en grande y su versión de celular enfrente, en video (en teléfono, el puro celular). Al final, la lista de todos | Qué es cada uno y el enlace a su página. «Regresar» devuelve al mismo lugar |
-| Cómo se paga | El papel blanco sube y tapa todo. Encima caen los recibos de tres meses con su clip, y unas llaves con la O de Soma de llavero. Le da la sombra de una palma, y del botón de WhatsApp cae una sábila con listón rojo | Por mes, o de una sola vez |
+| Cómo se paga | El papel blanco sube y tapa todo. Encima caen los recibos de tres meses con su clip, y unas llaves con la O de Soma de llavero. Le da la sombra de una palma | Por mes, o de una sola vez |
 | Contacto | El anillo visto desde arriba, y al final el logo completo: prende su guirnalda y le crece un teléfono que abraza las letras | Soma, tenemos un problema. |
 
-La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide 14 pantallas (la primera versión eran 31) y siempre se detiene en algo completo: tiene 15 paradas en compu y 17 en teléfono.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide 14 pantallas (la primera versión eran 31) y siempre se detiene en algo completo: tiene 15 paradas, en compu y en teléfono.
 
 ## La segunda vuelta (29 dic)
 
@@ -179,6 +179,40 @@ Alex: «que vaya súper fluido, como la seda, en cualquier celular», «que las 
 
 **Lo que no quedó:** una línea con puntos en la orilla para ver el avance (a Alex no le gustan las líneas de tiempo), y perseguir el scroll del navegador con la escena, que la despegaba de los textos.
 
+## La sexta vuelta (30 dic)
+
+Alex: «qué te parece que todavía no es del mejor gusto o se siente confuso, revísalo frame por frame». Se vieron las paradas y lo que pasa entre una y otra, cada cuatro o seis cuadros, en teléfono y en compu, como las vería alguien que no nos conoce. Lo que no aguantó:
+
+**Confundía**
+
+- **El 3, 2, 1.** El número contradecía al texto: «3» junto a «Una plática», «1» junto a «Queda instalado». La cuenta regresiva solo se entiende si ya se vio completa. Ahora son 1, 2 y 3, con un título de dos o tres palabras y un objeto que lo dice sin leer. Y «¿Y después?» no decía después de qué: ahora es «Cómo se hace», que hace par con «Cómo se paga».
+- **El muro no tenía verbo.** Era una lista de giros sin decir para qué. El primer renglón ahora dice «ya hay para», en azul como el último: se lee de corrido, ya hay para taquerías, bares, barberías… y el que sigue. Es la misma frase de la portada.
+- **«Sacar su ticket»** pedía un trámite. «Ver cómo quedaría» dice qué se gana, y al picarle lo primero que se ofrece es justo eso.
+- **Dos botones de WhatsApp iguales** en la portada y en el cierre. El de arriba se guarda donde ya hay uno grande (`deArriba`, en `index.js`).
+- **«Soma, tenemos un problema.»** podía leerse como que lo dice Soma. Que ese es el mensaje que ya va escrito ahora se dice pegado al título.
+
+**No era del mejor gusto**
+
+- **«ya hay» en el teléfono** iba atravesado sobre las letras blancas y no se leía. Ahora es más grande y va encima de la palabra.
+- **La cortina de flecos** parecía cabina de fotos. Los números van en una pared lisa de un solo color, como los demás lugares.
+- **Todo chocaba con el menú:** los celulares, el ticket, el globo y los títulos de compu. `--menu` dice dónde empieza lo que se lee, y los celulares se acomodan entre el menú y el texto (`techo` y `tope`, en `motor/foto.js`).
+- **El globo** del mostrador, que en teléfono era puro hilo y en compu dejaba una mancha en la pared.
+- **La sábila con listón** parecía muérdago. Un adorno que hay que explicar, estorba.
+- **Las palabras se encimaban** al irse del cerebro a la lista. Salen por turnos, una de cada columna, y la que espera casi no se ve.
+- **«Cómo se paga» en compu** dejaba vacía la mitad de la hoja.
+- **Un renglón a medias** arriba de «el que sigue», en teléfono: se asomaban el punto de una i y un acento, como una ese con cedilla. El renglón que se mete debajo ahora se va completo.
+- **Los números, deslavados:** la luz del cuarto les comía el dorado. Se les regresa al empacar la foto (`dora`, en `pasos_hojas.py`).
+- **La pared prendía a manchas** con los números de focos. Junto a cada foco la luz llega de un jalón; en la pared, conforme se van juntando (el azul de `orden.webp` dice qué tan de golpe).
+
+- **La línea del cierre salía antes que su título** y cruzaba por encima del anillo. Ahora espera a que el título acabe de escribirse.
+
+**No se había visto**
+
+- **La ventana de una laptop no mide lo que su pantalla.** Con la barra de Chrome, una de 1920×1080 deja 1920×945, la más común deja 1536×730 y una de 1366×768 deja 1366×650: más ancha y bajita que todo lo que se había revisado. Ahí el ticket tapaba el menú, el título se encimaba en el 1, el celular tocaba «Diagnóstico», la frase de la portada pasaba sobre los celulares y «Cómo se paga» apenas cabía. Cada cosa ahora sabe dónde acaba lo de arriba (`techo` en los lugares, `bajo` en los números, `arriba` en el ticket) y el anillo se recorre lo que sobra a los lados.
+- **El anillo del cierre** pisaba el título en pantallas menos anchas (1440×900): ya no pasa de lo que deja libre.
+
+En teléfono son dos paradas menos y los textos de los lugares quedaron en dos renglones. `scripts/pagina.cjs` ahora también vigila que nada toque el menú, que haya un solo botón de WhatsApp por pantalla y que los tres pasos quepan (prueba «cabe», en cuatro teléfonos), y lo mismo en cinco ventanas de compu (`cabeAncha`). Para revisar a ojo en compu, primero 1536×730.
+
 ## Las luces
 
 Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por parpadear:
@@ -202,7 +236,7 @@ Toda luz de la página sale de `src/web/foco.js`, para que ninguna parpadee por 
 - El ticket y la tira del diagnóstico (`ticket.js`, `tira.js`) se dibujan en un lienzo encima de la foto. Las letras (`cinetica.js`) son Archivo en seis versiones con los mismos puntos: se mezclan en vivo y cada letra tiene el ancho que quiera. `mostrador_hojas.py` deja el papel del amarillo exacto y saca la escena sin papel, para cuando se corta.
 - Los renglones del ticket se turnan: en cada cuadro solo se vuelve a dibujar la cuarta parte, y con la cámara quieta solo se repinta el papel.
 - Cada botón se arma de una pieza en su propio lienzo (`boton.js`): con `border-image` se le veía una rayita en pantallas de densidad rara, como las de muchos Android.
-- Los lugares salen de `herramientas/3d/lugares.py` y los números de `feria.py`; la utilería es de `cosas.py`. Los materiales tienen lo que tienen de cerca (los poros del limón, la piedra del molcajete, tres mil pelos en la brocha) y salen de la forma misma, no de fotos. `lugares_hojas.py` y `feria_hojas.py` los dejan listos para la página.
+- Los lugares salen de `herramientas/3d/lugares.py` y los números de `pasos.py`; la utilería es de `cosas.py`. Los materiales tienen lo que tienen de cerca (los poros del limón, la piedra del molcajete, tres mil pelos en la brocha) y salen de la forma misma, no de fotos. `lugares_hojas.py` y `feria_hojas.py` los dejan listos para la página.
 - El visor (`motor/foto.js`) pinta la foto, le suma la pantalla del sistema en su lugar y recorre la profundidad. El poste gira porque en una hélice girar es lo mismo que subir. De los números hay dos fotos, apagada y prendida, y un mapa que dice cuándo prende cada foco: con eso se mezclan pedacito por pedacito.
 - El cable (`motor/cable.js`, `herramientas/3d/cerebro.py`) no guarda ni un cuadro de animación. Su recorrido crece solo sobre la forma del cerebro (`cerebro_curva.py`): un aro al que se le va dando más cable y que, como no se puede salir ni encimar, se arruga. Cada foto trae un mapa que dice en qué parte del cable cae cada punto; la página enseña lo que ya nació y con ese mismo mapa le corre la luz por dentro. Todo pesa medio mega.
 - La planta del final usa el mismo truco: el mapa dice cuándo nace cada hoja y qué tanto se mece. Va encima de las letras de metal, que siguen vivas, con la luz de los focos sumada (`final.py`).
