@@ -1,43 +1,22 @@
-# Publica la app en GitHub Pages cada vez que algo llega a main.
-# La app es un solo index.html (vite-plugin-singlefile) con rutas por hash, así que funciona
-# desde cualquier carpeta: se compila con base relativa.
+# Prueba: qué máquinas de GitHub están contestando. Solo vive en la rama y se quita al terminar.
 name: Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
-  compilar:
-    runs-on: ubuntu-24.04-arm
+  prueba:
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [ubuntu-latest, ubuntu-22.04, ubuntu-slim, windows-latest, macos-latest]
+    runs-on: ${{ matrix.maquina }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-      - run: npm ci
-      - run: npx vite build --base=./
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  publicar:
-    needs: compilar
-    runs-on: ubuntu-24.04-arm
-    environment:
-      name: github-pages
-      url: ${{ steps.publicar.outputs.page_url }}
-    steps:
-      - id: publicar
-        uses: actions/deploy-pages@v4
+      - run: echo "contesta ${{ matrix.maquina }}"
