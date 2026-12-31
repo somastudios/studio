@@ -5,7 +5,7 @@ import { llena, PANTALLA, programa, textura } from './gl.js'
 import { cae, homografia } from '../perspectiva.js'
 
 const FRAG = `in vec2 v;out vec4 sale;
-uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform int pasos;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt;
+uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform int pasos;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt,llega,haymini;uniform sampler2D mini;
 // un foco: jala de más al prender y se asienta. t: segundos desde que le tocó
 vec3 foco1(vec3 t){vec3 q=max(t,0.);return step(0.,t)*(1.-exp(-q*26.))*(1.+.55*exp(-q*7.));}
 float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
@@ -51,8 +51,10 @@ void main(){
       c=mix(c,vec3(.80,.045,.035),clamp(.5-d*vista.x,0.,1.));
     }
   }
+  // mientras llega la foto buena, su miniatura: así se ve enfocándose y nunca un hueco
+  if(llega<1.){vec2 e3=abs(p/dim);if(cual>3.5)e3.x=1.-abs(1.-e3.x);vec3 a=haymini>.5?textureLod(mini,clamp(e3,.01,.99),0.).rgb:pared;if(cual>3.5)a*=luz;c=mix(a,c,llega);}
   // la pantalla: en milímetros, con sus esquinas redondas y su muesca
-  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.);
+  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.)*max(llega,liso.a);
   if(cual<3.5&&en>0.){
     float arr=u.y*mm.y,k=1e3;
     if(muesca>.5&&muesca<1.5)k=rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
@@ -133,10 +135,15 @@ export function creaFoto(gl) {
       gl.uniform3fv(u.pl, L.pl || [0, 0, 9])
       gl.uniform1f(u.muesca, L.muesca)
       gl.uniform1f(u.hay, L.foto ? 1 : 0)
+      gl.uniform1f(u.llega, enfoca(L, reloj))
+      gl.uniform1f(u.haymini, L.mini ? 1 : 0)
+      gl.activeTexture(gl.TEXTURE4)
+      gl.bindTexture(gl.TEXTURE_2D, L.mini || null)
+      gl.uniform1i(u.mini, 4)
       gl.uniform1f(u.conprof, L.prof ? 1 : 0)
       gl.uniform2f(u.corre, corre[0], corre[1])
       gl.uniform1i(u.pasos, cuantosPasos(L, cam, corre))
-      const [cual, a, b] = L.si ? [4, CERO, CERO] : (L.foto && L.vivo && MUEVE[L.vivo.que](L.vivo, reloj)) || [0, CERO, CERO]
+      const [cual, a, b] = L.numeros ? [4, CERO, CERO] : (L.foto && L.vivo && MUEVE[L.vivo.que](L.vivo, reloj)) || [0, CERO, CERO]
       gl.uniform1f(u.cual, cual)
       gl.uniform4fv(u.va, a)
       gl.uniform4fv(u.vb, b)
@@ -159,7 +166,7 @@ export function creaFoto(gl) {
       gl.uniform3fv(u.fv, fuerza)
       gl.uniform1f(u.luz, luz)
       gl.uniform1f(u.tt, reloj)
-      F.pinta(L, W, H, { cam, viva: L.si, liso: CERO, plano: L.foto ? CERO : NEGRO, corre, reloj })
+      F.pinta(L, W, H, { cam, viva: L.si, liso: CERO, plano: L.foto || L.mini ? CERO : NEGRO, corre, reloj })
       return cam
     },
     /** ¿El punto (en pixeles del lienzo) cae en la pantalla del celular? */
@@ -173,6 +180,14 @@ export function creaFoto(gl) {
   return F
 }
 
+/** Cuánto lleva de enfocarse una foto: 0 es la pura miniatura. La que ya estaba cuando se llegó a ella sale nítida de una vez. */
+export function enfoca(L, reloj, hay = !!L.foto) {
+  if (!hay) return (L.tarde = true), (L.desde = null), 0
+  if (!L.tarde) return 1
+  const k = Math.min(1, Math.max(0, (reloj - (L.desde ??= reloj)) / 0.5))
+  if (k === 1) L.tarde = false
+  return k * k * (3 - 2 * k)
+}
 /** Cuántas veces hay que asomarse a la profundidad: si la foto se corre dos pixeles, con dos basta; si nada, ninguna. */
 export const cuantosPasos = (L, cam, [x, y]) => {
   const px = Math.max(Math.abs(x) * L.w, Math.abs(y) * L.h) * cam.s

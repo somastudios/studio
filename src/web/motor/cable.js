@@ -77,11 +77,24 @@ export function creaCable(gl) {
       })().catch(() => void setTimeout(() => (L.va = null), 4000)))
     },
     listo: false,
-    /** Baja sus fotos. `m`: a qué ancho se van a ver el cerebro, el aro y el punto. */
-    trae(base, m, urge) {
+    /** Las miniaturas del cerebro y del aro (lienzos): es lo que se ve si la señal está mala. */
+    minis: (cer, aro) => {
+      const chica = (c) => {
+        const t = textura(gl)
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false)
+        t.ancho = c.width
+        return t
+      }
+      if (cer) T.cerebrito = chica(cer)
+      if (aro) T.arito = chica(aro)
+    },
+    /** Baja sus fotos. `m`: a qué ancho se van a ver el cerebro, el aro y el punto. `t`: '-t' para las de teléfono. */
+    trae(base, m, urge, t = '') {
       return (trae ||= (async () => {
-        const de = [['frente', foto(Math.min(1300, m.cerebro))], ['frente-d'], ['fondo', foto(Math.min(1300, m.cerebro))], ['fondo-d'], ['cerca'], ['aro', foto(Math.min(1300, m.aro))], ['aro-d'], ['punto', foto(Math.min(620, m.punto))]]
-        const todo = await Promise.all(de.map(async ([n, o]) => [n, await abreFoto(`${base}cerebro/${n}.webp`, o)]))
+        const [g, p] = t ? [760, 340] : [1300, 620], de = [['frente', foto(Math.min(g, m.cerebro))], ['frente-d'], ['fondo', foto(Math.min(g, m.cerebro))], ['fondo-d'], ['cerca'], ['aro', foto(Math.min(g, m.aro))], ['aro-d'], ['punto', foto(Math.min(p, m.punto))]]
+        const todo = await Promise.all(de.map(async ([n, o]) => [n, await abreFoto(`${base}cerebro/${n}${o ? t : ''}.webp`, o)]))
         for (const [n, im] of todo) {
           await turno(urge)
           T[n] = sube(im, n.endsWith('-d'))
@@ -106,6 +119,7 @@ export function creaCable(gl) {
         if (x1 <= x0 || y1 <= y0) continue
         gl.scissor(x0, H - y1, x1 - x0, y1 - y0) // nomás donde cae
         const F = c.L // el letrero del final trae sus propias fotos
+        if (!F && !T[cer ? 'frente' : c.que]) continue // todavía no llega
         pon(0, F ? F.planta : cer ? T.frente : T[c.que], u.ft)
         pon(1, F ? F.mapa : cer ? T['frente-d'] : T['aro-d'], u.fd)
         pon(2, F ? F.lumbre : T.fondo, u.bt)

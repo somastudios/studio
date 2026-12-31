@@ -17,16 +17,23 @@ export function atiende(ahora) {
 /** Para revisar: nadie espera. */
 export const quePasen = () => ((sinFila = true), fila.splice(0).forEach((q) => q.pasa()))
 
-const guardadas = new Map()
-/** Baja un archivo una sola vez; ya abierto pesa cincuenta veces más, así que se guarda cerrado y se abre cuando hace falta. */
-export async function abreFoto(url, o = {}) {
-  let b = guardadas.get(url)
-  if (!b) {
-    const r = await fetch(url)
+const guardados = new Map()
+/**
+ * Baja un archivo una sola vez, aunque lo pidan dos al mismo tiempo; si se cae la señal, se puede volver a pedir. Se
+ * guarda cerrado: ya abierto, una foto pesa cincuenta veces más.
+ */
+export function archivo(url) {
+  let p = guardados.get(url)
+  if (p) return p
+  p = fetch(url).then((r) => {
     if (!r.ok) throw new Error(`${url}: ${r.status}`)
-    guardadas.set(url, (b = await r.blob()))
-  }
-  return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...o })
+    return r.blob()
+  })
+  guardados.set(url, p)
+  p.catch(() => guardados.delete(url))
+  return p
 }
+/** La abre, a la medida que se le pida. */
+export const abreFoto = async (url, o = {}) => createImageBitmap(await archivo(url), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...o })
 /** La baja y la guarda, sin abrirla. */
-export const adelanta = (url) => guardadas.has(url) || fetch(url).then((r) => (r.ok ? r.blob() : null)).then((b) => b && guardadas.set(url, b)).catch(() => {})
+export const adelanta = (url) => archivo(url).catch(() => {})

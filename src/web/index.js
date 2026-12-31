@@ -21,6 +21,7 @@ import { deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, CUANTOS, DE_CERCA, MENSAJE, MURO, pon, T as TX, TRABAJOS, wa } from './textos.js'
 import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
 import { cuenta, mio, panel, pendiente, traePanel } from './servidor.js'
+import { mini } from './minis.js'
 
 const $ = (s, e = document) => e.querySelector(s)
 const $$ = (s, e = document) => [...e.querySelectorAll(s)]
@@ -220,7 +221,7 @@ const traeVitrina = () => {
 }
 const traeCable = () => {
   const q = L.cabeza, d = E.d
-  return E.cable.trae(BASE, { cerebro: q.w * d * 1.02, aro: (q.d / 0.88) * d * 1.02, punto: ((q.d * 0.353) / 0.46) * d * 1.1 }, yaToca('que'))
+  return E.cable.trae(BASE, { cerebro: q.w * d * 1.02, aro: (q.d / 0.88) * d * 1.02, punto: ((q.d * 0.353) / 0.46) * d * 1.1 }, yaToca('que'), chico ? '-t' : '')
 }
 // el letrero del final: la planta y la guirnalda que van sobre las letras
 const finales = { ancha: { ...FINAL.ancha }, alta: { ...FINAL.alta } }
@@ -271,8 +272,10 @@ const pide = (z) => {
 }
 /** Los archivos se bajan todos desde el principio, en el orden en que se van a ver: abrirlos es lo que ocupa memoria, tenerlos no. */
 async function adelantaTodo() {
-  const o = E.alta ? '-alta' : '', l = [...['frente', 'frente-d', 'fondo', 'fondo-d', 'cerca', 'aro', 'aro-d', 'punto'].map((n) => `cerebro/${n}`), ...sistemas.flatMap((s) => [s.lugares[E.alta ? 'alta' : 'ancha'].id].flatMap((n) => [`lugares/${n}`, `lugares/${n}-p`])), ...['apagada', 'prendida', 'orden', 'prof'].map((n) => `pasos/${n}${o}`), ...['apagada', 'prendida', 'prof'].map((n) => `vitrina/${n}${o}`), ...['planta', 'lumbre', 'mapa'].map((n) => `final/${n}${o}`)]
-  for (let i = 0; i < l.length; i += 3) await Promise.all(l.slice(i, i + 3).map((n) => adelanta(`${BASE}${n}.webp`)))
+  const o = E.alta ? '-alta' : '', m = E.alta ? 'mostrador-c' : 'mostrador', t = chico ? '-t' : '', l = [...[`frente${t}`, 'frente-d', `fondo${t}`, 'fondo-d', 'cerca', `aro${t}`, 'aro-d', `punto${t}`].map((n) => `cerebro/${n}`), ...sistemas.flatMap((s) => [s.lugares[E.alta ? 'alta' : 'ancha'].id].flatMap((n) => [`lugares/${n}`, `lugares/${n}-p`])), m, `${m}-sin`, ...['apagada', 'prendida', 'orden', 'prof'].map((n) => `pasos/${n}${o}`), ...['apagada', 'prendida', 'prof'].map((n) => `vitrina/${n}${o}`), ...['planta', 'lumbre', 'mapa'].map((n) => `final/${n}${o}`)]
+  // de tres en tres, sin esperar a que acabe la más lenta
+  const van = [...l.slice(0, 8).map((n) => `${n}.webp`), 'letras.json', ...l.slice(8).map((n) => `${n}.webp`)]
+  await Promise.all([0, 1, 2].map(async () => { while (van.length) await adelanta(BASE + van.shift()) }))
 }
 // en qué celular va cada trabajo: que contraste con su pared
 const EN = { alvento: ['pixel', '#1f2125', '#292c31'], skullcat: ['ultra', '#6f6c68', '#8b8781'], fragante: ['base16', '#e4e5ea', '#f1f2f5'], intensity: ['pro17', '#d8622a', '#e26a2e'] }
@@ -315,6 +318,12 @@ if (E) {
     s.lugares = Object.fromEntries(Object.entries(fotos).map(([k, f]) => [k, { ...f, id: s.lugar + (k === 'alta' ? '-alta' : ''), pared, muesca: m.muesca, mm: [m.w - 2 * m.aro - 2 * m.bisel[0], m.h - 2 * m.aro - m.bisel[1] - m.bisel[2], m.rp] }]))
   }
   sistemas.forEach((s, i) => Object.assign(s, { tex: vivas[i].tex, viva: vivas[i] }))
+  // y mientras llegan las fotos, sus miniaturas: con mala señal se ve una foto enfocándose, nunca un hueco
+  const chica = (Q, id) => mini(id).then((c) => c && (Q.mini = E.foto.sube(c, false, true)))
+  for (const s of sistemas) for (const Q of Object.values(s.lugares)) chica(Q, `lugares/${Q.id}`)
+  for (const Q of Object.values(cuentas)) chica(Q, `pasos/prendida${Q.fin}`)
+  for (const Q of Object.values(vitrinas)) chica(Q, `vitrina/prendida${Q.fin}`)
+  Promise.all([mini('cerebro/frente'), mini('cerebro/aro')]).then((l) => E.cable.minis(...l))
   G = creaGuion(E, { cerca: sistemas, trabajos: TRABAJOS })
 }
 
@@ -461,12 +470,16 @@ function gira(k) {
  * El cable: en la cabeza de alguien es un enredo; Soma lo saca de ahí y lo deja enrollado. Se dibuja y se retira a su
  * propio paso. Le corre luz por dentro: en el cerebro, a ratos y por todos lados; en el aro, pareja y sin parar.
  */
-const C = { cer: 0, aro: 0, dobla: 0, va: 0, golpe: -9, fin: 0, ve: 0, aire: 0.0022 }
+const C = { cer: 0, aro: 0, dobla: 0, va: 0, golpe: -9, fin: 0, ve: 0, aire: 0.0022, borra: 0, orden: 0 }
 function cables(z, idea, dt) {
-  if (!E.cable.listo || !L.cabeza) return null
-  const brinca = dt > 0.5, h = Math.min(dt, 0.05)
-  C.cer = brinca ? +(idea === 1) : entre(C.cer + (idea === 1 ? (C.aro < 0.2 ? dt / 1.35 : 0) : -dt / 0.52))
-  C.aro = brinca ? +(idea === 2) : entre(C.aro + (idea === 2 ? (C.cer < 0.08 ? dt / 1.55 : 0) : -dt / 0.36))
+  if (!L.cabeza) return null
+  const brinca = dt > 0.5, h = Math.min(dt, 0.05), listo = E.cable.listo
+  // con mala señal, mientras baja el cable se ve borroso: lo que da vueltas nunca le da vueltas a nada
+  C.borra = brinca ? +(!!idea && !listo) : entre(C.borra + (idea && !listo ? dt : -dt) / 0.5)
+  C.orden = brinca ? +(idea === 2) : entre(C.orden + (idea === 2 ? dt : -dt) / 0.6)
+  if (!listo && !C.borra) return null
+  C.cer = !listo ? 0 : brinca ? +(idea === 1) : entre(C.cer + (idea === 1 ? (C.aro < 0.2 ? dt / 1.35 : 0) : -dt / 0.52))
+  C.aro = !listo ? 0 : brinca ? +(idea === 2) : entre(C.aro + (idea === 2 ? (C.cer < 0.08 ? dt / 1.55 : 0) : -dt / 0.36))
   // el tallo es un resorte: se cimbra al tocarlo y al pasar la página
   C.va += (-C.dobla * 70 - C.va * 5) * h + ((L.y1 ?? y) - y) * 0.0016
   L.y1 = y
@@ -477,7 +490,7 @@ function cables(z, idea, dt) {
   C.ve = brinca ? +fin : entre(C.ve + (fin ? dt / 0.4 : -dt / 0.22))
   C.aire += (0.0022 + Math.min(0.012, Math.abs(E.mira.x - (C.mx ?? E.mira.x)) * 0.5) - C.aire) * Math.min(1, dt * 1.6)
   C.mx = E.mira.x
-  if (!C.cer && !C.aro && !(z === 'contacto' && C.ve)) return null
+  if (!C.cer && !C.aro && !C.borra && !(z === 'contacto' && C.ve)) return null
   return () => {
     const { d } = E, q = L.cabeza, sale = []
     // si la cámara ya se está alejando, el cable está pegado a la pantalla de ese celular
@@ -490,6 +503,11 @@ function cables(z, idea, dt) {
       alfa = 1 - suave((G.sale - 0.4) / 0.14)
     }
     const pon = (que, x, y, w, h, mas) => sale.push({ que, x: x * d * k + dx, y: y * d * k + dy, w: w * d * k, h: h * d * k, alfa, ...mas })
+    if (C.borra) {
+      const k = suave(C.borra), o = suave(C.orden), w = q.d / 0.88
+      if (o < 1) pon('cerebrito', q.x - q.w / 2, q.y - q.w * 0.465, q.w, q.w * 1.2, { u: 1, alfa: alfa * k * (1 - o) })
+      if (o > 0) pon('arito', q.ax - w / 2, q.ay - w / 2, w, w, { u: 1, alfa: alfa * k * o })
+    }
     if (C.cer) {
       const alto = q.w * 1.2, golpe = reloj - C.golpe, r = golpe < 1.2 ? golpe / 1.05 : ((reloj + 0.6) % 3.1) / 1.7
       pon('cerebro', q.x - q.w / 2, q.y - alto * 0.3875, q.w, alto, { u: 1 - (1 - C.cer) ** 2.1, luz: C.cer === 1 ? 0.46 + r * 0.9 : -9, cola: 15, cimbra: C.dobla + Math.sin(reloj * 0.9) * 0.010 + Math.sin(reloj * 1.7 + 1) * 0.004, mira: [E.mira.x * 0.05 + Math.sin(reloj * 0.5) * 0.012, E.mira.y * 0.04 + Math.sin(reloj * 0.37) * 0.008] })
@@ -703,7 +721,7 @@ const densidad = (w, h) => {
 // ── el ticket: todos los giros en un papel, y el último renglón para quien visita ──
 const lienzoT = $('#ticket')
 let K = null, turnoViva = 0, turnoT = 0
-const traeTicket = () => (L.trae ||= creaTicket(lienzoT, BASE, MURO, TX['falta.sigue'], TX['muro.t']).then((k) => ((K = k), (K.quieto = quieto), (K.nombre = $('input', formulario).value.trim()), k)).catch((e) => import.meta.env.DEV && console.error(e)))
+const traeTicket = () => (L.trae ||= creaTicket(lienzoT, BASE, MURO, TX['falta.sigue'], TX['muro.t']).then((k) => ((K = k), (K.quieto = quieto), (K.nombre = $('input', formulario).value.trim()), k)).catch((e) => (import.meta.env.DEV && console.error(e), void setTimeout(() => (L.trae = null), 3000))))
 {
   // quien va con teclado o lector de pantalla también puede abrir el sistema de cada giro
   const l = $('.giros')
@@ -748,11 +766,12 @@ function vitrina(z, dt, o) {
   if (!aqui && !L.enVitrina) return
   L.enVitrina = aqui
   const m = L.mete, quieta = aqui && !m && Math.abs(y - G.s.hechos.a) < vh * 0.03
+  const hayFoto = !!L.vitrina.L.si, tarde = !!L.vitrina.L.tarde
   L.tv = aqui && G.prenden ? (dt > 0.5 ? 1.5 : (L.tv || 0) + dt) : 0
   const vivos = [0, 1, 2, 3].filter((k) => hayV[k]), turno = L.tv > 2 && vivos.length ? vivos[Math.floor((L.tv - 2) / 3.6) % vivos.length] : -1
   const presenta = m ? m.k : L.sobre ?? turno
   for (let k = 0; k < 4; k++) {
-    const van = L.tv - 0.16 - (E.alta ? [0, 1, 3, 2][k] : k) * 0.27, meta = hayV[k] && van > 0 ? prende(van) * (L.sobre >= 0 && L.sobre !== k ? 0.42 : 1) : 0
+    const van = L.tv - 0.16 - (E.alta ? [0, 1, 3, 2][k] : k) * 0.27, meta = hayFoto && hayV[k] && van > 0 ? (tarde ? 1 : prende(van)) * (L.sobre >= 0 && L.sobre !== k ? 0.42 : 1) : 0
     luzV[k] = dt > 0.5 || van < 0.6 ? meta : luzV[k] + (meta - luzV[k]) * (1 - Math.exp(-dt * 9))
     const v = quieta ? luzV[k].toFixed(2) : 0
     if (huecosV[k].v !== v) huecosV[k].style.setProperty('--v', (huecosV[k].v = v)), (huecosV[k].style.pointerEvents = quieta && v > 0.3 ? '' : 'none')
@@ -878,13 +897,15 @@ function cuadro(dt) {
   if (z === 'luego' || z0 === 'luego') {
     const dl = z === 'luego' ? dt : 9, { van, fuerza } = prendidos // si ya se fue, de una vez
     L.cuenta = z === 'luego' && G.prenden ? (dl > 0.5 ? 9 : (L.cuenta || 0) + dl) : 0
+    const Q = cuentas[E.alta ? 'alta' : 'ancha']
     for (let i = 0; i < 3; i++) {
       const si = L.cuenta > 0.1 + i * 0.95 // uno tras otro
       van[i] = si ? (dl > 0.5 ? 9 : van[i] + dl) : fuerza[i] ? van[i] : 0
       fuerza[i] = si ? 1 : dl > 0.5 ? 0 : Math.max(0, fuerza[i] - dl / 0.22)
       muelle(dichos[i], si ? 1 : 0, dl, 5)
+      if (!Q.foto && L.cuenta) (van[i] = 9), (fuerza[i] = 1) // si la foto viene tarde, cuando llegue ya va prendida
     }
-    if (z === 'luego') o.focos = { L: cuentas[E.alta ? 'alta' : 'ancha'], iz: L.orilla * E.d, bajo: L.bajo * E.d, van, fuerza, luz: G.luz }
+    if (z === 'luego') o.focos = { L: Q, iz: L.orilla * E.d, bajo: L.bajo * E.d, van, fuerza, luz: G.luz }
   }
   // ── la vitrina y el final ──
   entraLetrero(hechos, z === 'hechos' && !L.mete && y > G.s.hechos.a - vh * 0.16 && y < G.s.hechos.a + vh * 0.96, dt)
@@ -1257,6 +1278,8 @@ const arranca = () => {
   document.body.classList.remove('cargando')
   cuenta('visita')
   pendiente()
+  // mientras corre la intro se van bajando las fotos (bajar no estorba; abrirlas y subirlas espera a que acabe)
+  if (E && !navigator.connection?.saveData) adelantaTodo()
 }
 /** Ya que acabó la intro: se afina el tamaño del lienzo y se van trayendo las fotos. */
 async function traeTodo() {
@@ -1268,7 +1291,6 @@ async function traeTodo() {
   L.fotos = true
   if (navigator.connection?.saveData) return // quien ahorra datos baja cada foto cuando le toca
   ordena()
-  adelantaTodo()
 }
 const irAlExpediente = () => {
   const id = location.hash.match(/^#expediente\/([\w-]{36})$/)?.[1]

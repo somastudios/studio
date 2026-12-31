@@ -1,6 +1,7 @@
 // Letras que se estiran: Archivo en seis versiones (angosta, normal y ancha, por delgada y gorda), con los
 // mismos puntos en el mismo orden. Mezclándolas, cada letra tiene el ancho y el grueso que se le pida, y se
 // dibuja en un lienzo sin que la página tenga que acomodar nada. Las saca herramientas/anillo/cinetica.py.
+import { archivo } from './fila.js'
 export const AMARILLO = '#ffc629', TINTA = '#17120a', AZUL = '#0a4bff'
 /** El espacio entre letras y entre palabras, en tamaños de letra. */
 export const AIRE = -0.035, ESPACIO = 0.24
@@ -33,8 +34,9 @@ export function traza(x, l, [i, a, b, c, d], X, Y, sx, sy) {
 let ya
 /** Baja las letras (una sola vez) y devuelve cómo pedirlas: la que no exista sale sin su acento, o no sale. */
 export const traeLetras = (base) =>
-  (ya ||= fetch(`${base}letras.json`)
-    .then((r) => r.json())
+  (ya ||= archivo(`${base}letras.json`)
+    .then((b) => b.text())
+    .then(JSON.parse)
     .then(({ em, l }) => {
       const G = {}
       for (const [c, [op, an, b, ...d]] of Object.entries(l)) {
@@ -42,4 +44,5 @@ export const traeLetras = (base) =>
         G[c] = { op: Uint8Array.from(op, (o) => 'MLQZ'.indexOf(o)), an: an.map((v) => v / em), m: [suma(d[0]), suma(), suma(d[1]), suma(d[2]), suma(d[3]), suma(d[4])] }
       }
       return (c) => G[c] || G[c.normalize('NFD')[0]] || null
-    }))
+    })
+    .catch((e) => ((ya = null), Promise.reject(e))))

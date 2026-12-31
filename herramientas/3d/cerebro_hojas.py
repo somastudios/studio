@@ -49,6 +49,10 @@ for set_, fotos in (('cerebro', ('frente', 'fondo')), ('aro', ('aro',))):
         z = Image.fromarray(np.where(d[..., 0] + d[..., 1] > 0, cerca, 90).astype('u1')).resize((128, 154), Image.BOX).filter(ImageFilter.GaussianBlur(3))
         guarda(z, 'cerca', quality=90)
 guarda(sombra(Image.open(f'{DE}/punto/punto.png').convert('RGBA')).resize((620, 620), Image.LANCZOS), 'punto', quality=88, alpha_quality=88)
+# para el teléfono, más chicas: ahí se ven a la mitad y con mala señal es lo primero que hace falta
+for n, w in (('frente', 760), ('fondo', 760), ('aro', 760), ('punto', 340)):
+    im = Image.open(os.path.join(A, n + '.webp')).convert('RGBA').convert('RGBa')
+    guarda(im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).convert('RGBA'), n + '-t', quality=82, alpha_quality=80)
 c, a = json.load(open(DE + '/cerebro/set.json')), json.load(open(DE + '/aro/set.json'))
 json.dump({'cerebro': [c['ancho'], c['alto']], 'nace': round(c['nace'][0], 4), 'aro': [a['ancho'], a['alto']], 'ruta': a['ruta']}, open(DATOS, 'w'), separators=(',', ':'))
 print('todo', total // 1024, 'KB')

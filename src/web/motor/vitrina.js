@@ -1,19 +1,21 @@
 // La vitrina de los trabajos (herramientas/3d/vitrina.py): una repisa con un hueco por trabajo. Son dos fotos iguales,
 // una apagada y otra prendida; cada hueco pasa de una a otra por su cuenta, y en su celular va la página de verdad.
 import { homografia } from '../perspectiva.js'
-import { cuantosPasos, inversa } from './foto.js'
+import { cuantosPasos, enfoca, inversa } from './foto.js'
 import { llena, PANTALLA, programa } from './gl.js'
 
 const N = 4
 const cada = (f) => Array.from({ length: N }, (_, i) => f(i)).join('')
 const FRAG = `in vec2 v;out vec4 sale;
-uniform sampler2D no,si,prof,${Array.from({ length: N }, (_, i) => `b${i},p${i}`).join(',')};
-uniform vec2 tam,dim,corre;uniform vec3 vista;uniform float luces[${N}],hay,asoma,foco,borra,muesca[${N}],fino[${N}];uniform int pasos;
+uniform sampler2D no,si,prof,mini,${Array.from({ length: N }, (_, i) => `b${i},p${i}`).join(',')};
+uniform vec2 tam,dim,corre;uniform vec3 vista;uniform float luces[${N}],hay,llega,haymini,asoma,foco,borra,muesca[${N}],fino[${N}];uniform int pasos;
 uniform vec4 hueco[${N}];uniform mat3 H[${N}];uniform vec3 mm[${N}],pl[${N}];uniform vec2 hoja[${N}];uniform vec4 liso[${N}];
 float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
 void main(){
   vec2 p=(vec2(v.x,1.-v.y)*tam-vista.yz)/vista.x,q=p/dim;
-  if(hay<.5){sale=vec4(0.,0.,0.,1.);return;}
+  // mientras llega la foto buena, su miniatura
+  vec3 chica=haymini>.5?textureLod(mini,clamp(p/dim,.01,.99),0.).rgb:vec3(0.);
+  if(hay<.5){sale=vec4(chica*asoma,1.);return;}
   // recorre la profundidad de adelante hacia atrás hasta topar con algo; lo que está a la altura de las pantallas no se mueve
   if(pasos>0){
     float M=float(pasos);vec2 a=q-corre*(1.-foco),n=corre/M;float h=1.,z=textureLod(prof,a,0.).r,ha=1.,za=z;
@@ -25,9 +27,9 @@ void main(){
   float suma=0.,luz=0.;
   for(int i=0;i<${N};i++){vec2 k=max(hueco[i].xy-q,q-hueco[i].zw)*dim/((hueco[i].z-hueco[i].x)*dim.x);float d=length(max(k,0.)),w=max(k.x,k.y)<=0.?4e3:exp(-d*d*36.);suma+=w;luz+=w*luces[i];}
   luz/=max(suma,.35);
-  vec3 c=textureLod(no,g,lod).rgb,s=textureLod(si,g,lod).rgb;c=sqrt(max(vec3(0.),mix(c*c,s*s,luz)));
+  vec3 c=textureLod(no,g,lod).rgb,s=textureLod(si,g,lod).rgb;c=sqrt(max(vec3(0.),mix(c*c,s*s,luz)));c=mix(chica,c,llega);
   vec2 pq=p/dim;
-  ${cada((i) => `if(pq.x>hueco[${i}].x&&pq.x<hueco[${i}].z&&pq.y>hueco[${i}].y&&pq.y<hueco[${i}].w){vec3 e=H[${i}]*vec3(p,1.);vec2 u=e.xy/e.z,m=(u-.5)*mm[${i}].xy;float d=rr(m,mm[${i}].xy*.5,mm[${i}].z),w=fino[${i}],en=clamp(.5-d/w,0.,1.)*max(luces[${i}],liso[${i}].a);
+  ${cada((i) => `if(pq.x>hueco[${i}].x&&pq.x<hueco[${i}].z&&pq.y>hueco[${i}].y&&pq.y<hueco[${i}].w){vec3 e=H[${i}]*vec3(p,1.);vec2 u=e.xy/e.z,m=(u-.5)*mm[${i}].xy;float d=rr(m,mm[${i}].xy*.5,mm[${i}].z),w=fino[${i}],en=clamp(.5-d/w,0.,1.)*max(luces[${i}]*llega,liso[${i}].a);
   if(en>0.){
     float arr=u.y*mm[${i}].y,k=muesca[${i}]>2.5?length(vec2(m.x,arr-4.6))-1.75:rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
     vec2 f=clamp(u,.002,.998);float y=(f.y-hoja[${i}].x)/(hoja[${i}].y-hoja[${i}].x);
@@ -60,7 +62,7 @@ export function creaVitrina(gl) {
       return { s, ox: W / 2 + (px - W / 2) * v - P[0] * s, oy: H / 2 + (py - H / 2) * v - P[1] * s }
     },
     /** `cel`: las cuatro superficies ({ tex, barra, rect, mm, muesca }); `luces`: cuánto lleva prendido cada hueco. */
-    pinta(L, W, H, { cam, cel, luces, liso, asoma, corre }) {
+    pinta(L, W, H, { cam, cel, luces, liso, asoma, corre, reloj }) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       gl.viewport(0, 0, W, H)
       gl.disable(gl.BLEND)
@@ -69,6 +71,7 @@ export function creaVitrina(gl) {
       pon(0, L.no, u.no)
       pon(1, L.si, u.si)
       pon(2, L.prof, u.prof)
+      pon(3 + N * 2, L.mini, u.mini)
       cel.forEach((c, i) => (pon(3 + i * 2, c.barra, u[`b${i}`]), pon(4 + i * 2, c.tex, u[`p${i}`])))
       L.inversas ||= new Float32Array(L.esq.flatMap((e) => [...inversa(homografia(1, 1, e))]))
       gl.uniform2f(u.tam, W, H)
@@ -77,6 +80,8 @@ export function creaVitrina(gl) {
       gl.uniform2f(u.corre, corre[0], corre[1])
       gl.uniform1i(u.pasos, cuantosPasos(L, cam, corre))
       gl.uniform1f(u.hay, L.si ? 1 : 0)
+      gl.uniform1f(u.llega, enfoca(L, reloj, !!L.si))
+      gl.uniform1f(u.haymini, L.mini ? 1 : 0)
       gl.uniform1f(u.asoma, asoma)
       gl.uniform1f(u.foco, L.foco)
       gl.uniform1f(u.borra, Math.log2((L.ancho || L.w) / L.w / cam.s) - 0.6)

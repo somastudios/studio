@@ -4,13 +4,15 @@
 // letras se dibujan aquí, mezclando seis versiones de cada una, así cada quien tiene el ancho que quiera.
 import { AIRE, AMARILLO, AZUL, ESPACIO, media, mezclas, mide as mide1, TINTA, traeLetras, traza } from './cinetica.js'
 import { entre, frena, mezcla, suave } from './escena.js'
-import { abre } from './motor/gl.js'
+import { abreFoto as abre } from './fila.js'
+import { mini } from './minis.js'
 
 const FOTOS = {
   ancha: { src: 'mostrador', w: 2400, h: 1500, papel: [1092.6, 322.8, 1377.4, 322.8, 1375.3, 898, 1093.9, 898], arriba: 280, sin: [218, 220, 1357, 779], led: [1084, 913] },
   alta: { src: 'mostrador-c', w: 1200, h: 2200, papel: [429.2, 355.4, 770.8, 355.4, 762.7, 1035.9, 437.3, 1035.9], arriba: 298, sin: [0, 238, 992, 898], led: [425, 1059], cosas: 1460 },
 }
 const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
+const PARED = '#0350b0' // el azul de la pared, mientras llega la foto
 const PUNTA = 0.86 // lo que se le deja a la flecha, en tamaños de letra
 const { min, max, sin, cos, exp, log, PI, floor } = Math
 
@@ -19,18 +21,18 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
   const largo = (f) => f.reduce((q, [, t]) => q + [...t].reduce((z, l) => z + mide1(letra(l), media) + AIRE, 0), 0) + (f.length - 1) * HUECO
   const T = { W: 0, H: 0, V: 0, d: 1, listo: false, filas: [], nombre: '', senala: null, mouse: null, corte: -1, fotos: {} }
 
-  /** Baja la foto que toca según la forma de la pantalla. */
-  T.trae = async () => {
-    const q = innerHeight > innerWidth ? 'alta' : 'ancha'
+  /** Baja la foto que toca según la forma de la pantalla. El muro no la espera: sus letras se dibujan solas. */
+  T.trae = (q = innerHeight > innerWidth ? 'alta' : 'ancha') => {
     const f = (T.fotos[q] ||= { ...FOTOS[q] })
-    f.va ||= Promise.all([abre(`${base}${f.src}.webp`), abre(`${base}${f.src}-sin.webp`)]).then(([a, b]) => ((f.img = a), (f.vacia = b)))
-    await f.va
-    T.mide()
-    return T
+    mini(f.src).then((c) => (f.chica ||= c))
+    return (f.va ||= Promise.all([abre(`${base}${f.src}.webp`), abre(`${base}${f.src}-sin.webp`)]).then(
+      ([a, b]) => ((f.vacia = b), (f.img = a), (T.donde = ''), T),
+      () => setTimeout(() => (f.va = null, T.trae(q)), 4000), // se cayó la señal: otra vez
+    ))
   }
   T.mide = (d = min(devicePixelRatio || 1, T.tope || 2)) => {
-    const f = T.fotos[innerHeight > innerWidth ? 'alta' : 'ancha']
-    if (!f?.img) return T.trae() // mientras, se queda la de antes
+    const q = innerHeight > innerWidth ? 'alta' : 'ancha', f = (T.fotos[q] ||= { ...FOTOS[q] })
+    T.trae(q)
     T.f = f
     T.alta = innerHeight > innerWidth
     T.d = d
@@ -283,10 +285,26 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     // a lo ancho no siempre hay foto: la pared sigue del mismo azul
     // (pegada al papel, el papel la tapa toda: ni se pone)
     const tapada = aleja < 0.002 && q < 0
-    if (!tapada) x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
-    // y si la barra del navegador se esconde, abajo sigue el mostrador
-    const fin = oy + f.h * s
-    if (fin < T.H && !tapada) x.drawImage(f.img, 0, f.h - 3, f.w, 2, ox, fin - 1, f.w * s, T.H - fin + 2)
+    if (!tapada) {
+      // mientras llega la foto se ve su miniatura, y de ahí se enfoca
+      if (!f.img) f.tarde = true
+      else if (f.tarde) f.desde ??= tiempo
+      const nitida = !f.img ? 0 : f.tarde ? suave((tiempo - f.desde) / 0.5) : 1
+      if (nitida < 1) {
+        x.fillStyle = PARED
+        x.fillRect(0, 0, T.W, T.H)
+        if (f.chica) x.drawImage(f.chica, ox, oy, f.w * s, f.h * s)
+        T.donde = '' // todavía cambia toda la foto
+      } else f.tarde = false
+      if (nitida > 0) {
+        x.globalAlpha = nitida
+        x.drawImage(f.img, ox, oy, f.w * s, f.h * s)
+        x.globalAlpha = 1
+      }
+      // y si la barra del navegador se esconde, abajo sigue el mostrador
+      const fin = oy + f.h * s
+      if (fin < T.H && f.img) x.drawImage(f.img, 0, f.h - 3, f.w, 2, ox, fin - 1, f.w * s, T.H - fin + 2)
+    }
     const px = (v) => ox + v * s, py = (v) => oy + v * s
     const en = (v) => { const t = v / f.V; return [px(mezcla(x0, x3, t)), px(mezcla(x1, x2, t)), py(mezcla(y0, y2, t))] }
     const pega = 1 - aleja
@@ -323,7 +341,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     const alto = f.V + 0.2, sube = q < 0.8 ? jala : 0.2
     x.globalAlpha = suave((q - 0.1) / 0.9)
     const [a, b, w1, h1] = f.sin
-    x.drawImage(f.vacia, px(a), py(b), w1 * s, h1 * s)
+    if (f.vacia) x.drawImage(f.vacia, px(a), py(b), w1 * s, h1 * s)
     x.globalAlpha = 1
     if (va <= 0) {
       // sigue en la impresora: el papel crece por abajo
@@ -395,6 +413,6 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     for (const r of T.filas) if (!r.azul && v < r.y + r.s * 0.2 && v > r.y - r.s * 0.72) for (const p of r.p) if (u > p.x0 - 0.02 && u < p.x1 + 0.02) return p
     return null
   }
-  await T.trae()
+  T.mide()
   return T
 }

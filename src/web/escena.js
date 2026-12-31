@@ -296,7 +296,7 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
         const { L, a, b, mete = 0, cual = 0 } = o.vitrina, m = 1 - mete
         const c = E.camaraVitrina({ L, a, b })
         E.vitrina = mete > 0 ? vitrina.mete(c, L, cual, W, H, mete) : c
-        vitrina.pinta(L, W, H, { ...o.vitrina, cam: E.vitrina, corre: [(E.mira.x * 0.006 + sin(reloj * 0.41) * 0.0016) * m, (E.mira.y * 0.004 + sin(reloj * 0.33 + 1) * 0.0011) * m] })
+        vitrina.pinta(L, W, H, { ...o.vitrina, reloj, cam: E.vitrina, corre: [(E.mira.x * 0.006 + sin(reloj * 0.41) * 0.0016) * m, (E.mira.y * 0.004 + sin(reloj * 0.33 + 1) * 0.0011) * m] })
         return
       }
       if (o.nada || o.plano?.[3] >= 1) {
