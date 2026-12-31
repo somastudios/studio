@@ -57,10 +57,10 @@ export function seLlama(negocio, giro) {
 /** Los diez números, escríbanse como se escriban. */
 export const digitos = (s) => String(s).replace(/\D/g, '').replace(/^(52)?1?(?=\d{10}$)/, '')
 
-/** Con el WhatsApp ya hay expediente: se manda. Resuelve en `true` cuando de veras llegó. */
-export function dejaWhatsApp(tel) {
+/** Con el WhatsApp ya hay expediente: se manda. Resuelve en `true` cuando de veras llegó; `alTardar`, si a la primera no se pudo. */
+export function dejaWhatsApp(tel, alTardar) {
   const d = mio() || nuevo()
   d.tel = tel
   acomoda(d)
-  return manda(titulos(d))
+  return manda(titulos(d), { alTardar })
 }

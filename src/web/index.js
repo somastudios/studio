@@ -708,6 +708,7 @@ const huecosV = HUECO.map((i, k) => {
 /** Las paradas: donde se queda la página al soltarla (rueda.js). */
 const ponParadas = () => ((L.paradas = G.paradas().map(Math.round)), G.modo || (L.tramos = G.tramos()))
 function mide() {
+  $('.papelito')?.replaceChildren() // el ticket que cae se recorta otra vez, a la medida nueva
   vh = $('.fijo').offsetHeight || innerHeight // con la barra del navegador puesta: así nada brinca cuando se esconde
   if (!E) return
   const h0 = lienzo.clientHeight || innerHeight, d = densidad(innerWidth, h0)
@@ -933,7 +934,7 @@ function clava() {
  */
 let contando = null
 function historia(z, dt) {
-  const id = prueba ? L.enseña : z === 'sistemas' && G.entra < 0.5 ? sistemas[G.paso].lugar : z === 'libreta' && G.sale > 0.2 ? 'libreta' : z === 'otra' && G.mete < 0.5 && y > G.s.otra.a - vh * 0.45 ? 'cel' : null
+  const id = prueba ? L.enseña : z === 'sistemas' && G.entra < 0.5 ? sistemas[G.paso].lugar : z === 'libreta' && G.sale > 0.02 ? 'libreta' : z === 'otra' && G.mete < 0.5 && y > G.s.otra.a - vh * 0.45 ? 'cel' : null
   const c = id && (L.fotos || prueba) ? corto(id) : null
   if (contando !== c) {
     contando?.para()
@@ -1327,7 +1328,7 @@ $('form', yaEsta).addEventListener('submit', async (e) => {
   if (FUERA) return pregunta('copia')
   pregunta('va')
   cuenta('contacto')
-  const llego = await dejaWhatsApp(n)
+  const llego = await dejaWhatsApp(n, () => pregunta('no')) // si tarda se avisa que ya quedó guardado; se sigue intentando
   if (llego) cuenta('ticket')
   pregunta(llego ? 'tel' : 'no')
   comoVa()

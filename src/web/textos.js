@@ -72,7 +72,7 @@ export const T = {
   'falta.llego': 'El ticket ya llegó.',
   'falta.llego.d': 'Contesta el equipo por WhatsApp. Con unas preguntas más, la demo sale mejor.',
   'falta.luego': 'Quedó guardado.',
-  'falta.luego.d': 'Ahorita no hay señal. Se manda solo al volver a abrir la página.',
+  'falta.luego.d': 'Ahorita no hay buena señal. Se manda solo en cuanto regrese, o al volver a abrir la página.',
   'falta.copia': 'Hasta aquí llega la copia.',
   'falta.copia.d': 'Esta es una vista previa y no manda nada. En la página de siempre, aquí llega el ticket.',
   'falta.preguntas': 'Más preguntas',

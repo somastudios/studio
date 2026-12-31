@@ -7,7 +7,7 @@ const path = require('path')
 const fs = require('fs')
 const [puerto, SALE] = process.argv.slice(2)
 fs.mkdirSync(SALE, { recursive: true })
-const ESCONDE = '.atras, main, .nav, #etiqueta, #ticket { opacity: 0 !important } html, body { background: transparent !important }'
+const ESCONDE = '.atras, main, .nav, .sigue, #etiqueta, #ticket, .papelito, .canto-m, .esquina, .luz-que-pasa { opacity: 0 !important } html, body { background: transparent !important }'
 const TOMAS = [
   { n: 'h', w: 1296, h: 810, d: 1.5 },
   { n: 'v', w: 390, h: 844, d: 2 },
@@ -43,7 +43,7 @@ const cuadro = (p) => p.evaluate(() => new Promise((r) => requestAnimationFrame(
     // cada sistema en su lugar, con la pantalla ya completa
     for (let i = 0; !solo && i < (await p.evaluate(() => window.sistemas.length)); i++) {
       await p.evaluate((i) => {
-        const y = window.G.paradas().filter((q) => q >= window.G.s.sistemas.a - 2)[i]
+        const y = window.G.paradas()[window.G.tramos()[`lugar${i}`][0]]
         window.pon(30, y)
         window.pon(30, y)
       }, i)

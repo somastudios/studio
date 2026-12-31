@@ -29,6 +29,8 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
       v.setAttribute('playsinline', '')
       v.addEventListener('error', () => ((falla = true), (C.hay = false)))
       v.addEventListener('ended', () => (C.acabo = true))
+      // su primer cuadro se sube en cuanto está: si no, al llegar se alcanza a ver la foto del final
+      for (const q of ['loadeddata', 'seeked']) v.addEventListener(q, () => (fresco = true))
       if (v.requestVideoFrameCallback) {
         const otro = () => ((fresco = true), v.requestVideoFrameCallback(otro))
         v.requestVideoFrameCallback(otro)
@@ -50,6 +52,7 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
       C.ve = C.t = deja = 0
       C.hay = C.acabo = false
       if (v && !v.paused) v.pause()
+      if (v?.currentTime) v.currentTime = 0 // listo para la que sigue
     },
     /** Suelta el video y su memoria. */
     suelta() {
