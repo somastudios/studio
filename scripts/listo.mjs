@@ -152,7 +152,7 @@ if (grupos.includes('crm')) conNavegador.push(() => corre('crm · sin almacén',
 // las funciones de Supabase, las de verdad, con esa misma base y un Stripe de mentira
 if (grupos.includes('crm') || grupos.includes('web')) conNavegador.push(() => corre('crm · servidor', 'node', ['scripts/funciones.mjs']))
 // la página pública, como la usa la gente, y el camino completo de ahí al CRM
-if (grupos.includes('web')) for (const t of ['laptop', 'telefono', 'quieta', 'scroll', 'compu']) conNavegador.push(() => corre(`web · la página, ${t}`, 'node', ['scripts/pagina.cjs', P, t]))
+if (grupos.includes('web')) for (const t of ['laptop', 'telefono', 'quieta', 'scroll', 'compu', 'senal']) conNavegador.push(() => corre(`web · la página, ${t}`, 'node', ['scripts/pagina.cjs', P, t]))
 if (grupos.includes('web')) conNavegador.push(() => corre('web · de la página al CRM', 'node', ['scripts/cajon.mjs', P]))
 if (grupos.includes('web')) conNavegador.push(() => corre('web · el buzón', 'node', ['scripts/web.mjs']))
 

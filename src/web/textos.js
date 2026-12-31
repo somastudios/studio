@@ -27,6 +27,9 @@ export const T = {
   'bola.apagar': 'Apagar',
   'bola.prender': 'Prender',
 
+  // si el teléfono pide menos movimiento sale la página quieta, y arriba, cómo verla moverse
+  'quieta.mueve': 'Ver con movimiento',
+
   'que.2': 'Todo esto da vueltas en la cabeza de alguien.',
   'que.3': 'Soma lo saca de ahí y lo pone en un sistema.',
   // lo que da vueltas, uno por renglón

@@ -7,6 +7,7 @@
 // El de WhatsApp además se pone verde, y al soltarlo se le pintan las dos palomitas.
 // El riel es redondo, así que la luz es una sola foto que gira: no hay cuadros que bajar.
 import './boton.css'
+import { CALMA } from './movimiento.js'
 import blanco from './boton/blanco.webp'
 import blancoH from './boton/blanco-hundido.webp'
 import negro from './boton/negro.webp'
@@ -17,7 +18,6 @@ import luzN from './boton/luz-negro.webp'
 const CUADROS = 10
 const PALOMAS = '<svg viewBox="0 0 34 20" aria-hidden="true"><path d="M2 11.2l6 6L20.4 3" pathLength="1"/><path d="M13.6 15.4l1.8 1.8L30.8 3" pathLength="1"/></svg>'
 
-const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches
 const TONOS = { blanco: [['b', blanco], ['b h', blancoH]], negro: [['b', negro], ['b h', negroH]], dos: [['b', blanco], ['b h', blancoH], ['n', negro], ['n h', negroH]] }
 
 // La foto del cuerpo se arma a la medida de cada botón: las puntas se quedan como salieron de Blender y lo de
@@ -57,7 +57,7 @@ export function viste(a, tono = a.matches('.boton--nav') ? 'dos' : a.matches('.b
   if (deWa) a.insertAdjacentHTML('beforeend', `<i class="visto">${PALOMAS}</i>`)
   for (const i of a.querySelectorAll('i, canvas')) i.setAttribute('aria-hidden', 'true')
   const canica = a.querySelector('.canica')
-  if (QUIETO) return
+  if (CALMA) return
   const gira = canica.animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 3600, iterations: Infinity })
   // la rapidez cambia poco a poco, como algo que rueda
   let v = 1, meta = 1, corre = 0

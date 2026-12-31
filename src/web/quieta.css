@@ -8,6 +8,8 @@
 .quieta #portada .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); }
 .quieta .aro::after { animation: none; }
 .quieta .bola { pointer-events: none; }
+/* cómo verla moverse: arriba a la derecha, donde en las demás partes va el botón de WhatsApp */
+.echa { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + .1em); right: var(--orilla); z-index: 3; }
 
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { padding-block: 15svh; }

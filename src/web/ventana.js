@@ -2,9 +2,12 @@
 import { viste } from './boton.js'
 import './ventana.css'
 import { CONTACTO, MENSAJE, pon, T as TX, wa } from './textos.js'
-import { cuenta } from './servidor.js'
+import { cuenta, FUERA } from './servidor.js'
 
-const STUDIO = '../'
+// un piso arriba de la página está Studio, con sus demos; una copia fuera de su dirección las busca en la de siempre
+const STUDIO = FUERA ? 'https://somastudios.github.io/studio/' : '../'
+/** La dirección de la demo de un sistema, con el giro y el nombre de quien visita. */
+export const demo = ({ ruta, giro = 'general', negocio }) => `${STUDIO}#/demo/${ruta}?${new URLSearchParams({ n: giro, ...(negocio ? { b: negocio } : {}) })}`
 let caja, regreso
 
 export function ventana(clase, titulo, dentro) {
@@ -39,9 +42,10 @@ export const seguro = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;'
 /** Un sistema del catálogo de Studio, funcionando, con el giro y el nombre de quien visita. */
 export function abreSistema({ ruta, giro = 'general', titulo, negocio }) {
   cuenta('demo')
-  const q = new URLSearchParams({ n: giro, ...(negocio ? { b: negocio } : {}) })
+  const va = demo({ ruta, giro, negocio })
+  if (FUERA) return void ventana('ventana--texto', titulo, barra(seguro(titulo)) + `<div class="lee"><p>Esta es una copia de la página, para verla antes de publicarla. Los sistemas se prueban en la de siempre.</p><p><a class="boton" href="${seguro(va)}" target="_blank" rel="noopener"><i class="aro"></i><span>Abrir «${seguro(titulo)}»</span></a></p></div>`).querySelectorAll('.lee .boton').forEach((a) => viste(a))
   const m = negocio ? pon(MENSAJE.negocio, { negocio }) : pon(MENSAJE.sistema, { sistema: titulo })
-  const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span class="largo">Quiero algo así</span><span class="corto">Lo quiero</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${STUDIO}#/demo/${ruta}?${q}"></iframe></div>`)
+  const v = ventana('ventana--sistema', titulo, `${barra(seguro(titulo), `<a class="boton" href="${wa(m)}" target="_blank" rel="noopener"><i class="aro"></i><span class="largo">Quiero algo así</span><span class="corto">Lo quiero</span></a>`)}<div class="marco"><i class="aro espera"></i><iframe title="${seguro(titulo)}" src="${seguro(va)}"></iframe></div>`)
   viste(v.querySelector('header .boton'))
   const f = v.querySelector('iframe')
   f.addEventListener('load', () => {

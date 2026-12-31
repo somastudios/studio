@@ -2,7 +2,14 @@
 // que deja meter y no deja ver, y cada quien solo puede leer el suyo, con el enlace que se le da.
 import { SUPABASE_KEY, SUPABASE_URL } from '../config.js'
 
+/**
+ * Una copia de la página fuera de su dirección, como la vista previa de Claude: ahí no se puede hablar con el servidor y
+ * un piso arriba no está Studio. Si algún día Soma tiene su propio dominio, se agrega aquí.
+ */
+export const FUERA = !/^(somastudios\.github\.io|localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || new URLSearchParams(location.search).has('fuera')
+
 async function llama(cual, cuerpo, espera = 15000) {
+  if (FUERA) throw Object.assign(new Error('vista previa'), { codigo: 403 })
   const corta = new AbortController(), reloj = setTimeout(() => corta.abort(), espera)
   try {
     const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${cual}`, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'content-type': 'application/json' }, body: JSON.stringify(cuerpo), signal: corta.signal, keepalive: JSON.stringify(cuerpo).length < 60000 })

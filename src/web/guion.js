@@ -137,11 +137,9 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.zona = 'giros'
       o.nada = true
       G.nace = tr(s.sistemas.b + 0.7 * v, s.giros.a - 0.04 * v)
-      // el muro se recorre solo, de arriba al último renglón; en el teléfono cabe casi completo
+      // el papel avanza solo, renglón por renglón (ticket.js)
       if (antes !== 'giros') desde = reloj
-      {
-        G.baja = 0.5 - 0.5 * cos(max(0, reloj - desde - 1.6) * 0.3) // primero se está quieto, para que se lea dónde empieza
-      }
+      G.hace = reloj - desde
       G.aleja = vaiven(tr(s.giros.a + 0.05 * v, s.giros.b - 0.03 * v))
       // al irse, se apaga la luz del mostrador
       G.noche = tr(s.giros.b + 0.04 * v, s.giros.b + 0.42 * v)

@@ -104,7 +104,7 @@ html.con-rueda:not(.acercada), html.con-rueda:not(.acercada) :is(body, #cielo, #
 .nav::before { content: ''; position: absolute; inset: 0 0 -46px; z-index: -1; pointer-events: none; background: linear-gradient(var(--blanco) 46%, rgb(244 246 251 / 0)); opacity: 0; transition: opacity .3s; }
 .en-papel .nav::before { opacity: 1; }
 .claro .nav { color: var(--tinta); }
-.claro .boton--nav { --b: var(--tinta); --t: #fff; --p: #6f97ff; box-shadow: 0 3px 0 rgb(0 0 0 / .28); }
+.boton-negro .boton--nav { --b: var(--tinta); --t: #fff; --p: #6f97ff; box-shadow: 0 3px 0 rgb(0 0 0 / .28); }
 .sobre-azul .marca .lo-punto { fill: #fff; }
 
 /* ── Escenas ── */
@@ -181,9 +181,6 @@ html:not(.en-obras) #trabajos, .en-obras main > section:not(#trabajos) { display
 @media (hover: hover) { .regresa:hover svg { transform: translateX(-4px); } }
 .en-obras .regresa { display: inline-flex; }
 .en-obras :is(.marca, .nav nav:not(.indice)) { display: none; }
-/* el muro de letras va solo: ni logo ni menú encima, nada más el botón */
-.nav :is(.marca, nav) { transition: opacity .25s; }
-.en-muro .nav :is(.marca, nav) { opacity: 0; pointer-events: none; transition-duration: .08s; } /* se quita antes de que lleguen las letras */
 #obras .obra { align-content: end; color: var(--c); }
 #obras .pie-obra { display: flex; align-items: end; justify-content: space-between; gap: 1.4em; font-size: 1.12em; }
 #obras .pie-obra p { max-width: 19em; }
@@ -366,5 +363,5 @@ main footer > :not(.liga) { opacity: .82; }
   #contacto .gigante { font-size: min(7.6vw, 14.4svh); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .aro::after { animation: none; transform: none; }
+  html:not(.mueve) .aro::after { animation: none; transform: none; }
 }

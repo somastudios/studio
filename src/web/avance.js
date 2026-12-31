@@ -1,12 +1,14 @@
 // Cuánto falta del diagnóstico: el mismo cable del cerebro, que se va enrollando con cada respuesta hasta cerrar el aro
 // de Soma. Usa la foto y el mapa que ya bajó la página (motor/cable.js), nada más que en chiquito.
+import { CALMA } from './movimiento.js'
+
 const LADO = 132
 let datos = null
 
 /** La foto y en qué parte del cable cae cada punto. */
 function trae(base) {
   return (datos ||= (async () => {
-    const [foto, mapa] = await Promise.all(['aro', 'aro-d'].map(async (n) => createImageBitmap(await (await fetch(`${base}cerebro/${n}.webp`)).blob())))
+    const [foto, mapa] = await Promise.all(['aro-t', 'aro-d'].map(async (n) => createImageBitmap(await (await fetch(`${base}cerebro/${n}.webp`)).blob())))
     const lee = (im, suave) => {
       const c = Object.assign(document.createElement('canvas'), { width: LADO, height: LADO }), x = c.getContext('2d', { willReadFrequently: true })
       x.imageSmoothingEnabled = suave
@@ -23,7 +25,7 @@ function trae(base) {
 /** Un aro en `lienzo`: `pon(k)` lo lleva a `k` (de 0 a 1), enrollándose. */
 export function creaAvance(lienzo, base) {
   lienzo.width = lienzo.height = LADO
-  const x = lienzo.getContext('2d'), quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const x = lienzo.getContext('2d'), quieto = CALMA
   let va = 0, meta = 0, corre = 0
   const pinta = ({ foto, mapa }) => {
     const im = x.createImageData(LADO, LADO), q = im.data

@@ -1,14 +1,14 @@
 // La página pública (web/index.html), como la usa la gente, en laptop y en teléfono: carga, entra, prueba un
 // sistema del anillo, apaga y prende con la bola, baja hasta el final y pone el nombre de su negocio.
 // Y otra vez quieta, sin 3D. No toca el servidor de verdad.
-//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta|scroll] [carpeta-de-fotos]
+//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta|scroll|compu|senal] [carpeta-de-fotos]
 // La entrada completa la ve el teléfono; la laptop llega como quien ya vino, que no la vuelve a ver.
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require('playwright')
 
 const [puerto = '5180', ...mas] = process.argv.slice(2)
-const cual = ['laptop', 'telefono', 'quieta', 'scroll', 'compu'].includes(mas[0]) ? mas.shift() : ''
+const cual = ['laptop', 'telefono', 'quieta', 'scroll', 'compu', 'senal'].includes(mas[0]) ? mas.shift() : ''
 const fotos = mas[0]
 if (fotos) fs.mkdirSync(fotos, { recursive: true })
 const U = `http://localhost:${puerto}/web/`
@@ -444,6 +444,7 @@ async function cabe(b, t) {
     }).observe(document, { childList: true, subtree: true }), h)
     await p.goto(`${U}?cuadros`)
     await p.waitForFunction(() => document.title === 'listo')
+    await p.evaluate(revisaMuro)
     await p.evaluate((f) => (window.pisa = eval(`(${f})`)), pisa.toString())
     const mal = await p.evaluate(() => {
       const { E, G, L, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
@@ -493,6 +494,7 @@ async function cabe(b, t) {
       })
       ve(s.giros.b)
       libreArriba('el ticket', window.K.c.oy + window.K.f.arriba * window.K.c.s)
+      mal.push(...window.muro(menu))
       for (const q of ['.dice--2', '.dice--3', '#luego h2', '#hechos h2']) libreArriba(q, $$(q)[0].offsetTop)
       // y un solo botón de WhatsApp por pantalla
       const altoV = innerHeight
@@ -534,6 +536,20 @@ async function cabe(b, t) {
   }
 }
 
+/** El muro de giros empieza abajo del menú, y cada renglón sale completo o no sale. */
+const revisaMuro = () => (window.muro = (menu) => {
+  window.pon(20, window.G.s.giros.a)
+  window.pon(20, window.G.s.giros.a)
+  const { K } = window, mal = [], [x0, y0, x1] = K.f.papel, an = (x1 - x0) * K.c.s, Y = (v) => K.c.oy + y0 * K.c.s + v * an, alto = (f) => f.s * f.e * 0.7
+  const van = K.filas.filter((f) => f.o > 0.02), arriba = Math.min(...van.map((f) => Y(f.yv - alto(f)))), sigue = Y(K.sigue.yv - alto(K.sigue))
+  if (van.length < 3) mal.push(`el muro: nada más ${van.length} renglones`)
+  if (van.some((f) => f.o < 0.98)) mal.push('el muro: hay renglones a medias')
+  if (arriba < menu) mal.push(`el muro: se mete ${Math.ceil(menu - arriba)} px debajo del menú`)
+  if (Math.max(...van.map((f) => Y(f.yv))) > sigue + 1) mal.push('el muro: un renglón se encima en «el que sigue»')
+  if (Y(K.sigue.yv + K.sigue.s * K.sigue.e * 0.2) > innerHeight) mal.push('el muro: «el que sigue» se corta abajo')
+  return mal
+})
+
 /** Lo mismo en compu, en ventanas de verdad: una laptop con la barra de Chrome es más ancha y bajita que su pantalla. */
 async function cabeAncha(b, t) {
   const faltan = [[1536, 730], [1366, 650], [1920, 945], [1440, 900], [1280, 600]]
@@ -541,6 +557,7 @@ async function cabeAncha(b, t) {
     const p = await abre(b, { ...t, ancho: w, alto: v })
     await p.goto(`${U}?cuadros`)
     await p.waitForFunction(() => document.title === 'listo')
+    await p.evaluate(revisaMuro)
     const mal = await p.evaluate(() => {
       const { E, G, sistemas } = window, { s } = G, d = E.d, mal = [], R = (e) => e.getBoundingClientRect(), $$ = (q) => [...document.querySelectorAll(q)]
       const ve = (y) => (window.pon(20, y), window.pon(20, y)), P = G.paradas(), alto = innerHeight, menu = R($$('.boton--nav')[0]).bottom
@@ -567,6 +584,7 @@ async function cabeAncha(b, t) {
       })
       ve(s.giros.b)
       libra('el ticket', window.K.c.oy + window.K.f.arriba * window.K.c.s, menu)
+      mal.push(...window.muro(menu))
       ve(s.luego.a)
       libra('los pasos, de abajo', alto - 4, Math.max(...$$('.cuenta li > div').map((e) => R(e).bottom)))
       const [Q, c] = [window.L.pasos, E.foto.camaraFocos(window.L.pasos, innerWidth, alto, window.L.orilla, window.L.bajo)]
@@ -604,10 +622,93 @@ async function cabeAncha(b, t) {
   await Promise.all([0, 1].map(async () => { for (let q; (q = faltan.shift()); ) await una(q) }))
 }
 
+/** De qué se ve la foto de fondo (en el teléfono, la mitad de arriba; en compu, la derecha): qué tanto varía, 0 es un color liso, y cuánto hay de cada color que se busca. */
+const mira = async (p, cel) => {
+  const d = (await p.screenshot({ type: 'jpeg', quality: 70 })).toString('base64')
+  return p.evaluate(async ([d, cel]) => {
+    const im = await createImageBitmap(await (await fetch(`data:image/jpeg;base64,${d}`)).blob()), c = new OffscreenCanvas(48, 80).getContext('2d')
+    c.drawImage(im, 0, 0, 48, 80)
+    const q = (cel ? c.getImageData(0, 11, 48, 33) : c.getImageData(25, 11, 23, 62)).data, n = q.length / 4, m = [0, 0, 0], v = [0, 0, 0]
+    let negro = 0, amarillo = 0, rosa = 0, oscuro = 0, verde = 0
+    for (let i = 0; i < q.length; i += 4) {
+      const [r, g, b] = [q[i], q[i + 1], q[i + 2]]
+      for (let k = 0; k < 3; k++) m[k] += q[i + k] / n
+      amarillo += (r > 215 && g > 150 && b < 110) / n
+      rosa += (r > 150 && b > 60 && r - g > 40) / n
+      oscuro += (r + g + b < 260) / n
+      negro += (r + g + b < 30) / n
+      verde += (g > 110 && g - r > 60 && g - b > 30) / n
+    }
+    for (let i = 0; i < q.length; i += 4) for (let k = 0; k < 3; k++) v[k] += (q[i + k] - m[k]) ** 2 / n
+    return { varia: Math.sqrt(Math.max(...v)), negro, amarillo, rosa, oscuro, verde }
+  }, [d, cel])
+}
+
+/** Cuando apenas viene la mudanza: con las fotos detenidas en el camino, ninguna parada se ve vacía ni a medias; y al llegar, se enfocan. */
+async function mudanza(b, t) {
+  const p = await abre(b, t), n = t.nombre, mal = []
+  let suelta
+  const llegan = new Promise((r) => (suelta = r))
+  await p.route(/:\d+\/web\/(cerebro|lugares|pasos|vitrina|final|libreta|mostrador)/, async (r) => (await llegan, r.continue().catch(() => {})))
+  await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
+  await p.goto(U, { waitUntil: 'commit' })
+  await p.waitForSelector('#carga', { state: 'detached' })
+  await p.waitForFunction(() => window.L?.tramos && window.rueda1)
+  const T = await p.evaluate(() => window.L.tramos), P = await p.evaluate(() => window.L.paradas)
+  const ve = async (i) => (await p.evaluate((y) => window.rueda1.pone(y), P[i]), await p.waitForTimeout(1500))
+  const van = Object.entries(T).filter(([k]) => k !== 'portada' && k !== 'pago' && k !== 'contacto' && k !== 'pie').flatMap(([k, [a, z]]) => (a === z ? [[k, a]] : [[k, a], [`${k}, al final`, z]]))
+  for (const [k, i] of van) {
+    await ve(i)
+    const m = await mira(p, t.cel)
+    if (m.varia < 14) mal.push(`${k}: se ve de un solo color (${m.varia.toFixed(1)})`)
+    if (m.negro > 0.5) mal.push(`${k}: se ve a oscuras`)
+    if (k === 'que' && m.rosa < 0.05) mal.push('que: las palabras le dan vueltas a nada')
+    if (k === 'giros' && (m.amarillo < 0.2 || m.oscuro < 0.12)) mal.push('giros: el muro no tiene letras')
+    if (k === 'giros, al final' && m.amarillo > 0.35) mal.push('giros, al final: el título blanco cae sobre amarillo')
+    if (k === 'lugar0' && m.verde > 0.02) mal.push('lugar0: sale la pantalla sin su celular')
+  }
+  suelta()
+  await ve(T.lugar0[0])
+  const llego = await p.waitForFunction(() => window.L.tarde0 === false, null, { timeout: 20000 }).then(() => true, () => false)
+  await p.waitForTimeout(900)
+  const m = await mira(p, t.cel)
+  if (!llego || m.verde < 0.04) mal.push(`al llegar la foto no se enfoca con todo y su pantalla (${m.verde.toFixed(3)})`)
+  cierto(!mal.length, `${n}: con las fotos en camino, ninguna parada se ve vacía${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+  await p.context().close()
+}
+
+/** Una copia fuera de su dirección (la vista previa): la demo es un enlace a la de siempre y el diagnóstico dice que es copia. */
+async function copia(b, t) {
+  const p = await abre(b, t), n = t.nombre
+  await p.addInitScript(() => (sessionStorage.setItem('soma-intro', '1'), localStorage.setItem('soma-diagnostico', JSON.stringify({ id: '11111111-2222-4333-8444-555555555555', fecha: Date.now(), negocio: 'Tacos El Güero', giro: 'taqueria', respuestas: {}, propias: ['Se va la luz'], pesa: '', matices: {}, extras: {}, paso: 3, avance: 100, completo: true, v: 1, subido: 0, tel: '3410000000' }))))
+  let preguntas = 0
+  p.on('request', (r) => (preguntas += /\/rest\/v1\/rpc\//.test(r.url())))
+  await p.goto(`${U}?fuera`)
+  await p.waitForSelector('#carga', { state: 'detached' })
+  const van = await p.evaluate(() => [...document.querySelectorAll('[data-probar]')].map((a) => a.href))
+  cierto(van.length === 5 && van.every((h) => /^https:\/\/somastudios\.github\.io\/studio\/#\/demo\/\w+\/\w+/.test(h)), `${n}: en una copia, «Probarlo» lleva a la demo de siempre`)
+  await p.evaluate(() => document.querySelector('[data-diagnostico]').click())
+  await p.waitForSelector('dialog .di--ticket h2', { timeout: 45000 })
+  cierto(/copia/.test(await p.textContent('dialog h2')) && !preguntas, `${n}: en una copia, el diagnóstico dice que es copia y no le echa la culpa al internet`)
+  await p.context().close()
+}
+
+/** A quien le tocó quieta por ahorro de batería, una liga la echa a andar. */
+async function tiesa(b, t) {
+  const p = await abre(b, { ...t, quieta: true }), n = t.nombre
+  await p.goto(U)
+  await p.waitForSelector('.quieta .echa')
+  await p.foto('8-tiesa')
+  await p.click('.echa')
+  const anda = await p.waitForFunction(() => document.body.classList.contains('viva') && !document.documentElement.classList.contains('quieta'), null, { timeout: 45000 }).then(() => true, () => false)
+  cierto(anda, `${n}: «Ver con movimiento» la echa a andar`)
+  await p.context().close()
+}
+
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [diagnostico, { nombre: 'laptop chica', ancho: 1366, alto: 650 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]], compu: [[cabeAncha, LAP]] }
+  const todas = { senal: [[mudanza, { ...CEL, nombre: 'teléfono con mala señal', alto: 664, ancho: 390 }], [mudanza, { ...LAP, nombre: 'laptop con mala señal' }], [copia, CEL], [tiesa, CEL]], laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [diagnostico, { nombre: 'laptop chica', ancho: 1366, alto: 650 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]], compu: [[cabeAncha, LAP]] }
   // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
   // SOLO=cabe,iman corre nada más esas
   const solo = process.env.SOLO?.split(','), cola = (cual ? [...todas[cual]] : Object.values(todas).flat()).filter(([f]) => !solo || solo.includes(f.name))

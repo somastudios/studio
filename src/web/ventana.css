@@ -122,4 +122,4 @@
   .camino li { font-size: .9rem; }
   .camino i { height: 50px; border-radius: 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .ventana .hoja, .di-q { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html:not(.mueve) :is(.ventana .hoja, .di-q) { animation: none; } }

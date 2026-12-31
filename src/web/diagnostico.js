@@ -8,9 +8,10 @@ import { adivinaGiro } from '../content/adivina.js'
 import { SOL } from '../content/soluciones.js'
 import { abreSistema, seguro, ventana } from './ventana.js'
 import { MENSAJE, wa } from './textos.js'
-import { cuenta, guardaMio, manda, mio, ver } from './servidor.js'
+import { cuenta, FUERA, guardaMio, manda, mio, ver } from './servidor.js'
 import { AZUL } from './cinetica.js'
 import { creaTira } from './tira.js'
+import { CALMA } from './movimiento.js'
 
 const T = {
   negocio: { t: '¿Cómo se llama el negocio?', ph: 'Tacos El Güero', si: 'Seguir' },
@@ -230,6 +231,11 @@ async function termina() {
   const tarda = hoja.querySelector('.tarda')
   const llego = await mandalo({ alTardar: (i) => (tarda.textContent = i < 2 ? 'Está tardando más de lo normal, no hay que cerrar.' : 'La conexión anda mal, se sigue intentando.') })
   if (!caja.open) return
+  if (FUERA) {
+    conTira((t) => t.corta())
+    hoja.innerHTML = `<div class="di di--ticket"><div class="di-q"><h2>Hasta aquí llega la copia.</h2><p>Esta es una vista previa y no manda nada. En la página de siempre, aquí llega el expediente.</p><div class="botones"><button type="button" class="boton" data-cierra><i class="aro"></i><span>Cerrar</span></button></div>${CIERRA}</div></div>`
+    return larga()
+  }
   if (!llego) {
     const m = elPesado(), t = `Soma, no se pudo mandar mi diagnóstico. Es ${d.negocio}.${m ? ` Lo que más pesa: ${m.t}.` : ''}`
     hoja.innerHTML = `<div class="di di--fin"><div class="di-q"><h2>Todavía no se manda.</h2><p>Quedó guardado en este aparato, se mandará solo al volver a abrir la página con señal.</p><div class="botones"><a class="boton" href="${wa(t)}" target="_blank" rel="noopener"><i class="aro"></i><span>Mandarlo por WhatsApp</span></a><button type="button" class="liga" data-reintenta>Intentar de nuevo</button><button type="button" class="liga" data-cierra>Cerrar</button></div></div></div>`
@@ -264,7 +270,7 @@ async function muestra(id) {
 function monta() {
   caja = ventana('ventana--diagnostico', 'Diagnóstico', '<canvas class="tira" aria-hidden="true"></canvas><div class="cont"></div>')
   tira = alImprimir = null
-  creaTira(caja.querySelector('.tira'), './', { quieto: matchMedia('(prefers-reduced-motion: reduce)').matches })
+  creaTira(caja.querySelector('.tira'), './', { quieto: CALMA })
     .then((t) => ((tira = t), alImprimir?.(t)))
     .catch((e) => import.meta.env.DEV && console.error(e)) // sin la tira, las preguntas siguen
   if (!caja.oye) {

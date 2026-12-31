@@ -23,7 +23,10 @@
     <link rel="preload" as="image" href="/src/web/logo/alumbrado.webp" fetchpriority="high" />
     <!-- Lo que pesa se pide desde ya, sin esperar a que baje el programa (motor/gl.js, abre). A cada pantalla, su medida. -->
     <script>
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('soma-quieta')) {
+      var mueve = false
+      try { mueve = !!localStorage.getItem('soma-mueve') } catch (e) {}
+      if (mueve) document.documentElement.classList.add('mueve')
+      if (mueve || (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('soma-quieta'))) {
         var chico = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) < 700, sobrio = chico || innerWidth * Math.min(devicePixelRatio || 1, 2) < 1760
         window.pronto = {}
         ;['celulares.json', 'logo.webp', sobrio ? 'celulares-c.webp' : 'celulares.webp', chico ? 'nubes-t.webp' : sobrio ? 'nubes-c.webp' : 'nubes.webp'].forEach(function (n) { pronto['./' + n] = fetch('./' + n) })
@@ -50,7 +53,7 @@
       @keyframes vuelta{to{transform:rotate(360deg)}}
       #carga .estela{width:calc(var(--lo)*.19448);height:calc(var(--lo)*.19448);margin:calc(var(--lo)*-.09724);border-radius:50%;background:conic-gradient(rgb(188 200 232/.1),rgb(188 200 232/.16) 90deg,rgb(196 208 238/.32) 220deg,rgb(214 224 248/.66) 320deg,#fff);-webkit-mask:radial-gradient(closest-side,transparent 78.2%,#000 78.8%);mask:radial-gradient(closest-side,transparent 78.2%,#000 78.8%)}
       #luz b{position:absolute;left:calc(var(--lo)*-.0075);top:calc(var(--lo)*-.09431);width:calc(var(--lo)*.015);height:calc(var(--lo)*.015);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--lo)*.012) #dbe5ff,0 0 calc(var(--lo)*.034) rgb(110 150 255/.95),0 0 calc(var(--lo)*.09) rgb(60 110 255/.5)}
-      @media(prefers-reduced-motion:reduce){#carga *{animation:none!important}#luz,#carga .estela{display:none}}
+      @media(prefers-reduced-motion:reduce){html:not(.mueve) #carga *{animation:none!important}html:not(.mueve) :is(#luz,#carga .estela){display:none}}
       :root{--lo:51.4vw}@media(max-aspect-ratio:1/1){:root{--lo:82.2vw}}
     </style>
   </head>

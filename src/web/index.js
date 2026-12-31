@@ -19,14 +19,15 @@ import VITRINA from './vitrina.json'
 import FINAL from './final.json'
 import { deFrente, TAM } from './motor/placas.js'
 import { CONTACTO, CUANTOS, DE_CERCA, MENSAJE, MURO, pon, T as TX, TRABAJOS, wa } from './textos.js'
-import { abreSistema, abrePared, abrePrivacidad } from './ventana.js'
-import { cuenta, mio, panel, pendiente, traePanel } from './servidor.js'
+import { abreSistema, abrePared, abrePrivacidad, demo } from './ventana.js'
+import { cuenta, FUERA, mio, panel, pendiente, traePanel } from './servidor.js'
 import { mini } from './minis.js'
+import { detente, echaAAndar, QUIETA } from './movimiento.js'
 
 const $ = (s, e = document) => e.querySelector(s)
 const $$ = (s, e = document) => [...e.querySelectorAll(s)]
 const el = (html) => ((t) => ((t.innerHTML = html.trim()), t.content.firstElementChild))(document.createElement('template'))
-const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches || !!sessionStorage.getItem('soma-quieta')
+const quieto = QUIETA
 const dedo = matchMedia('(pointer: coarse)').matches
 const chico = dedo && Math.min(innerWidth, innerHeight) < 700
 const BASE = './'
@@ -65,7 +66,7 @@ cerca.replaceChildren() // en el archivo venían escritas, para quien no corre e
 obras.replaceChildren()
 sistemas.forEach((s, i) => {
   cerca.append(
-    el(`<article class="paso" data-i="${i}" style="--c:${s.tinta};--g:${s.acento}"><div class="tx"><h2 class="queja">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-probar="${i}"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></button>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: CUANTOS })}</button>` : ''}</div></div></article>`),
+    el(`<article class="paso" data-i="${i}" style="--c:${s.tinta};--g:${s.acento}"><div class="tx"><h2 class="queja">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><a class="boton" data-probar="${i}" href="${demo(s)}" target="_blank" rel="noopener"><i class="aro"></i><span data-t="sistemas.probar">${TX['sistemas.probar']}</span></a>${i === sistemas.length - 1 ? `<button type="button" class="liga" data-pared>${pon(TX['sistemas.todos'], { n: CUANTOS })}</button>` : ''}</div></div></article>`),
   )
 })
 TRABAJOS.forEach((o, i) => {
@@ -742,7 +743,7 @@ function ticket(z) {
   if (ya && L.ticketYa && dedo && !prueba && ++turnoT % 2) return
   L.ticketYa = ya
   K.mouse = dedo || !E.meta ? null : [((E.meta.x + 1) / 2) * innerWidth, ((E.meta.y + 1) / 2) * innerHeight]
-  K.pinta({ baja: G.baja, aleja: G.aleja, reloj })
+  K.pinta({ aleja: G.aleja, reloj, hace: G.hace })
 }
 
 /** El celular de quien visita: ya que se sabe cómo se llama su negocio, va en el anillo con los demás. */
@@ -919,8 +920,8 @@ function cuadro(dt) {
   const enLugar = z === 'sistemas' && (G.pega > 0.68 ? clara(G.liso) : sistemas[G.paso].tinta !== '#ffffff')
   const claro = enPago || enLugar || (z === 'giros' && G.aleja < 0.16) || (z === 'trabajos' && oscura(TRABAJOS[G.u > 0.9 ? G.obra + 1 : G.obra]?.tinta || '#ffffff'))
   document.body.classList.toggle('claro', claro)
+  document.body.classList.toggle('boton-negro', enPago) // el de arriba es blanco siempre: nada más se cambia sobre el papel blanco
   document.body.classList.toggle('en-papel', enPago && y > G.s.pago.a + 40 && y + 120 < G.s.pago.a + G.s.pago.alto - curva)
-  document.body.classList.toggle('en-muro', z === 'giros' && G.aleja < 0.3)
   if (z === 'trabajos') indice.forEach((e, i) => e.classList.toggle('es', i === (G.u > 0.86 ? G.obra + 1 : G.obra)))
   document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'giros' && G.aleja > 0.5 && G.noche < 0.5) || (z === 'portada' && G.k > 0.93))
   deArriba(z, dt)
@@ -951,6 +952,7 @@ function cuadro(dt) {
   }
   L.leia = como
   marca(z)
+  if (import.meta.env.DEV && z === 'sistemas') L.tarde0 = !!sistemas[0].lugares[E.alta ? 'alta' : 'ancha'].tarde // para revisar que se enfoque
 }
 
 // ── la inclinación: en el teléfono no hay cursor, pero la mano se mueve ──
@@ -1055,7 +1057,7 @@ const abreCerca = (i) => abreSistema({ ruta: sistemas[i].ruta, giro: sistemas[i]
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-probar],[data-giro],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-diagnostico],[data-obras],[data-regresa]')
   if (!b) return
-  if (b.dataset.probar) abreCerca(+b.dataset.probar)
+  if (b.dataset.probar) FUERA || e.ctrlKey || e.metaKey || (e.preventDefault(), abreCerca(+b.dataset.probar))
   else if (b.dataset.giro) abreGiro(b.dataset.giro, b.textContent)
   else if ('pared' in b.dataset) abrePared()
   else if ('privacidad' in b.dataset) abrePrivacidad()
@@ -1242,7 +1244,7 @@ const revive = () => {
   const van = +sessionStorage.getItem('soma-revive') || 0
   sessionStorage.setItem('soma-revive', van + 1)
   sessionStorage.setItem('soma-intro', '1')
-  if (van > 1) sessionStorage.setItem('soma-quieta', '1')
+  if (van > 1) detente()
   location.reload()
 }
 if (E) {
@@ -1386,7 +1388,7 @@ if (!E) {
   const { quieta } = await import('./quieta.js')
   luna.style.backgroundPositionX = '100%'
   for (const pon of [escribeYa, escribeMemoria, ...quejas, dice2.pon, dice3.pon, luego.pon, hechos.pon, fin.pon]) pon(1)
-  quieta({ base: BASE, trabajos: TRABAJOS, pasos: PASOS })
+  quieta({ base: BASE, trabajos: TRABAJOS, pasos: PASOS, mueve: QUIETA && !!document.createElement('canvas').getContext('webgl2') && echaAAndar, dice: TX['quieta.mueve'] })
   arranca()
   await traeTicket()
   L.repinta = () => K?.pinta({ reloj: 3, tiempo: 99 })

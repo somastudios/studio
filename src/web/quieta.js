@@ -5,8 +5,14 @@ const $ = (s, e = document) => e.querySelector(s)
 const $$ = (s, e = document) => [...e.querySelectorAll(s)]
 const foto = (src, clase = '') => Object.assign(new Image(), { src, alt: '', className: clase, loading: clase ? 'eager' : 'lazy' })
 
-export async function quieta({ base, trabajos, pasos }) {
+/** `mueve`: con qué se echa a andar, si este aparato puede; `dice`: cómo se llama esa liga. */
+export async function quieta({ base, trabajos, pasos, mueve, dice }) {
   document.documentElement.classList.add('quieta')
+  if (mueve) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: 'liga echa', textContent: dice })
+    b.addEventListener('click', mueve)
+    $('#portada .fijo').append(b)
+  }
   $('#giros .fijo').prepend($('#ticket'))
   const x = innerHeight > innerWidth ? 'v' : 'h'
   // en un teléfono con las barras del navegador queda menos alto: lo que llena la pantalla tiene su propio encuadre
@@ -36,6 +42,7 @@ export async function quieta({ base, trabajos, pasos }) {
     document.body.classList.toggle('sobre-azul', z.id === 'que')
     document.body.classList.toggle('claro', z.id === 'pago' || (!!obra && !/^#fff/.test(obra.style.getPropertyValue('--c'))))
     document.body.classList.toggle('en-papel', z.id === 'pago')
+    document.body.classList.toggle('boton-negro', z.id === 'pago')
     document.body.classList.toggle('ya-hay-boton', z.id === 'portada' || z.id === 'contacto') // dos botones iguales estorban
   }
   addEventListener('scroll', pinta, { passive: true })

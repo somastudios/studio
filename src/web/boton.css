@@ -11,15 +11,15 @@
 .cu.h, .cu.n { opacity: 0; transition: opacity .09s; }
 .aprieta .cu.b.h { opacity: 1; }
 .aprieta .cu.b:not(.h) { opacity: 0; transition: opacity 0s .09s; }
-.claro .boton--nav .cu.b { opacity: 0; transition: opacity 0s .2s; }
-.claro .boton--nav .cu.n:not(.h) { opacity: 1; transition: opacity .2s; }
-.claro .boton--nav.aprieta .cu.n.h { opacity: 1; }
-.claro .boton--nav.aprieta .cu.n:not(.h) { opacity: 0; transition: opacity 0s .09s; }
+.boton-negro .boton--nav .cu.b { opacity: 0; transition: opacity 0s .2s; }
+.boton-negro .boton--nav .cu.n:not(.h) { opacity: 1; transition: opacity .2s; }
+.boton-negro .boton--nav.aprieta .cu.n.h { opacity: 1; }
+.boton-negro .boton--nav.aprieta .cu.n:not(.h) { opacity: 0; transition: opacity 0s .09s; }
 
 /* el riel, visto con la misma inclinación que el cuerpo; adentro, la foto de la luz */
 .riel { position: absolute; left: calc(var(--h) * .56); top: 50%; width: 0; height: 0; transform: scaleY(.956); transition: translate .13s, filter .4s; }
 .canica { position: absolute; width: calc(var(--h) * .96); height: calc(var(--h) * .96); margin: calc(var(--h) * -.48); border-radius: 50%; background: var(--l) 0 0 / 1100% 100%; rotate: 48deg; will-change: rotate; }
-.claro .boton--nav .canica { background-image: var(--ln, var(--l)); }
+.boton-negro .boton--nav .canica { background-image: var(--ln, var(--l)); }
 /* el de WhatsApp, encima, pasa de azul Soma a verde */
 .boton--wa:is(.va, .aprieta, .mandado) .riel { filter: hue-rotate(-84deg) saturate(1.15) brightness(1.12); }
 
@@ -36,5 +36,5 @@
 .boton--nav .visto { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .porcelana, .porcelana * { transition: none !important; }
+  html:not(.mueve) :is(.porcelana, .porcelana *) { transition: none !important; }
 }
