@@ -39,7 +39,7 @@ color, modelo, marco, brilla, fuerza = LUGAR[CUAL]
 NOCHE = CUAL == 'buro'
 # en teléfono el reflejo de la pantalla cae justo donde va el texto: ahí, poquito
 fuerza *= 1 if NOCHE else 0.28 if ALTO else 0.65
-S = Set(CUAL + ('-alto' if ALTO else '') + ('-corto' if CORTO else ''), *((1200, 2200) if ALTO else (2800, 1500)), muestras=16 if CORTO else 34 if ALTO else 40, fondo=(0.05, 0.05, 0.10) if NOCHE else (0.30, 0.28, 0.27), luz_fondo=0.10 if NOCHE else 0.26)
+S = Set(CUAL + ('-alto' if ALTO else '') + ('-corto' if CORTO else ''), *((1200, 2200) if ALTO else (2800, 1500)), muestras=16 if CORTO else 34 if ALTO else 26, fondo=(0.05, 0.05, 0.10) if NOCHE else (0.30, 0.28, 0.27), luz_fondo=0.10 if NOCHE else 0.26)
 r = azar(5)
 C = hexa(color)
 c = utileria(S, r)

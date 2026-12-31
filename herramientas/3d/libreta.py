@@ -29,7 +29,7 @@ A, CORTO = '--alto' in sys.argv, '--corto' in sys.argv
 HOJA = next(([int(v) for v in a[7:].split(',')] for a in sys.argv if a.startswith('--hoja=')), None)
 LIB = CUAL == 'libreta'
 hexa = lambda h: tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5))
-S = Set(CUAL + ('-alto' if A else '') + ('-corto' if CORTO else ''), *((1200, 2200) if A else (2800, 1500)), muestras=16 if CORTO else 38, fondo=(0.32, 0.29, 0.27), luz_fondo=0.30)
+S = Set(CUAL + ('-alto' if A else '') + ('-corto' if CORTO else ''), *((1200, 2200) if A else (2800, 1500)), muestras=16 if CORTO else 38 if A else 28, fondo=(0.32, 0.29, 0.27), luz_fondo=0.30)
 c = utileria(S, azar(5))
 NARANJA = hexa('#f2560f')
 PALABRAS = ['lo que debe Beto', 'la cita de las 5', 'si queda leche']
@@ -85,12 +85,12 @@ elif A:
     c.moneda(1.82, -3.00, 0, 0.86, (0, 0, 20), True, True); c.moneda(1.12, -3.30, 0, 0.86, (0, 0, 130), True, True); c.moneda(1.50, -3.17, 0.10, 0.74, (4, 8, 60), False, True)
     if LIB: c.cinta((2.30, 4.15, 0.012), (0, 0, 64), 1.25, 0.46, semilla=3)
 elif not LIB:  # a la izquierda va la frase: lo demás se junta del otro lado
-    c.moneda(1.75, -2.75, 0, 0.9, (0, 0, 20), True, True); c.moneda(2.45, -2.40, 0, 0.9, (0, 0, 130), True, True); c.moneda(2.10, -2.60, 0.10, 0.78, (4, 8, 60), False, True)
+    c.moneda(3.30, 1.85, 0, 0.9, (0, 0, 20), True, True); c.moneda(3.98, 1.52, 0, 0.9, (0, 0, 130), True, True); c.moneda(3.64, 1.70, 0.10, 0.78, (4, 8, 60), False, True)
     c.rollo(3.05, -0.55, (90, 0, 24), 0.9, z=0.47)
 else:
     c.calculadora(-4.95, 0.75, 7, 0.86, '3,650'); calc = c.grupos['g-calc'][0]
     c.plastico(calc, (3.05, 4.05), (0, 0, 0.52)); c.cinta((0, 1.98, 0.56), (0, 0, 3), 1.9, 0.5, semilla=6, color=(222, 190, 120)).parent = calc
-    c.moneda(-3.05, -2.35, 0, 0.9, (0, 0, 20), True, True); c.moneda(-3.75, -2.05, 0, 0.9, (0, 0, 130), True, True); c.moneda(-3.40, -2.20, 0.10, 0.78, (4, 8, 60), False, True)
+    c.moneda(-3.62, -2.62, 0, 0.9, (0, 0, 20), True, True); c.moneda(-4.32, -2.32, 0, 0.9, (0, 0, 130), True, True); c.moneda(-3.97, -2.47, 0.10, 0.78, (4, 8, 60), False, True)
     c.rollo(5.35, -1.55, (90, 0, 28), 0.9, z=0.47)
     c.cinta((4.25, 3.05, 0.012), (0, 0, 40), 1.35, 0.46, semilla=3)
 if LIB:  # donde va el texto no hay nada
