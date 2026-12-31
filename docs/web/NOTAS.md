@@ -98,19 +98,21 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 |---|---|---|
 | Carga | El logo de metal, a oscuras. Una luz le da la vuelta a la O y alumbra la M y la S cuando les pasa cerca; cae al centro, prende el punto azul, y la claridad se abre hasta la A, que titubea | |
 | Noche | La cámara cae por la O. Eclipse, celulares apagados. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
-| Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Páginas y sistemas para negocios que todavía se llevan de memoria |
-| Qué es Soma | La cámara se mete a un celular azul. Desde abajo sube un cable y se teje solo hasta que es un cerebro; lo pendiente le da vueltas, por delante y por detrás. Luego el cable se retira, cae el punto y se le enrolla alrededor: es el aro de Soma, y cada pendiente vuela a su renglón | Todo esto da vueltas en la cabeza de alguien. Soma lo saca de ahí y lo pone en un sistema |
-| Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular recargado en el servilletero de una taquería. De ahí se entra en su pantalla y se sale por la de otro: una barbería, una tienda, una caja, el buró del dueño a las 10:30. Cada lugar de un solo color, con el sistema trabajando adentro de la foto | La queja, tal cual la dice el dueño, y qué hace el sistema. Se prueba ahí mismo |
+| Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Para negocios que todavía se llevan de memoria |
+| La libreta | La cámara se mete a un celular y del otro lado hay papel: un mostrador visto desde arriba, una libreta y una pluma amarrada que escribe sola. El hilo jala la taza, se tira el café y la tinta se corre hasta que lo azul llena la pantalla | Nada más lo que dice la libreta: lo que debe Beto, la cita de las 5, si queda leche |
+| Qué es Soma | Lo azul es la tinta de la libreta, y las tres frases que se borraron se despegan de su renglón. Desde abajo sube un cable y se teje solo hasta que es un cerebro; ellas y lo demás pendiente le dan vueltas, por delante y por detrás. Luego el cable se retira, cae el punto y se le enrolla alrededor: es el aro de Soma, y cada pendiente vuela a su renglón | Todo esto da vueltas en la cabeza de alguien. Soma lo saca de ahí y lo pone en un sistema |
+| Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular recargado en el servilletero de una taquería. De ahí se entra en su pantalla y se sale por la de otro: una barbería, una tienda, una caja, el buró del dueño a las 10:30. Cada lugar de un solo color. Primero pasa lo de hoy, sin letrero: el celular se cae de la mesa de tantos mensajes, se baja la espuma y nadie llegó, queda un huevo. Luego, en el mismo lugar, cómo queda | La queja, tal cual la dice el dueño, y qué hace el sistema. «Me pasa» la imprime y la anota |
 | Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Ya hay para taquerías, bares, barberías… el que sigue. Falta uno. |
-| El suyo | El nombre se imprime conforme se escribe; se corta y el ticket vuela hasta enfrente | Ya no falta ninguno |
+| El suyo | El nombre se imprime conforme se escribe; se corta, el ticket se da la vuelta en el aire y atrás trae el nombre y lo que marcó con «Me pasa» | Ya no falta ninguno. Falta a qué WhatsApp se contesta |
 | Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
-| Cómo se hace | Se apaga la luz del mostrador. Una pared violeta y tres números de focos que prenden foco por foco, 1, 2 y 3, cada uno con lo suyo: dos cafés, un celular que dice «Su negocio» y una lista palomeada. En teléfono, cada uno en su repisa y los tres en una sola pantalla | Se platica · Se ve funcionando · Se queda instalado |
-| Estos ya tienen el suyo | Una vitrina con cuatro huecos que prenden uno por uno, cada uno del color de una marca, con sus cosas y su página andando en el celular. Encima, una guirnalda de focos y un teléfono sembrado en una lata de chiles | Los cuatro nombres, y el botón del portafolio |
+| Cómo se hace | El ticket se corta y cae; la cámara baja con él y aterriza junto al 1. Una pared violeta y tres números de focos que prenden foco por foco, 1, 2 y 3, cada uno con lo suyo: dos cafés, un celular que dice «Su negocio» y una lista palomeada. En teléfono, cada uno en su repisa y los tres en una sola pantalla | Se platica · Se ve funcionando · Se queda instalado |
+| Estos ya tienen el suyo | Se pasa a la pared de junto (en teléfono, para abajo). La luz del 3 se va con uno y prende el primer hueco de una vitrina; de ahí prenden los demás, cada uno del color de una marca, con sus cosas y su página andando en el celular. Encima, una guirnalda de focos y un teléfono sembrado en una lata de chiles | Los cuatro nombres, y el botón del portafolio |
 | El portafolio (opcional) | Al tocar un hueco la cámara se mete en su pantalla. Color plano, uno por trabajo: la página en grande y su versión de celular enfrente, en video (en teléfono, el puro celular). Al final, la lista de todos | Qué es cada uno y el enlace a su página. «Regresar» devuelve al mismo lugar |
 | Cómo se paga | El papel blanco sube y tapa todo. Encima caen los recibos de tres meses con su clip, y unas llaves con la O de Soma de llavero. Le da la sombra de una palma | Por mes, o de una sola vez |
-| Contacto | El anillo visto desde arriba, y al final el logo completo: prende su guirnalda y le crece un teléfono que abraza las letras | Soma, tenemos un problema. |
+| El mismo mostrador | Donde estaba la libreta está el celular. Se tira el café otra vez y no pasa nada | Se sigue vendiendo igual, lo que cambia es la libreta |
+| Contacto | La cámara se mete al celular. El anillo visto desde arriba, y al final el logo completo: prende su guirnalda y le crece un teléfono que abraza las letras | Soma, tenemos un problema. |
 
-La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide 14 pantallas (la primera versión eran 31) y siempre se detiene en algo completo: tiene 15 paradas, en compu y en teléfono.
+La cámara es una sola: no hay cortes, se entra en una pantalla y se sale por otra. La página mide 16 pantallas (la primera versión eran 31) y siempre se detiene en algo completo: tiene 17 paradas, en compu y en teléfono.
 
 ## La segunda vuelta (29 dic)
 
@@ -212,6 +214,50 @@ Alex: «qué te parece que todavía no es del mejor gusto o se siente confuso, r
 - **El anillo del cierre** pisaba el título en pantallas menos anchas (1440×900): ya no pasa de lo que deja libre.
 
 En teléfono son dos paradas menos y los textos de los lugares quedaron en dos renglones. `scripts/pagina.cjs` ahora también vigila que nada toque el menú, que haya un solo botón de WhatsApp por pantalla y que los tres pasos quepan (prueba «cabe», en cuatro teléfonos), y lo mismo en cinco ventanas de compu (`cabeAncha`). Para revisar a ojo en compu, primero 1536×730.
+
+## La séptima vuelta (30 dic)
+
+El Ticket 002. Dalí les enseñó la página a sus familiares y no quedó claro qué es: siempre han vendido en persona y nunca por internet. Alex pidió que se entienda, más videos que enseñen lo que pasa, quitar los bugs que salen «a veces», cuidar las transiciones y que el diagnóstico de veras se use.
+
+**La idea**
+
+Nadie se despierta queriendo un sistema. Lo que sí tiene todo mundo es una libreta. La página ahora empieza por ahí: se escribe sola, se le cae el café encima y lo que se borró es justo lo que después da vueltas en la cabeza. Casi al final sale el mismo mostrador con el celular en su lugar, se tira el café otra vez y no pasa nada. En medio, cada lugar cuenta su problema como un corto mudo. Quien nunca ha comprado en internet lo entiende porque ya le pasó.
+
+**Los bugs de «a veces»**
+
+- **El que llega tarde.** Con mala señal, las paradas salían vacías mientras llegaba su foto. Cada foto lleva dentro de la página su miniatura de 24 pixeles (`minis.json`, 7 KB todas) y de ahí se enfoca. Lo que hace falta se pide desde la intro, y si una descarga falla se vuelve a intentar.
+- **El muro machucado.** Los renglones del muro se encimaban según el alto de la pantalla. Ahora salen nada más renglones completos, entre el menú y «el que sigue», y avanzan de uno en uno.
+- **La matrioska.** En la vista previa, «Probarlo» abría la página adentro de la página. En una copia lleva a la demo de siempre, y el diagnóstico dice que es una copia.
+- **La tiesa.** A quien traía el ahorro de batería le tocaba la versión quieta sin saber por qué. Tiene su liga, «Ver con movimiento», y se acuerda.
+- De paso salió otra: en compu, junto al ticket ya cortado se iba juntando una rayita vertical. El pedazo que se vuelve a pintar caía a medio pixel.
+
+**«Me pasa»**
+
+El diagnóstico pedía ganas. Ahora empieza sin preguntar: en cada lugar hay un botón que dice «Me pasa», esa queja se imprime en papel amarillo encima de donde se leyó, se corta y cae. En «Falta uno.» esperan las que van; con el nombre sale el ticket con todo, y con el WhatsApp ya hay expediente en el CRM. Son cuatro toques. Las demás preguntas siguen ahí para quien quiera, y no repiten lo que ya se dijo (`expediente.js` es uno solo para las dos cosas). Una queja que no está en las preguntas de ese giro entra como dicha con sus palabras. El mensaje de WhatsApp también las lleva.
+
+«Probarlo» se quedó de liga: dos botones gritando igual son dos vendedores.
+
+**Las transiciones**
+
+- **Los dos apagones.** De «Falta uno.» a «Cómo se hace» y de ahí a la vitrina, la pantalla se iba a negro. Ahora el ticket se corta, cae y aterriza junto al 1, y al seguir la luz del 3 se pasa de lado y prende el primer hueco.
+- **El encimado.** Primero se va la frase y hasta entonces se mueve el celular.
+- **El camaleón.** El botón de arriba es blanco siempre. Negro, nada más encima del papel blanco.
+- **El que pasa por atrás.** En «Cómo se paga», lo que sube se desvanece antes de llegar al menú.
+
+**Cómo se hicieron los cortos**
+
+Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastilina. De cada corto se renderiza nada más el pedazo que cambia en cada estado y se pega sobre la foto, así que el último cuadro es la foto misma y el sistema se prende ahí sin brinco. En la página corre uno solo a la vez, el que se está viendo, y se repite a los ocho segundos. Con ahorro de datos se ven las puras fotos.
+
+**Lo que se decidió sin preguntar**
+
+- **El mostrador es naranja,** el color de la letra a mano. Lo naranja es el negocio de siempre y lo azul es Soma; por eso la tinta es azul y es la que llena la pantalla.
+- **La taza la tira el hilo de la pluma,** que está amarrada a ella. En el segundo mostrador la tira el celular, que vibra porque «Beto ya pagó». Cada accidente tiene su porqué.
+- **La libreta corre una sola vez.** Verla caerse a cada rato ya no da pena, da risa. Los cinco lugares sí se repiten.
+- **En la tienda el letrero dice «Hoy no fío, mañana sí»,** que es de cualquier tienda y no inventa un precio.
+- **«Falta uno.» pregunta una cosa a la vez:** primero el nombre, luego el WhatsApp. «Más preguntas» sale hasta que ya hay a dónde contestar.
+- **Los trabajos no se tocaron.** Tampoco el planeta, los celulares ni el ticket amarillo: es la séptima vuelta, no otra página.
+
+`scripts/pagina.cjs` trae cuatro pruebas más: `mudanza` detiene las fotos en el camino y revisa que ninguna parada se vea vacía, `copia` y `tiesa` cuidan los otros dos bugs, `recado` hace un diagnóstico falso y revisa lo que se mandaría (con un servidor de mentiras, el CRM no se toca), y `cuadros` recorre la página con su resorte buscando cuadros en negro y letras encimadas, a 390×664 y a 1536×730.
 
 ## Las luces
 

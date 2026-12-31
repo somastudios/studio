@@ -106,8 +106,10 @@ export function creaFoto(gl) {
       const lw = W / s0 / 2, lh = V / s0 / 2, cabe = (v, l, m) => Math.min(l - m, Math.max(m, v))
       const c0 = [cabe(L.w / 2 + (alta ? 0 : L.w * 0.02), L.w, lw), cabe(alta ? y1 - 0.24 * lh : L.h / 2, L.h, lh)]
       if (alta && tope) {
-        const mide = h * 1.063 * s0, abajo = Math.min(tope, Math.max(techo + mide, (techo + tope + mide) / 2))
-        c0[1] = cabe(y1 + h * 0.035 - (abajo - V / 2) / s0, L.h + lh * 0.12, lh - (0.04 * V) / s0)
+        // si la mesa tiene orilla (`L.orilla`), esa también va arriba del texto
+        const base = L.orilla ? L.orilla[1] : y1 + h * 0.035, mide = (base - y0 + h * 0.028) * s0, medio = (techo + tope + mide) / 2
+        const abajo = L.orilla ? Math.max(techo + mide, Math.min(tope, medio)) : Math.min(tope, Math.max(techo + mide, medio))
+        c0[1] = cabe(base - (abajo - V / 2) / s0, L.h + lh * 0.12, lh - (0.04 * V) / s0)
       } else if (techo) {
         // en compu el celular va aparte del texto: nada más que ni toque el menú ni se corte abajo
         const sube = y0 - h * 0.028 - (techo - V / 2) / s0, baja = y1 + h * 0.035 - (V * 0.488) / s0

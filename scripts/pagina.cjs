@@ -1,14 +1,14 @@
 // La página pública (web/index.html), como la usa la gente, en laptop y en teléfono: carga, entra, prueba un
 // sistema del anillo, apaga y prende con la bola, baja hasta el final y pone el nombre de su negocio.
 // Y otra vez quieta, sin 3D. No toca el servidor de verdad.
-//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta|scroll|compu|senal] [carpeta-de-fotos]
+//   node scripts/pagina.cjs <puerto> [laptop|telefono|quieta|scroll|compu|senal|recado|cuadros] [carpeta-de-fotos]
 // La entrada completa la ve el teléfono; la laptop llega como quien ya vino, que no la vuelve a ver.
 const fs = require('fs')
 const path = require('path')
 const { chromium } = require('playwright')
 
 const [puerto = '5180', ...mas] = process.argv.slice(2)
-const cual = ['laptop', 'telefono', 'quieta', 'scroll', 'compu', 'senal'].includes(mas[0]) ? mas.shift() : ''
+const cual = ['laptop', 'telefono', 'quieta', 'scroll', 'compu', 'senal', 'recado', 'cuadros'].includes(mas[0]) ? mas.shift() : ''
 const fotos = mas[0]
 if (fotos) fs.mkdirSync(fotos, { recursive: true })
 const U = `http://localhost:${puerto}/web/`
@@ -205,7 +205,7 @@ async function caminos(b, t) {
   const mal = await p.evaluate(([ancho]) => {
     const v = innerHeight, mal = [], fin = document.documentElement.scrollHeight - v
     /** Todo lo que se está leyendo, con su lugar. */
-    const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .vueltas span, .dice, .queja, .paso p, .falta h2, .cuenta p, #luego h2, #hechos h2, .vitrina span, #pago h2, #contacto h2, #pie .liga')]
+    const lee = () => [...document.querySelectorAll('main h1 > span, .lema, .vueltas span, .dice, .queja, .paso p, .falta h2, .cuenta p, #luego h2, #hechos h2, .vitrina span, #pago h2, #otra h2, #contacto h2, #pie .liga')]
       .filter((e) => {
         const r = e.getBoundingClientRect()
         if (r.bottom < 4 || r.top > v - 4 || getComputedStyle(e).visibility !== 'visible') return false
@@ -216,11 +216,12 @@ async function caminos(b, t) {
       .filter((q, i, l) => q !== '·' || l.indexOf('·') === i)
       .join(' | ')
     const P = window.G.paradas()
-    if (P.length < 14 || P.at(-1) > fin + 2) mal.push(`las paradas no cuadran: ${P.length}, la última en ${P.at(-1)} de ${fin}`)
+    if (P.length < 16 || P.at(-1) > fin + 2) mal.push(`las paradas no cuadran: ${P.length}, la última en ${P.at(-1)} de ${fin}`)
     // lo que debe decir cada lugar se anota antes que nada: si la página ya trae algo pegado, la respuesta saldría mal también
     const clase = () => [...document.body.classList].sort().join(' ')
     const debe = P.map((y) => (window.pon(30, y), [lee(), clase()]))
-    if (debe.filter(([q]) => !q).length > 1) mal.push(`hay paradas sin nada que leer: ${debe.map(([q], i) => (q ? '' : i)).filter((q) => q !== '').join(', ')}`)
+    // la libreta y el final no llevan letrero: ahí se mira
+    if (debe.filter(([q]) => !q).length > 2) mal.push(`hay paradas sin nada que leer: ${debe.map(([q], i) => (q ? '' : i)).filter((q) => q !== '').join(', ')}`)
     const asienta = (y, n) => { for (let i = 0; i < n; i++) window.paso(0.3, y) }
     P.forEach((y, k) => {
       const [brinco, clases] = debe[k]
@@ -361,6 +362,8 @@ async function diagnostico(b, t) {
   await p.waitForSelector('.quieta .planeta')
   await p.fill('.falta input', 'Tacos El Güero')
   await p.click('.falta button[type="submit"]')
+  await p.fill('.falta--ya input', '341 123 4567')
+  await p.click('.falta--ya button[type="submit"]')
   await p.click('.falta--ya [data-diagnostico]')
   await p.waitForSelector('.di-q--giro')
   cierto(true, `${n}: el diagnóstico arranca con el nombre que ya se puso`)
@@ -385,6 +388,7 @@ async function diagnostico(b, t) {
   if (await p.$('.di--ticket.larga')) cortadas.push('el expediente')
   cierto(!!(await p.$('.di--ticket')), `${n}: el diagnóstico llega hasta su expediente (${vistas.length} preguntas)`)
   cierto(new Set(vistas).size === vistas.length, `${n}: ninguna pregunta sale dos veces`)
+  cierto(!vistas.some((q) => /WhatsApp/.test(q)), `${n}: el WhatsApp que ya se dejó en el ticket no se vuelve a pedir`)
   cierto(!cortadas.length, `${n}: cada pregunta cabe completa${cortadas.length ? `, menos ${cortadas.join(' | ')}` : ''}`)
   await p.foto('8-diagnostico')
   await p.context().close()
@@ -460,11 +464,11 @@ async function cabe(b, t) {
       }
       G.libre = libre
       sistemas.forEach((q, i) => {
-        ve(G.paradas()[3 + i])
-        queda(q.lugar, (E.lugar.oy + Math.max(...q.lugares.alta.esq.map((e) => e[1])) * E.lugar.s) / d, R($$('.paso .tx')[i]).top)
+        ve(G.paradas()[G.tramos()[`lugar${i}`][0]])
+        queda(q.lugar, (E.lugar.oy + (q.lugares.alta.orilla?.[1] || Math.max(...q.lugares.alta.esq.map((e) => e[1]))) * E.lugar.s) / d, R($$('.paso .queja')[i]).top + 6)
       })
       // el cerebro y el aro, abajo de su frase; los renglones, abajo del aro y dentro de la pantalla
-      const [, uno, dos] = G.paradas(), dice = $$('.dice')
+      const [uno, dos] = G.tramos().que.map((i) => G.paradas()[i]), dice = $$('.dice')
       ve(uno)
       queda('el cerebro', R(dice[0]).bottom, L.cabeza.y - L.cabeza.w * 0.4)
       ve(dos)
@@ -476,8 +480,12 @@ async function cabe(b, t) {
       queda('la vitrina, arriba', R($$('#hechos h2')[0]).bottom, Math.min(...$$('.vitrina button').map((e) => R(e).top)))
       queda('la vitrina, abajo', Math.max(...$$('.vitrina button').map((e) => R(e).bottom)), R($$('.hechos-pie')[0]).top)
       // cómo se paga, en una sola pantalla
-      ve(G.paradas().find((y) => y > s.hechos.a + 4))
+      ve(G.paradas()[G.tramos().pago[0]])
       queda('cómo se paga', R($$('#pago .nota')[0]).bottom, innerHeight - 4)
+      // el segundo mostrador: el celular arriba de su frase, y la frase adentro de la pantalla
+      ve(G.paradas()[G.tramos().otra[0]])
+      queda('el mostrador del final', (E.lugar.oy + Math.max(...E.libreta.cel.alta.esq.map((e) => e[1])) * E.lugar.s) / d, R($$('#otra h2')[0]).top)
+      queda('la frase del mostrador', R($$('#otra h2')[0]).bottom, innerHeight - 4)
       // los tres pasos: cada uno junto a su número, dentro de la pantalla y sin encimarse con el que sigue
       ve(s.luego.a)
       const pasos = $$('.cuenta li > div').map(R)
@@ -489,7 +497,7 @@ async function cabe(b, t) {
       // debajo del menú siempre hay aire: ni un celular, ni el ticket, ni un título llegan al botón de arriba
       const menu = R($$('.boton--nav')[0]).bottom, libreArriba = (que, a) => a < menu + 1 && mal.push(`${que}: choca con el menú, le faltan ${Math.ceil(menu + 1 - a)} px`)
       sistemas.forEach((q, i) => {
-        ve(G.paradas()[3 + i])
+        ve(G.paradas()[G.tramos()[`lugar${i}`][0]])
         libreArriba(q.lugar, (E.lugar.oy + Math.min(...q.lugares.alta.esq.map((e) => e[1])) * E.lugar.s) / d)
       })
       ve(s.giros.b)
@@ -506,8 +514,8 @@ async function cabe(b, t) {
         }).length
         if (van !== 1) mal.push(`parada ${i}: ${van} botones de WhatsApp`)
       })
-      // donde sale la flecha no hay nada que leer ni que picar (en la segunda, las palabras le pasan por atrás dando vueltas)
-      G.paradas().forEach((y, i) => i !== 1 && (ve(y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`))))
+      // donde sale la flecha no hay nada que leer ni que picar (junto al cerebro, las palabras le pasan por atrás dando vueltas)
+      G.paradas().forEach((y, i) => i !== G.tramos().que[0] && (ve(y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`))))
       ve(G.paradas().at(-2))
       const c = celulares()
       queda('el cierre, abajo', Math.max(...c.map((q) => q[3])), R($$('.fin')[0]).top)
@@ -576,7 +584,7 @@ async function cabeAncha(b, t) {
       }
       G.libre = libre
       sistemas.forEach((q, i) => {
-        ve(P[3 + i])
+        ve(P[G.tramos()[`lugar${i}`][0]])
         const y = q.lugares.ancha.esq.map((e) => (E.lugar.oy + e[1] * E.lugar.s) / d)
         libra(`${q.lugar}, del menú`, Math.min(...y), menu)
         libra(`${q.lugar}, de abajo`, alto - 4, Math.max(...y))
@@ -591,11 +599,13 @@ async function cabeAncha(b, t) {
       libra('el 1, del título', Q.numeros[0][2] * Q.h * c.s + c.oy, R($$('#luego h2')[0]).bottom)
       ve(s.hechos.a)
       libra('la vitrina, del título', Math.min(...$$('.vitrina button:not([hidden])').map((e) => R(e).top)), Math.max(...letras($$('#hechos h2')[0]).map((r) => r.bottom)) - 8)
-      const pago = P.slice(12, -2)
+      const pago = P.slice(G.tramos().pago[0], G.tramos().pago[1] + 1)
       if (pago.length !== 1) mal.push('cómo se paga: no cabe en una pantalla')
       ve(pago[0])
       libra('cómo se paga, del menú', R($$('#pago h2')[0]).top, menu)
       libra('cómo se paga, de abajo', alto - 8, R($$('#pago .nota')[0]).bottom)
+      ve(P[G.tramos().otra[0]])
+      libra('la frase del mostrador', R($$('#otra h2')[0]).top, menu)
       ve(s.contacto.a)
       encima('el cierre', [...letras($$('#contacto h2')[0]), ...$$('.fin > *').map(R)])
       libra('el anillo, de la derecha', innerWidth, Math.max(...celulares().map((q) => q[2])))
@@ -677,6 +687,125 @@ async function mudanza(b, t) {
   await p.context().close()
 }
 
+/**
+ * «Me pasa»: dos quejas, el nombre y el WhatsApp, y ya hay expediente. Se revisa lo que se mandaría, sin mandarlo: el
+ * servidor de estas pruebas es de mentiras. Al seguir con las preguntas, lo que ya se dijo no se vuelve a preguntar.
+ */
+async function recado(b, t) {
+  const p = await abre(b, t), n = t.nombre, manda = [], mal = []
+  await p.route('**/rest/v1/rpc/**', (r) => {
+    const que = r.request().url().split('/').pop()
+    if (que !== 'web_lee') manda.push([que, JSON.parse(r.request().postData() || '{}')])
+    return r.fulfill({ status: 200, contentType: 'application/json', body: 'null' })
+  })
+  await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
+  await p.goto(U, { waitUntil: 'commit' })
+  await p.waitForSelector('#carga', { state: 'detached' })
+  await p.waitForFunction(() => window.L?.tramos && window.rueda1)
+  const T = await p.evaluate(() => window.L.tramos), P = await p.evaluate(() => window.L.paradas)
+  const ve = async (i) => (await p.evaluate((y) => window.rueda1.pone(y), P[i]), await p.waitForTimeout(900))
+  const boton = (l) => p.locator(`[data-mepasa="${l}"]`)
+  // una que está en las preguntas de una barbería, otra que no, y una que se arrepiente
+  for (const [i, l] of [[1, 'barberia'], [0, 'taqueria'], [4, 'buro']]) {
+    await ve(T[`lugar${i}`][0])
+    await boton(l).click()
+    if ((await boton(l).textContent()).trim() !== 'Anotado') mal.push(`${l}: el botón no dice que se anotó`)
+    if (!(await p.$('.renglon'))) mal.push(`${l}: no se imprime`)
+  }
+  await p.foto('9-me-pasa')
+  await boton('buro').click()
+  if ((await boton('buro').textContent()).trim() !== 'Me pasa') mal.push('no se puede quitar una anotada')
+  await ve(T.giros[1])
+  if (!/2 anotadas/.test(await p.textContent('form.falta p'))) mal.push(`el ticket no dice cuántas van: «${await p.textContent('form.falta p')}»`)
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('form.falta')).visibility === 'visible')
+  await p.fill('form.falta input', 'Barbería Don Chuy')
+  await p.press('form.falta input', 'Enter')
+  await p.waitForFunction(() => getComputedStyle(document.querySelector('.falta--ya')).visibility === 'visible')
+  await p.fill('.falta--ya input', '341 12')
+  await p.press('.falta--ya input', 'Enter')
+  if (!/10/.test(await p.textContent('.falta--ya .mal'))) mal.push('un número incompleto no avisa')
+  if (manda.some(([q]) => q === 'web_guarda')) mal.push('se mandó sin tener a dónde contestar')
+  await p.fill('.falta--ya input', '+52 1 341 123 4567')
+  await p.press('.falta--ya input', 'Enter')
+  await p.waitForSelector('.falta--ya.con-tel')
+  await p.foto('9-ticket')
+  const d = manda.findLast(([q]) => q === 'web_guarda')?.[1]?.p_datos || {}
+  const lleva = { negocio: 'Barbería Don Chuy', giro: 'barberia', telefono: '3411234567' }
+  for (const [k, v] of Object.entries(lleva)) if (d[k] !== v) mal.push(`${k}: «${d[k]}» en vez de «${v}»`)
+  if (d.marcados?.length !== 2) mal.push(`marcados: ${JSON.stringify(d.marcados)}`)
+  if (Object.values(d.respuestas || {}).filter((q) => q === 'si').length + (d.propias?.length || 0) !== 2) mal.push(`las quejas no llegaron a sus preguntas: ${JSON.stringify([d.respuestas, d.propias])}`)
+  // y si quiere contestar más, sigue desde ahí
+  await p.click('.falta--ya [data-diagnostico]')
+  await p.waitForSelector('dialog .di-q')
+  const sigue = await p.evaluate(() => JSON.parse(localStorage.getItem('soma-diagnostico')))
+  if (sigue.negocio !== lleva.negocio || sigue.tel !== lleva.telefono) mal.push('el diagnóstico empieza de cero')
+  const wa = await p.evaluate(() => { const a = document.querySelector('[data-wa="fin"]'); a.dispatchEvent(new Event('pointerdown')); return decodeURIComponent(a.href) })
+  if (!/Barbería Don Chuy.*me apartan/.test(wa)) mal.push(`el mensaje de WhatsApp no dice qué le pasa: ${wa}`)
+  cierto(!mal.length, `${n}: con «Me pasa», el nombre y el WhatsApp ya hay expediente${mal.length ? `:\n      ${mal.join('\n      ')}` : ''}`)
+  await p.context().close()
+}
+
+/** De una parada a otra, con el mismo resorte de la página: ni un cuadro en negro, ni letras encima de letras. */
+async function cuadros(b, t) {
+  const p = await abre(b, t), n = t.nombre, mal = new Set()
+  await p.goto(`${U}?cuadros&ligero`)
+  await p.waitForFunction(() => document.title === 'listo')
+  const T = await p.evaluate(() => window.G.tramos()), P = await p.evaluate(() => window.G.paradas()), van = Object.entries(T).flatMap(([k, [a, z]]) => Array.from({ length: z - a + 1 }, (_, i) => (i ? `${k} ${i + 1}` : k)))
+  await p.evaluate(() => {
+    /** Lo que se lee ahorita, por bloques: su caja y qué tan visible está. Lo que da vueltas no cuenta: para eso da vueltas. */
+    window.seLee = () => {
+      const l = new Map(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+      for (let q; (q = w.nextNode()); ) {
+        const e = q.parentElement
+        if (!q.data.trim() || e.closest('.vueltas, .oculto, script, style, dialog, .sigue, #carga, .etiqueta, #etiqueta, .impreso, h1')) continue
+        const c = getComputedStyle(e)
+        if (c.visibility !== 'visible') continue
+        const r = document.createRange()
+        r.selectNodeContents(q)
+        const k = r.getBoundingClientRect()
+        if (k.width < 3 || k.bottom < 2 || k.top > innerHeight - 2 || k.right < 2 || k.left > innerWidth - 2) continue
+        let o = 1
+        for (let a = e; a && a !== document.body; a = a.parentElement) o *= +getComputedStyle(a).opacity
+        if (o < 0.34) continue
+        const g = e.closest('h2, h3, p, .queja, .dice, button, a, label, li') || e, v = l.get(g)
+        l.set(g, v ? [Math.min(v[0], k.left), Math.min(v[1], k.top), Math.max(v[2], k.right), Math.max(v[3], k.bottom)] : [k.left, k.top, k.right, k.bottom])
+      }
+      return [...l]
+    }
+    window.seEncima = () => {
+      const l = window.seLee(), mal = [], papel = (e) => !!e.closest('#pago')
+      l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) => {
+        if (a.contains(b) || b.contains(a)) return
+        const junto = (e) => e.closest('.tx, .falta')
+        if (junto(a) && junto(a) === junto(b)) return // una queja y su renglón entran juntos: en su parada los revisa «cabe»
+        if (papel(a) !== papel(b) && !a.closest('.nav') && !b.closest('.nav')) return // el papel blanco tapa lo de atrás
+        const x = Math.min(p[2], q[2]) - Math.max(p[0], q[0]), y = Math.min(p[3], q[3]) - Math.max(p[1], q[1])
+        if (x > 5 && y > Math.min(p[3] - p[1], q[3] - q[1]) * 0.3) mal.push(`«${a.textContent.trim().slice(0, 24)}» con «${b.textContent.trim().slice(0, 24)}»`)
+      }))
+      return mal
+    }
+  })
+  for (let i = 0; i < P.length - 1; i++) {
+    await p.evaluate(([y, r]) => { window.pon(30, y, 9, r); for (let k = 0; k < 12; k++) window.paso(0.1, y) }, [P[i], 40 + i * 5])
+    let x = P[i], v = 0
+    for (let k = 1; k <= 22; k++) {
+      // tres pasos de resorte por foto
+      const encima = await p.evaluate(async ([x, v, meta]) => {
+        for (let j = 0; j < 3; j++) { const dt = 1 / 60, w = 7.4, d = x - meta, q = (v + w * d) * dt, e = Math.exp(-w * dt); x = meta + (d + q) * e; v = (v - w * q) * e; window.paso(dt, x) }
+        await new Promise((q) => requestAnimationFrame(q))
+        return [x, v, window.seEncima()]
+      }, [x, v, P[i + 1]])
+      ;[x, v] = encima
+      encima[2].forEach((q) => mal.add(`de ${van[i]} a ${van[i + 1]}: ${q}`))
+      if (k % 2) continue
+      const m = await mira(p, t.cel)
+      if (m.negro > 0.97 && m.varia < 6) mal.add(`de ${van[i]} a ${van[i + 1]}: un cuadro en negro`)
+    }
+  }
+  cierto(!mal.size, `${n} de ${t.ancho}×${t.alto}: de parada a parada, ni un cuadro en negro ni letras encimadas${mal.size ? `:\n      ${[...mal].join('\n      ')}` : ''}`)
+  await p.context().close()
+}
+
 /** Una copia fuera de su dirección (la vista previa): la demo es un enlace a la de siempre y el diagnóstico dice que es copia. */
 async function copia(b, t) {
   const p = await abre(b, t), n = t.nombre
@@ -708,7 +837,7 @@ async function tiesa(b, t) {
 ;(async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
   const LAP = { nombre: 'laptop', ancho: 1100, alto: 690 }, CEL = { nombre: 'teléfono', ancho: 360, alto: 720, cel: true }
-  const todas = { senal: [[mudanza, { ...CEL, nombre: 'teléfono con mala señal', alto: 664, ancho: 390 }], [mudanza, { ...LAP, nombre: 'laptop con mala señal' }], [copia, CEL], [tiesa, CEL]], laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [diagnostico, { nombre: 'laptop chica', ancho: 1366, alto: 650 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]], compu: [[cabeAncha, LAP]] }
+  const todas = { recado: [[recado, { ...CEL, ancho: 390, alto: 664 }], [recado, LAP]], cuadros: [[cuadros, { ...CEL, ancho: 390, alto: 664 }], [cuadros, { ...LAP, ancho: 1536, alto: 730 }]], senal: [[mudanza, { ...CEL, nombre: 'teléfono con mala señal', alto: 664, ancho: 390 }], [mudanza, { ...LAP, nombre: 'laptop con mala señal' }], [copia, CEL], [tiesa, CEL]], laptop: [[viva, LAP], [caminos, LAP]], telefono: [[viva, CEL], [anillo, CEL], [vuelve, CEL]], quieta: [[quieta, LAP], [quieta, CEL], [diagnostico, CEL], [diagnostico, { ...CEL, nombre: 'iPhone con sus barras', alto: 664 }], [diagnostico, { ...CEL, nombre: 'teléfono chico', ancho: 360, alto: 640 }], [diagnostico, { nombre: 'laptop chica', ancho: 1366, alto: 650 }], [titulo, LAP]], scroll: [[caminos, CEL], [cabe, CEL], [iman, CEL], [iman, LAP], [gira, CEL], [gira, LAP]], compu: [[cabeAncha, LAP]] }
   // de dos en dos: sin tarjeta de video cada página pinta con el procesador, y todas a la vez se ahogan
   // SOLO=cabe,iman corre nada más esas
   const solo = process.env.SOLO?.split(','), cola = (cual ? [...todas[cual]] : Object.values(todas).flat()).filter(([f]) => !solo || solo.includes(f.name))

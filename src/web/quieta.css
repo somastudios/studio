@@ -3,7 +3,7 @@
 .quieta :is(#cielo, .nombre-obra, .fondos, .vueltas, .nohay, #etiqueta) { display: none; }
 .quieta .atras { position: absolute; height: 100svh; }
 .quieta .atras .planeta { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-.quieta main > .escena:is(#portada, #que, #sistemas, #trabajos, #giros, #luego, #hechos, #contacto, #pie) { height: auto; }
+.quieta main > .escena:is(#portada, #libreta, #que, #sistemas, #trabajos, #giros, #luego, #hechos, #otra, #contacto, #pie) { height: auto; }
 .quieta .escena .fijo { position: relative; height: auto; overflow: visible; overflow-x: clip; padding-block: 15svh; }
 .quieta #portada .fijo { min-height: 100svh; padding-block: 0 max(26px, env(safe-area-inset-bottom)); }
 .quieta .aro::after { animation: none; }
@@ -11,6 +11,8 @@
 /* cómo verla moverse: arriba a la derecha, donde en las demás partes va el botón de WhatsApp */
 .echa { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + .1em); right: var(--orilla); z-index: 3; }
 
+.quieta :is(#libreta, #otra) .fijo { min-height: 100svh; padding-block: 0 max(30px, env(safe-area-inset-bottom)); background: #e2561c 50% 50% / cover no-repeat; display: flex; flex-direction: column; }
+.quieta #otra .gigante { visibility: visible; }
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { padding-block: 15svh; }
 .quieta #que .fijo { display: grid; gap: 12svh; }

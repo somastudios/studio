@@ -337,6 +337,7 @@ main footer > :not(.liga) { opacity: .82; }
   #cerca .tx { gap: min(.8em, 1.4svh); }
   #cerca .boton.porcelana { --h: min(3.5em, 8svh); }
   .queja { font-size: min(9.6vw, 5.1svh); }
+  .paso[data-lugar='taqueria'] .queja { font-size: min(7.5vw, 4.6svh); white-space: nowrap; } /* en un renglón: va debajo de la moldura de la mesa */
   #cerca p { text-wrap: balance; } /* sin una palabra sola en el último renglón */
   #cerca p { font-size: min(1.04em, 2.55svh); line-height: 1.38; }
   #cerca .botones { flex-wrap: nowrap; gap: 1em; }

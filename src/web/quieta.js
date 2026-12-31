@@ -34,13 +34,16 @@ export async function quieta({ base, trabajos, pasos, mueve, dice }) {
   // y la vitrina, con sus cuatro pantallas prendidas
   $('#hechos .fijo').style.backgroundImage = `url("${base}hechos-${lleno}.webp")`
 
+  // la libreta, ya con el café encima, y al final el mismo mostrador con el celular
+  for (const [id, n] of [['libreta', 'libreta'], ['otra', 'cel']]) $(`#${id} .fijo`).style.backgroundImage = `url("${base}libreta/${n}${x === 'v' ? '-alta' : ''}.webp")`
+
   // de qué color va lo de arriba, según lo que le pase por debajo
   const zonas = $$('main > section')
   const pinta = () => {
     const ve = zonas.filter((s) => s.offsetHeight), z = ve.findLast((s) => s.getBoundingClientRect().top <= 50) || ve[0]
     const obra = z.id === 'trabajos' && $$('.obra').findLast((o) => o.getBoundingClientRect().top <= 50)
     document.body.classList.toggle('sobre-azul', z.id === 'que')
-    document.body.classList.toggle('claro', z.id === 'pago' || (!!obra && !/^#fff/.test(obra.style.getPropertyValue('--c'))))
+    document.body.classList.toggle('claro', z.id === 'pago' || z.id === 'libreta' || z.id === 'otra' || (!!obra && !/^#fff/.test(obra.style.getPropertyValue('--c'))))
     document.body.classList.toggle('en-papel', z.id === 'pago')
     document.body.classList.toggle('boton-negro', z.id === 'pago')
     document.body.classList.toggle('ya-hay-boton', z.id === 'portada' || z.id === 'contacto') // dos botones iguales estorban

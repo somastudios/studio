@@ -71,7 +71,7 @@ cerca.replaceChildren() // en el archivo venían escritas, para quien no corre e
 obras.replaceChildren()
 sistemas.forEach((s, i) => {
   cerca.append(
-    el(`<article class="paso" data-i="${i}" style="--c:${s.tinta};--g:${s.acento}"><div class="tx"><h2 class="queja">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-mepasa="${s.lugar}" aria-pressed="false"><i class="aro"></i><span>${TX['sistemas.mepasa']}</span></button><a class="liga" data-probar="${i}" href="${demo(s)}" target="_blank" rel="noopener">${TX['sistemas.probar']}</a></div></div></article>`),
+    el(`<article class="paso" data-i="${i}" data-lugar="${s.lugar}" style="--c:${s.tinta};--g:${s.acento}"><div class="tx"><h2 class="queja">«${s.queja}»</h2><p class="sube" style="--d:1">${s.d}</p><div class="sube botones" style="--d:2"><button type="button" class="boton" data-mepasa="${s.lugar}" aria-pressed="false"><i class="aro"></i><span>${TX['sistemas.mepasa']}</span></button><a class="liga" data-probar="${i}" href="${demo(s)}" target="_blank" rel="noopener">${TX['sistemas.probar']}</a></div></div></article>`),
   )
 })
 TRABAJOS.forEach((o, i) => {

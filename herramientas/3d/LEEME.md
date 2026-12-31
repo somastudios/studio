@@ -10,7 +10,7 @@ y `monedas` (siete pilas). Se tocan en `#/demo/comandero/mesas`, `#/demo/cocina/
 ## Preparar la máquina
 
 ```
-python3 -m venv ~/blender && ~/blender/bin/pip install bpy pillow numpy     # un solo Python, sin abrir Blender
+python3 -m venv ~/blender && ~/blender/bin/pip install bpy pillow numpy scipy shapely fonttools brotli   # un solo Python, sin abrir Blender
 export BLENDER=~/blender/bin/python SOMA_3D=/tmp/soma-3d                    # ahí quedan los cuadros
 ```
 
@@ -28,6 +28,29 @@ export BLENDER=~/blender/bin/python SOMA_3D=/tmp/soma-3d                    # ah
 5. **Cuenta la historia** en `src/demos/escenas/barberia.js` y regístrala en `index.js`: qué pantalla
    abre con ella.
 6. **Recórrela:** `node scripts/tresd.cjs 5180 --solo barberia --hoja /tmp/x.png`.
+
+## Los cortos de la página pública
+
+`lugares.py` (taquería, barbería, abarrotes, caja y buró) y `libreta.py` (la libreta y el mostrador del final) hacen su
+foto y además un corto: lo que pasa ahí, a doce cuadros por segundo, sin manos y sin audio. Cada uno en dos formas,
+acostada para compu y parada para teléfono. `fonttools` y `brotli` son para leer la letra de Soma, que viene en woff2;
+sin ellos los números, los letreros y las pantallas no salen.
+
+```
+$BLENDER lugares.py taqueria --alto --corto --escala=0.34 --hoja=0,8,16,24,32,40   # la hoja de cuadros chicos: aquí se decide
+$BLENDER lugares.py taqueria --alto                      # la foto buena, y otra vez con --profundidad
+$BLENDER lugares.py taqueria --alto --corto --escala=0.6 --sigue                   # el corto; si se corta, sigue donde iba
+node ../anillo/cortos_pantallas.cjs <puerto> <carpeta>   # lo que se ve en el celular mientras tanto
+$BLENDER lugares_hojas.py  $SOMA_3D ../../public/web ../../src/web/lugares.json
+$BLENDER cortos_hojas.py   $SOMA_3D <carpeta> ../../public/web ../../src/web/cortos.json [cual…]
+$BLENDER libreta_hojas.py  $SOMA_3D <carpeta> ../../public/web ../../src/web/libreta.json
+$BLENDER minis.py ../../public/web ../../src/web/minis.json                        # las miniaturas, siempre al final
+```
+
+- Se renderiza un cuadro por **estado**, no por cuadro de video, y de cada uno nada más el pedazo que cambió. Un corto
+  de cinco segundos son entre 20 y 35 renders chicos: de 5 a 10 minutos en cuatro núcleos.
+- El último cuadro del corto tiene que ser la foto. Si se cambia el set, van los dos otra vez.
+- La foto y su corto se suben juntos: la composición es la misma o se ve el brinco.
 
 ## Lo que ya aprendimos
 
