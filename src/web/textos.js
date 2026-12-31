@@ -36,6 +36,9 @@ export const T = {
   // lo que da vueltas, uno por renglón
   'que.vueltas': 'el mensaje de anoche\nla cita de las 5\nsi queda leche\nquién abre mañana\nlo que debe Beto\nel pedido de la mesa 4\ncambio para la caja\nel recibo de la luz\nel que no ha pagado\nlo del proveedor\nla fila del sábado\nquién falta hoy',
 
+  // en cada lugar se dice «Me pasa» y queda anotado en el ticket: eso ya es el diagnóstico
+  'sistemas.mepasa': 'Me pasa',
+  'sistemas.anotado': 'Anotado',
   'sistemas.probar': 'Probarlo',
   'sistemas.todos': 'Ver los {n} sistemas',
 
@@ -54,13 +57,27 @@ export const T = {
   'falta.sigue': 'el que sigue',
   'falta.t': 'Falta uno.',
   'falta.d': 'Con el nombre del negocio sale su ticket y se ve cómo quedaría su sistema.',
+  // si en los lugares dijo «Me pasa»
+  'falta.va': 'Ya va una anotada. Falta el nombre del negocio.',
+  'falta.van': 'Ya van {n} anotadas. Falta el nombre del negocio.',
   'falta.ph': '¿Cómo se llama el negocio?',
   'falta.si': 'Ver cómo quedaría',
   'falta.ya': 'Ya no falta ninguno.',
-  'falta.ya.d': 'El sistema de {negocio} ya se puede abrir. Con unas preguntas se sabe qué más le conviene.',
-  'falta.preguntas': 'Contestar las preguntas',
+  'falta.ya.d': 'El sistema de {negocio} ya se puede abrir. Para verlo con sus datos, falta un WhatsApp.',
+  'falta.tel': 'El ticket ya está. Falta a qué WhatsApp se contesta.',
+  'falta.tel.ph': 'WhatsApp',
+  'falta.tel.si': 'Mandar',
+  'falta.mal': 'Faltan números, son 10.',
+  'falta.va.t': 'Mandando el ticket…',
+  'falta.llego': 'El ticket ya llegó.',
+  'falta.llego.d': 'Contesta el equipo por WhatsApp. Con unas preguntas más, la demo sale mejor.',
+  'falta.luego': 'Quedó guardado.',
+  'falta.luego.d': 'Ahorita no hay señal. Se manda solo al volver a abrir la página.',
+  'falta.copia': 'Hasta aquí llega la copia.',
+  'falta.copia.d': 'Esta es una vista previa y no manda nada. En la página de siempre, aquí llega el ticket.',
+  'falta.preguntas': 'Más preguntas',
   'falta.abrir': 'Ver su sistema',
-  'falta.otro': 'Poner otro nombre',
+  'falta.otro': 'Otro nombre',
 
   'pasos.t': 'Cómo se hace',
   'pasos.1.t': 'Se platica',
@@ -76,8 +93,11 @@ export const T = {
   'luego.pago.todo.d': 'Un solo pago y el sistema queda a nombre del negocio.',
   'luego.pago.nota': 'Quien empieza por mes y luego lo quiere suyo puede tomar a cuenta una parte de lo que ya pagó.',
 
+  // el mismo mostrador del principio, ahora con el celular donde estaba la libreta
+  'otra.t': 'Se sigue vendiendo igual, lo que cambia es la libreta.',
+
   'fin.t': 'Soma, tenemos un problema.',
-  'fin.d': 'Ese mensaje ya va escrito, solo falta decir cuál.',
+  'fin.d': 'Ese mensaje ya va escrito, solo falta decir cuál. También se puede en audio.',
   'fin.si': 'Mandar WhatsApp',
   'fin.no': 'Hacer el diagnóstico',
   'fin.idea': '¿Es una idea y no un problema? También se vale.',
@@ -90,6 +110,8 @@ export const MENSAJE = {
   idea: 'Soma, tengo una idea: ',
   sistema: 'Soma, quiero algo como «{sistema}» para mi negocio.',
   negocio: 'Soma, quiero ver funcionando el sistema de {negocio}.',
+  quejas: 'Soma, tenemos un problema: {quejas}.',
+  quejasDe: 'Soma, somos {negocio} y tenemos un problema: {quejas}.',
 }
 
 /** El ticket: para quién es. Cada renglón llena el ancho del papel. */
@@ -112,14 +134,15 @@ export const MURO = [
 /** Cuántos sistemas hay en total: los que trae public/web/pantallas.json. */
 export const CUANTOS = 59
 
-/** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema. Cada uno pasa en su
+/** Los sistemas que se enseñan de cerca. La queja sale del banco de Studio: giro y problema (`de`), y cómo se llama esa
+ *  misma queja en los demás giros (`igual`): con eso, un «Me pasa» cae en la pregunta que le toca. Cada uno pasa en su
  *  `lugar` (herramientas/3d/lugares.py); `tinta` y `acento` son del texto y `fondo`, el color de su pantalla. */
 export const DE_CERCA = [
-  { de: ['general', 'no-contesto-a-tiempo'], queja: 'No alcanzo a contestar', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada.' },
-  { de: ['barberia', 'plantones'], queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
-  { de: ['general', 'se-acaba-sin-aviso'], queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
-  { de: ['restaurante', 'caja-no-cuadra'], queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados, con hora y con nombre.' },
-  { de: ['general', 'todo-en-mi-cabeza'], queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Al cerrar llega un mensaje con lo que se vendió y lo que falta. Se lee igual desde la playa.' },
+  { de: ['general', 'no-contesto-a-tiempo'], igual: { barberia: 'mensajes-sin-contestar', consultorio: 'telefono-no-para', farmacia: 'preguntan-si-hay', ferreteria: 'foto-de-la-pieza', hotel: 'mensajes-tarde', optica: 'cuanto-salen', papeleria: 'preguntan-si-tengo', ropa: 'mensajes-se-pasan', salon: 'cuanto-me-cobra', spa: 'nadie-contesta', taqueria: 'pedidos-por-mensaje' }, queja: 'No alcanzo a contestar', lugar: 'taqueria', tinta: '#ffffff', acento: '#ffc629', fondo: '#0b9b57', ruta: 'whatsapp/auto', giro: 'general', d: 'Horarios, precios y si hay lugar se contestan solos, hasta de madrugada.' },
+  { de: ['barberia', 'plantones'], igual: { spa: 'plantones', restaurante: 'reservas-plantones', bar: 'apartan-y-no-llegan', cafeteria: 'talleres-apartan-y-no-llegan', consultorio: 'no-llegan', dentista: 'cancelan-mismo-dia', gimnasio: 'apartan-y-no-llegan', hotel: 'apartan-no-llegan', salon: 'cancelan-servicio-largo', escuela: 'cancelan-clase', eventos: 'visitas-salon' }, queja: 'Me apartan hora y no llegan', lugar: 'barberia', tinta: '#1d1203', acento: '#c2140c', fondo: '#7ccaff', ruta: 'agenda/calendario', giro: 'barberia', d: 'Un día antes les llega un mensaje. Si alguien cancela, ese lugar se vuelve a ofrecer solo.' },
+  { de: ['general', 'se-acaba-sin-aviso'], igual: { abarrotes: 'se-acaba-lo-que-sale', restaurante: 'se-acaba-insumo', bar: 'hielo-y-cerveza-fria', barberia: 'se-acaba-material', cafeteria: 'se-acaba-la-leche', carniceria: 'se-acaba-el-sabado', consultorio: 'material-se-acaba', dentista: 'falta-material', farmacia: 'no-hay-y-se-van', ferreteria: 'falta-lo-que-sale', gimnasio: 'se-acaba-el-mostrador', papeleria: 'se-acaba-lo-basico', ropa: 'tallas-sobran-faltan', salon: 'tono-se-acaba', spa: 'sabanas-limpias', taqueria: 'carne-sobra-o-falta', veterinaria: 'no-hay-croquetas' }, queja: 'Se acaba lo que más se vende', lugar: 'abarrotes', tinta: '#2b0611', acento: '#d3121f', fondo: '#0c0d11', ruta: 'inventario/existencias', giro: 'abarrotes', d: 'Avisa antes de que se acabe y deja hecha la lista de lo que hay que pedir.' },
+  { de: ['restaurante', 'caja-no-cuadra'], igual: { general: 'no-se-cuanto-gano', abarrotes: 'no-se-cuanto-vendi', bar: 'corte-de-madrugada', barberia: 'cuanto-entro', cafeteria: 'cierre-no-cuadra', consultorio: 'no-se-cuanto-entro', dentista: 'cuenta-de-memoria', farmacia: 'caja-entre-turnos', ferreteria: 'notas-a-mano', gimnasio: 'caja-entre-turnos', papeleria: 'caja-al-cerrar', taqueria: 'venta-y-gasto-revueltos', veterinaria: 'caja-revuelta' }, queja: 'La caja no cuadra al cerrar', lugar: 'caja', tinta: '#ffffff', acento: '#ffc629', fondo: '#f3f0e8', ruta: 'caja/corte', giro: 'restaurante', d: 'Cada venta y cada retiro quedan anotados, con hora y con nombre.' },
+  { de: ['general', 'todo-en-mi-cabeza'], igual: { abarrotes: 'no-puedo-salir', eventos: 'depende-de-mi', ferreteria: 'solo-yo-se-donde', papeleria: 'solo-yo-precios', ropa: 'solo-yo-se', salon: 'si-no-estoy' }, queja: 'Todo depende de que yo esté aquí', lugar: 'buro', tinta: '#ffffff', acento: '#ff8a4a', fondo: '#0a4bff', ruta: 'whatsapp/reporte', giro: 'general', d: 'Al cerrar llega un mensaje con lo que se vendió y lo que falta. Se lee igual desde la playa.' },
 ]
 
 /** Los trabajos. En el panel se agregan, se ordenan y se esconden. */

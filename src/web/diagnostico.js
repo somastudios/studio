@@ -10,6 +10,7 @@ import { abreSistema, seguro, ventana } from './ventana.js'
 import { MENSAJE, wa } from './textos.js'
 import { cuenta, FUERA, guardaMio, manda, mio, ver } from './servidor.js'
 import { AZUL } from './cinetica.js'
+import { acomoda, digitos, nuevo } from './expediente.js'
 import { creaTira } from './tira.js'
 import { CALMA } from './movimiento.js'
 
@@ -32,7 +33,6 @@ let d, caja, paso, pasos, tira = null, alImprimir = null
 /** Lo último que toca imprimir: si la impresora todavía no llega, se imprime en cuanto esté. */
 const conTira = (f) => ((alImprimir = f), tira && f(tira))
 
-const nuevo = (negocio) => ({ id: crypto.randomUUID(), fecha: Date.now(), negocio: negocio || '', giro: '', giroOtro: '', respuestas: {}, propias: [], pesa: '', frecuencia: '', tel: '', contacto: '', matices: {}, extras: {}, paso: 0, avance: 0, completo: false, v: 0, subido: 0, de: new URLSearchParams(location.search).get('de') || document.referrer.replace(/^https?:\/\//, '').split('/')[0] })
 const N = () => nicho(d.giro || 'general')
 const cartas = () => [...N().problemas].sort((a, b) => !!b.frecuente - !!a.frecuente)
 const marcados = () => [...cartas().filter((p) => ['si', 'aveces'].includes(d.respuestas[p.id])).map((p) => ({ id: p.id, t: p.titulo, p })), ...d.propias.map((t, i) => ({ id: `propio-${i}`, t }))]
@@ -40,7 +40,6 @@ const elPesado = () => marcados().find((m) => m.id === d.pesa) || marcados()[0]
 /** Lo que le pasa, empezando por lo que más pesa. */
 const enOrden = () => { const p = elPesado(); return p ? [p, ...marcados().filter((m) => m.id !== p.id)] : [] }
 const folio = () => d.id.slice(0, 4).toUpperCase()
-const digitos = (s) => String(s).replace(/\D/g, '').replace(/^(52)?1?(?=\d{10}$)/, '')
 
 /** La solución por la que se empieza: la primera que no choque con lo que contestó. */
 function solucion(m) {
@@ -50,11 +49,13 @@ function solucion(m) {
 
 /** Las preguntas que tocan, según lo que se lleva contestado. */
 function arma() {
-  const l = ['negocio', 'giro', ...cartas().map((p) => `c:${p.id}`), 'otra']
+  // lo que ya marcó con «Me pasa» no se vuelve a preguntar
+  const ya = Object.values(d.puestas || {}).map((q) => q.id)
+  const l = ['negocio', 'giro', ...cartas().filter((p) => !ya.includes(p.id)).map((p) => `c:${p.id}`), 'otra']
   const m = marcados()
   if (m.length > 1) l.push('pesa')
   if (m.length) l.push('frecuencia')
-  l.push('wa')
+  if (!d.tel || d.telAqui) l.push('wa')
   for (const x of enOrden().filter((q) => q.p).slice(0, 7)) for (const z of x.p.matices) l.push(`m:${x.id}:${z.id}`)
   l.push('hoy', 'gente', 'decide', 'hora')
   if (!d.tel) l.push('wa2')
@@ -151,6 +152,7 @@ function contesta(b) {
   if (q === 'giro') {
     if (v !== d.giro) (d.respuestas = {}), (d.matices = {}), (d.pesa = '')
     d.giro = v
+    acomoda(d)
   } else if (q === 'c') d.respuestas[a] = v
   else if (q === 'pesa') d.pesa = v
   else if (q === 'frecuencia') d.frecuencia = v
@@ -207,6 +209,7 @@ function envia(e) {
   const n = digitos(f.tel.value)
   if (n.length !== 10) return (f.querySelector('.mal').textContent = T.wa.mal), f.tel.focus()
   d.tel = n
+  d.telAqui = true
   d.contacto = f.nombre.value.trim()
   cuenta('contacto')
   mandalo() // desde aquí ya existe, aunque lo dejen a la mitad

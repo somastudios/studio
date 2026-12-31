@@ -5,7 +5,7 @@ import { llena, PANTALLA, programa, textura } from './gl.js'
 import { cae, homografia } from '../perspectiva.js'
 
 const FRAG = `in vec2 v;out vec4 sale;
-uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform int pasos;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt,llega,haymini;uniform sampler2D mini;
+uniform sampler2D foto,prof,viva;uniform vec2 tam,dim,corre;uniform vec3 vista,pared,mm;uniform vec4 liso,plano;uniform mat3 H;uniform vec3 pl;uniform float foco,muesca,hay,conprof,cual,borra;uniform int pasos;uniform vec4 va,vb;uniform sampler2D orden;uniform vec3 van,fv;uniform float luz,tt,llega,haymini,pant,riega;uniform sampler2D mini;uniform vec3 tinta;
 // un foco: jala de más al prender y se asienta. t: segundos desde que le tocó
 vec3 foco1(vec3 t){vec3 q=max(t,0.);return step(0.,t)*(1.-exp(-q*26.))*(1.+.55*exp(-q*7.));}
 float rr(vec2 p,vec2 b,float r){vec2 k=abs(p)-b+r;return min(max(k.x,k.y),0.)+length(max(k,0.))-r;}
@@ -48,13 +48,18 @@ void main(){
       // el segundero, con su sombrita
       vec2 b=va.zw-va.xy,a=g-va.xy,o=a-vb.yz;float bb=dot(b,b),d=length(a-b*clamp(dot(a,b)/bb,0.,1.))-vb.x,ds=length(o-b*clamp(dot(o,b)/bb,0.,1.))-vb.x;
       c*=1.-.3*smoothstep(vb.x*2.6,-vb.x,ds);
-      c=mix(c,vec3(.80,.045,.035),clamp(.5-d*vista.x,0.,1.));
+      c=mix(c,vec3(.80,.045,.035)*clamp(dot(c,vec3(.42)),0.,1.),clamp(.5-d*vista.x,0.,1.)); // si se apaga la lámpara, él también
     }
   }
   // mientras llega la foto buena, su miniatura: así se ve enfocándose y nunca un hueco
   if(llega<1.){vec2 e3=abs(p/dim);if(cual>3.5)e3.x=1.-abs(1.-e3.x);vec3 a=haymini>.5?textureLod(mini,clamp(e3,.01,.99),0.).rgb:pared;if(cual>3.5)a*=luz;c=mix(a,c,llega);}
+  // la tinta que se riega: el mapa dice cuándo llega a cada punto. Primero moja, luego se junta en la orilla y al final tapa
+  if(riega>0.){
+    float z=textureLod(orden,clamp(p/dim,.002,.998),0.).r,k=riega*1.16-z,moja=smoothstep(-.055,.0,k),llena=smoothstep(.0,.045,k),junta=smoothstep(-.012,.004,k)*(1.-smoothstep(.012,.075,k));
+    c*=mix(vec3(1.),vec3(.62,.66,.86),moja);c=mix(c,tinta,llena);c=mix(c,tinta*vec3(.35,.46,.60),junta*.75*step(riega,.995));
+  }
   // la pantalla: en milímetros, con sus esquinas redondas y su muesca
-  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.)*max(llega,liso.a);
+  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.)*max(pant,liso.a);
   if(cual<3.5&&en>0.){
     float arr=u.y*mm.y,k=1e3;
     if(muesca>.5&&muesca<1.5)k=rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
@@ -112,12 +117,15 @@ export function creaFoto(gl) {
       return { s, ox: W / 2 + v * (P[0] - c0[0]) * s0 - P[0] * s, oy: H / 2 + v * ((V - H) / 2 + (P[1] - c0[1]) * s0) - P[1] * s, s1, P }
     },
     /** `L.foto`, `L.prof`: texturas ya subidas; `viva`: la textura del sistema; `liso` y `plano`: [r, g, b, cuánto]. */
-    pinta(L, W, H, { cam, viva, liso, plano, corre, reloj }) {
+    /** `corto`: el video de lo que pasa ahí (cortos.js); `pantalla`: 0 si el celular anda suelto y su pantalla ya viene en el video; `riega`: cuánto se ha regado la tinta. */
+    pinta(L, W, H, { cam, viva, liso, plano, corre, reloj, corto, pantalla = 1, riega = 0, tinta = CERO }) {
+      const corre1 = !!corto?.hay && corto.ve > 0, solo = corre1 && (corto.ve === 1 || !L.foto), buena = solo ? corto.tex : L.foto
+      const nitida = corre1 ? (solo ? 1 : 1 - corto.ve) : enfoca(L, reloj), borrosa = corre1 && !solo ? corto.tex : L.mini
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       gl.viewport(0, 0, W, H)
       gl.disable(gl.BLEND)
       gl.useProgram(p)
-      ;[L.foto, L.prof, viva].forEach((t, i) => t && (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
+      ;[buena, L.prof, viva].forEach((t, i) => t && (gl.activeTexture(gl.TEXTURE0 + i), gl.bindTexture(gl.TEXTURE_2D, t)))
       gl.uniform1i(u.foto, 0)
       gl.uniform1i(u.prof, 1)
       gl.uniform1i(u.viva, 2)
@@ -130,20 +138,24 @@ export function creaFoto(gl) {
       gl.uniform4fv(u.plano, plano)
       gl.uniformMatrix3fv(u.H, false, (L.inversa ||= inversa(homografia(1, 1, L.esq))))
       // qué tan chica se ve la foto, contando la medida a la que de verdad se subió
-      gl.uniform1f(u.borra, Math.log2((L.ancho || L.w) / L.w / cam.s) - 0.6)
+      gl.uniform1f(u.borra, solo ? 0 : Math.log2((L.ancho || L.w) / L.w / cam.s) - 0.6)
       gl.uniform1f(u.foco, L.foco)
       gl.uniform3fv(u.pl, L.pl || [0, 0, 9])
       gl.uniform1f(u.muesca, L.muesca)
-      gl.uniform1f(u.hay, L.foto ? 1 : 0)
-      gl.uniform1f(u.llega, enfoca(L, reloj))
-      gl.uniform1f(u.haymini, L.mini ? 1 : 0)
+      gl.uniform1f(u.hay, buena ? 1 : 0)
+      gl.uniform1f(u.llega, nitida)
+      gl.uniform1f(u.pant, (corre1 ? 1 : nitida) * pantalla)
+      gl.uniform1f(u.haymini, borrosa ? 1 : 0)
       gl.activeTexture(gl.TEXTURE4)
-      gl.bindTexture(gl.TEXTURE_2D, L.mini || null)
+      gl.bindTexture(gl.TEXTURE_2D, borrosa || null)
       gl.uniform1i(u.mini, 4)
+      gl.uniform1f(u.riega, L.riega ? riega : 0)
+      gl.uniform3f(u.tinta, tinta[0], tinta[1], tinta[2])
+      if (L.riega && riega > 0) gl.activeTexture(gl.TEXTURE3), gl.bindTexture(gl.TEXTURE_2D, L.riega), gl.uniform1i(u.orden, 3)
       gl.uniform1f(u.conprof, L.prof ? 1 : 0)
       gl.uniform2f(u.corre, corre[0], corre[1])
       gl.uniform1i(u.pasos, cuantosPasos(L, cam, corre))
-      const [cual, a, b] = L.numeros ? [4, CERO, CERO] : (L.foto && L.vivo && MUEVE[L.vivo.que](L.vivo, reloj)) || [0, CERO, CERO]
+      const [cual, a, b] = L.numeros ? [4, CERO, CERO] : (buena && L.vivo && MUEVE[L.vivo.que](L.vivo, L.vivo.reloj ?? reloj)) || [0, CERO, CERO]
       gl.uniform1f(u.cual, cual)
       gl.uniform4fv(u.va, a)
       gl.uniform4fv(u.vb, b)

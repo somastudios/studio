@@ -1,7 +1,8 @@
 // La tira del diagnóstico: cada cosa que se contesta se imprime en el ticket, en letras que llenan el ancho
 // del papel. Al final se corta y queda un póster con lo que le pasa al negocio. La impresora es de Blender
 // (herramientas/3d/mostrador.py --cerca y --ranura).
-import { AIRE, AMARILLO, ESPACIO, media, mezclas, mide, TINTA, traeLetras, traza } from './cinetica.js'
+import { AMARILLO, traeLetras } from './cinetica.js'
+import { acomoda, pinta } from './renglones.js'
 import { entre, frena, mezcla } from './escena.js'
 import { abre } from './motor/gl.js'
 
@@ -10,23 +11,10 @@ const FOTOS = {
   ancha: { src: 'impresora', w: 2400, h: 1500, y: 0.9000, papel: [0.1464, 0.3776, 0.1453, 0.3794], led: [0.1487, 0.9235] },
   alta: { src: 'ranura', w: 1200, h: 900, y: 0.652, papel: [0.15127, 0.84873, 0.1449, 0.8551], led: [0.125, 0.72] },
 }
-const M = 0.06, SEPARA = 0.07, ARRIBA = 0.1
 const { min, max, sin, PI, floor } = Math
-
-/** Parte `p` (palabras) en `n` renglones, lo más parejos que se pueda. */
-function reparte(p, n, ancho) {
-  if (n === 1) return [p.join(' ')]
-  let mejor = null
-  for (let i = 1; i <= p.length - n + 1; i++) {
-    const r = [p.slice(0, i).join(' '), ...reparte(p.slice(i), n - 1, ancho)], w = max(...r.map(ancho))
-    if (!mejor || w < mejor.w) mejor = { r, w }
-  }
-  return mejor.r
-}
 
 export async function creaTira(lienzo, base, { quieto = false } = {}) {
   const x = lienzo.getContext('2d'), letra = await traeLetras(base)
-  const ancho = (t) => [...t].reduce((q, c) => q + (letra(c) ? mide(letra(c), media) + AIRE : ESPACIO), 0)
   const T = { filas: [], largo: 0, sale: 0, reloj: 0, corte: -1, W: 0, H: 0, fotos: {} }
 
   T.mide = async () => {
@@ -63,46 +51,12 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
 
   /** Lo que lleva el ticket: `{ t, c, peso, tope }`. Cada texto se parte en los renglones que lo hagan verse grande. */
   T.pon = (bloques) => {
-    const cabe = 1 - 2 * M
-    let y = ARRIBA, n = 0
-    T.filas = []
-    for (const { t, c = TINTA, peso = 1, tope = 0.22 } of bloques) {
-      const p = t.trim().split(/\s+/)
-      let mejor = null
-      for (let k = 1; k <= min(5, p.length); k++) {
-        const r = reparte(p, k, ancho), s = min(...r.map((q) => cabe / ancho(q)))
-        if (!mejor || (mejor.s < 0.125 && s > mejor.s)) mejor = { r, s }
-      }
-      for (const r of mejor.r) {
-        const s = min(tope, cabe / ancho(r))
-        y += s * 0.84
-        T.filas.push({ y: y - s * 0.12, s, llena: s < tope, c, peso, j: n++, l: [...r].map((q) => (q === ' ' ? null : letra(q))) })
-      }
-      y += SEPARA
-    }
-    T.largo = T.filas.length ? y + 0.06 : 0
+    Object.assign(T, acomoda(bloques, letra))
     if (quieto) (T.sale = T.largo), T.pinta(0)
   }
 
   /** Los renglones, con el papel empezando en (iz, y0) y `an` de ancho. */
-  function pintaFilas(iz, y0, an, y1, desde = 0) {
-    const h = quieto ? 3 : T.reloj
-    for (const f of T.filas) {
-      const y = y0 + f.y * an
-      if (y < desde - an * 0.05 || y - f.s * an > y1) continue
-      const [g0, g1] = f.peso ? [600, 900] : [400, 430]
-      const ks = f.l.map((l, i) => l && mezclas(62 + 60 * (sin(i * 1.25 + f.j * 2.3 + h * 0.85) * 0.5 + 0.5) ** 2, g0 + (g1 - g0) * (sin(i * 2.05 - f.j * 1.4 - h * 0.55) * 0.5 + 0.5)))
-      const ws = f.l.map((l, i) => (l ? mide(l, ks[i]) + AIRE : ESPACIO)), suma = ws.reduce((a, b) => a + b, 0) * f.s, k = f.llena ? (1 - 2 * M) / suma : min(1, (1 - 2 * M) / suma)
-      let X = M
-      x.fillStyle = f.c
-      x.beginPath()
-      f.l.forEach((l, i) => {
-        if (l) traza(x, l, ks[i], iz + X * an, y, f.s * k * an, f.s * an)
-        X += ws[i] * f.s * k
-      })
-      x.fill()
-    }
-  }
+  const pintaFilas = (iz, y0, an, y1, desde = 0) => pinta(x, T.filas, iz, y0, an, quieto ? 3 : T.reloj, { hasta: y1, desde })
   /** El papel: amarillo, con el doblez de arriba. */
   function papel(iz, y0, an, alto, dientes) {
     const g = x.createLinearGradient(0, y0, 0, y0 + alto)

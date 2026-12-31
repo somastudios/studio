@@ -275,13 +275,13 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
       E.lugar = null
       if (o.lugar && !(o.plano?.[3] >= 1)) {
         // un lugar de Blender: ahí no hay planeta ni anillo que calcular
-        const { L, pega } = o.lugar, m = 1 - pega
+        const { L, pega } = o.lugar, m = (1 - pega) * (o.lugar.corto?.ve > 0 ? 0.55 : 1) // mientras corre el corto se asoma menos: la profundidad es la de la foto
         E.ven = []
         E.cam = null
         E.lugar = foto.camara(L, W, H, pega, E.V, L.tope, L.techo)
         // lo de cerca se recorre más que lo de atrás: con el cursor, con el scroll y tantito solo, que nunca está quieta
         const corre = [(E.mira.x * 0.011 + sin(reloj * 0.41) * 0.0026) * m, (E.mira.y * 0.007 + sin(reloj * 0.33 + 1) * 0.0018 + (o.lugar.u - 0.3) * 0.016) * m]
-        foto.pinta(L, W, H, { cam: E.lugar, viva: o.lugar.viva, liso: o.lugar.liso, plano: o.plano || [0, 0, 0, 0], corre, reloj })
+        foto.pinta(L, W, H, { ...o.lugar, cam: E.lugar, plano: o.plano || [0, 0, 0, 0], corre, reloj })
         return
       }
       if (o.focos) {

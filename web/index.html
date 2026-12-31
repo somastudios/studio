@@ -103,6 +103,11 @@
         </div>
       </section>
 
+      <!-- la libreta: se escribe sola, se tira el café y la tinta se riega hasta llenar la pantalla -->
+      <section id="libreta" class="escena" aria-label="La libreta">
+        <div class="fijo"><p class="oculto">En la libreta del mostrador: lo que debe Beto, la cita de las 5, si queda leche. Se tira el café y se borra todo.</p></div>
+      </section>
+
       <section id="que" class="escena" data-cam="que" aria-label="Qué es Soma">
         <div class="fijo">
           <div class="vueltas" aria-hidden="true"><div></div></div>
@@ -126,8 +131,13 @@
           </form>
           <div class="falta falta--ya">
             <h2 class="gigante sube" data-t="falta.ya">Ya no falta ninguno.</h2>
-            <p class="sube" style="--d:1"></p>
-            <div class="botones sube" style="--d:2"><button type="button" class="boton" data-abrir-suyo><i class="aro"></i><span data-t="falta.abrir">Ver su sistema</span></button><button type="button" class="liga" data-diagnostico data-t="falta.preguntas">Contestar las preguntas</button><button type="button" class="liga" data-otro data-t="falta.otro">Poner otro nombre</button></div>
+            <p class="sube" style="--d:1" aria-live="polite"></p>
+            <form class="sube tel" style="--d:2" autocomplete="on" novalidate>
+              <label><span class="oculto">WhatsApp, 10 números</span><input name="tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" enterkeyhint="send" data-ph="falta.tel.ph" placeholder="WhatsApp" /></label>
+              <button class="boton" type="submit"><i class="aro"></i><span data-t="falta.tel.si">Mandar</span></button>
+              <p class="mal" role="alert"></p>
+            </form>
+            <div class="botones sube" style="--d:3"><button type="button" class="boton" data-abrir-suyo><i class="aro"></i><span data-t="falta.abrir">Ver su sistema</span></button><button type="button" class="liga" data-abrir-suyo data-t="falta.abrir">Ver su sistema</button><button type="button" class="liga" data-diagnostico data-t="falta.preguntas">Más preguntas</button><button type="button" class="liga" data-otro data-t="falta.otro">Otro nombre</button></div>
           </div>
         </div>
       </section>
@@ -164,11 +174,16 @@
         <p class="nota" data-t="luego.pago.nota">Quien empieza por mes y luego lo quiere suyo puede tomar a cuenta una parte de lo que ya pagó.</p>
       </section>
 
+      <!-- el mismo mostrador, con el celular donde estaba la libreta: se tira el café otra vez y no pasa nada -->
+      <section id="otra" class="escena" aria-label="El mostrador, después">
+        <div class="fijo"><h2 class="gigante" data-t="otra.t">Se sigue vendiendo igual, lo que cambia es la libreta.</h2></div>
+      </section>
+
       <section id="contacto" class="escena" data-cam="contacto">
         <div class="fijo">
           <div class="fin-t">
             <h2 class="gigante" data-t="fin.t">Soma, tenemos un problema.</h2>
-            <div class="fin-d"><p class="sube" data-t="fin.d">Ese mensaje ya va escrito, solo falta decir cuál.</p></div>
+            <div class="fin-d"><p class="sube" data-t="fin.d">Ese mensaje ya va escrito, solo falta decir cuál. También se puede en audio.</p></div>
           </div>
           <div class="fin botones">
             <a class="boton boton--g" data-wa="fin" href="https://wa.me/523411786711" target="_blank" rel="noopener"><i class="aro"></i><span data-t="fin.si">Mandar WhatsApp</span></a>
@@ -181,6 +196,7 @@
         <div class="fijo">
           <footer>
             <a class="liga" data-wa="idea" href="https://wa.me/523411786711" target="_blank" rel="noopener" data-t="fin.idea">¿Es una idea y no un problema? También se vale.</a>
+            <button type="button" data-pared></button>
             <a href="https://www.instagram.com/somascale/" target="_blank" rel="noopener">Instagram</a>
             <button type="button" data-privacidad data-t="pie.privacidad">Aviso de privacidad</button>
           </footer>

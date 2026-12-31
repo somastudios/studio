@@ -29,11 +29,15 @@ def plano(z, esq):
 
 
 os.makedirs(os.path.join(A, 'lugares'), exist_ok=True)
-sale, total = {}, 0
+sale, total = json.load(open(DATOS)) if os.path.exists(DATOS) else {}, 0  # lo que todavía no se renderiza se queda como estaba
 for l in IDS:
-    sale[l] = {}
+    q = None
+    sale.setdefault(l, {})
     for forma, fin in (('ancha', ''), ('alta', '-alto')):
         d = os.path.join(DE, l + fin)
+        if not os.path.exists(d + '/foto-p.png') or not os.path.exists(d + '/set.json'):
+            print(l, forma, 'se queda como estaba')
+            continue
         im = Image.open(d + '/foto.png').convert('RGB')
         q = json.load(open(d + '/set.json'))
         p = q['planos']['pantalla']
@@ -47,12 +51,14 @@ for l in IDS:
         pl = plano(np.asarray(z).astype('f4') / 255, esq)
         total += os.path.getsize(f) + os.path.getsize(g)
         sale[l][forma] = {'w': im.width, 'h': im.height, 'esq': [[round(p[i] * im.width, 1), round(p[i + 1] * im.height, 1)] for i in (0, 2, 4, 6)], 'foco': round(sum(pl[0] * x + pl[1] * y + pl[2] for x, y in esq) / 4, 4), 'pl': pl}
-        # lo que se mueve: el poste gira, el segundero camina, el huevo tiembla
-        for que in ('poste', 'reloj', 'huevo'):
+        if 'orilla' in q['planos']:  # a qué altura está la orilla de la mesa: el texto empieza abajo de ella
+            sale[l][forma]['orilla'] = [round(q['planos']['orilla'][1] * im.height, 1), round(q['planos']['orilla'][5] * im.height, 1)]
+        # lo que se mueve: el poste gira y el segundero camina
+        for que in ('poste', 'reloj'):
             if que in q['planos']:
                 v = q['planos'][que]
                 sale[l][forma]['vivo'] = {'que': que, 'p': [[round(v[i] * im.width, 1), round(v[i + 1] * im.height, 1)] for i in (0, 2, 4, 6)]}
         print(n, im.size, os.path.getsize(f) // 1024, 'KB ·', os.path.getsize(g) // 1024, 'KB')
-    sale[l]['modelo'] = q['modelo']
+    if q: sale[l]['modelo'] = q['modelo']
 json.dump(sale, open(DATOS, 'w'), separators=(',', ':'))
 print('todo', total // 1024, 'KB')

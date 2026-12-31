@@ -1,6 +1,8 @@
-// A dónde va la cámara conforme se baja. Se entra en una pantalla azul (qué es Soma), se sale en una taquería, se
-// pasa por cinco lugares, la última pantalla resulta ser un ticket, prenden tres números, se abre la vitrina de los
-// trabajos, y al final se sube tanto que el planeta y su anillo se vuelven el logo.
+// A dónde va la cámara conforme se baja. Se entra en una pantalla y se sale en la hoja de una libreta; se tira el café, la
+// tinta llena la pantalla y ya es el azul de lo que da vueltas (qué es Soma). De ahí se sale en una taquería, se pasa por
+// cinco lugares, la última pantalla resulta ser un ticket, prenden tres números, se abre la vitrina de los
+// trabajos, se regresa al mostrador de la libreta, ya con el celular, y al final se sube tanto que el planeta y su anillo se
+// vuelven el logo.
 // Cada cosa tiene su parada (G.paradas): donde se detenga el dedo, la página se acomoda en algo completo.
 import { prende } from './foco.js'
 import { norma } from './motor/camara.js'
@@ -17,7 +19,7 @@ const vaiven = (x) => ((x = entre(x)), x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) *
 /** Una pantalla no se aclara: se prende, y a la primera. */
 const prendeSe = (k) => prende((k - 0.06) * 0.42)
 
-export function creaGuion(E, { cerca, trabajos }) {
+export function creaGuion(E, { cerca, trabajos, papel }) {
   const P = E.P
   const en = (r) => P.findIndex((p) => p.ruta === r)
   const azul = en('fila/pantalla'), hueco = en('comandero/solicitudes')
@@ -52,10 +54,10 @@ export function creaGuion(E, { cerca, trabajos }) {
     // el papel: si no cabe en una pantalla, se para en su principio y en su final
     const pago = sobra < 0.42 * v ? [s.pago.a + sobra / 2] : [s.pago.a + curva * 1.1, s.pago.a + sobra - curva * 1.1]
     return [
-      ['portada', 0], ['que', s.que.a], ['que', s.que.b],
+      ['portada', 0], ['libreta', s.libreta.a], ['que', s.que.a], ['que', s.que.b],
       ...cerca.map((_, i) => [`lugar${i}`, s.sistemas.a + ((s.sistemas.b - s.sistemas.a) * i) / n]),
       ['giros', s.giros.a], ['giros', s.giros.b],
-      ['luego', s.luego.a], ['hechos', s.hechos.a], ...pago.map((y) => ['pago', y]), ['contacto', s.contacto.a], ['pie', s.pie.a],
+      ['luego', s.luego.a], ['hechos', s.hechos.a], ...pago.map((y) => ['pago', y]), ['otra', s.otra.a], ['contacto', s.contacto.a], ['pie', s.pie.a],
     ]
   }
   G.paradas = () => (G.modo ? [...trabajos, 0].map((_, i) => i * G.largoObra) : lista().map((q) => q[1]))
@@ -79,17 +81,17 @@ export function creaGuion(E, { cerca, trabajos }) {
     E.obras.forEach((q) => ((q.cel.alfa = 0), q.placa && (q.placa.alfa = 0)))
     G.obra = G.paso = G.idea = -1
     G.duerme = false
-    if (y < s.que.a - 0.1 * v) {
-      // ── la portada, y el clavado a la pantalla azul ──
+    if (y < s.libreta.a - 0.52 * v) {
+      // ── la portada, y el clavado a una pantalla que es del color del papel ──
       G.zona = 'portada'
       o.canto = 1
-      const d = tr(0.04 * v, s.que.a - 0.1 * v)
+      const d = tr(0.04 * v, s.libreta.a - 0.52 * v)
       G.k = d
       E.gira = mezcla(G.libre, cercano(giroDe(azul), G.libre - 0.6), vaiven(d * 1.18))
       if (d > 0) {
         o.placas = () => {
           const p = P[azul]
-          p.liso = AZUL
+          p.liso = papel()
           p.lisa = suave((d - 0.55) / 0.25)
         }
         o.camara = (c) => {
@@ -100,7 +102,16 @@ export function creaGuion(E, { cerca, trabajos }) {
         }
       }
       parejo(suave((d - 0.42) / 0.3))
-      o.plano = [...AZUL, suave((d - 0.84) / 0.12)]
+      o.plano = [...papel(), suave((d - 0.84) / 0.12)]
+    } else if (y < s.que.a - 0.05 * v) {
+      // ── la libreta: lo que parecía pantalla era la hoja. Se tira el café, y al seguir la tinta se riega hasta llenar todo ──
+      G.zona = 'libreta'
+      const sale = tr(s.libreta.a - 0.52 * v, s.libreta.a - 0.03 * v), r = tr(s.libreta.a + 0.04 * v, s.que.a - 0.07 * v)
+      G.sale = sale
+      G.riega = r
+      if (r > 0.5) G.idea = 1 // las palabras se despegan de la hoja antes de que acabe de llenarse
+      o.lugar = { L: E.libreta.libreta[E.alta ? 'alta' : 'ancha'], pega: 1 - vaiven(sale), liso: [...papel(), 1 - suave((sale - 0.16) / 0.34)], u: 0.3, pantalla: 0, riega: r > 0 ? 0.02 + 0.98 * r ** 1.15 : 0, tinta: AZUL }
+      E.gira = G.libre
     } else if (y < s.que.b + 0.08 * v) {
       // ── qué es Soma: primero da vueltas, luego se acomoda ──
       G.zona = 'que'
@@ -120,12 +131,13 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.entra = entra
       G.paso = ya
       G.activo = entra > 0.04 ? -1 : cambio < 0.05 ? i : cambio > 0.84 ? i + 1 : -1 // de cuál se está leyendo
+      const tono = (q) => (q.apagado ? [0.016, 0.018, 0.024] : hex(q.fondo)) // de qué color está su pantalla ahorita
       const c = cerca[ya], pasa = (a, b, k) => a.map((q, j) => mezcla(q, b[j], k))
       let pega = 0, liso = [0, 0, 0, 0]
       if (sale < 1) (pega = 1 - vaiven(sale)), (liso = [...AZUL, 1 - suave((sale - 0.52) / 0.2)])
       else if (entra > 0) (pega = vaiven(entra)), (liso = [...AMARILLO, suave((entra - 0.12) / 0.4)])
-      else if (cambio > 0 && ya === i) (pega = (cambio * 2) ** 1.9), (liso = [...hex(c.fondo), suave((cambio - 0.1) / 0.26)])
-      else if (cambio > 0) (pega = (2 - cambio * 2) ** 1.9), (liso = [...pasa(hex(cerca[i].fondo), hex(c.fondo), suave((cambio - 0.5) / 0.07)), 1 - suave((cambio - 0.66) / 0.22)])
+      else if (cambio > 0 && ya === i) (pega = (cambio * 2) ** 1.9), (liso = [...tono(c), suave((cambio - 0.1) / 0.26)])
+      else if (cambio > 0) (pega = (2 - cambio * 2) ** 1.9), (liso = [...pasa(tono(cerca[i]), tono(c), suave((cambio - 0.5) / 0.07)), 1 - suave((cambio - 0.66) / 0.22)])
       G.pega = pega
       G.liso = liso
       o.lugar = { L: c.lugares[E.alta ? 'alta' : 'ancha'], pega, liso, viva: c.tex, u: sale < 1 ? 0.3 : 0.3 + x - ya }
@@ -157,15 +169,24 @@ export function creaGuion(E, { cerca, trabajos }) {
       G.asoma = suave(tr(s.luego.b + 0.46 * v, s.hechos.a - 0.16 * v))
       G.prenden = y > s.hechos.a - 0.24 * v
       E.gira = G.libre
-    } else if (y < s.contacto.a - v - esq) {
+    } else if (y < s.otra.a - v - esq) {
       // el papel tapa todo: la cámara descansa
       G.zona = 'pago'
       G.duerme = o.nada = o.negro = true
+    } else if (y < s.contacto.a - 0.46 * v) {
+      // ── otro café: el mismo mostrador, con el celular donde estaba la libreta. No pasa nada, y la cámara se mete en él ──
+      G.zona = 'otra'
+      const mete = tr(s.otra.a + 0.05 * v, s.contacto.a - 0.46 * v)
+      G.mete = mete
+      o.lugar = { L: E.libreta.cel[E.alta ? 'alta' : 'ancha'], pega: vaiven(mete) ** 1.2, liso: [0, 0, 0, suave((mete - 0.34) / 0.4)], u: 0.3, pantalla: 0 }
+      o.plano = [0, 0, 0, suave((mete - 0.86) / 0.12)]
+      E.gira = G.libre
     } else {
       // ── de regreso al logo ──
       G.zona = 'contacto'
-      const k = tr(s.contacto.a - 0.8 * v, s.contacto.a - 0.04 * v)
+      const k = tr(s.contacto.a - 0.46 * v, s.contacto.a - 0.02 * v)
       G.k = k
+      if (k < 0.4) o.plano = [0, 0, 0, 1 - suave(k / 0.36)] // se sale del celular a lo oscuro, y de ahí amanece el anillo
       const q = vaiven(k)
       E.gira = G.libre
       o.placas = () => {

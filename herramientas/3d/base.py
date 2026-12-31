@@ -316,8 +316,9 @@ class Set:
         r.use_border = r.use_crop_to_border = bool(region)
         if region:
             x0, y0, x1, y1 = region
-            r.border_min_x, r.border_max_x = x0 / self.W, x1 / self.W
-            r.border_min_y, r.border_max_y = 1 - y1 / self.H, 1 - y0 / self.H
+            # un cuarto de pixel de más: Blender corta los decimales, y si no a veces sale con un renglón de menos
+            r.border_min_x, r.border_max_x = (x0 + 0.25) / self.W, min(1, (x1 + 0.25) / self.W)
+            r.border_min_y, r.border_max_y = 1 - (y1 - 0.25) / self.H, min(1, 1 - (y0 - 0.25) / self.H)
         r.filepath = ruta
         bpy.ops.render.render(write_still=True)
 

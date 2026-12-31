@@ -6,6 +6,7 @@ import { AIRE, AMARILLO, AZUL, ESPACIO, media, mezclas, mide as mide1, TINTA, tr
 import { entre, frena, mezcla, suave } from './escena.js'
 import { abreFoto as abre } from './fila.js'
 import { mini } from './minis.js'
+import { acomoda as acomodaLetras, pinta as pintaLetras } from './renglones.js'
 
 const FOTOS = {
   ancha: { src: 'mostrador', w: 2400, h: 1500, papel: [1092.6, 322.8, 1377.4, 322.8, 1375.3, 898, 1093.9, 898], arriba: 280, sin: [218, 220, 1357, 779], led: [1084, 913] },
@@ -14,7 +15,7 @@ const FOTOS = {
 const M = 0.05, RENGLON = 0.435 // el margen y el lugar del último renglón, en anchos del papel
 const PARED = '#0350b0' // el azul de la pared, mientras llega la foto
 const PUNTA = 0.86 // lo que se le deja a la flecha, en tamaños de letra
-const { min, max, sin, cos, exp, log, PI, floor } = Math
+const { abs, min, max, sin, cos, exp, log, PI, floor } = Math
 
 export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', cabeza = 'ya hay para') {
   const x = lienzo.getContext('2d'), letra = await traeLetras(base), HUECO = 0.17
@@ -76,7 +77,8 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     f.c0 = [entre(f.w / 2, T.W / f.s0 / 2, f.w - T.W / f.s0 / 2), entre(cy, lh, f.h - lh)]
     // el muro, con la cámara pegada al papel: empieza abajo del menú y acaba en «el que sigue», pegado abajo
     const an1 = (x1 - x0) * f.s1
-    T.tope = ((menu ? menu.offsetTop + menu.offsetHeight : 60) + (T.alta ? 10 : 6)) / an1
+    T.menu = menu ? menu.offsetTop + menu.offsetHeight : 60
+    T.tope = (T.menu + (T.alta ? 10 : 6)) / an1
     T.piso = (T.V - (T.alta ? 14 : 20)) / an1
     ventanas.clear()
     T.listo = true
@@ -307,8 +309,20 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     x.globalAlpha = 1
   }
 
-  /** Dónde queda el ticket cortado, ya enfrente: centro, ancho y ladeo. */
-  const enfrente = () => (T.alta ? { x: T.W * 0.5, y: T.V * 0.36, an: min(T.W * 0.6, (T.V * 0.54) / (T.f.V + 0.2)), g: -0.035 } : { x: T.W * 0.73, y: T.H * 0.545, an: min(T.W * 0.3, (T.H * 0.82) / (T.f.V + 0.2)), g: 0.05 })
+  /**
+   * Lo suyo (`T.mio`): si en los lugares dijo qué le pasa, el ticket se da la vuelta en el aire y atrás trae su nombre y
+   * sus quejas. Si no dijo nada, se queda con la lista de giros y su nombre al final.
+   */
+  const suyo = () => {
+    if (T.suyoDe !== T.mio) (T.suyoDe = T.mio), (T.suyo = T.mio?.length ? acomodaLetras(T.mio, letra) : null)
+    return T.suyo
+  }
+  /** Dónde queda el ticket cortado, ya enfrente: centro, ancho, largo y ladeo. */
+  const enfrente = () => {
+    // en teléfono, entre el menú y lo que se lee abajo (`T.abajo`)
+    const largo = suyo()?.largo || T.f.V + 0.2, a = T.menu + 12, b = (T.abajo || T.V * 0.62) - 14
+    return T.alta ? { x: T.W * 0.5, y: (a + b) / 2, largo, an: min(T.W * 0.6, (b - a) / (largo + 0.05)), g: -0.03 } : { x: T.W * 0.73, y: T.H * 0.545, largo, an: min(T.W * 0.3, (T.H * 0.82) / largo), g: 0.05 }
+  }
 
   /**
    * Pinta. `o.aleja` mueve la cámara (de 0, pegada al papel, a 1); `o.hace` son los segundos que lleva el muro a la vista
@@ -329,7 +343,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     if (quieta) {
       x.beginPath()
       if (llego) {
-        const z = enfrente(), al = (f.V + 0.2) * z.an, g = Math.abs(z.g) + 0.02, a = (z.an + al * g) / 2 + 100, b = (al + z.an * g) / 2 + 110
+        const z = enfrente(), al = z.largo * z.an, g = Math.abs(z.g) + 0.02, a = (z.an + al * g) / 2 + 100, b = (al + z.an * g) / 2 + 110
         x.rect(z.x - a, z.y - b, a * 2, b * 2)
       } else x.rect(ox + x3 * s - 60, oy + y0 * s - 8, (x1 - x3) * s + 120, (y2 - y0) * s + 60 * s + 16)
       x.clip()
@@ -390,7 +404,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     // sale otro pedacito de papel, a jalones; luego se corta, brinca y viene a dar enfrente
     const pasos = 5, w = entre(q / 0.8) * pasos, jala = (floor(w) + frena((w % 1) * 1.6)) / pasos * 0.2 * (q < 0.8 ? 1 : 1)
     const va = T.quieto ? 1 : entre((q - 0.94) / 1.15), e = va < 0.5 ? 4 * va ** 3 : 1 - (-2 * va + 2) ** 3 / 2, z = enfrente()
-    const alto = f.V + 0.2, sube = q < 0.8 ? jala : 0.2
+    const mio = suyo(), vuelta = mio ? suave((va - 0.26) / 0.5) : 0, alto = mezcla(f.V + 0.2, z.largo, vuelta), sube = q < 0.8 ? jala : 0.2
     x.globalAlpha = suave((q - 0.1) / 0.9)
     const [a, b, w1, h1] = f.sin
     if (f.vacia) x.drawImage(f.vacia, px(a), py(b), w1 * s, h1 * s)
@@ -415,6 +429,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     x.save()
     x.translate(cx, cy)
     x.rotate(g)
+    if (vuelta > 0 && vuelta < 1) x.scale(max(0.015, abs(cos(vuelta * PI))), 1) // se da la vuelta
     x.translate(-an / 2, (-alto * an) / 2)
     const borde = () => {
       x.beginPath()
@@ -430,9 +445,12 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     x.shadowOffsetX = -26 * e * T.d
     x.shadowOffsetY = 40 * e * T.d
     hoja(borde, 0, alto * an, e, 0, an)
-    const recto = (v) => [0, an, (v + 0) * an]
-    renglones(recto, reloj)
-    ultimo(recto, reloj, f.V, tiempo)
+    if (vuelta > 0.5) pintaLetras(x, mio.filas, 0, 0, an, T.quieto ? 3 : reloj)
+    else {
+      const recto = (v) => [0, an, v * an]
+      renglones(recto, reloj)
+      ultimo(recto, reloj, f.V, tiempo)
+    }
     x.restore()
     x.restore()
   }

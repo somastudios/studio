@@ -827,18 +827,18 @@ def utileria(S, r):
             return q * math.sin(t_), q * 0.82 * math.cos(t_)
         o = bola('servilleta', fn, S.mat('serv-b', (0.88, 0.87, 0.84), rug=0.9, Subsurface_Weight=0.15, Subsurface_Scale=0.04, relieve=(14, 0.25)), 90, 60, (x, y, 0.36 * k), (20, 30, 40)); o.scale = (k, k, k)
         return o
-    def plastico(o_, tam, pos, arrugas=0.55):
+    def plastico(o_, tam, pos, arrugas=0.30):
         """La funda de plástico con la que se cuida una calculadora: casi no se ve, nada más por sus brillos. Va pegada a `o_`."""
         m = bpy.data.materials.new('funda'); nt = m.node_tree; N, L = nt.nodes.new, nt.links.new; sale_ = nt.nodes['Material Output']
         co = N('ShaderNodeTexCoord'); al = None
-        for esc, fu, est in ((1.1, arrugas, (1, 2.6, 1)), (3.4, arrugas * 0.6, (2.2, 1, 1))):
+        for esc, fu, est in ((0.30, arrugas, (0.5, 2.6, 1)), (0.80, arrugas * 0.35, (0.5, 3.4, 1))):
             mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = est; L(co.outputs['Object'], mp.inputs['Vector'])
-            ru = N('ShaderNodeTexNoise'); ru.inputs['Scale'].default_value, ru.inputs['Detail'].default_value, ru.inputs['Distortion'].default_value = esc, 3, 1.2; L(mp.outputs['Vector'], ru.inputs['Vector'])
-            bu = N('ShaderNodeBump'); bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = fu, 0.3; L(ru.outputs[0], bu.inputs['Height'])
+            ru = N('ShaderNodeTexNoise'); ru.inputs['Scale'].default_value, ru.inputs['Detail'].default_value, ru.inputs['Distortion'].default_value = esc, 0.0, 0.6; L(mp.outputs['Vector'], ru.inputs['Vector'])
+            bu = N('ShaderNodeBump'); bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = fu, 0.22; L(ru.outputs[0], bu.inputs['Height'])
             if al: L(al, bu.inputs['Normal'])
             al = bu.outputs['Normal']
         br, tr, mz, fr = N('ShaderNodeBsdfGlossy'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel')
-        br.inputs['Roughness'].default_value = 0.07; tr.inputs['Color'].default_value = (0.975, 0.97, 0.94, 1); fr.inputs['IOR'].default_value = 1.38
+        br.inputs['Roughness'].default_value = 0.21; tr.inputs['Color'].default_value = (0.975, 0.97, 0.94, 1); fr.inputs['IOR'].default_value = 1.24
         L(al, br.inputs['Normal']); L(al, fr.inputs['Normal']); L(fr.outputs[0], mz.inputs[0]); L(tr.outputs[0], mz.inputs[1]); L(br.outputs[0], mz.inputs[2]); L(mz.outputs[0], sale_.inputs['Surface'])
         w, h = tam; n_ = 40
         pts = [[(-w / 2 + w * u / n_, h / 2 - h * v / n_, 0.035 * math.sin(u * 0.9 + v * 0.35) * math.sin(v * 0.5) + 0.05 * math.sin(v * 0.21 + u * 0.12)) for u in range(n_ + 1)] for v in range(n_ + 1)]
