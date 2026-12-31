@@ -84,7 +84,7 @@ elif CUAL == 'barberia':
 elif CUAL == 'abarrotes':
     if A:
         QUEDAN = [(1, 1)] + [(i, j) for j in range(3, -1, -1) for i in range(3) if (i, j) != (1, 1)]
-        S.plano('huevo', c.charola(-1.90, 0.62, (40, 0, -5), QUEDAN, 0.60, fil=4, col=3, z=0.90)); c.leche(-1.55, 2.75, 6, dice='')
+        S.plano('huevo', c.charola(-1.98, 0.62, (40, 0, -5), QUEDAN, 0.60, fil=4, col=3, z=0.90)); c.leche(-1.55, 2.75, 6, dice='')
         c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.72, (-1.95, 1.46, 2.80), (-7, 4, -4), alto=1.72)
         c.bolsa(1.72, 1.9, -14); c.jitomate(1.62, -0.30, (24, -12, 20), 0.66)
     else:

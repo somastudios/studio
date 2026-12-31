@@ -63,4 +63,8 @@ $BLENDER minis.py ../../public/web ../../src/web/minis.json                     
 - Una lámpara se renderiza sola en lo oscuro (así lo hace `salon.py`, y se declara en `luces`) y en el
   navegador se suma del color que toque. Con eso, una sola pasada da todos los colores.
 - Un cable o una pata muy delgada se rompe al mover la cámara; `empaca.py` lo manda al fondo.
+- Antes de gastar el corto, la foto buena se ve a tamaño completo y por pedazos. En chico no se nota que una hoja
+  atraviesa una moneda o que a un letrero se le asoma el cartón de atrás.
+- Lo que crece sobre una cuadrícula (el café) enseña los cuadritos. Se calcula qué tan adentro está cada punto, con
+  fracciones, y de ahí salen la altura y la orilla (`pon_charco`, en `libreta.py`).
 - Una escena enseña una idea y se acaba en menos de medio minuto. Tres toques, una frase a la vez.

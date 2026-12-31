@@ -82,7 +82,7 @@ BOCA = Vector((TX, TY, 0)) + CAE * (0.90 + 1.75) * K_T  # donde queda la boca ya
 if A and not LIB:  # abajo va la frase: las monedas se quedan a un lado del celular
     c.moneda(-2.30, -0.72, 0, 0.86, (0, 0, 20), True, True); c.moneda(-2.42, 0.25, 0, 0.86, (0, 0, 130), True, True); c.moneda(-2.28, -0.18, 0.10, 0.74, (4, 8, 60), False, True)
 elif A:
-    c.moneda(2.02, -1.92, 0, 0.86, (0, 0, 20), True, True); c.moneda(1.40, -2.72, 0, 0.86, (0, 0, 130), True, True); c.moneda(1.62, -2.52, 0.10, 0.74, (4, 8, 60), False, True)
+    c.moneda(1.82, -3.00, 0, 0.86, (0, 0, 20), True, True); c.moneda(1.12, -3.30, 0, 0.86, (0, 0, 130), True, True); c.moneda(1.50, -3.17, 0.10, 0.74, (4, 8, 60), False, True)
     if LIB: c.cinta((2.30, 4.15, 0.012), (0, 0, 64), 1.25, 0.46, semilla=3)
 elif not LIB:  # a la izquierda va la frase: lo demás se junta del otro lado
     c.moneda(1.75, -2.75, 0, 0.9, (0, 0, 20), True, True); c.moneda(2.45, -2.40, 0, 0.9, (0, 0, 130), True, True); c.moneda(2.10, -2.60, 0.10, 0.78, (4, 8, 60), False, True)
@@ -127,6 +127,32 @@ def papel_base():
         q.text((TW * (0.16 + 0.05 * i), TH * (0.62 + i * RENGLON)), t, font=fu, fill=60)
     h = np.asarray(d.filter(ImageFilter.GaussianBlur(1.4))).astype('f4') / 255
     im *= (1 - 0.16 * h + 0.10 * np.roll(h, (2, 2), (0, 1)))[..., None]
+    # ── lo vivido: una libreta de mostrador nunca está nueva ──
+    e = TW / 980; d = Image.new('L', (TW, TH), 0); q = ImageDraw.Draw(d)
+    # algo de hoy en la mañana, ya hecho y tachado
+    fu = ImageFont.truetype(c.pluma_de('homemade-apple'), int(TH * 0.040)); x0, y0 = TW * 0.150, TH * 0.150
+    q.text((x0, y0), '3 kg de masa', font=fu, fill=235, anchor='ls'); w = q.textlength('3 kg de masa', font=fu)
+    for k, (a0, a1) in enumerate(((-0.020, -0.012), (-0.009, -0.018))):
+        ps = [(x0 - 10 * e + (w + 22 * e) * s, y0 + TH * (a0 + (a1 - a0) * s) + 3.4 * e * math.sin(s * 9 + k * 2)) for s in np.linspace(0, 1, 40)]
+        q.line(ps, fill=240, width=max(2, round(3.2 * e)), joint='curve')
+    # el garabato de cuando la pluma no pinta: al principio casi no se ve
+    n_ = 420; ps = [(TW * (0.545 + 0.150 * s) + 25 * e * math.cos(s * 47), TH * 0.112 + 21 * e * math.sin(s * 47) * (0.8 + 0.3 * math.sin(s * 5))) for s in np.linspace(0, 1, n_)]
+    for k in range(n_ - 1): q.line(ps[k:k + 2], fill=int(238 * min(1, max(0.10, (k / n_ - 0.10) * 2.4)) * (0.55 if 60 < k < 90 or 150 < k < 168 else 1)), width=max(2, round(2.6 * e)))
+    # la cuenta, hecha ahí mismo
+    fu = ImageFont.truetype(c.pluma_de('homemade-apple'), int(TH * 0.036))
+    for k, s in enumerate(('180', '95', '60')): q.text((TW * (0.872 + 0.006 * (k % 2)), TH * (0.655 + 0.041 * k)), s, font=fu, fill=228, anchor='rs')
+    q.line([(TW * 0.755, TH * 0.752), (TW * 0.892, TH * 0.746)], fill=235, width=max(2, round(3 * e))); q.text((TW * 0.878, TH * 0.795), '335', font=fu, fill=235, anchor='rs')
+    a = np.asarray(d.filter(ImageFilter.GaussianBlur(0.7 * e))).astype('f4')[..., None] / 255 * (0.74 + 0.16 * n[..., None])
+    im = im * (1 - a) + (im * 0.16 + np.array((0.035, 0.085, 0.54), 'f4') * 0.84) * a
+    # grasa: el papel se transparenta, con la orilla tantito más oscura
+    for x_, y_, r, f_ in ((0.315, 0.800, 0.105, 1.0), (0.475, 0.872, 0.040, 0.8), (0.215, 0.905, 0.026, 0.7)):
+        rr = np.hypot(xx - x_, (yy - y_) * PAL / PAN) / r + 0.30 * (n - 0.5); th = np.arctan2(yy - y_, xx - x_); rr = rr + 0.060 * np.sin(2 * th + x_ * 9) + 0.045 * np.sin(3 * th + y_ * 14) + 0.018 * np.sin(5 * th + x_ * 31) + 0.05 * (gaussian_filter(f, 5 * e) - 0.5) * 6; s = np.clip((1.02 - rr) / 0.10, 0, 1); an = np.exp(-((rr - 0.97) / 0.05) ** 2)
+        im *= 1 - f_ * (s[..., None] * np.array((0.075, 0.095, 0.190), 'f4') + an[..., None] * np.array((0.050, 0.062, 0.100), 'f4'))
+    # dedos: por donde se agarra y se voltea la hoja
+    or_ = np.minimum(np.minimum(xx, 1 - xx) * PAN, (1 - yy) * PAL); mugre = np.exp(-or_ / 0.075) * (0.35 + 0.65 * n) + 0.55 * np.exp(-(((xx - 0.93) / 0.10) ** 2 + ((yy - 0.90) / 0.09) ** 2)) * (0.6 + 0.4 * f)
+    im *= 1 - np.clip(mugre, 0, 1)[..., None] * np.array((0.13, 0.15, 0.19), 'f4')
+    # la esquina que ya se dobló muchas veces
+    l_ = ((xx - 0.80) / 0.20 + (yy - 0.985) / 0.105) / math.hypot(1 / 0.20, 1 / 0.105); im *= (1 - 0.17 * np.exp(-(l_ / 0.0030) ** 2) + 0.07 * np.exp(-((l_ - 0.0065) / 0.0032) ** 2) - 0.045 * np.clip(l_ / 0.004, 0, 1))[..., None]
     return im
 
 
@@ -207,6 +233,8 @@ if not LIB:
     CX, CY, CG = (-0.62, 0.62, math.radians(5.0)) if A else (-0.35, 0.30, math.radians(5.0))
 
 LLEGA, DENTRO = llegada()
+yy, xx = np.mgrid[0:NY, 0:NX].astype('f4'); u_, v_ = a_hoja(MX[0] + xx * G_, MY[0] + yy * G_)
+SOBRE = np.clip(0.5 + np.minimum(np.minimum(u_, 1 - u_) * PAN, np.minimum(v_, 1 - v_) * PAL) / (2.4 * G_), 0, 1); SOBRE = SOBRE * SOBRE * (3 - 2 * SOBRE)  # 1 en la hoja, 0 afuera
 charco_m = bpy.data.materials.new('charco'); nt = charco_m.node_tree
 b_ = nt.nodes['Principled BSDF']
 b_.inputs['Base Color'].default_value = (0.052, 0.017, 0.004, 1); b_.inputs['Roughness'].default_value = 0.05
@@ -222,25 +250,27 @@ def pon_charco(t, azul=0.0):
     if charco:
         m = charco.data; bpy.data.objects.remove(charco); bpy.data.meshes.remove(m); charco = None
     if t <= 0: return
-    si = LLEGA < t
-    if si.sum() < 30: return
-    # la orilla exacta cae entre un cuadrito y otro: se estira la malla hasta ahí
-    d = distance_transform_edt(si) * G_
-    fino = np.clip((t - LLEGA) / np.maximum(1e-3, np.hypot(*np.gradient(LLEGA)) / G_ * 0.12), 0, 1)
-    h = 0.115 * (1 - np.exp(-np.minimum(d, 0.8) / 0.085)) * fino
-    h = gaussian_filter(h, 1.1) * si
-    base = np.where(DENTRO & LIB, GRUESO + 0.004, 0.004)
+    if (LLEGA < t).sum() < 30: return
+    # qué tan adentro del charco está cada punto, en unidades y con fracciones: así la orilla sale lisa y no en cuadritos
+    orilla = (t - LLEGA) / np.maximum(1e-3, np.hypot(*np.gradient(LLEGA)) / G_)
+    orilla = gaussian_filter(np.clip(orilla, -4 * G_, 4 * G_), 0.8)
+    d = np.where(orilla < 3 * G_, np.maximum(orilla, 0), np.maximum(3 * G_, distance_transform_edt(LLEGA < t) * G_ - 0.5 * G_))
+    h = gaussian_filter(0.115 * (1 - np.exp(-np.minimum(d, 0.8) / 0.085)), 1.1)
+    si = orilla > -2.2 * G_
+    borde = np.clip((orilla / G_ + 0.7) / 1.5, 0, 1); borde = borde * borde * (3 - 2 * borde)
+    # la libreta es más alta que el mostrador: ahí el café se baja, en curva y no en escalón
+    base = 0.004 + GRUESO * SOBRE if LIB else np.full((NY, NX), 0.004)
     base = gaussian_filter(base, 1.2) if LIB else base
     jj, ii = np.nonzero(si); idx = np.full((NY, NX), -1, 'i8'); idx[jj, ii] = np.arange(len(jj))
     co = np.stack([MX[0] + ii * G_, MY[0] + jj * G_, base[jj, ii] + h[jj, ii]], -1)
     q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); q = q[(q >= 0).all(1)]
     me = bpy.data.meshes.new('charco'); me.from_pydata(co.tolist(), [], q.tolist())
     me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool))
-    g_ = me.attributes.new('grueso', 'FLOAT', 'POINT'); g_.data.foreach_set('value', (np.clip(1 - np.exp(-h[jj, ii] / 0.030), 0, 0.965)).astype('f4'))
+    g_ = me.attributes.new('grueso', 'FLOAT', 'POINT'); g_.data.foreach_set('value', (np.clip(1 - np.exp(-h[jj, ii] / 0.022), 0, 0.965) * borde[jj, ii]).astype('f4'))
     tono = me.color_attributes.new('tono', 'FLOAT_COLOR', 'POINT')
     cafe, az = np.array((0.060, 0.019, 0.004)), np.array((0.004, 0.030, 0.42))
     if LIB and azul > 0:
-        u, v = a_hoja(co[:, 0], co[:, 1]); k = map_coordinates(AZULEA, [np.clip(v, 0, 1) * (AZULEA.shape[0] - 1), np.clip(u, 0, 1) * (AZULEA.shape[1] - 1)], order=1) * ((u > -0.02) & (u < 1.02)); k = np.clip(k * azul, 0, 1)[:, None]
+        u, v = a_hoja(co[:, 0], co[:, 1]); k = map_coordinates(AZULEA, [np.clip(v, 0, 1) * (AZULEA.shape[0] - 1), np.clip(u, 0, 1) * (AZULEA.shape[1] - 1)], order=1) * np.clip((u + 0.035) / 0.05, 0, 1) * np.clip((1.035 - u) / 0.05, 0, 1); k = np.clip(k * azul, 0, 1)[:, None]
     else: k = np.zeros((len(co), 1))
     col = np.concatenate([cafe * (1 - k) + az * k, np.ones((len(co), 1))], 1)
     tono.data.foreach_set('color', col.astype('f4').ravel())
