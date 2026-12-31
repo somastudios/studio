@@ -724,7 +724,14 @@ function mide() {
     s.lugares.alta.tope = E.alta ? (alto($('.tx', pasos[i])) - 12) * d : 0
     s.lugares.alta.techo = s.lugares.ancha.techo = L.techo
     const Q = s.lugares[E.alta ? 'alta' : 'ancha'], [a, b] = Q.esq
-    vivas[i].mide(Math.hypot(b[0] - a[0], b[1] - a[1]) * E.foto.camara(Q, E.W, E.H, 0, E.V, Q.tope, Q.techo).s)
+    const c = E.foto.camara(Q, E.W, E.H, 0, E.V, Q.tope, Q.techo), letras = $$('.queja, .sube', pasos[i])
+    vivas[i].mide(Math.hypot(b[0] - a[0], b[1] - a[1]) * c.s)
+    // en compu, si en la mesa hay algo a la altura de un renglón (`estorbo`), el renglón se corta antes de llegar
+    for (const e of letras) e.style.maxWidth = ''
+    if (Q.estorbo && !E.alta) for (const e of letras) {
+      const [x, y0, y1] = Q.estorbo, y = alto(e) * d
+      if (y < y1 * c.s + c.oy + 8 * d && y + e.offsetHeight * d > y0 * c.s + c.oy - 8 * d) e.style.maxWidth = `${Math.round((x * c.s + c.ox) / d - e.getBoundingClientRect().left - innerWidth * 0.018)}px`
+    }
   })
   for (const l of Object.values(libretas)) l.alta.techo = l.ancha.techo = L.techo
   if (quedan) libretas.cel.alta.tope = E.alta ? (alto(otra.e) - 10) * d : 0

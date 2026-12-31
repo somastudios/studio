@@ -571,7 +571,7 @@ const revisaMuro = () => (window.muro = (menu) => {
 
 /** Lo mismo en compu, en ventanas de verdad: una laptop con la barra de Chrome es más ancha y bajita que su pantalla. */
 async function cabeAncha(b, t) {
-  const faltan = [[1536, 730], [1366, 650], [1920, 945], [1440, 900], [1280, 600]]
+  const faltan = [[1536, 730], [1366, 650], [1920, 945], [1440, 900], [1280, 600], [1180, 820]]
   const una = async ([w, v]) => {
     const p = await abre(b, { ...t, ancho: w, alto: v })
     await p.goto(`${U}?cuadros`)
@@ -600,6 +600,9 @@ async function cabeAncha(b, t) {
         libra(`${q.lugar}, del menú`, Math.min(...y), menu)
         libra(`${q.lugar}, de abajo`, alto - 4, Math.max(...y))
         libra(`${q.lugar}, su texto`, R($$('.paso .tx')[i]).top, menu)
+        // las letras no caen encima de lo que hay en la mesa
+        const [x, y0, y1] = (q.lugares.ancha.estorbo || []).map((v, k) => ((k ? E.lugar.oy : E.lugar.ox) + v * E.lugar.s) / d)
+        for (const r of x ? $$('.paso')[i].querySelectorAll('.queja, .sube, .botones > *') : []) for (const l of letras(r)) if (l.right > x + 1 && l.top < y1 && l.bottom > y0) mal.push(`${q.lugar}: «${r.textContent.slice(0, 18)}» cae ${Math.ceil(l.right - x)} px encima de lo que hay en la mesa`)
       })
       ve(s.giros.b)
       libra('el ticket', window.K.c.oy + window.K.f.arriba * window.K.c.s, menu)

@@ -28,6 +28,9 @@ def plano(z, esq):
     return [round(float(q), 5) for q in p]
 
 
+# en compu el texto va a la izquierda: lo que hay en la mesa y le puede quedar debajo (desde dónde, y de qué altura a cuál, en partes de la foto)
+ESTORBO = {'abarrotes': (0.420, 0.135, 0.448), 'caja': (0.383, 0.362, 0.870)}
+
 os.makedirs(os.path.join(A, 'lugares'), exist_ok=True)
 sale, total = json.load(open(DATOS)) if os.path.exists(DATOS) else {}, 0  # lo que todavía no se renderiza se queda como estaba
 for l in IDS:
@@ -53,6 +56,8 @@ for l in IDS:
         sale[l][forma] = {'w': im.width, 'h': im.height, 'esq': [[round(p[i] * im.width, 1), round(p[i + 1] * im.height, 1)] for i in (0, 2, 4, 6)], 'foco': round(sum(pl[0] * x + pl[1] * y + pl[2] for x, y in esq) / 4, 4), 'pl': pl}
         if 'orilla' in q['planos']:  # a qué altura está la orilla de la mesa: el texto empieza abajo de ella
             sale[l][forma]['orilla'] = [round(q['planos']['orilla'][1] * im.height, 1), round(q['planos']['orilla'][5] * im.height, 1)]
+        if l in ESTORBO and forma == 'ancha':
+            x, y0, y1 = ESTORBO[l]; sale[l][forma]['estorbo'] = [round(x * im.width), round(y0 * im.height), round(y1 * im.height)]
         # lo que se mueve: el poste gira y el segundero camina
         for que in ('poste', 'reloj'):
             if que in q['planos']:

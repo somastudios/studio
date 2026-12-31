@@ -181,8 +181,10 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
         return { lejos: 4.9, rumbo: 0, alza: 13, rueda: 13, f, cx: 0.02 * W, cy: a + 0.209 * f - E.H / 2, mira: [0, 0, 0] }
       }
       const w = min(W, V * 1.85)
-      // en una ventana ancha y bajita sobra a los lados: el anillo se recorre para que el texto quede libre
-      return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx: 0.112 * w + 0.34 * (W - w), cy: 0.095 * w, mira: [0, 0, 0] }
+      // en una ventana ancha y bajita sobra a los lados: el anillo se recorre para que el texto quede libre. En una tableta
+      // acostada falta: ahí también, porque sus letras ocupan más
+      const cx = 0.112 * w + 0.34 * (W - w) + 0.018 * w * entre((1.56 - W / V) / 0.1)
+      return { lejos: 6.55, rumbo: 0, alza: 8, rueda: 17.5, f: 1.292 * w, cx, cy: 0.095 * w, mira: [0, 0, 0] }
     },
     /** Dónde cae en la pantalla un punto del dibujo del logo (x, y), con la cámara de este cuadro. */
     delLogo(x, y) {
