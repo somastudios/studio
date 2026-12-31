@@ -59,14 +59,15 @@ void main(){
     c*=mix(vec3(1.),vec3(.62,.66,.86),moja);c=mix(c,tinta,llena);c=mix(c,tinta*vec3(.35,.46,.60),junta*.75*step(riega,.995));
   }
   // la pantalla: en milímetros, con sus esquinas redondas y su muesca
-  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),en=clamp(.5-d/w,0.,1.)*max(pant,liso.a);
+  vec3 s=H*vec3(p,1.);vec2 u=s.xy/s.z,m=(u-.5)*mm.xy;float d=rr(m,mm.xy*.5,mm.z),w=max(fwidth(m.x),1e-4),al=1.-(1.-pant)*(1.-liso.a),en=clamp(.5-d/w,0.,1.)*al;
   if(cual<3.5&&en>0.){
     float arr=u.y*mm.y,k=1e3;
     if(muesca>.5&&muesca<1.5)k=rr(vec2(m.x,arr-5.9),vec2(9.6,2.75),2.75);
     else if(muesca>1.5&&muesca<2.5)k=rr(vec2(m.x,arr),vec2(15.6,6.),3.);
     else if(muesca>2.5&&muesca<3.5)k=length(vec2(m.x,arr-4.6))-1.75;
     else if(muesca>3.5&&muesca<4.5)k=min(length(vec2(m.x,arr-2.6))-2.1,rr(vec2(m.x,arr),vec2(2.1,2.6),0.));
-    vec3 x=mix(texture(viva,clamp(u,.002,.998)).rgb,liso.rgb,liso.a);
+    // el sistema encima de la foto y el color liso encima del sistema: si está apagado, no se asoma
+    vec3 x=(texture(viva,clamp(u,.002,.998)).rgb*pant*(1.-liso.a)+liso.rgb*liso.a)/max(al,1e-4);
     en*=mix(clamp(.5+k/w,0.,1.),1.,step(.999,liso.a));
     if(conprof>.5&&liso.a<.999){
       // si algo tapa el celular (un limón, por ejemplo), ahí no hay pantalla. Que está enfrente lo dice la

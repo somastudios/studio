@@ -891,9 +891,9 @@ function pasaLaLuz(z) {
 
 // ── «Sigue abajo» ──
 const sigueB = $('.sigue')
-/** ¿Hay algo que leer o que picar donde saldría la flecha? Depende del teléfono y de lo que diga el texto, así que se mide. */
-function ocupado() {
-  const c = $('svg', sigueB).getBoundingClientRect(), r = document.createRange(), toca = (q) => q.right > c.left - 3 && q.left < c.right + 3 && q.bottom > c.top - 2 && q.top < c.bottom + 2
+/** ¿Hay algo que leer o que picar donde saldría la flecha (o sus letras)? Depende del teléfono y de lo que diga el texto, así que se mide. */
+function ocupado(que) {
+  const c = $(que, sigueB).getBoundingClientRect(), r = document.createRange(), toca = (q) => q.right > c.left - 3 && q.left < c.right + 3 && q.bottom > c.top - 2 && q.top < c.bottom + 2
   const seVe = (e) => {
     for (; e; e = e.parentElement) if (((s) => s.visibility === 'hidden' || s.display === 'none' || +s.opacity < 0.1)(getComputedStyle(e))) return false
     return true
@@ -908,8 +908,10 @@ function sigueAbajo(z, dt) {
   // en el muro ya lo dice el papel, y en el último lugar ahí va un enlace
   const estorba = (z === 'giros' && (G.aleja < 0.5 || (L.suya === undefined && (K?.nombre || document.activeElement?.form === formulario)))) || (E.alta && z === 'sistemas' && G.paso === sistemas.length - 1) || y > L.paradas.at(-1) - 9
   const quiere = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.yaBajo ? 1.1 : 0.4)
-  L.cabeF = quiere ? L.cabeF ?? !ocupado() : null
-  const si = !!L.cabeF, dice = si && E.alta && !G.modo && (!L.yaBajo || (L.espera > 7 && dt < 0.5))
+  L.cabeF = quiere ? L.cabeF ?? !ocupado('svg') : null
+  const si = !!L.cabeF, quisiera = si && E.alta && !G.modo && (!L.yaBajo || (L.espera > 7 && dt < 0.5))
+  L.cabeL = quisiera ? L.cabeL ?? !ocupado('span') : null
+  const dice = !!L.cabeL
   if (L.sigue !== si) sigueB.classList.toggle('si', (L.sigue = si))
   if (L.dice !== dice) sigueB.classList.toggle('letras', (L.dice = dice))
 }
@@ -957,6 +959,8 @@ function cuadro(dt) {
   G.libre -= dt * 0.03
   if (!arrastra) (G.libre += giraVel * dt), (giraVel *= Math.exp(-dt * 1.9))
   if (G.modo) (L.llega = dt > 0.5 ? 1 : Math.min(1, (L.llega || 0) + dt / 1.05)), (G.llega = frena(L.llega, 2.6))
+  // al que sigue ya se llega con su celular apagado, si su historia está lista para empezar
+  if (G.zona === 'sistemas' && G.cambio > 0 && sistemas[G.paso + 1]) sistemas[G.paso + 1].apagado = !!cortos[sistemas[G.paso + 1].lugar + (E.alta ? 'alta' : 'ancha')]?.lista
   const o = G.va(y, reloj), z = G.zona
   pide(z)
   const cuento = historia(z, dt)

@@ -19,6 +19,8 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
     t: 0,
     /** Ya llegó un cuadro que enseñar. */
     hay: false,
+    /** Ya bajó: en cuanto se llegue, empieza. */
+    get lista() { return !falla && v?.readyState >= 2 },
     /** ¿Está contando el antes? Si no hay video, nunca: se ve cómo queda. */
     get antes() { return C.hay && C.ve > 0 && C.t < C.enciende },
     /** Lo va bajando, sin correrlo. */

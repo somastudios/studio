@@ -526,7 +526,7 @@ async function cabe(b, t) {
         if (van !== 1) mal.push(`parada ${i}: ${van} botones de WhatsApp`)
       })
       // donde sale la flecha no hay nada que leer ni que picar (junto al cerebro, las palabras le pasan por atrás dando vueltas)
-      G.paradas().forEach((y, i) => i !== G.tramos().que[0] && (ve(y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`))))
+      G.paradas().forEach((y, i) => i !== G.tramos().que[0] && (ve(y), window.paso(8, y), window.paso(0.1, y), mal.push(...window.pisa().map((q) => `parada ${i}: ${q}`)))) // ya con «Sigue abajo» escrito
       ve(G.paradas().at(-2))
       const c = celulares()
       queda('el cierre, abajo', Math.max(...c.map((q) => q[3])), R($$('.fin')[0]).top)

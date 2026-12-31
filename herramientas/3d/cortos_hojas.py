@@ -15,7 +15,7 @@ from pantallas import pantalla as pon_pantalla
 DE, PANT, A, DATOS = sys.argv[1:5]
 pantalla = lambda im, nombre, v, **o: pon_pantalla(im, os.path.join(PANT, nombre + '.png'), v, **o)
 IDS = sys.argv[5:] or ['taqueria', 'barberia', 'abarrotes', 'caja', 'buro', 'libreta', 'cel']
-CPS, ESPERA = 12, 5  # cuadros por segundo, y cuántos se queda quieto al principio, mientras la cámara acaba de llegar
+CPS, ESPERA = 12, {'buro': 1}  # cuadros por segundo, y cuántos se queda quieto al principio, mientras la cámara acaba de llegar (5; el buró empieza a oscuras, así que ahí suena luego luego)
 PEGA = 14  # qué tan suave es la orilla del pedazo que se pega
 os.makedirs(os.path.join(A, 'cortos'), exist_ok=True)
 sale = json.load(open(DATOS)) if os.path.exists(DATOS) else {}
@@ -69,13 +69,13 @@ for l in IDS:
                 elif l == 'cel': pantalla(im, 'cel-1' if i >= J['cae'] - 7 else 'cel-0', v, tapa=True)
             cuadros.append(im)
         if final is not None and l not in ('libreta', 'cel'): cuadros[-1] = final.copy()
-        cuadros = [cuadros[0]] * ESPERA + cuadros
+        espera = ESPERA.get(l, 5); cuadros = [cuadros[0]] * espera + cuadros
         w, h = W // 2 * 2, H // 2 * 2
         f = os.path.join(A, 'cortos', l + ('-alta' if fin else '') + '.mp4')
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{h}', '-r', str(CPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-crf', os.environ.get('CRF', '19'), '-preset', 'veryslow', '-g', '96', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-movflags', '+faststart', '-an', f], stdin=subprocess.PIPE)
         for im in cuadros: p.stdin.write((np.clip(im[:h, :w], 0, 1) * 255 + .5).astype('u1').tobytes())
         p.stdin.close(); assert p.wait() == 0
-        q = sale.setdefault(l, {})[forma] = {'dura': round(len(cuadros) / CPS, 3), 'enciende': round((ESPERA + J.get('enciende', J.get('cae', 0))) / CPS, 3)}
+        q = sale.setdefault(l, {})[forma] = {'dura': round(len(cuadros) / CPS, 3), 'enciende': round((espera + J.get('enciende', J.get('cae', 0))) / CPS, 3)}
         if 'lineas' in J: q['lineas'] = J['lineas']
         total += os.path.getsize(f)
         print(l, forma, f'{w}x{h}', len(cuadros), 'cuadros,', q['dura'], 's,', os.path.getsize(f) // 1024, 'KB', flush=True)
