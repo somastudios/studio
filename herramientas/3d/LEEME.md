@@ -48,7 +48,9 @@ $BLENDER minis.py ../../public/web ../../src/web/minis.json                     
 ```
 
 - Se renderiza un cuadro por **estado**, no por cuadro de video, y de cada uno nada más el pedazo que cambió. Un corto
-  de cinco segundos son entre 20 y 35 renders chicos: de 5 a 10 minutos en cuatro núcleos.
+  de cinco segundos son entre 20 y 55 renders chicos: de 5 a 10 minutos en cuatro núcleos. En los lugares cada pedazo
+  se pega sobre la foto; en la libreta, sobre el estado de antes (`sobre`, en su `corto.json`), porque ahí todo se queda
+  como lo dejó el anterior.
 - El último cuadro del corto tiene que ser la foto. Si se cambia el set, van los dos otra vez.
 - La foto y su corto se suben juntos: la composición es la misma o se ve el brinco.
 

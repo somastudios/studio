@@ -229,7 +229,7 @@ Nadie se despierta queriendo un sistema. Lo que sí tiene todo mundo es una libr
 - **El muro machucado.** Los renglones del muro se encimaban según el alto de la pantalla. Ahora salen nada más renglones completos, entre el menú y «el que sigue», y avanzan de uno en uno.
 - **La matrioska.** En la vista previa, «Probarlo» abría la página adentro de la página. En una copia lleva a la demo de siempre, y el diagnóstico dice que es una copia.
 - **La tiesa.** A quien traía el ahorro de batería le tocaba la versión quieta sin saber por qué. Tiene su liga, «Ver con movimiento», y se acuerda.
-- De paso salieron dos más. En compu, junto al ticket ya cortado se iba juntando una rayita vertical: el pedazo que se vuelve a pintar caía a medio pixel. Y el 1 de «Cómo se hace» se pegaba al título en cuanto alguien bajaba la página, porque su lugar y el aviso de «ya bajó» usaban la misma variable.
+- De paso salieron otros cuatro. En compu, junto al ticket ya cortado se iba juntando una rayita vertical: el pedazo que se vuelve a pintar caía a medio pixel. El 1 de «Cómo se hace» se pegaba al título en cuanto alguien bajaba la página, porque su lugar y el aviso de «ya bajó» usaban la misma variable. En la página quieta, si la foto del mostrador llegaba tarde se quedaba borrosa para siempre. Y «Sigue abajo» se encimaba en lo que hubiera junto al botón: nada más se medía la flecha, no sus letras.
 
 **«Me pasa»**
 
@@ -246,14 +246,17 @@ El diagnóstico pedía ganas. Ahora empieza sin preguntar: en cada lugar hay un 
 
 **Cómo se hicieron los cortos**
 
-Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastilina. De cada corto se renderiza nada más el pedazo que cambia en cada estado y se pega sobre la foto, así que el último cuadro es la foto misma y el sistema se prende ahí sin brinco. En la página corre uno solo a la vez, el que se está viendo, y se repite a los ocho segundos. Con ahorro de datos se ven las puras fotos.
+Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastilina. De cada corto se renderiza nada más el pedazo que cambia en cada estado y se pega sobre la foto, así que el último cuadro es la foto misma y el sistema se prende ahí sin brinco. Pesan entre 120 y 400 KB, menos que los de los trabajos; el de la libreta baja durante la intro, porque es lo que sigue de la portada. En la página corre uno solo a la vez, el que se está viendo, y se repite a los ocho segundos. Con ahorro de datos se ven las puras fotos.
 
 **Lo que se decidió sin preguntar**
 
 - **El mostrador es naranja,** el color de la letra a mano. Lo naranja es el negocio de siempre y lo azul es Soma; por eso la tinta es azul y es la que llena la pantalla.
 - **La taza la tira el hilo de la pluma,** que está amarrada a ella. En el segundo mostrador la tira el celular, que vibra porque «Beto ya pagó». Cada accidente tiene su porqué.
+- **La libreta está usada.** Trae algo tachado de la mañana, el garabato de cuando la pluma no pinta, una suma en la orilla, grasa y la esquina doblada, y hasta lo que se escribió en la hoja de arriba, marcado de tanto apretar. Nueva parecía de papelería.
 - **La libreta corre una sola vez.** Verla caerse a cada rato ya no da pena, da risa. Los cinco lugares sí se repiten.
 - **En la tienda el letrero dice «Hoy no fío, mañana sí»,** que es de cualquier tienda y no inventa un precio.
+- **La lámpara del buró es de lámina esmaltada.** La de tela, prendida, dejaba una mancha blanca atrás del logo y del botón. Esta alumbra nada más para abajo: arriba queda oscuro y se nota mejor cuándo prende.
+- **En la taquería la mesa tiene orilla,** y la queja va debajo de ella, en un renglón. El celular se cae hacia quien está viendo.
 - **«Falta uno.» pregunta una cosa a la vez:** primero el nombre, luego el WhatsApp. «Más preguntas» sale hasta que ya hay a dónde contestar.
 - **Los trabajos no se tocaron.** Tampoco el planeta, los celulares ni el ticket amarillo: es la séptima vuelta, no otra página.
 
