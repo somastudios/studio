@@ -41,7 +41,7 @@ export function anota(lugar, si) {
 }
 
 /** Lo que se lee en el CRM sin abrir el banco de preguntas. */
-export const titulos = (d) => ((d.marcados = [...new Set([...(d.marcados || []), ...DE_CERCA.filter((q) => d.pasa?.includes(q.lugar)).map((q) => q.queja)])]), d)
+export const titulos = (d) => ((d.marcados = [...(d.marcados || []).filter((t) => !DE_CERCA.some((q) => q.queja === t)), ...DE_CERCA.filter((q) => d.pasa?.includes(q.lugar)).map((q) => q.queja)]), d)
 
 /** Ya se sabe cómo se llama el negocio (y, con eso, de qué es). */
 export function seLlama(negocio, giro) {

@@ -264,7 +264,7 @@ body:not(.viva) .sigue { display: none; }
 #luego .gigante { font-size: min(6.3vw, 10.4svh); }
 .cuenta { list-style: none; position: absolute; inset: 0; }
 .cuenta li { position: absolute; left: var(--x, var(--orilla)); top: var(--y, 74%); width: var(--w, 25vw); visibility: hidden; }
-.cuenta h3 { font: 400 min(2.85vw, 5svh)/1.04 'Soma Orbita', sans-serif; letter-spacing: -.028em; margin-bottom: .34em; }
+.cuenta h3 { font: 400 min(2.85vw, 5svh)/1.04 'Soma Orbita', sans-serif; letter-spacing: -.028em; margin-bottom: .34em; white-space: nowrap; }
 .cuenta p { font-size: clamp(15px, min(1.4vw, 2.75svh), 28px); line-height: 1.3; font-weight: 500; max-width: 19em; text-wrap: pretty; }
 
 /* ── Cómo se paga: papel blanco, como el de los trajes ── */

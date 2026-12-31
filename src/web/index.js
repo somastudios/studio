@@ -1597,6 +1597,7 @@ if (!E) {
   arranca()
   await traeTicket()
   L.repinta = () => K?.pinta({ reloj: 3, tiempo: 99 })
+  if (K) K.alLlegar = L.repinta
   addEventListener('resize', () => (K?.mide(), L.repinta()))
   alTerminar()
 }

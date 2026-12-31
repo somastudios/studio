@@ -229,7 +229,7 @@ Nadie se despierta queriendo un sistema. Lo que sí tiene todo mundo es una libr
 - **El muro machucado.** Los renglones del muro se encimaban según el alto de la pantalla. Ahora salen nada más renglones completos, entre el menú y «el que sigue», y avanzan de uno en uno.
 - **La matrioska.** En la vista previa, «Probarlo» abría la página adentro de la página. En una copia lleva a la demo de siempre, y el diagnóstico dice que es una copia.
 - **La tiesa.** A quien traía el ahorro de batería le tocaba la versión quieta sin saber por qué. Tiene su liga, «Ver con movimiento», y se acuerda.
-- De paso salió otra: en compu, junto al ticket ya cortado se iba juntando una rayita vertical. El pedazo que se vuelve a pintar caía a medio pixel.
+- De paso salieron dos más. En compu, junto al ticket ya cortado se iba juntando una rayita vertical: el pedazo que se vuelve a pintar caía a medio pixel. Y el 1 de «Cómo se hace» se pegaba al título en cuanto alguien bajaba la página, porque su lugar y el aviso de «ya bajó» usaban la misma variable.
 
 **«Me pasa»**
 

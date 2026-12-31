@@ -412,6 +412,17 @@ async function quieta(b, t) {
   await p.click('.nav [data-regresa]')
   await p.waitForFunction(() => !document.documentElement.classList.contains('en-obras'))
   cierto(lista === 'none,4,4', `${n}: el portafolio se abre aparte y se regresa${lista === 'none,4,4' ? '' : `: ${lista}`}`)
+  // la foto del mostrador llega después que la página: tiene que enfocarse sola
+  const enfoca = await p.evaluate(async () => {
+    const c = document.querySelector('#ticket')
+    for (let i = 0; i < 50; i++) {
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+      for (let y = Math.round(c.height * 0.1); y < c.height * 0.5; y += 5) for (let x = 2; x < c.width; x++) if (Math.abs(d[(y * c.width + x) * 4] - d[(y * c.width + x - 2) * 4]) > 150) return true
+      await new Promise((r) => setTimeout(r, 200))
+    }
+    return false
+  })
+  cierto(enfoca, `${n}: la foto del mostrador se enfoca`)
   await p.fill('.falta input', 'Barbería Don Beto')
   await p.click('.falta button[type="submit"]')
   await p.click('.liga[data-abrir-suyo]')

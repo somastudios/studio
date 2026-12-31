@@ -13,6 +13,8 @@
 
 .quieta :is(#libreta, #otra) .fijo { min-height: 100svh; padding-block: 0 max(30px, env(safe-area-inset-bottom)); background: #e2561c 50% 50% / cover no-repeat; display: flex; flex-direction: column; }
 .quieta #otra .gigante { visibility: visible; }
+.quieta #pago { z-index: 1; }
+.quieta #otra { margin-top: -7.4vw; } /* las esquinas redondas del papel dejan ver el mostrador, no lo negro */
 .quieta #que { background: var(--azul); }
 .quieta #que .fijo { padding-block: 15svh; }
 .quieta #que .fijo { display: grid; gap: 12svh; }

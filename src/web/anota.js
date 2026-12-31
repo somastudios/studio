@@ -7,7 +7,8 @@ import { acomoda, pinta } from './renglones.js'
 /** `t`: lo que se imprime; `sobre`: el texto que tapa. */
 export async function imprime(t, sobre, base) {
   if (CALMA) return
-  const letra = await traeLetras(base), r = sobre.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1)
+  const t0 = performance.now(), letra = await traeLetras(base), r = sobre.getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1)
+  if (performance.now() - t0 > 900 || r.bottom < 0 || r.top > innerHeight) return // con mala señal las letras llegan tarde y ya se está viendo otra cosa
   const an = Math.min(innerWidth * 0.9, Math.max(r.width, innerWidth > innerHeight ? 380 : 260) + 34), { filas, largo } = acomoda([{ t, tope: 0.3 }], letra, { arriba: 0.055, abajo: -0.015 }), al = largo * an, diente = an * 0.018
   const c = Object.assign(document.createElement('canvas'), { className: 'renglon', width: Math.round(an * d), height: Math.round((al + diente) * d) }), x = c.getContext('2d')
   c.setAttribute('aria-hidden', 'true')

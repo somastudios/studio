@@ -25,9 +25,9 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
   /** Baja la foto que toca según la forma de la pantalla. El muro no la espera: sus letras se dibujan solas. */
   T.trae = (q = innerHeight > innerWidth ? 'alta' : 'ancha') => {
     const f = (T.fotos[q] ||= { ...FOTOS[q] })
-    mini(f.src).then((c) => (f.chica ||= c))
+    mini(f.src).then((c) => ((f.chica ||= c), T.alLlegar?.()))
     return (f.va ||= Promise.all([abre(`${base}${f.src}.webp`), abre(`${base}${f.src}-sin.webp`)]).then(
-      ([a, b]) => ((f.vacia = b), (f.img = a), (T.donde = ''), T),
+      ([a, b]) => ((f.vacia = b), (f.img = a), (T.donde = ''), T.alLlegar?.(), T), // en la página quieta nadie más la vuelve a pintar
       () => setTimeout(() => (f.va = null, T.trae(q)), 4000), // se cayó la señal: otra vez
     ))
   }
@@ -368,7 +368,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
       // mientras llega la foto se ve su miniatura, y de ahí se enfoca
       if (!f.img) f.tarde = true
       else if (f.tarde) f.desde ??= tiempo
-      const nitida = !f.img ? 0 : f.tarde ? suave((tiempo - f.desde) / 0.5) : 1
+      const nitida = !f.img ? 0 : f.tarde && !T.quieto ? suave((tiempo - f.desde) / 0.5) : 1
       if (nitida < 1) {
         x.fillStyle = PARED
         x.fillRect(0, 0, T.W, T.H)
