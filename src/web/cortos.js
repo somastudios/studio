@@ -1,6 +1,7 @@
 // Lo que pasa en cada lugar, en video: primero cómo es hoy y luego cómo queda (herramientas/3d/lugares.py y libreta.py).
 // Va a doce cuadros por segundo, como la plastilina. Nada más corre el que se está viendo; su último cuadro es la foto del
 // lugar, así que al acabar se queda ella. Si el teléfono no deja correr videos (con ahorro de batería), se ve la pura foto.
+import { archivo } from './fila.js'
 import { textura } from './motor/gl.js'
 
 /**
@@ -8,8 +9,9 @@ import { textura } from './motor/gl.js'
  * `alPrincipio`: cuántos segundos se queda en la foto antes de volver a empezar; 0 es que nada más corre una vez.
  */
 export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
-  let v = null, fresco = false, quiere = false, falla = false, van = 0, deja = 0
+  let v = null, fresco = false, quiere = false, falla = false, van = 0, deja = 0, liga = ''
   const tex = textura(gl)
+  const corre = () => { const este = v; este.play().then(() => (van = 1), () => v === este && (quiere = false)) } // con ahorro de batería no corre: se queda la foto
   const C = {
     ...que,
     tex,
@@ -26,16 +28,24 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
     /** Lo va bajando, sin correrlo. */
     pide() {
       if (v || falla) return
-      v = document.createElement('video')
-      Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: que.src })
+      const este = (v = document.createElement('video'))
+      Object.assign(v, { muted: true, playsInline: true, preload: 'auto' })
       v.setAttribute('playsinline', '')
-      v.addEventListener('error', () => ((falla = true), (C.hay = false)))
+      // se baja completo y una sola vez, como las fotos; si el navegador no lo quiere así, por su dirección
+      const pon = (src) => v === este && ((v.src = src), quiere && corre())
+      archivo(que.src).then((b) => v === este && pon((liga = URL.createObjectURL(b))), () => pon(que.src))
+      v.addEventListener('error', () => {
+        if (v !== este) return
+        if (liga && v.src === liga) return pon(que.src)
+        falla = true
+        C.hay = false
+      })
       v.addEventListener('ended', () => (C.acabo = true))
       // su primer cuadro se sube en cuanto está: si no, al llegar se alcanza a ver la foto del final
       for (const q of ['loadeddata', 'seeked']) v.addEventListener(q, () => (fresco = true))
-      if (v.requestVideoFrameCallback) {
-        const otro = () => ((fresco = true), v.requestVideoFrameCallback(otro))
-        v.requestVideoFrameCallback(otro)
+      if (este.requestVideoFrameCallback) {
+        const otro = () => v === este && ((fresco = true), este.requestVideoFrameCallback(otro))
+        este.requestVideoFrameCallback(otro)
       } else C.siempre = true
     },
     /** Empieza la historia. */
@@ -46,7 +56,7 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
       C.acabo = false
       C.t = deja = 0
       if (v.currentTime) v.currentTime = 0
-      v.play().then(() => (van = 1), () => (quiere = false)) // con ahorro de batería no corre: se queda la foto
+      if (v.src) corre() // si todavía viene bajando, arranca en cuanto llegue
     },
     /** Se deja de ver. */
     para() {
@@ -60,9 +70,12 @@ export function creaCorto(gl, que, { descansa = 7.5 } = {}) {
     suelta() {
       C.para()
       if (!v) return
-      v.removeAttribute('src')
-      v.load()
+      const este = v
       v = null
+      este.removeAttribute('src')
+      este.load()
+      if (liga) URL.revokeObjectURL(liga)
+      liga = ''
     },
     /** Una vez por cuadro de la página mientras se está en su lugar. */
     cuadro(dt) {

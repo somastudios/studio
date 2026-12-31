@@ -310,8 +310,9 @@ const pide = (z) => {
 /** Los archivos se bajan todos desde el principio, en el orden en que se van a ver: abrirlos es lo que ocupa memoria, tenerlos no. */
 async function adelantaTodo() {
   const o = E.alta ? '-alta' : '', m = E.alta ? 'mostrador-c' : 'mostrador', t = chico ? '-t' : '', l = [`libreta/libreta${o}`, `libreta/riega${o}`, `libreta/libreta${o}-p`, ...[`frente${t}`, 'frente-d', `fondo${t}`, 'fondo-d', 'cerca', `aro${t}`, 'aro-d', `punto${t}`].map((n) => `cerebro/${n}`), ...sistemas.flatMap((s) => [s.lugares[E.alta ? 'alta' : 'ancha'].id].flatMap((n) => [`lugares/${n}`, `lugares/${n}-p`])), m, `${m}-sin`, ...['apagada', 'prendida', 'orden', 'prof'].map((n) => `pasos/${n}${o}`), ...['apagada', 'prendida', 'prof'].map((n) => `vitrina/${n}${o}`), `libreta/cel${o}`, `libreta/cel${o}-p`, ...['planta', 'lumbre', 'mapa'].map((n) => `final/${n}${o}`)]
-  // de tres en tres, sin esperar a que acabe la más lenta
-  const van = [...l.slice(0, 11).map((n) => `${n}.webp`), 'letras.json', ...l.slice(11).map((n) => `${n}.webp`)]
+  // de tres en tres, sin esperar a que acabe la más lenta. Lo primero, la libreta con su video: es lo que sigue de la portada
+  const video = CORTOS.libreta?.[E.alta ? 'alta' : 'ancha'] ? [`cortos/libreta${o}.mp4`] : []
+  const van = [...l.slice(0, 3).map((n) => `${n}.webp`), ...video, ...l.slice(3, 11).map((n) => `${n}.webp`), 'letras.json', ...l.slice(11).map((n) => `${n}.webp`)]
   await Promise.all([0, 1, 2].map(async () => { while (van.length) await adelanta(BASE + van.shift()) }))
 }
 // en qué celular va cada trabajo: que contraste con su pared
