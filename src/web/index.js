@@ -509,7 +509,7 @@ function gira(k) {
     // por turnos, uno de cada columna: el que sigue sale cuando el de antes ya casi llegó
     const q = k > 1 ? entre((k - 1) * TURNOS - (s.i % (vueltas.length / 2)) * 0.62 - (s.i < vueltas.length / 2 ? 0 : 0.31)) : 0, p = 1 - frena(q, 4.4)
     let X = mezcla(s.x, Math.sin(a) * R, p), Y = mezcla(s.y, z * s.de * w * 0.27, p), Z = z * R * 0.75 * p, giro = s.r * p, tam = mezcla(s.esc, 1, p)
-    const deHoja = s.hoja && k < 1 ? 1 - suave((k - s.hoja.turno * 0.2) / 0.6) : 0 // las tres de la libreta se despegan de su renglón, una por una
+    const deHoja = s.hoja && k < 1 ? 1 - suave((k - s.hoja.turno * 0.15) / 0.46) : 0 // las tres de la libreta se despegan de su renglón, una por una
     if (deHoja) (X = mezcla(X, s.hoja.x, deHoja)), (Y = mezcla(Y, s.hoja.y, deHoja)), (Z *= 1 - deHoja), (giro = mezcla(giro, s.hoja.r, deHoja)), (tam = mezcla(tam, s.hoja.esc, deHoja))
     const T = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotate(${giro.toFixed(2)}deg) scale(${tam.toFixed(4)})`
     const atras = z < 0 && p === 1 && deHoja < 0.4, o = (suave(k * (s.hoja ? 5 : 1.6) - (s.hoja ? 0 : 0.35)) * mezcla(1, 0.34 + 0.66 * f, p) * (k > 1 && q < 0.45 ? mezcla(1, 0.16, suave((k - 1) * 6)) : 1)).toFixed(3) // la que espera su turno, y la que va en el aire, casi ni se ven
@@ -986,7 +986,8 @@ function cuadro(dt) {
     const de = L.rueda || 0
     L.rueda = dt > 0.5 || !idea ? idea : de < idea ? Math.min(idea, de + dt / (de < 1 ? 1.1 : 1.7)) : Math.max(idea, de - dt / 0.7)
     gira(L.rueda < 1 ? L.rueda : 1 + entre((L.rueda - 1 - 0.1) / 0.9))
-    entraLetrero(dice2, idea === 1 && (z === 'que' || G.riega > 0.86), dt)
+    // en teléfono las tres frases salen justo de donde va el título: primero se van
+    entraLetrero(dice2, idea === 1 && (z === 'que' || G.riega > 0.86) && (!E.alta || L.rueda > 0.58 || dt > 0.5), dt)
     entraLetrero(dice3, idea === 2 && (L.rueda > 1.12 || dt > 0.5), dt)
   }
   o.cables = cables(z, idea, dt)

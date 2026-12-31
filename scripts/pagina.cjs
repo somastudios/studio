@@ -769,7 +769,8 @@ async function cuadros(b, t) {
       const l = new Map(), w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
       for (let q; (q = w.nextNode()); ) {
         const e = q.parentElement
-        if (!q.data.trim() || e.closest('.vueltas, .oculto, script, style, dialog, .sigue, #carga, .etiqueta, #etiqueta, .impreso, h1')) continue
+        // lo que da vueltas pasa por enfrente y por atrás del cerebro: nada más se revisa que no pise el título
+        if (!q.data.trim() || e.closest('.oculto, script, style, dialog, .sigue, #carga, .etiqueta, #etiqueta, .impreso, h1')) continue
         const c = getComputedStyle(e)
         if (c.visibility !== 'visible') continue
         const r = document.createRange()
@@ -779,7 +780,7 @@ async function cuadros(b, t) {
         let o = 1
         for (let a = e; a && a !== document.body; a = a.parentElement) o *= +getComputedStyle(a).opacity
         if (o < 0.34) continue
-        const g = e.closest('h2, h3, p, .queja, .dice, button, a, label, li') || e, v = l.get(g)
+        const g = e.closest('h2, h3, p, .queja, .dice, button, a, label, li, .vueltas span') || e, v = l.get(g)
         l.set(g, v ? [Math.min(v[0], k.left), Math.min(v[1], k.top), Math.max(v[2], k.right), Math.max(v[3], k.bottom)] : [k.left, k.top, k.right, k.bottom])
       }
       return [...l]
@@ -788,6 +789,8 @@ async function cuadros(b, t) {
       const l = window.seLee(), mal = [], papel = (e) => !!e.closest('#pago')
       l.forEach(([a, p], i) => l.slice(i + 1).forEach(([b, q]) => {
         if (a.contains(b) || b.contains(a)) return
+        const vuela = [a, b].filter((e) => e.closest('.vueltas'))
+        if (vuela.length === 2 || (vuela.length && ![a, b].some((e) => e.closest('.dice')))) return
         const junto = (e) => e.closest('.tx, .falta')
         if (junto(a) && junto(a) === junto(b)) return // una queja y su renglón entran juntos: en su parada los revisa «cabe»
         if (papel(a) !== papel(b) && !a.closest('.nav') && !b.closest('.nav')) return // el papel blanco tapa lo de atrás
