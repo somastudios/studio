@@ -596,6 +596,7 @@ async function cabeAncha(b, t) {
       ve(s.luego.a)
       libra('los pasos, de abajo', alto - 4, Math.max(...$$('.cuenta li > div').map((e) => R(e).bottom)))
       const [Q, c] = [window.L.pasos, E.foto.camaraFocos(window.L.pasos, innerWidth, alto, window.L.orilla, window.L.bajo)]
+      if (typeof window.L.bajo !== 'number') mal.push('los números perdieron su lugar')
       libra('el 1, del título', Q.numeros[0][2] * Q.h * c.s + c.oy, R($$('#luego h2')[0]).bottom)
       ve(s.hechos.a)
       libra('la vitrina, del título', Math.min(...$$('.vitrina button:not([hidden])').map((e) => R(e).top)), Math.max(...letras($$('#hechos h2')[0]).map((r) => r.bottom)) - 8)

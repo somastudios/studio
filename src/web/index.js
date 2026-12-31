@@ -757,7 +757,7 @@ function mide() {
   }
   // lo que dice cada número: en compu, debajo del suyo y no más ancho que lo que hay de uno a otro; en teléfono, a su derecha
   {
-    const Q = L.pasos = cuentas[E.alta ? 'alta' : 'ancha'], orilla = L.orilla = parseFloat(getComputedStyle(luego.e.parentNode).paddingLeft), bajo = L.bajo = alto(luego.e) + luego.e.offsetHeight + 6, c = E.foto.camaraFocos(Q, innerWidth, vh, orilla, bajo), px = (v) => v * Q.w * c.s + c.ox, py = (v) => v * Q.h * c.s + c.oy
+    const Q = L.pasos = cuentas[E.alta ? 'alta' : 'ancha'], orilla = L.orilla = parseFloat(getComputedStyle(luego.e.parentNode).paddingLeft), bajo = L.bajo = alto(luego.e) + luego.e.offsetHeight + Math.max(6, vh * 0.018), c = E.foto.camaraFocos(Q, innerWidth, vh, orilla, bajo), px = (v) => v * Q.w * c.s + c.ox, py = (v) => v * Q.h * c.s + c.oy
     dichos.forEach((e, i) => {
       const [x0, , y0, y1] = Q.numeros[i]
       e.style.setProperty('--x', `${px(E.alta ? Q.texto : x0).toFixed(1)}px`)
@@ -904,12 +904,12 @@ function ocupado() {
 function sigueAbajo(z, dt) {
   L.espera = Math.abs(y - (L.yAntes ?? y)) > 0.6 || arrastra || L.mete ? 0 : (L.espera || 0) + dt
   L.yAntes = y
-  if (y > vh * 0.5) L.bajo = true
+  if (y > vh * 0.5) L.yaBajo = true
   // en el muro ya lo dice el papel, y en el último lugar ahí va un enlace
   const estorba = (z === 'giros' && (G.aleja < 0.5 || (L.suya === undefined && (K?.nombre || document.activeElement?.form === formulario)))) || (E.alta && z === 'sistemas' && G.paso === sistemas.length - 1) || y > L.paradas.at(-1) - 9
-  const quiere = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.bajo ? 1.1 : 0.4)
+  const quiere = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.yaBajo ? 1.1 : 0.4)
   L.cabeF = quiere ? L.cabeF ?? !ocupado() : null
-  const si = !!L.cabeF, dice = si && E.alta && !G.modo && (!L.bajo || (L.espera > 7 && dt < 0.5))
+  const si = !!L.cabeF, dice = si && E.alta && !G.modo && (!L.yaBajo || (L.espera > 7 && dt < 0.5))
   if (L.sigue !== si) sigueB.classList.toggle('si', (L.sigue = si))
   if (L.dice !== dice) sigueB.classList.toggle('letras', (L.dice = dice))
 }

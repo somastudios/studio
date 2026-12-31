@@ -351,7 +351,7 @@ main footer > :not(.liga) { opacity: .82; }
   #hechos .gigante { font-size: min(9.8vw, 5.5svh); line-height: .96; max-width: 5.1em; text-wrap: wrap; } /* en tres renglones: a su derecha va la planta */
   /* en el teléfono, cada forma de pago es un renglón: su foto y lo que dice */
   #pago { grid-template-columns: 1fr; padding-top: calc(8.5vw + 5.2rem); padding-bottom: calc(8.5vw + 2.6svh); gap: 1.4svh; }
-  #pago .titulo { font-size: min(13vw, 7.4svh); max-width: 4.4em; }
+  #pago .titulo { font-size: min(13vw, 7.7svh); max-width: none; white-space: nowrap; }
   .palma { width: 118vw; top: 8vw; }
   .palma + .palma { width: 140vw; right: -30vw; top: 44svh; }
   .modo { display: grid; grid-template-columns: 43% 1fr; column-gap: 1em; align-content: center; }
