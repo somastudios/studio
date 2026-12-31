@@ -85,12 +85,12 @@ elif CUAL == 'abarrotes':
     if A:
         QUEDAN = [(1, 1)] + [(i, j) for j in range(3, -1, -1) for i in range(3) if (i, j) != (1, 1)]
         S.plano('huevo', c.charola(-1.90, 0.62, (40, 0, -5), QUEDAN, 0.60, fil=4, col=3, z=0.90)); c.leche(-1.55, 2.75, 6, dice='')
-        c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.72, (-1.95, 1.72, 2.80), (-9, 4, -4), alto=1.72)
+        c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.72, (-1.95, 1.46, 2.80), (-7, 4, -4), alto=1.72)
         c.bolsa(1.72, 1.9, -14); c.jitomate(1.62, -0.30, (24, -12, 20), 0.66)
     else:
         QUEDAN = [(3, 1)] + [(i, j) for j in range(3, -1, -1) for i in range(5) if (i, j) != (3, 1)]
         S.plano('huevo', c.charola(-3.15, 0.55, (30, 0, -9), QUEDAN, 0.74, fil=4, col=5, z=0.86)); c.leche(-1.25, 2.6, 9, dice='')
-        c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.66, (-1.72, 1.62, 3.02), (-9, 5, 4), alto=1.66)
+        c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.66, (-1.72, 1.32, 3.02), (-7, 5, 4), alto=1.66)
         c.bolsa(2.35, 1.9, -16); c.jitomate(-5.35, -0.9, (24, -10, 30), 0.90); c.jitomate(-4.55, -1.85, (30, 12, 90), 0.82); c.lata(2.75, -0.55, 0, (0.62, 0.02, 0.03), 0.80); c.aro_cafe(-1.2, -1.9, 0.5, 0.42, (120, 46, 60), semilla=6)
 elif CUAL == 'caja':
     verde = S.mat('cajita', (0.03, 0.036, 0.034), metal=0.55, rug=0.36, relieve=(11, 0.35))
@@ -112,10 +112,10 @@ else:
     c.libro(0.15, 1.78, 0, 4, (0.32, 0.03, 0.04)); c.libro(0.10, 1.80, 0.52, -5, (0.55, 0.36, 0.05), (3.2, 2.4, 0.46))
     cable = S.mat('cable', (0.80, 0.80, 0.82), rug=0.45)
     if A:
-        c.lampara(-2.35, 3.4, 0.80, fuerza=1500); S.plano('reloj', c.despertador(-1.84, 0.10, 15, 0.60)); c.taza(1.42, 0.35, 0.44)
+        c.lampara(-2.20, 2.75, 0.80, fuerza=2600, esmalte=(0.016, 0.040, 0.30)); S.plano('reloj', c.despertador(-1.84, 0.10, 15, 0.60)); c.taza(1.42, 0.35, 0.44)
         c.alambre('cable', [(0.0, 0.10, 0.10), (0.12, -0.28, 0.04), (0.62, -0.52, 0.04), (1.05, -0.30, 0.04), (1.5, -0.55, 0.04), (2.6, -0.45, 0.04)], 0.038, cable)
     else:
-        c.lampara(3.0, 2.9, 0.95, fuerza=2100); S.plano('reloj', c.despertador(-1.66, -0.05, 13, 0.53)); c.taza(1.88, 0.15, 0.50); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
+        c.lampara(3.0, 2.6, 0.95, fuerza=3400, esmalte=(0.016, 0.040, 0.30)); S.plano('reloj', c.despertador(-1.66, -0.05, 13, 0.53)); c.taza(1.88, 0.15, 0.50); c.lentes(-4.05, -1.15, (8, 0, 18), 0.72); c.llave(-1.35, -1.95, (0, 0, 14), 0.5)
         c.alambre('cable', [(0.0, 0.10, 0.10), (0.1, -0.45, 0.04), (0.7, -0.9, 0.04), (0.5, -1.5, 0.04), (1.4, -1.9, 0.04), (3.6, -1.5, 0.04), (5.4, -0.4, 0.04)], 0.038, cable)
         c.aro_cafe(-2.9, -1.75, 0.42, 0.8, (120, 130, 200), semilla=8)
 

@@ -700,14 +700,24 @@ def utileria(S, r):
         o = junta('g-pluma', ps, (x, y, z), giro); o.scale = (k, k, k)
 
     # ── El buró ──
-    def lampara(x, y, k=1, color=(1.0, 0.62, 0.30), fuerza=420):
+    def lampara(x, y, k=1, color=(1.0, 0.62, 0.30), fuerza=420, esmalte=None):
+        base = [(0.0001, 0), (1.05, 0), (1.10, 0.05), (1.06, 0.14), (0.60, 0.26), (0.30, 0.44), (0.22, 0.80), (0.42, 1.25), (0.56, 1.70), (0.46, 2.20), (0.20, 2.62), (0.12, 2.90), (0.12, 3.5), (0.0001, 3.5)]
+        if esmalte:
+            # de lámina esmaltada, blanca por dentro: la luz sale nada más para abajo
+            fuera, dentro = S.mat('pantalla-e', esmalte, rug=0.24, relieve=(5, 0.03), Coat_Weight=0.7, Coat_Roughness=0.08), S.mat('pantalla-i', (0.95, 0.88, 0.76), rug=0.45)
+            campana = [(2.10, 3.20), (2.06, 3.34), (1.86, 3.95), (1.52, 4.62), (1.05, 5.14), (0.52, 5.42), (0.0001, 5.50)]
+            ps = [S.torno('lamp-b', base, laton, pasos=80), S.torno('lamp-pe', campana, fuera, pasos=120), S.torno('lamp-pi', [(max(0.0001, a - 0.05), b - 0.02) for a, b in campana], dentro, pasos=120)]
+            ps.append(alambre('lamp-o', [(2.10 * math.cos(a), 2.10 * math.sin(a), 3.2) for a in [2 * math.pi * i / 40 for i in range(40)]], 0.04, laton, cierra=True))
+            o = junta('g-lamp', ps, (x, y, 0), (0, 0, 0)); o.scale = (k, k, k)
+            S.foco('foco-l', (x, y, 4.1 * k), fuerza, color, 0.32)
+            return
         tela = S.mat('pantalla-l', (0.94, 0.86, 0.72), rug=0.9, relieve=(70, 0.15), Transmission_Weight=0.0, Subsurface_Weight=0.5, Subsurface_Scale=0.2)
         n = tela.node_tree; b = n.nodes['Principled BSDF']
         # la tela deja pasar la luz del foco
         t = n.nodes.new('ShaderNodeBsdfTranslucent'); t.inputs[0].default_value = (1.0, 0.80, 0.55, 1)
         mz = n.nodes.new('ShaderNodeMixShader'); mz.inputs[0].default_value = 0.62
         sal = n.nodes['Material Output']; n.links.new(b.outputs[0], mz.inputs[1]); n.links.new(t.outputs[0], mz.inputs[2]); n.links.new(mz.outputs[0], sal.inputs[0])
-        ps = [S.torno('lamp-b', [(0.0001, 0), (1.05, 0), (1.10, 0.05), (1.06, 0.14), (0.60, 0.26), (0.30, 0.44), (0.22, 0.80), (0.42, 1.25), (0.56, 1.70), (0.46, 2.20), (0.20, 2.62), (0.12, 2.90), (0.12, 3.5), (0.0001, 3.5)], laton, pasos=80), S.torno('lamp-p', [(2.05, 3.2), (1.35, 5.9)], tela, pasos=96)]
+        ps = [S.torno('lamp-b', base, laton, pasos=80), S.torno('lamp-p', [(2.05, 3.2), (1.35, 5.9)], tela, pasos=96)]
         for q, z in ((2.05, 3.2), (1.35, 5.9)): ps.append(alambre('lamp-o', [(q * math.cos(a), q * math.sin(a), z) for a in [2 * math.pi * i / 24 for i in range(24)]], 0.035, laton, cierra=True))
         o = junta('g-lamp', ps, (x, y, 0), (0, 0, 0)); o.scale = (k, k, k)
         S.foco('foco-l', (x, y, 4.4 * k), fuerza, color, 0.32)

@@ -167,7 +167,9 @@ async function dlgTrabajo(o = null) {
 const fila = (x) => {
   const v = vaDe(x), nuevo = (x.va || 'nuevo') === 'nuevo' && !x.prospecto_id
   const cuantos = Object.values(x.datos?.respuestas || {}).filter((r) => r === 'si' || r === 'aveces').length + (x.datos?.propias?.length || 0)
-  const que = x.completo ? (cuantos ? `Le ${cuantos === 1 ? 'pasa 1 cosa' : `pasan ${cuantos} cosas`}` : 'No marcó ningún problema') : `Lo dejó al ${x.avance || 0} %, ya está su WhatsApp`
+  // quien nada más picó «Me pasa» y dejó su WhatsApp no dejó nada a medias
+  const pasan = `Le ${cuantos === 1 ? 'pasa 1 cosa' : `pasan ${cuantos} cosas`}`
+  const que = x.completo ? (cuantos ? pasan : 'No marcó ningún problema') : x.avance ? `Lo dejó al ${x.avance} %, ya está su WhatsApp` : cuantos ? pasan : 'Dejó su WhatsApp'
   return `<li class="pend">
     <span class="pend-ico pend-ico--${nuevo ? 'azul' : x.prospecto_id ? 'verde' : 'tinta'}">${ico(nuevo ? 'mensaje' : x.prospecto_id ? 'listo' : 'local')}</span>
     <a class="pend-tx" href="#/crm/web/${x.id}"><b>${esc(x.negocio || 'Sin nombre')}</b><span>${esc(`${giroDe(x)}. ${que}, llegó ${relativo(x.creado)}`)}</span></a>
@@ -299,12 +301,12 @@ export function vistaExpedienteWeb({ id }) {
         k: `<a class="a-enlace" href="#/crm/web">Web</a> / llegó ${esc(relativo(x.creado))}`,
         t: esc(x.negocio || 'Sin nombre'),
         emblema: icoNicho(nichoDe(x).icono),
-        extra: `<p class="hoy-lectura">${esc([giroDe(x), x.contacto, telBonito(x.telefono)].filter(Boolean).join(' · '))}${x.completo ? '' : `. Lo dejó al ${x.avance || 0} %, pero su WhatsApp ya está aquí.`}</p>`,
+        extra: `<p class="hoy-lectura">${esc([giroDe(x), x.contacto, telBonito(x.telefono)].filter(Boolean).join(' · '))}${x.completo ? '' : x.avance ? `. Lo dejó al ${x.avance} %, pero su WhatsApp ya está aquí.` : '. Llegó desde el ticket de la página.'}</p>`,
         acc: `<a class="a-btn a-btn--pri a-btn--g" href="${esc(enlaceWhatsApp(x.telefono, hola))}" target="_blank" rel="noopener">${ico('mensaje')}Contestarle</a>${p ? `<a class="a-btn" href="#/crm/prospecto/${p.id}">Ver su expediente</a>` : '<button type="button" class="a-btn" data-pasa>Pasar a prospectos</button>'}`,
       })}
       <div class="web-dos">
         <section><h2 class="a-h2">Lo que contó</h2>
-          ${dichos.length ? `<ol class="web-dichos">${dichos.map((h) => `<li${h.pesa ? ' class="pesa"' : ''}><b>${esc(h.t)}</b>${h.pesa ? '<span class="a-chip a-chip--azul">Lo que más pesa</span>' : ''}${h.p ? '' : '<span class="a-chip">Con sus palabras</span>'}<p>${esc([h.aveces ? 'A veces' : '', ...h.dijo].filter(Boolean).join(' · '))}</p></li>`).join('')}</ol>` : vacio('No marcó ningún problema', 'Puede que solo quiera platicar, deberías escribirle.')}
+          ${dichos.length ? `<ol class="web-dichos">${dichos.map((h) => `<li${h.pesa ? ' class="pesa"' : ''}><b>${esc(h.t)}</b>${h.pesa ? '<span class="a-chip a-chip--azul">Lo que más pesa</span>' : ''}${h.p ? '' : '<span class="a-chip">Con sus palabras</span>'}<p>${esc([h.aveces ? 'A veces' : '', ...h.dijo].filter(Boolean).join(' · '))}</p></li>`).join('')}</ol>` : vacio(x.completo ? 'No marcó ningún problema' : 'Todavía no dice qué le pasa', 'Puede que solo quiera platicar, deberías escribirle.')}
           ${d.frecuencia ? `<p class="a-p">${esc(V1.cartas.frecs.find((f) => f.id === d.frecuencia)?.e || '')}.</p>` : ''}
           <dl class="a-datos">${EXTRAS.filter(([q]) => d.extras?.[q]).map(([q, t]) => `<dt>${t}</dt><dd>${esc(mayus(d.extras[q].split(', ').map((z) => DICE[z] || z).join(', ')))}</dd>`).join('')}</dl>
           ${no.length ? `<details class="web-grupo"><summary>${plural(no.length, 'cosa que dijo que no le pasa', 'cosas que dijo que no le pasan')}</summary><ul>${no.map((q) => `<li>${esc(q.titulo)}</li>`).join('')}</ul></details>` : ''}

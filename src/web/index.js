@@ -485,7 +485,7 @@ function acomodaCabeza() {
       const l = Q.lineas[Q.palabras.findIndex((p) => p === s.t)]
       if (!l) continue
       const P = [0, 2, 4, 6].map((i) => [(l[i] * Q.w * c.s + c.ox) / d, (l[i + 1] * Q.h * c.s + c.oy) / d])
-      s.hoja = { x: (P[0][0] + P[2][0]) / 2 - q.x, y: (P[0][1] + P[2][1]) / 2 - q.y, r: (Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]) * 180) / Math.PI, esc: (Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) * 0.94) / Math.max(1, s.e.offsetWidth) }
+      s.hoja = { turno: Q.palabras.length - 1 - Q.palabras.indexOf(s.t), x: (P[0][0] + P[2][0]) / 2 - q.x, y: (P[0][1] + P[2][1]) / 2 - q.y, r: (Math.atan2(P[1][1] - P[0][1], P[1][0] - P[0][0]) * 180) / Math.PI, esc: (Math.hypot(P[1][0] - P[0][0], P[1][1] - P[0][1]) * 0.94) / Math.max(1, s.e.offsetWidth) }
     }
   }
   for (const e of [enVueltas, detras]) e.style.setProperty('--cx', `${q.x.toFixed(1)}px`), e.style.setProperty('--cy', `${q.y.toFixed(1)}px`)
@@ -508,7 +508,7 @@ function gira(k) {
     // por turnos, uno de cada columna: el que sigue sale cuando el de antes ya casi llegó
     const q = k > 1 ? entre((k - 1) * TURNOS - (s.i % (vueltas.length / 2)) * 0.62 - (s.i < vueltas.length / 2 ? 0 : 0.31)) : 0, p = 1 - frena(q, 4.4)
     let X = mezcla(s.x, Math.sin(a) * R, p), Y = mezcla(s.y, z * s.de * w * 0.27, p), Z = z * R * 0.75 * p, giro = s.r * p, tam = mezcla(s.esc, 1, p)
-    const deHoja = s.hoja && k < 1 ? 1 - suave(k) : 0 // las tres de la libreta se despegan de su renglón
+    const deHoja = s.hoja && k < 1 ? 1 - suave((k - s.hoja.turno * 0.2) / 0.6) : 0 // las tres de la libreta se despegan de su renglón, una por una
     if (deHoja) (X = mezcla(X, s.hoja.x, deHoja)), (Y = mezcla(Y, s.hoja.y, deHoja)), (Z *= 1 - deHoja), (giro = mezcla(giro, s.hoja.r, deHoja)), (tam = mezcla(tam, s.hoja.esc, deHoja))
     const T = `translate3d(${X.toFixed(1)}px,${Y.toFixed(1)}px,${Z.toFixed(1)}px) rotate(${giro.toFixed(2)}deg) scale(${tam.toFixed(4)})`
     const atras = z < 0 && p === 1 && deHoja < 0.4, o = (suave(k * (s.hoja ? 5 : 1.6) - (s.hoja ? 0 : 0.35)) * mezcla(1, 0.34 + 0.66 * f, p) * (k > 1 && q < 0.45 ? mezcla(1, 0.16, suave((k - 1) * 6)) : 1)).toFixed(3) // la que espera su turno, y la que va en el aire, casi ni se ven
@@ -764,7 +764,7 @@ function mide() {
     })
     dichos[0].parentNode.style.setProperty('--w', `${((Q.numeros[1][0] - Q.numeros[0][0]) * Q.w * c.s - 34).toFixed(1)}px`)
   }
-  for (const q of enPapel) q.y = q.e.getBoundingClientRect().top + scrollY
+  for (const q of enPapel) (q.y = q.e.getBoundingClientRect().top + scrollY), (q.libre = 0)
   for (const c of caen) c.y = c.e.getBoundingClientRect().top + scrollY
 }
 /**
@@ -1017,9 +1017,14 @@ function cuadro(dt) {
   muelle(yaEsta, enfrente && hace > 1.7 ? 1 : 0, dt)
   // ── lo demás ──
   if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
-  if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const q of enPapel) {
-    const o = Math.round(suave((q.y - y - L.techo / E.d) / (vh * 0.075)) * 50) / 50
-    if (q.o !== o) q.e.style.opacity = q.o = o
+  if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) {
+    const tope = L.techo / E.d - 8, [a, b] = L.tramos.pago, van = L.paradas.slice(a, b + 1)
+    for (const q of enPapel) {
+      // cuánto aire le queda contra el menú en su parada: ahí se lee completo, y se va en ese tramo
+      q.libre ||= Math.max(8, Math.min(vh * 0.075, ...van.map((v) => q.y - v - tope).filter((v) => v > 0)))
+      const o = Math.round(suave((q.y - y - tope) / q.libre) * 50) / 50
+      if (q.o !== o) q.e.style.opacity = q.o = o
+    }
   }
   if (L.enPago !== (z === 'pago')) document.body.classList.toggle('en-pago', (L.enPago = z === 'pago')) // la sombra se mece nada más si se ve
   // ── cómo se hace: se prende un número y con él lo que dice ──
@@ -1575,6 +1580,7 @@ if (E && !prueba) {
   // cada video en el momento que le toca
   window.antes = () => Promise.all(E.obras.flatMap((q) => [q.placa, q.cel]).filter((s) => (s?.alfa > 0 || G.zona === 'hechos') && s?.video?.readyState >= 1).map((s) => new Promise((r) => (s.video.addEventListener('seeked', r, { once: true }), setTimeout(r, 400), (s.video.currentTime = (reloj % (s.video.duration || 8)) + 0.001)))))
   Object.assign(window, { abreObras, cierraObras, vitrinas })
+  window.corto = async (id, s) => ((L.enseña = id), await corto(id)?.pon(s)) // lo que pasa en un lugar, en ese segundo
   Object.defineProperty(window, 'K', { get: () => K })
   quePasen()
   await traeTodas()
