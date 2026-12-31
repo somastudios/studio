@@ -346,7 +346,7 @@ main footer > :not(.liga) { opacity: .82; }
   #obras .pie-obra .boton { justify-self: start; margin-right: 0; }
   /* cada paso es un renglón: su número en la repisa y, a la derecha, lo que pasa */
   .cuenta li { right: calc(var(--orilla) - .3rem); width: auto; translate: 0 -50%; }
-  .cuenta h3 { font-size: min(5.5vw, 3.5svh); white-space: nowrap; }
+  .cuenta h3 { font-size: min(5.1vw, 3.3svh); }
   .cuenta p { font-size: min(1.02rem, 2.5svh); line-height: 1.32; }
   #hechos .gigante { font-size: min(9.8vw, 5.5svh); line-height: .96; max-width: 5.1em; text-wrap: wrap; } /* en tres renglones: a su derecha va la planta */
   /* en el teléfono, cada forma de pago es un renglón: su foto y lo que dice */
