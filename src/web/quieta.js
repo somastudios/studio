@@ -1,5 +1,6 @@
 // Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas.
 import './quieta.css'
+import MESAS from './quietas.json'
 
 const $ = (s, e = document) => e.querySelector(s)
 const $$ = (s, e = document) => [...e.querySelectorAll(s)]
@@ -41,7 +42,8 @@ export async function quieta({ base, trabajos, pasos, mueve, dice }) {
   const zonas = $$('main > section')
   const pinta = () => {
     const ve = zonas.filter((s) => s.offsetHeight), z = ve.findLast((s) => s.getBoundingClientRect().top <= 50) || ve[0]
-    const obra = z.id === 'trabajos' && $$('.obra').findLast((o) => o.getBoundingClientRect().top <= 50)
+    // en los trabajos y en los lugares, cada uno trae el suyo
+    const obra = (z.id === 'trabajos' || z.id === 'sistemas') && $$(z.id === 'trabajos' ? '.obra' : '.paso').findLast((o) => o.getBoundingClientRect().top <= 50)
     document.body.classList.toggle('sobre-azul', z.id === 'que')
     document.body.classList.toggle('claro', z.id === 'pago' || z.id === 'libreta' || z.id === 'otra' || (!!obra && !/^#fff/.test(obra.style.getPropertyValue('--c'))))
     document.body.classList.toggle('en-papel', z.id === 'pago')
@@ -53,7 +55,21 @@ export async function quieta({ base, trabajos, pasos, mueve, dice }) {
   pinta()
 
   // cada sistema en su lugar, con su pantalla prendida (herramientas/anillo/quietas.cjs)
-  $$('.paso').forEach((e, i) => (e.style.backgroundImage = `url("${base}lugar-${i}-${x}.webp")`))
+  // en una laptop con las barras del navegador la ventana es muy ancha: ahí va otra foto, para que no se recorte de más.
+  // Y si en la mesa hay algo a la altura de un renglón, el renglón se corta antes de llegar, igual que en la página viva
+  const recorta = () => {
+    const n = x === 'v' ? x : innerWidth / innerHeight > 1.82 ? 'a' : 'h', [FW, FH] = MESAS[n]?.tam || [1, 1]
+    for (const [i, p] of $$('.paso').entries()) {
+      const url = `url("${base}lugar-${i}-${n}.webp")`
+      if (p.foto !== url) p.style.backgroundImage = p.foto = url
+      const q = MESAS[n]?.[p.dataset.lugar], W = p.offsetWidth, V = p.offsetHeight, k = Math.max(W / FW, V / FH), a = p.getBoundingClientRect()
+      for (const e of q ? $$('.queja, .sube', p) : []) {
+        e.style.maxWidth = ''
+        const r = e.getBoundingClientRect(), y = r.top - a.top - (V - FH * k) / 2
+        if (innerWidth > innerHeight && y < q[2] * FH * k + 8 && y + r.height > q[1] * FH * k - 8) e.style.maxWidth = `${Math.round((W - FW * k) * 0.58 + q[0] * FW * k - r.left + a.left - innerWidth * 0.018)}px`
+      }
+    }
+  }
   // y el 1, 2, 3 ya prendido: cada texto junto al suyo, donde lo pone la escena (mide(), en index.js)
   const lados = Object.fromEntries(['ancha', 'alta'].map((k) => [k, `url("${new URL(`${base}pasos/prendida${k === 'alta' ? '-alta' : ''}.webp`, location)}")`]))
   const acomoda = () => {
@@ -67,6 +83,8 @@ export async function quieta({ base, trabajos, pasos, mueve, dice }) {
     })
     $('.cuenta').style.setProperty('--w', `${((q.numeros[1][0] - q.numeros[0][0]) * q.w * s - 34).toFixed(1)}px`)
   }
-  addEventListener('resize', acomoda)
+  addEventListener('resize', () => (acomoda(), recorta()))
   acomoda()
+  recorta()
+  document.fonts?.ready.then(recorta)
 }
