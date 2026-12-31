@@ -240,13 +240,13 @@ El diagnóstico pedía ganas. Ahora empieza sin preguntar: en cada lugar hay un 
 **Las transiciones**
 
 - **Los dos apagones.** De «Falta uno.» a «Cómo se hace» y de ahí a la vitrina, la pantalla se iba a negro. Ahora el ticket se corta, cae y aterriza junto al 1, y al seguir la luz del 3 se pasa de lado y prende el primer hueco.
-- **El encimado.** Primero se va la frase y hasta entonces se mueve el celular.
+- **El encimado.** Primero se va la frase y hasta entonces se mueve el celular. Lo mismo de la libreta al cerebro: en teléfono las tres frases salen justo de donde va el título, y el título se escribe hasta que ya se fueron.
 - **El camaleón.** El botón de arriba es blanco siempre. Negro, nada más encima del papel blanco.
 - **El que pasa por atrás.** En «Cómo se paga», lo que sube se desvanece antes de llegar al menú.
 
 **Cómo se hicieron los cortos**
 
-Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastilina. De cada corto se renderiza nada más el pedazo que cambia en cada estado y se pega sobre la foto, así que el último cuadro es la foto misma y el sistema se prende ahí sin brinco. Pesan entre 120 y 400 KB, menos que los de los trabajos; el de la libreta baja durante la intro, porque es lo que sigue de la portada. En la página corre uno solo a la vez, el que se está viendo, y se repite a los ocho segundos. Con ahorro de datos se ven las puras fotos.
+Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastilina. De cada corto se renderiza nada más el pedazo que cambia en cada estado y se pega sobre la foto, así que el último cuadro es la foto misma y el sistema se prende ahí sin brinco. Pesan entre 166 y 475 KB, como los de los trabajos; el de la libreta pasa del medio mega y baja durante la intro, porque es lo que sigue de la portada. En la página corre uno solo a la vez, el que se está viendo, y se repite a los ocho segundos. Con ahorro de datos se ven las puras fotos.
 
 **Lo que se decidió sin preguntar**
 
@@ -256,6 +256,7 @@ Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastili
 - **La libreta corre una sola vez.** Verla caerse a cada rato ya no da pena, da risa. Los cinco lugares sí se repiten.
 - **En la tienda el letrero dice «Hoy no fío, mañana sí»,** que es de cualquier tienda y no inventa un precio.
 - **La lámpara del buró es de lámina esmaltada.** La de tela, prendida, dejaba una mancha blanca atrás del logo y del botón. Esta alumbra nada más para abajo: arriba queda oscuro y se nota mejor cuándo prende.
+- **En laptop nada queda abajo de las letras.** En la caja, la calculadora se paró junto al celular y el dinero se fue abajo del texto; en la tienda son quince huevos, media cartera, y no la completa. Antes el texto caía sobre las teclas y «Probarlo» sobre un huevo.
 - **En la taquería la mesa tiene orilla,** y la queja va debajo de ella, en un renglón. El celular se cae hacia quien está viendo.
 - **«Falta uno.» pregunta una cosa a la vez:** primero el nombre, luego el WhatsApp. «Más preguntas» sale hasta que ya hay a dónde contestar.
 - **La tarjeta que sale al compartir la liga** también decía «páginas y sistemas», y es lo primero que se lee cuando llega por WhatsApp. Ahora dice lo mismo que la página: se sigue vendiendo igual, lo que cambia es la libreta.

@@ -503,7 +503,7 @@ function gira(k) {
   if (enVueltas.si !== si) (enVueltas.si = si), (enVueltas.style.visibility = si ? 'visible' : 'hidden')
   if (!si || (k === 2 && enVueltas.k === 2)) return // ya en su renglón no se mueve nadie
   enVueltas.k = k
-  const e = frena(k, 2.6), { w } = L.cabeza, R = w * (E?.alta ? 0.55 : 0.5) * (1.7 - 0.7 * e), g = reloj * 0.36 + (1 - e) * 1.6
+  const e = frena(k, 2.6), { w } = L.cabeza, R = w * (E?.alta ? 0.55 : 0.46) * (1.7 - 0.7 * e), g = reloj * 0.36 + (1 - e) * 1.6
   for (const s of vueltas) {
     const a = s.a + g * s.de, z = Math.cos(a), f = (z + 1) / 2
     // por turnos, uno de cada columna: el que sigue sale cuando el de antes ya casi llegó

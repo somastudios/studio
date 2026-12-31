@@ -103,7 +103,7 @@ elif CUAL == 'caja':
         c.calculadora(-1.84, 0.34, 5, 0.62, parada=66); c.clavo(2.0, 2.2, 0.80); c.pila(1.45, -0.05, 7, 0.86); c.pila(-2.42, -0.62, 5, 0.78); c.pila(-1.62, -0.72, 3, 0.78); c.moneda(-0.95, -0.55, 0, 0.78)
     else:
         # la calculadora cabe entre el texto y el celular; el dinero, abajo del texto
-        c.calculadora(-1.70, 0.34, 6, 0.64, parada=64); S.caja('calc-atras', (1.1, 0.4, 1.5), (-1.90, 1.35, 0.75), verde, radio=0.08); c.grupos['g-calc'][0].location.z -= 0.08; c.clavo(3.02, 1.5, 0.80); c.pila(-3.55, -0.40, 8, 0.92); c.pila(-2.75, -1.35, 4, 0.92); c.pila(-3.95, -1.75, 2, 0.92); c.moneda(-1.70, -1.75, 0, 0.92)
+        c.calculadora(-1.83, 0.34, 6, 0.58, parada=64); S.caja('calc-atras', (1.0, 0.4, 1.35), (-1.98, 1.30, 0.67), verde, radio=0.08); c.grupos['g-calc'][0].location.z -= 0.073; c.clavo(3.02, 1.5, 0.80); c.pila(-3.55, -0.40, 8, 0.92); c.pila(-2.75, -1.35, 4, 0.92); c.pila(-3.95, -1.75, 2, 0.92); c.moneda(-1.70, -1.75, 0, 0.92)
         c.rollo(-5.95, -0.75, (90, 0, 58), 0.96, z=0.50); c.pluma(2.05, -1.75, (90, 0, -34), 0.9)
         c.alambre('estambre', [(2.22, -1.55, 0.16), (2.6, -1.2, 0.05), (2.4, -0.6, 0.04), (2.9, 0.2, 0.04), (3.4, 0.5, 0.05), (4.4, 1.4, 0.05)], 0.035, S.mat('estambre', (0.86, 0.84, 0.78), rug=0.95, relieve=(50, 0.6)))
         c.aro_cafe(0.85, -1.75, 0.52, 0.65, (40, 26, 8), semilla=7); c.cinta((1.62, 0.832, 1.50), (90, 0, 2), 0.95, 0.30, 'feria', semilla=2)

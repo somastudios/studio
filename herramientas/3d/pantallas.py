@@ -3,6 +3,7 @@ import math
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 
 def homografia(q):
@@ -12,6 +13,28 @@ def homografia(q):
         m += [[u, w, 1, 0, 0, 0, -u * x, -w * x], [0, 0, 0, u, w, 1, -u * y, -w * y]]; v += [x, y]
     h = np.append(np.linalg.solve(np.array(m, 'f8'), np.array(v, 'f8')), 1).reshape(3, 3)
     return np.linalg.inv(h)
+
+
+def gotas(f, dentro, todo, an):
+    """Las gotas de café que cayeron en el vidrio: dónde están y cuánta luz de la pantalla dejan pasar. En la orilla, donde
+    son delgadas, se ven ámbar; en medio, café. Una gota es chica, café y no es el aro del celular ni la taza."""
+    l = f.max(-1); aro = (f[..., 2] - f[..., 0] > .03) & (l > .05); aro = nd.binary_dilation(aro, iterations=1)  # el borde azul de la taza
+    ancho = max(.7, an / 330); g, luz = np.zeros(l.shape, 'f4'), np.zeros(f.shape, 'f4')
+    for u in (.05, .075, .10):  # si a una se le junta un reflejo del vidrio, con más luz se separan
+        e, n = nd.label((l > u) & dentro & ~aro & (g < .5))
+        for i, r in enumerate(nd.find_objects(e)):
+            m = e[r] == i + 1; a = m.sum() / todo
+            if not 2.4e-5 < a < 3e-3: continue
+            c = f[r][m].mean(0)
+            if not (.42 < c[1] / c[0] < .72 and .22 < c[2] / c[0] < .72 and c.max() < .30): continue
+            r = tuple(slice(max(0, q.start - 4), min(l.shape[k], q.stop + 4)) for k, q in enumerate(r))
+            m = nd.binary_fill_holes(nd.binary_dilation(e[r] == i + 1, iterations=max(1, round(an / 280)))) & ~aro[r]; d = nd.distance_transform_edt(m); d /= d.max()
+            yy, xx = np.nonzero(m); cy, cx, k = yy.mean(), xx.mean(), max(1., np.sqrt(m.sum() / math.pi))
+            yy, xx = np.mgrid[0:m.shape[0], 0:m.shape[1]]
+            gordo = np.sqrt(np.clip(1 - (1 - d) ** 2, 0, 1)); lado = np.clip(1 + .45 * ((yy - cy) - (xx - cx)) / k, .55, 1.6)  # la luz entra por arriba a la derecha y se junta del otro lado
+            q = np.exp(-gordo[..., None] * np.array([1.0, 2.1, 4.2])) * lado[..., None]; s = np.clip((nd.gaussian_filter(m.astype('f4'), ancho) - .5) * 1.7 + .5, 0, 1) * ~aro[r]
+            luz[r] = np.where((s > g[r])[..., None], q, luz[r]); g[r] = np.maximum(g[r], s)
+    return g[..., None], luz, aro[..., None]
 
 
 chicas = {}
@@ -35,5 +58,9 @@ def pantalla(im, ruta, q, tapa=False):
     ala = np.clip(np.minimum.reduce([u, 1 - u]) * an + .5, 0, 1) * np.clip(np.minimum.reduce([v, 1 - v]) * an * h / w + .5, 0, 1)
     en = (c[..., 3] * ala)[..., None]; x = c[..., :3]; f = im[y0:y1, x0:x1]
     if tapa: en = en * (1 - np.clip((f.max(-1, keepdims=True) - .06) / .09, 0, 1))
-    im[y0:y1, x0:x1] = f + (x + f * (1 - x) * .8 - f) * en
+    if tapa: g, luz, aro = gotas(f, (u > 0) & (u < 1) & (v > 0) & (v < 1), W * H, an); en = en * ~aro
+    sale = f + (x + f * (1 - x) * .8 - f) * en
+    if tapa:
+        s = an / 60; sale = sale * (1 - g) + (f + nd.gaussian_filter(x, (s, s, 0)) * luz) * g
+    im[y0:y1, x0:x1] = sale
     return im

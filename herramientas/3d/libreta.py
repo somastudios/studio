@@ -433,7 +433,7 @@ if LIB:
             AZULEA = np.clip(gaussian_filter(zoom(ink, 0.25, order=1), 5) * 2.2, 0, 1)
             pon_charco(t, corre)
 else:
-    CAIDA = [0, 3, 11, 28, 55, 84, 92, 85, 90, 88, 90]
+    CAIDA = [0, 3, 11, 28, 55, 84, 89, 85, 90, 88, 90]
     Q += [('calma', 0)] * 8
     Q += [('vibra', v) for v in (1, -1, 2, -2, 3, -3, 4, 5)]
     T0 = len(Q)
