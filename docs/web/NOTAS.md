@@ -258,6 +258,7 @@ Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastili
 - **La lámpara del buró es de lámina esmaltada.** La de tela, prendida, dejaba una mancha blanca atrás del logo y del botón. Esta alumbra nada más para abajo: arriba queda oscuro y se nota mejor cuándo prende.
 - **En la taquería la mesa tiene orilla,** y la queja va debajo de ella, en un renglón. El celular se cae hacia quien está viendo.
 - **«Falta uno.» pregunta una cosa a la vez:** primero el nombre, luego el WhatsApp. «Más preguntas» sale hasta que ya hay a dónde contestar.
+- **La tarjeta que sale al compartir la liga** también decía «páginas y sistemas», y es lo primero que se lee cuando llega por WhatsApp. Ahora dice lo mismo que la página: se sigue vendiendo igual, lo que cambia es la libreta.
 - **Los trabajos no se tocaron.** Tampoco el planeta, los celulares ni el ticket amarillo: es la séptima vuelta, no otra página.
 
 `scripts/pagina.cjs` trae cuatro pruebas más: `mudanza` detiene las fotos en el camino y revisa que ninguna parada se vea vacía, `copia` y `tiesa` cuidan los otros dos bugs, `recado` hace un diagnóstico falso y revisa lo que se mandaría (con un servidor de mentiras, el CRM no se toca), y `cuadros` recorre la página con su resorte buscando cuadros en negro y letras encimadas, a 390×664 y a 1536×730.
