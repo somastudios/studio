@@ -167,24 +167,26 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
       // el papel tapa todo: la cámara descansa
       G.zona = 'pago'
       G.duerme = o.nada = o.negro = true
-    } else if (y < s.contacto.a - 0.42 * v) {
+    } else if (y < s.contacto.a - 0.4 * v) {
       // ── otro café: el mismo mostrador, con el celular donde estaba la libreta. No pasa nada, y la cámara se mete en él ──
       G.zona = 'otra'
-      const mete = tr(s.otra.a + 0.17 * v, s.contacto.a - 0.42 * v)
+      const mete = tr(s.otra.a + 0.26 * v, s.contacto.a - 0.4 * v) // primero se va la frase
       G.mete = mete
-      o.lugar = { L: E.libreta.cel[E.alta ? 'alta' : 'ancha'], pega: vaiven(mete) ** 1.2, liso: [0, 0, 0, suave((mete - 0.34) / 0.4)], u: 0.3, pantalla: 0 }
-      o.plano = [0, 0, 0, suave((mete - 0.86) / 0.12)]
+      o.lugar = { L: E.libreta.cel[E.alta ? 'alta' : 'ancha'], pega: vaiven(mete) ** 1.2, liso: [...AZUL, suave((mete - 0.36) / 0.34)], u: 0.3, pantalla: 0 }
+      o.plano = [...AZUL, suave((mete - 0.84) / 0.14)]
       E.gira = G.libre
     } else {
       // ── de regreso al logo ──
       G.zona = 'contacto'
-      const k = tr(s.contacto.a - 0.42 * v, s.contacto.a - 0.02 * v)
+      // La pantalla azul por la que se entró es la de un celular del anillo: se sale de él, y la cámara sube hasta verlos a todos
+      const k = tr(s.contacto.a - 0.4 * v, s.contacto.a - 0.02 * v), q = 1 - (1 - k) ** 2.2
       G.k = k
-      if (k < 0.4) o.plano = [0, 0, 0, 1 - suave(k / 0.36)] // se sale del celular a lo oscuro, y de ahí amanece el anillo
-      const q = vaiven(k)
-      E.gira = G.libre
+      if (k < 0.2) o.plano = [...AZUL, 1 - suave(k / 0.12)]
+      if (k < 0.5) parejo(1 - suave((k - 0.08) / 0.3))
+      E.gira = mezcla(cercano(giroDe(azul), G.libre), G.libre, suave((k - 0.2) / 0.8))
       o.placas = () => {
-        P.forEach((p) => (p.R = deFrente(p.a, -(PI / 2) * suave((k - 0.12) / 0.7))))
+        P.forEach((p) => (p.R = deFrente(p.a, -(PI / 2) * suave((q - 0.06) / 0.8))))
+        if (k < 0.6) (P[azul].liso = AZUL), (P[azul].lisa = 1 - suave((k - 0.12) / 0.26))
       }
       // y si se sigue bajando, sube todavía más: el planeta con su anillo es la O, y aparece SOMA completo
       const w = tr(s.contacto.b + 0.05 * v, s.pie.a - 0.04 * v), m = vaiven(w)
@@ -201,7 +203,7 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
         o.polvo = 1 - suave(w / 0.55)
         o.letras = { alfa: suave((w - 0.12) / 0.3), claro: 1, barre: mezcla(-16, 34, (reloj * 0.13) % 1) }
       }
-      o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, E.medio + (E.alta ? -0.03 : -0.045) * E.V), m, 1) : entrePosturas({ ...c, cx: c.cx + (E.alta ? 0 : 0.2 * E.W), cy: E.medio + 0.06 * E.V, alza: 18 }, polo(), q))
+      o.camara = (c) => (w > 0 ? E.cae(polo(), E.logo(0.88, E.medio + (E.alta ? -0.03 : -0.045) * E.V), m, 1) : entrePosturas(E.adentro(P[azul], P[azul].a, c.f), polo(), q))
     }
     return o
   }

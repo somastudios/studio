@@ -602,6 +602,17 @@ caso('catalogo', '/demos', async (t) => {
   await t.espera(300)
   cierto(await t.p.locator('.dem-nada').isVisible(), 'sin resultados no dice nada')
   await t.foto('sin resultados')
+  // el giro y el nombre en el mismo instante, como cuando la página va atrasada: el nombre no se pierde
+  await t.p.fill('[data-busca]', '')
+  await t.p.evaluate(() => {
+    const [g, n] = ['[data-giro]', '[data-nombre]'].map((q) => document.querySelector(q))
+    g.value = 'barberia'
+    g.dispatchEvent(new Event('change', { bubbles: true }))
+    n.value = 'Don Chuy'
+    n.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await t.espera(500)
+  await t.p.waitForFunction(() => document.querySelector('[data-nombre]').value === 'Don Chuy' && /Don Chuy/.test(document.querySelector('.dem-v.es-viva .dk')?.innerText || ''))
 })
 
 // ── Antes, durante y después de una visita ──

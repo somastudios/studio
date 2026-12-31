@@ -582,8 +582,8 @@ function cables(z, idea, dt) {
   }
 }
 /** Un letrero que entra y sale a su paso, no al del dedo: donde se detenga, acaba de armarse. */
-const entraLetrero = (l, si, dt, entra = 0.75) => {
-  const k = entre((l.k || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / entra : -dt / 0.2))
+const entraLetrero = (l, si, dt, entra = 0.75, sale = 0.2) => {
+  const k = entre((l.k || 0) + (dt > 0.5 ? (si ? 1 : -1) : si ? dt / entra : -dt / sale))
   if (k !== l.k) l.pon((l.k = k))
 }
 const pasos = $$('.paso'), fichas = $$('.obra'), telones = $$('.fondos i'), pieP = $('.portada-pie'), nav = $('.nav'), etiqueta = $('#etiqueta')
@@ -1062,8 +1062,8 @@ function cuadro(dt) {
   entraLetrero(hechos, z === 'hechos' && !L.mete && y > G.s.hechos.a - vh * 0.1 && y < G.s.hechos.a + vh * 0.96, dt)
   vitrina(z, dt, o)
   pasaLaLuz(z)
-  entraLetrero(otra, z === 'otra' && y > G.s.otra.a - vh * 0.12 && G.mete < 0.1, dt, 1.1)
-  const cierra = z === 'contacto' && y > G.s.contacto.a - vh * 0.34 && y < G.s.contacto.b + vh * 0.012
+  entraLetrero(otra, z === 'otra' && y > G.s.otra.a - vh * 0.12 && y < G.s.otra.a + vh * 0.04, dt, 1.1, 0.13)
+  const cierra = z === 'contacto' && G.k > 0.66 && y < G.s.contacto.b + vh * 0.012
   entraLetrero(fin, cierra, dt)
   muelle(finD, cierra && fin.k > 0.8 ? 1 : 0, dt) // ya que se leyó el título: si no, cruza por encima del anillo
   // ── de qué color va lo de arriba ──

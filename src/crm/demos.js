@@ -173,6 +173,9 @@ export function vistaDemos({ consulta }) {
     m.repinta({ tab: true })
   }
   const escribe = (e) => {
+    // el nombre se guarda conforme se escribe: al elegir el giro la lista se vuelve a pintar en el siguiente cuadro, y si ese
+    // cuadro llegaba tarde se perdía lo que ya se había escrito
+    if (e.target.matches('[data-nombre]')) nombre = e.target.value.trim() || 'La Casona'
     if (!e.target.matches('[data-busca]')) return
     busca = e.target.value
     filtra(m.main)

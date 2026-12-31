@@ -240,6 +240,7 @@ El diagnóstico pedía ganas. Ahora empieza sin preguntar: en cada lugar hay un 
 **Las transiciones**
 
 - **Los dos apagones.** De «Falta uno.» a «Cómo se hace» y de ahí a la vitrina, la pantalla se iba a negro. Ahora el ticket se corta, cae y aterriza junto al 1, y al seguir la luz del 3 se pasa de lado y prende el primer hueco.
+- **Y un tercero, que salió al revisar.** Del segundo café al WhatsApp también se iba a negro, y en laptop la frase seguía ahí con el celular ya encima. Ahora la frase se va primero, la cámara entra por la pantalla azul del mostrador y sale por la de un celular del anillo: es la portada de regreso.
 - **El encimado.** Primero se va la frase y hasta entonces se mueve el celular. Lo mismo de la libreta al cerebro: en teléfono las tres frases salen justo de donde va el título, y el título se escribe hasta que ya se fueron.
 - **El camaleón.** El botón de arriba es blanco siempre. Negro, nada más encima del papel blanco.
 - **El que pasa por atrás.** En «Cómo se paga», lo que sube se desvanece antes de llegar al menú.
@@ -257,12 +258,16 @@ Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastili
 - **En la tienda el letrero dice «Hoy no fío, mañana sí»,** que es de cualquier tienda y no inventa un precio.
 - **La lámpara del buró es de lámina esmaltada.** La de tela, prendida, dejaba una mancha blanca atrás del logo y del botón. Esta alumbra nada más para abajo: arriba queda oscuro y se nota mejor cuándo prende.
 - **En laptop nada queda abajo de las letras.** En la caja, la calculadora se paró junto al celular y el dinero se fue abajo del texto; en la tienda son quince huevos, media cartera, y no la completa. Antes el texto caía sobre las teclas y «Probarlo» sobre un huevo.
+- **Las gotas en el celular son de café.** La página las pintaba medio transparentes y parecían piedritas. Ahora la luz de la pantalla les pasa por dentro (`gotas`, en `pantallas.py`): ámbar en la orilla y café en medio.
+- **La página quieta tiene una foto más de cada lugar,** para ventanas anchas. Con una sola, en laptop se recortaba de más y el celular se metía al menú.
 - **En la taquería la mesa tiene orilla,** y la queja va debajo de ella, en un renglón. El celular se cae hacia quien está viendo.
 - **«Falta uno.» pregunta una cosa a la vez:** primero el nombre, luego el WhatsApp. «Más preguntas» sale hasta que ya hay a dónde contestar.
 - **La tarjeta que sale al compartir la liga** también decía «páginas y sistemas», y es lo primero que se lee cuando llega por WhatsApp. Ahora dice lo mismo que la página: se sigue vendiendo igual, lo que cambia es la libreta.
 - **Los trabajos no se tocaron.** Tampoco el planeta, los celulares ni el ticket amarillo: es la séptima vuelta, no otra página.
 
-`scripts/pagina.cjs` trae cuatro pruebas más: `mudanza` detiene las fotos en el camino y revisa que ninguna parada se vea vacía, `copia` y `tiesa` cuidan los otros dos bugs, `recado` hace un diagnóstico falso y revisa lo que se mandaría (con un servidor de mentiras, el CRM no se toca), y `cuadros` recorre la página con su resorte buscando cuadros en negro y letras encimadas, a 390×664 y a 1536×730.
+`scripts/pagina.cjs` trae cuatro pruebas más: `mudanza` detiene las fotos en el camino y revisa que ninguna parada se vea vacía, `copia` y `tiesa` cuidan los otros dos bugs, `recado` hace un diagnóstico falso y revisa lo que se mandaría (con un servidor de mentiras, el CRM no se toca), y `cuadros` recorre la página con su resorte buscando cuadros en negro y letras encimadas, a 390×664 y a 1536×730. A «nada se encima» se le agregó el iPad acostado y que ningún renglón caiga sobre lo que hay en la mesa.
+
+De todo esto salió también un video parado de treinta segundos, para mandarlo por WhatsApp: la libreta, los cinco lugares, el segundo café y el teléfono. No vive en el repo; se graba de la página misma, cuadro por cuadro.
 
 ## Las luces
 

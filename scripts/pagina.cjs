@@ -674,7 +674,7 @@ async function mudanza(b, t) {
   const p = await abre(b, t), n = t.nombre, mal = []
   let suelta
   const llegan = new Promise((r) => (suelta = r))
-  await p.route(/:\d+\/web\/(cerebro|lugares|pasos|vitrina|final|libreta|mostrador)/, async (r) => (await llegan, r.continue().catch(() => {})))
+  await p.route(/:\d+\/web\/(cerebro|lugares|pasos|vitrina|final|libreta|mostrador|cortos)/, async (r) => (await llegan, r.continue().catch(() => {})))
   await p.addInitScript(() => sessionStorage.setItem('soma-intro', '1'))
   await p.goto(U, { waitUntil: 'commit' })
   await p.waitForSelector('#carga', { state: 'detached' })
@@ -815,7 +815,7 @@ async function cuadros(b, t) {
       }, [x, v, P[i + 1]])
       ;[x, v] = encima
       encima[2].forEach((q) => mal.add(`de ${van[i]} a ${van[i + 1]}: ${q}`))
-      if (k % 2) continue
+      if (k > 14 && k % 2) continue
       const m = await mira(p, t.cel)
       if (m.negro > 0.97 && m.varia < 6) mal.add(`de ${van[i]} a ${van[i + 1]}: un cuadro en negro`)
     }
