@@ -25,6 +25,7 @@ BORRADOR = '--borrador' in sys.argv  # rápido y chico, para acomodar
 FOTO = '--foto' in sys.argv  # solo la foto del set, sin los cuadros
 PROF = '--profundidad' in sys.argv  # solo qué tan lejos está cada punto (segundos, sin renderizar)
 MAPAS = '--mapas' in sys.argv  # solo los mapas, sin volver a hacer las fotos
+ESCALA = next((float(a[9:]) for a in sys.argv if a.startswith('--escala=')), None)  # de qué tamaño, si no es el completo
 RECORTE = next(([float(v) for v in a[10:].split(',')] for a in sys.argv if a.startswith('--recorte=')), None)  # nada más ese pedazo (x0,y0,x1,y1 de 0 a 1), para ver de cerca
 
 
@@ -33,7 +34,7 @@ class Set:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         bpy.ops.preferences.addon_enable(module='cycles')
         self.nombre = nombre
-        self.k = 0.5 if BORRADOR else 1
+        self.k = ESCALA or (0.5 if BORRADOR else 1)
         self.W, self.H = int(ancho * self.k), int(alto * self.k)
         self.muestras = 24 if BORRADOR else muestras
         self.dir = os.path.join(SALIDA, nombre)

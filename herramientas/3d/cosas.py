@@ -114,10 +114,13 @@ def utileria(S, r):
         return [(cx + rx * math.cos(math.radians(a0 + (a1 - a0) * i / n)), cy + ry * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
 
 
+    grupos = {}  # lo que se ha puesto, por nombre: con esto se anima
+
     def junta(nombre, piezas, pos, giro):
         """Amarra varias piezas para moverlas como una."""
         o = bpy.data.objects.new(nombre, None)
         S.s.collection.objects.link(o)
+        grupos.setdefault(nombre, []).append(o)
         for p in piezas:
             p.parent = o
         o.location, o.rotation_euler = pos, [math.radians(g) for g in giro]
@@ -359,6 +362,7 @@ def utileria(S, r):
             ps.append(S.caja('cel-boton', (0.022, 0.11, l), (lado * (w / 2 + 0.006), 0, zz), S.mat('cel-metal2', marco, metal=1, rug=0.30), radio=0.01, pasos=3))
         o = bpy.data.objects.new('g-celular', None)
         S.s.collection.objects.link(o)
+        grupos.setdefault('g-celular', []).append(o)
         for p in ps: p.parent = o
         t = math.radians(recarga)
         o.rotation_euler = (-t, 0, math.radians(gira))
@@ -544,8 +548,8 @@ def utileria(S, r):
         o = junta('g-loc', ps, (x, y, 0), (0, 0, gira)); o.scale = (k, k, k)
 
     # ── Abarrotes ──
-    def charola(x, y, giro, quedan, k=1, fil=4, col=5):
-        """La charola del huevo; `quedan`: en qué hoyos todavía hay."""
+    def charola(x, y, giro, quedan, k=1, fil=4, col=5, z=0.02):
+        """La charola del huevo; `quedan`: en qué hoyos todavía hay. El primero es el que se queda al final."""
         import numpy as np
         P, q = 1.12, 14
         carton = S.mat('carton', (0.36, 0.33, 0.29), rug=0.92, varia=0.1, relieve=(17, 0.5))
@@ -565,7 +569,7 @@ def utileria(S, r):
         mh = S.mat('huevo', (0.70, 0.40, 0.24), rug=0.46, Subsurface_Weight=0.25, Subsurface_Scale=0.08); p = piel(mh)
         p.color(p.rampa(p.por(p.ruido(3, 4), p.rampa(p.celdas(15), (0.05, 0.0), (0.10, 1.0))), (0.0, (0.36, 0.15, 0.07)), (0.12, (0.60, 0.31, 0.17)), (0.60, (0.74, 0.44, 0.27)))); p.relieve(p.celdas(70), 0.10, 0.006)
         for i, j in quedan: ps.append(S.torno('huevo', huevo, mh, ((i + 0.5 - col / 2) * P, (j + 0.5 - fil / 2) * P, 0.66), 64, (r.uniform(-6, 6), r.uniform(-6, 6), 0)))
-        o = junta('g-charola', ps, (x, y, 0.02), giro); o.scale = (k, k, k)
+        o = junta('g-charola', ps, (x, y, z), giro); o.scale = (k, k, k)
         (i, j) = quedan[0]; q = ((i + 0.5 - col / 2) * P, (j + 0.5 - fil / 2) * P)
         # el huevo: izquierda, derecha, punta y asiento
         return mundo(o, (q[0] - 0.47, q[1], 0.66), (q[0] + 0.47, q[1], 0.66), (q[0], q[1], 1.36), (q[0], q[1], 0.10))
@@ -679,16 +683,18 @@ def utileria(S, r):
             pts = [[(-w / 2 + w * u / 8, -h / 2 + h * q / 10, al[0] * (2 * u / 8 - 1) ** 2 + al[1] * (2 * q / 10 - 1) ** 2 * (1 if q > 5 else 0.6)) for u in range(9)] for q in range(11)]
             ps.append(S.hoja('recibo', pts, S.mat('recibo', (0.92, 0.91, 0.87) if i % 4 else (0.98, 0.80, 0.22), rug=0.75, Subsurface_Weight=0.1, Subsurface_Scale=0.03), (0, 0, z), (0, 0, a)))
         o = junta('g-clavo', ps, (x, y, 0), (0, 0, 0)); o.scale = (k, k, k)
-    def calculadora(x, y, gira=0, k=1, dice='7,480'):
+    def calculadora(x, y, gira=0, k=1, dice='7,480', parada=None):
+        """`parada`: recargada en algo, con esos grados."""
         cu, te, tg, tr = S.mat('calc', (0.72, 0.70, 0.65), rug=0.42), S.mat('tecla', (0.90, 0.89, 0.85), rug=0.36), S.mat('tecla-g', (0.10, 0.10, 0.11), rug=0.36), S.mat('tecla-r', (0.85, 0.16, 0.02), rug=0.36)
         ps = [S.caja('calc', (2.7, 3.7, 0.46), (0, 0, 0), cu, radio=0.14, pasos=6), S.caja('calc-p', (2.26, 0.78, 0.05), (0, 1.22, 0.225), S.mat('calc-p', (0.02, 0.02, 0.02), rug=0.1), radio=0.02), S.caja('calc-l', (2.06, 0.60, 0.03), (0, 1.22, 0.245), S.mat('lcd', (0.42, 0.50, 0.36), rug=0.3), radio=0.01), letrero(dice, 0.52, S.mat('lcd-n', (0.03, 0.04, 0.03), rug=0.5), (0.94, 1.21, 0.263), (0, 0, 0), 0.001, 'RIGHT')]
         for j, fila in enumerate(('789/', '456x', '123-', '0.=+')):
             for i, t in enumerate(fila):
                 p = (-0.87 + i * 0.58, 0.42 - j * 0.58, 0.27)
                 m = tr if t == '=' else tg if i == 3 else te
-                ps.append(S.caja('t', (0.47, 0.46, 0.15), p, m, radio=0.055, pasos=4)); ps += [S.caja('ig', (0.17, 0.035, 0.006), (p[0], p[1] + s_, 0.348), te, radio=0.002, pasos=2) for s_ in (-0.045, 0.045)] if t == '=' else [letrero(t, 0.27, te if m is not te else tg, (p[0], p[1], 0.348), (0, 0, 0), 0.001)]
-        o = junta('g-calc', ps, (x, y, 0.62 * k), (13, 0, gira)); o.scale = (k, k, k)
-        S.caja('calc-pie', (2.4 * k, 0.3 * k, 0.75 * k), (x - math.sin(math.radians(gira)) * 1.35 * k, y + math.cos(math.radians(gira)) * 1.35 * k, 0.375 * k), cu, radio=0.05, giro=(0, 0, gira))
+                n_ = len(ps); ps.append(S.caja('t', (0.47, 0.46, 0.15), p, m, radio=0.055, pasos=4)); ps += [S.caja('ig', (0.17, 0.035, 0.006), (p[0], p[1] + s_, 0.348), te, radio=0.002, pasos=2) for s_ in (-0.045, 0.045)] if t == '=' else [letrero(t, 0.27, te if m is not te else tg, (p[0], p[1], 0.348), (0, 0, 0), 0.001)]
+                for q in ps[n_:]: q['tecla'] = t
+        o = junta('g-calc', ps, (x, y, 0.62 * k if parada is None else 0.23 * k + 1.85 * k * math.sin(math.radians(parada))), (13 if parada is None else parada, 0, gira)); o.scale = (k, k, k)
+        if parada is None: S.caja('calc-pie', (2.4 * k, 0.3 * k, 0.75 * k), (x - math.sin(math.radians(gira)) * 1.35 * k, y + math.cos(math.radians(gira)) * 1.35 * k, 0.375 * k), cu, radio=0.05, giro=(0, 0, gira))
     def pluma(x, y, giro, k=1, color=(0.012, 0.08, 0.62), z=0.17):
         ps = [S.torno('pluma', [(0.0001, 0), (0.05, 0.02), (0.13, 0.42), (0.155, 0.46), (0.155, 3.1), (0.12, 3.16), (0.0001, 3.16)], S.mat('pluma', color, rug=0.22, Coat_Weight=0.4), pasos=40), S.torno('punta', [(0.0001, -0.14), (0.022, -0.12), (0.05, 0.03)], laton, pasos=24)]
         o = junta('g-pluma', ps, (x, y, z), giro); o.scale = (k, k, k)
@@ -728,5 +734,115 @@ def utileria(S, r):
     def libro(x, y, z=0, gira=0, color=(0.50, 0.06, 0.05), t=(3.6, 2.6, 0.52), k=1):
         ps = [S.caja('pasta', (t[0], t[1], 0.07), (0, 0, 0.035), S.mat('pasta', color, rug=0.55, relieve=(30, 0.05)), radio=0.02, pasos=3), S.caja('pasta2', (t[0], t[1], 0.07), (0, 0, t[2] - 0.035), S.mat('pasta', color, rug=0.55, relieve=(30, 0.05)), radio=0.02, pasos=3), S.caja('lomo', (0.09, t[1], t[2]), (-t[0] / 2 + 0.045, 0, t[2] / 2), S.mat('pasta', color, rug=0.55, relieve=(30, 0.05)), radio=0.03, pasos=3), S.caja('hojas', (t[0] - 0.22, t[1] - 0.16, t[2] - 0.12), (0.02, 0, t[2] / 2), S.mat('hojas', (0.88, 0.83, 0.72), rug=0.9, relieve=(60, 0.6, (0.05, 0.05, 6))), radio=0.01, pasos=2)]
         o = junta('g-libro', ps, (x, y, z), (0, 0, gira)); o.scale = (k, k, k)
+
+    # ── Lo que trae de más un mostrador de verdad ──
+    FUENTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'node_modules', '@fontsource')
+    def pluma_de(cual):
+        """Una letra de mano (homemade-apple, de pluma; caveat-brush, de plumón) en el formato que entiende Blender."""
+        ruta = os.path.join(S.dir, '..', cual + '.ttf')
+        if not os.path.exists(ruta):
+            from fontTools.ttLib import TTFont
+            ft = TTFont(os.path.join(FUENTES, cual, 'files', cual + '-latin-400-normal.woff2')); ft.flavor = None; ft.save(ruta)
+        return ruta
+    def calca(nombre, imagen, ancho, pos, giro=(0, 0, 0), rug=0.5, alto=None, brillo=0.0):
+        """Una calcomanía pegada en una superficie: la imagen trae su transparencia. `imagen`: RGBA de numpy."""
+        from PIL import Image
+        f = os.path.join(S.dir, nombre + '.png'); Image.fromarray(imagen, 'RGBA').save(f)
+        h = alto or ancho * imagen.shape[0] / imagen.shape[1]
+        m = S.mat(nombre, (1, 1, 1), rug=rug, Coat_Weight=brillo); nt = m.node_tree
+        im = nt.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(f); b = nt.nodes['Principled BSDF']
+        nt.links.new(im.outputs['Color'], b.inputs['Base Color']); nt.links.new(im.outputs['Alpha'], b.inputs['Alpha'])
+        return S.hoja(nombre, [[(-ancho / 2 + ancho * u / 2, h / 2 - h * v / 2, 0) for u in range(3)] for v in range(3)], m, pos, giro)
+    def ruido2(n, celdas, semilla):
+        """Ruido suave de 0 a 1 en un cuadro de n puntos."""
+        import numpy as np
+        g = np.random.default_rng(semilla).random((celdas + 2, celdas + 2)); u = np.linspace(0, celdas, n, endpoint=False); i = u.astype(int); f = u - i; f = f * f * (3 - 2 * f)
+        a = g[i][:, i] * (1 - f) + g[i][:, i + 1] * f; b = g[i + 1][:, i] * (1 - f) + g[i + 1][:, i + 1] * f
+        return a * (1 - f[:, None]) + b * f[:, None]
+    def aro_cafe(x, y, r_=0.62, fuerza=0.8, color=(70, 34, 12), z=0.006, semilla=3):
+        """La marca que deja una taza: más cargada en la orilla y sin cerrar."""
+        import numpy as np
+        N = 420; yy, xx = np.mgrid[0:N, 0:N].astype('f4'); xx, yy = (xx - N / 2) / (N / 2), (yy - N / 2) / (N / 2); ro, an = np.hypot(xx, yy), np.arctan2(yy, xx)
+        n1, n2 = ruido2(N, 6, semilla), ruido2(N, 34, semilla + 1); ro = ro + (n1 - 0.5) * 0.035
+        borde = np.exp(-((ro - 0.80) / 0.018) ** 2) + 0.55 * np.exp(-((ro - 0.70) / 0.05) ** 2) + 0.12 * (ro < 0.78)
+        falta = np.clip(0.35 + 1.1 * np.sin(an * 0.5 + 0.9 + semilla) ** 2 + (n1 - 0.5) * 1.2, 0, 1)
+        a = np.clip(borde * falta * (0.62 + 0.6 * n2) * fuerza, 0, 1)
+        im = np.zeros((N, N, 4), 'u1'); im[..., :3] = color; im[..., 3] = (a * 255).astype('u1')
+        return calca(f'aro-cafe-{semilla}', im, r_ * 2.5, (x, y, z), (0, 0, semilla * 40), rug=0.35)
+    def cinta(pos, giro=(0, 0, 0), largo=1.6, ancho=0.46, dice='', k=1, color=(216, 196, 140), semilla=1):
+        """Cinta canela de papel, amarillenta, con las puntas arrancadas y, si se quiere, escrita con plumón."""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFont
+        H = 220; W = int(H * largo / ancho); n1, n2 = np.resize(ruido2(max(W, H), 5, semilla), (H, W)) if W < H else ruido2(W, 7, semilla)[:H], ruido2(W, 60, semilla + 1)[:H]
+        yy, xx = np.mgrid[0:H, 0:W].astype('f4')
+        dientes = lambda s: 7 + 6 * np.interp(np.arange(H), np.linspace(0, H, 15), np.random.default_rng(s).random(15) * 2)
+        a = 238 * np.clip((xx - dientes(semilla)[:, None]) / 2, 0, 1) * np.clip((W - 1 - xx - dientes(semilla + 5)[:, None]) / 2, 0, 1)
+        c = np.array(color, 'f4')[None, None] * (0.86 + 0.16 * n1 + 0.10 * n2)[..., None]
+        c *= (1 - 0.10 * (np.abs(((xx + 9 * n1) % 83) - 41) < 1.2))[..., None]  # las arruguitas del papel
+        im = Image.fromarray(np.dstack([np.clip(c, 0, 255), a]).astype('u1'), 'RGBA')
+        if dice:
+            f = ImageFont.truetype(pluma_de('caveat-brush'), int(H * 0.78)); d = ImageDraw.Draw(im); w = d.textlength(dice, font=f)
+            d.text(((W - w) / 2, H * 0.03), dice, font=f, fill=(26, 24, 40, 235))
+        return calca(f'cinta-{semilla}-{dice or "sola"}'.replace(' ', '-'), np.asarray(im), largo * k, pos, giro, rug=0.62)
+    def cartulina(renglones, ancho, pos, giro=(0, 0, 0), color=(214, 255, 40), alto=None, semilla=2):
+        """Un letrero de cartulina fosforescente, escrito con plumón y doblado de una esquina."""
+        import numpy as np
+        from PIL import Image, ImageDraw, ImageFont, ImageFilter
+        W = 900; H = int(W * (alto or ancho) / ancho); base_ = np.ones((H, W, 3), 'f4') * np.array(color, 'f4') * (0.95 + 0.06 * np.resize(ruido2(max(W, H), 5, semilla), (max(W, H), max(W, H)))[:H, :W, None])
+        im = Image.fromarray(np.clip(base_, 0, 255).astype('u1')); d = ImageDraw.Draw(im); alto_r = H * 0.86 / len(renglones); g = np.random.default_rng(semilla)
+        for i, t_ in enumerate(renglones):
+            f = ImageFont.truetype(pluma_de('caveat-brush'), int(alto_r * 1.02)); w = d.textlength(t_, font=f)
+            if w > W * 0.88: f = ImageFont.truetype(pluma_de('caveat-brush'), int(alto_r * 1.02 * W * 0.88 / w)); w = d.textlength(t_, font=f)
+            d.text(((W - w) / 2 + g.uniform(-8, 8), H * 0.05 + i * alto_r + g.uniform(-5, 5)), t_, font=f, fill=(18, 16, 24))
+        im = im.filter(ImageFilter.GaussianBlur(0.8)); f = os.path.join(S.dir, 'cartulina.png'); im.save(f)
+        m = S.textura(S.mat('cartulina', (1, 1, 1), rug=0.72), f); h = alto or ancho
+        pts = [[(-ancho / 2 + ancho * u / 12, 0.05 * math.sin(u / 12 * 3.1) + 0.16 * max(0, (u - 9) / 3) ** 2 * max(0, (v - 8) / 4) ** 2, h / 2 - h * v / 12) for u in range(13)] for v in range(13)]
+        o = S.hoja('cartulina', pts, m, pos, giro); s_ = o.modifiers.new('g', 'SOLIDIFY'); s_.thickness = 0.012
+        return o
+    def migas(x, y, n, radio, color=(0.62, 0.42, 0.18), tam=0.035, z=0.0, semilla=8):
+        """Pedacitos regados: masa, cilantro, lo que sea."""
+        import numpy as np
+        g = np.random.default_rng(semilla); m = S.mat('miga', color, rug=0.8, varia=0.3)
+        for i in range(n):
+            a, q = g.uniform(0, 6.28), radio * math.sqrt(g.uniform(0, 1)); s_ = tam * g.uniform(0.4, 1.4)
+            o = bola('miga', lambda t, b_: (s_ * math.sin(t) * (1 + 0.35 * math.sin(3 * b_ + i)), s_ * 0.6 * math.cos(t)), m, 9, 6, (x + q * math.cos(a), y + q * math.sin(a) * 0.7, z + s_ * 0.5), (g.uniform(-30, 30), g.uniform(-30, 30), g.uniform(0, 360)))
+    def pelitos(x, y, n, radio, color=(0.02, 0.014, 0.010), semilla=4):
+        """Cabello recién cortado, en la barra de la barbería."""
+        import numpy as np
+        g = np.random.default_rng(semilla); m = S.mat('pelito', color, rug=0.45)
+        for i in range(n):
+            a, q = g.uniform(0, 6.28), radio * math.sqrt(g.uniform(0, 1)); l, c0, b_ = g.uniform(0.10, 0.34), g.uniform(-2.2, 2.2), g.uniform(0, 6.28); px, py = x + q * math.cos(a), y + q * math.sin(a) * 0.6
+            alambre('pelito', [(px + l * t_ * math.cos(b_ + c0 * t_), py + l * t_ * math.sin(b_ + c0 * t_), 0.008 + 0.02 * math.sin(3.1 * t_) * g.uniform(0, 1)) for t_ in (0, 0.33, 0.66, 1)], 0.0045, m)
+    def gota(x, y, k=0.08, color=(0.42, 0.030, 0.006), z=0.0, estira=1.0, giro=0):
+        """Una gota de lo que sea, asentada."""
+        m = S.mat('gota', color, rug=0.08, Coat_Weight=1.0, Coat_Roughness=0.03, Subsurface_Weight=0.2, Subsurface_Scale=0.02)
+        o = S.torno('gota', [(0.0001, 0.34)] + [(math.sin(a), 0.34 * math.cos(a) ** 0.8) for a in [math.pi / 2 * i / 10 for i in range(1, 10)]] + [(1.0, 0.0), (0.0001, 0.0)], m, (x, y, z), 40, (0, 0, giro)); o.scale = (k * estira, k, k)
+        return o
+    def servilleta(x, y, k=1, semilla=5):
+        """Una servilleta hecha bola."""
+        import numpy as np
+        g = np.random.default_rng(semilla); f = [(g.uniform(1, 5), g.uniform(1, 6), g.uniform(0, 6.28), g.uniform(0.03, 0.10)) for _ in range(16)]
+        def fn(t_, a):
+            q = 0.5 * (1 + sum(al * abs(math.sin(m_ * t_ + n_ * a + fa)) - al / 2 for m_, n_, fa, al in f))
+            return q * math.sin(t_), q * 0.82 * math.cos(t_)
+        o = bola('servilleta', fn, S.mat('serv-b', (0.88, 0.87, 0.84), rug=0.9, Subsurface_Weight=0.15, Subsurface_Scale=0.04, relieve=(14, 0.25)), 90, 60, (x, y, 0.36 * k), (20, 30, 40)); o.scale = (k, k, k)
+        return o
+    def plastico(o_, tam, pos, arrugas=0.55):
+        """La funda de plástico con la que se cuida una calculadora: casi no se ve, nada más por sus brillos. Va pegada a `o_`."""
+        m = bpy.data.materials.new('funda'); nt = m.node_tree; N, L = nt.nodes.new, nt.links.new; sale_ = nt.nodes['Material Output']
+        co = N('ShaderNodeTexCoord'); al = None
+        for esc, fu, est in ((1.1, arrugas, (1, 2.6, 1)), (3.4, arrugas * 0.6, (2.2, 1, 1))):
+            mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = est; L(co.outputs['Object'], mp.inputs['Vector'])
+            ru = N('ShaderNodeTexNoise'); ru.inputs['Scale'].default_value, ru.inputs['Detail'].default_value, ru.inputs['Distortion'].default_value = esc, 3, 1.2; L(mp.outputs['Vector'], ru.inputs['Vector'])
+            bu = N('ShaderNodeBump'); bu.inputs['Strength'].default_value, bu.inputs['Distance'].default_value = fu, 0.3; L(ru.outputs[0], bu.inputs['Height'])
+            if al: L(al, bu.inputs['Normal'])
+            al = bu.outputs['Normal']
+        br, tr, mz, fr = N('ShaderNodeBsdfGlossy'), N('ShaderNodeBsdfTransparent'), N('ShaderNodeMixShader'), N('ShaderNodeFresnel')
+        br.inputs['Roughness'].default_value = 0.07; tr.inputs['Color'].default_value = (0.975, 0.97, 0.94, 1); fr.inputs['IOR'].default_value = 1.38
+        L(al, br.inputs['Normal']); L(al, fr.inputs['Normal']); L(fr.outputs[0], mz.inputs[0]); L(tr.outputs[0], mz.inputs[1]); L(br.outputs[0], mz.inputs[2]); L(mz.outputs[0], sale_.inputs['Surface'])
+        w, h = tam; n_ = 40
+        pts = [[(-w / 2 + w * u / n_, h / 2 - h * v / n_, 0.035 * math.sin(u * 0.9 + v * 0.35) * math.sin(v * 0.5) + 0.05 * math.sin(v * 0.21 + u * 0.12)) for u in range(n_ + 1)] for v in range(n_ + 1)]
+        p = S.hoja('funda', pts, m, pos); p.parent = o_
+        return p
 
     return SimpleNamespace(**{k: v for k, v in locals().items() if k not in ('S', 'r')})

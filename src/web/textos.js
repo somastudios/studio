@@ -19,7 +19,8 @@ export const T = {
   // la última palabra va impresa y lo de antes, con plumón encima
   'portada.t': 'ya hay sistema.',
   // un renglón por línea; lo que va entre asteriscos se escribe a mano
-  'portada.d': 'Páginas y sistemas\npara negocios que todavía\nse llevan *de memoria.*',
+  // se lee de corrido con lo de arriba: ya hay sistema para negocios que todavía se llevan de memoria
+  'portada.d': 'para negocios que todavía\nse llevan *de memoria.*',
   'portada.d2': 'Pedidos, citas, caja e inventario en el celular que ya traen.',
   'portada.si': 'Mandar WhatsApp',
   'portada.no': 'Hacer el diagnóstico',
