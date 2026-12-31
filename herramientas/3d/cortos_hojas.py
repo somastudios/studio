@@ -44,12 +44,12 @@ for l in IDS:
                 ests[n] = abre(f'{d}/e-{n:03d}.png')
             return ests[n]
         N, luz, que = len(J['orden']), J.get('luz') or [1] * len(J['orden']), J.get('que') or [''] * len(J['orden'])
-        mascaras, cuadros = {}, []
+        mascaras, cuadros, limpio, encima = {}, [], None, J.get('sobre') == 'anterior'  # `encima`: cada estado se pega sobre el de antes, no sobre el fondo
         for i, n in enumerate(J['orden']):
             r = J['region'][n]; e = estado(n)
             if not r or (r[2] - r[0], r[3] - r[1]) == (W, H): im = e.copy()
             else:
-                im = (prendido if luz[i] else apagado).copy(); x0, y0, x1, y1 = r
+                im = (limpio if encima else prendido if luz[i] else apagado).copy(); x0, y0, x1, y1 = r
                 y0, x1 = y1 - e.shape[0], x0 + e.shape[1]  # si salió con un renglón de menos, le falta arriba
                 k = (x1 - x0, y1 - y0, x0 > 0, y0 > 0, x1 < W, y1 < H)
                 if k not in mascaras:
@@ -60,6 +60,7 @@ for l in IDS:
                     if y1 < H: g = np.minimum(g, y1 - y0 - yy - .5)
                     g = np.clip(g / PEGA, 0, 1); mascaras[k] = (g * g * (3 - 2 * g))[..., None]
                 im[y0:y1, x0:x1] += (e - im[y0:y1, x0:x1]) * mascaras[k]
+            if encima: limpio = im.copy()
             # lo que se lee en el celular mientras todavía no contesta solo
             v = J['vidrios'][n] if J.get('vidrios') else None
             if v:

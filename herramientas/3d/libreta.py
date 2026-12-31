@@ -29,7 +29,7 @@ A, CORTO = '--alto' in sys.argv, '--corto' in sys.argv
 HOJA = next(([int(v) for v in a[7:].split(',')] for a in sys.argv if a.startswith('--hoja=')), None)
 LIB = CUAL == 'libreta'
 hexa = lambda h: tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (1, 3, 5))
-S = Set(CUAL + ('-alto' if A else '') + ('-corto' if CORTO else ''), *((1200, 2200) if A else (2800, 1500)), muestras=22 if CORTO else 38, fondo=(0.32, 0.29, 0.27), luz_fondo=0.30)
+S = Set(CUAL + ('-alto' if A else '') + ('-corto' if CORTO else ''), *((1200, 2200) if A else (2800, 1500)), muestras=16 if CORTO else 38, fondo=(0.32, 0.29, 0.27), luz_fondo=0.30)
 c = utileria(S, azar(5))
 NARANJA = hexa('#f2560f')
 PALABRAS = ['lo que debe Beto', 'la cita de las 5', 'si queda leche']
@@ -408,8 +408,8 @@ if LIB:
     Q += [('escribe', 3.0, 0.0)] * 2
     Q += [('jala', 3.0, t_) for t_ in (0.25, 0.60, 0.88, 1.0)]
     T0 = len(Q)
-    for j in range(38):
-        Q.append(('tira', j, 0))
+    for j in range(38):  # lo rápido, cuadro por cuadro; ya que nada más se riega, de dos en dos
+        Q.append(('tira', j if j < 12 else j - j % 2, 0))
     def acomoda(e):
         que, k, m = e
         if que == 'escribe':
@@ -437,7 +437,7 @@ else:
     Q += [('calma', 0)] * 8
     Q += [('vibra', v) for v in (1, -1, 2, -2, 3, -3, 4, 5)]
     T0 = len(Q)
-    Q += [('tira', j) for j in range(32)]
+    Q += [('tira', j if j < 12 else j - j % 2) for j in range(32)]
     def acomoda(e):
         que, j = e
         if que == 'calma': pon_cel(); pon_taza(0); pon_charco(0)
@@ -476,13 +476,42 @@ t0, orden_, estados, quien = time.time(), [], [], {}
 for e in Q:
     if e not in quien: quien[e] = len(estados); estados.append(e)
     orden_.append(quien[e])
+# De cada estado se renderiza nada más lo que cambió contra el de antes, con todo y su sombra: se va pegando uno encima del otro
+from bpy_extras.object_utils import world_to_camera_view
+SOL = Vector((12, 7.6, 17))
+donde_va, antes, movidos = [], None, {}
+
+
+def cambia(e):
+    """El rectángulo de la foto que ocupa lo que se movió para llegar a este estado."""
+    bpy.context.view_layer.update()
+    j = e[1] if e[0] == 'tira' else -1
+    l = ([plu, hilo] if j < 9 else []) + [taza] if LIB else [cel, taza] + [g_ for g_ in GOTAS if not g_.hide_render]
+    ps = []
+    for o in l + ([charco] if charco else []):
+        m = tuple(round(v, 5) for f in o.matrix_world for v in f)
+        if o not in (charco, hilo if LIB else None) and movidos.get(o.name) == m: continue
+        movidos[o.name] = m
+        for q in (o, *o.children_recursive):
+            if q.type not in ('MESH', 'CURVE', 'FONT') or q.hide_render: continue
+            for c_ in q.bound_box:
+                P = q.matrix_world @ Vector(c_)
+                for k_ in (P, P - SOL * (max(0, P.z) * 1.12 / SOL.z)):
+                    v = world_to_camera_view(S.s, S.cam, k_); ps.append((v.x * S.W, (1 - v.y) * S.H))
+    if not ps: return antes or [0, 0, S.W, S.H]
+    m = 44 * S.k
+    return [int(max(0, min(p_[0] for p_ in ps) - m)), int(max(0, min(p_[1] for p_ in ps) - m)), int(min(S.W, max(p_[0] for p_ in ps) + m)), int(min(S.H, max(p_[1] for p_ in ps) + m))]
+
+
 vidrios = []
 for n, e in enumerate(estados):
     acomoda(e)
+    caja = cambia(e); reg = [min(caja[0], antes[0]), min(caja[1], antes[1]), max(caja[2], antes[2]), max(caja[3], antes[3])] if antes else None
+    antes = caja; donde_va.append(reg)
     if not LIB: vidrios.append(S.esquinas(vidrio())[:8])
     ruta = os.path.join(S.dir, f'e-{n:03d}.png')
     if '--sigue' in sys.argv and os.path.exists(ruta): continue
-    S._render(ruta, S.muestras)
+    S._render(ruta, S.muestras, reg)
     if n % 10 == 0: print(f'[{S.nombre}] {n} de {len(estados)} en {time.time() - t0:.0f} s', flush=True)
-json.dump({'w': S.W, 'h': S.H, 'orden': orden_, 'region': [None] * len(estados), 'vidrios': vidrios, 'cae': T0, 'modelo': 'pro17', **mas}, open(os.path.join(S.dir, 'corto.json'), 'w'))
+json.dump({'w': S.W, 'h': S.H, 'orden': orden_, 'region': donde_va, 'sobre': 'anterior', 'vidrios': vidrios, 'cae': T0, 'modelo': 'pro17', **mas}, open(os.path.join(S.dir, 'corto.json'), 'w'))
 print(f'[{S.nombre}] corto listo: {len(estados)} estados en {time.time() - t0:.0f} s', flush=True)
