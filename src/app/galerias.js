@@ -30,14 +30,16 @@ export function vistaDemoSuelta({ modulo, vista, consulta }) {
   const dentro = !!consulta.dentro
   const enEscena = !dentro && aparatoDe(modulo, vista, n) === 'escena'
   const esTelefono = matchMedia('(max-width: 560px)').matches && (enEscena || (meta?.dispositivo || 'telefono') === 'telefono')
+  // las de tableta, en un teléfono parado, también llenan la pantalla (host.js, `parado`): sin letrero ni orillas
+  const llena = esTelefono || (matchMedia('(max-width: 560px) and (orientation: portrait)').matches && meta?.parado !== false)
   const conFotos = !enEscena && llevaFotos(modulo, vista, n, pros?.operacion)
   // En el teléfono la demo llena la pantalla y la cabecera no sale: el crédito de las fotos,
   // que es obligación de su licencia, baja a una franja delgada al pie.
   app.innerHTML = `
-    <div class="demo-suelta ${esTelefono ? 'demo-suelta--plena' : ''}">
+    <div class="demo-suelta ${llena ? 'demo-suelta--plena' : ''}">
       <div class="demo-suelta-cab"><span class="demo-suelta-k">Demostración con datos de ejemplo${conFotos ? ', <a href="#/creditos" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px">créditos de las fotos</a>' : ''}</span>${loVeElEquipo() ? '<a class="cd-b cd-cierra" href="#/demos">Todas las demos</a>' : ''}</div>
       <div class="demo-suelta-zona"></div>
-      ${esTelefono && conFotos ? '<a class="demo-suelta-cred" href="#/creditos" target="_blank" rel="noopener">Fotos de muestra, ver créditos</a>' : ''}
+      ${llena && conFotos ? '<a class="demo-suelta-cred" href="#/creditos" target="_blank" rel="noopener">Fotos de muestra, ver créditos</a>' : ''}
     </div>`
   const d = montarDemo(app.querySelector('.demo-suelta-zona'), { modulo, vista, negocio: consulta.b || pros?.negocio || 'Su negocio', nicho: n, plena: esTelefono, operacion: pros?.operacion, dentro })
   return () => d.destruir()

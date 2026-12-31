@@ -13,8 +13,8 @@ export const T = {
   'nav.whatsapp': 'WhatsApp',
   'diagnostico.sigue': 'Seguir diagnóstico',
   'diagnostico.sigue.largo': 'Seguir el diagnóstico',
-  'diagnostico.ya': 'Mi expediente',
-  'diagnostico.ya.largo': 'Ver mi expediente',
+  'diagnostico.ya': 'Mi diagnóstico',
+  'diagnostico.ya.largo': 'Ver el diagnóstico',
 
   // la última palabra va impresa y lo de antes, con plumón encima
   'portada.t': 'ya hay sistema.',
@@ -35,6 +35,8 @@ export const T = {
   'que.3': 'Soma lo saca de ahí y lo pone en un sistema.',
   // lo que da vueltas, uno por renglón
   'que.vueltas': 'el mensaje de anoche\nla cita de las 5\nsi queda leche\nquién abre mañana\nlo que debe Beto\nel pedido de la mesa 4\ncambio para la caja\nel recibo de la luz\nel que no ha pagado\nlo del proveedor\nla fila del sábado\nquién falta hoy',
+  // y lo mismo ya en el sistema: cada pregunta de arriba se voltea y trae su respuesta, en el mismo orden
+  'que.orden': 'mensaje contestado\ncita confirmada\nquedan 6 leches\nmañana abre Lupe\nBeto debe $180\nmesa 4, servida\ncaja con cambio\nla luz vence el 12\nya se le recordó\nllega el jueves\nsábado, 14 citas\nhoy falta Memo',
 
   // en cada lugar se dice «Me pasa» y queda anotado en el ticket: eso ya es el diagnóstico
   'sistemas.mepasa': 'Me pasa',
@@ -43,7 +45,7 @@ export const T = {
   'sistemas.todos': 'Ver los {n} sistemas',
 
   // la vitrina: en la página, una sola pantalla. Quien quiera, entra a ver los trabajos
-  'hechos.t': 'Estos ya tienen el suyo.',
+  'hechos.t': 'También páginas.',
   'hechos.si': 'Ver los trabajos',
   'trabajos.abrir': 'Abrir la página',
   'trabajos.regresar': 'Regresar',
@@ -56,27 +58,32 @@ export const T = {
   'muro.t': 'ya hay para',
   'falta.sigue': 'el que sigue',
   'falta.t': 'Falta uno.',
-  'falta.d': 'Con el nombre del negocio sale su ticket y se ve cómo quedaría su sistema.',
+  'falta.d': 'Con el nombre del negocio sale su ticket. Con unas preguntas, qué sistema le toca.',
   // si en los lugares dijo «Me pasa»
   'falta.va': 'Ya va una anotada. Falta el nombre del negocio.',
   'falta.van': 'Ya van {n} anotadas. Falta el nombre del negocio.',
   'falta.ph': '¿Cómo se llama el negocio?',
-  'falta.si': 'Ver cómo quedaría',
+  'falta.si': 'Ponerlo en la lista',
   'falta.ya': 'Ya no falta ninguno.',
-  'falta.ya.d': 'El sistema de {negocio} ya se puede abrir. Para verlo con sus datos, falta un WhatsApp.',
-  'falta.tel': 'El ticket ya está. Falta a qué WhatsApp se contesta.',
+  'falta.ya.d': 'Con unas preguntas sale qué sistema le toca a {negocio}.',
+  'falta.tel': 'El ticket ya trae lo que pasa. Con unas preguntas más sale con qué se quita.',
+  // quien tenga prisa nada más deja su número
+  'falta.deja': 'Dejar un WhatsApp',
+  'falta.deja.t': '¿A qué WhatsApp?',
+  'falta.deja.d': 'Ahí contesta el equipo, y nada más para esto.',
   'falta.tel.ph': 'WhatsApp',
   'falta.tel.si': 'Mandar',
   'falta.mal': 'Faltan números, son 10.',
   'falta.va.t': 'Mandando el ticket…',
   'falta.llego': 'El ticket ya llegó.',
   'falta.llego.d': 'Contesta el equipo por WhatsApp. Con unas preguntas más, la demo sale mejor.',
+  'falta.listo.d': 'Contesta el equipo por WhatsApp, ya con el diagnóstico a la mano.',
+  'falta.listo': 'El diagnóstico de {negocio} ya está.',
   'falta.luego': 'Quedó guardado.',
   'falta.luego.d': 'Ahorita no hay buena señal. Se manda solo en cuanto regrese, o al volver a abrir la página.',
   'falta.copia': 'Hasta aquí llega la copia.',
   'falta.copia.d': 'Esta es una vista previa y no manda nada. En la página de siempre, aquí llega el ticket.',
-  'falta.preguntas': 'Más preguntas',
-  'falta.abrir': 'Ver su sistema',
+  'falta.preguntas': 'Hacer el diagnóstico',
   'falta.otro': 'Otro nombre',
 
   'pasos.t': 'Cómo se hace',
@@ -112,6 +119,7 @@ export const MENSAJE = {
   negocio: 'Soma, quiero ver funcionando el sistema de {negocio}.',
   quejas: 'Soma, tenemos un problema: {quejas}.',
   quejasDe: 'Soma, somos {negocio} y tenemos un problema: {quejas}.',
+  diagnostico: 'Soma, hice el diagnóstico de {negocio}. Lo que más pesa: {queja}.{quiere}',
 }
 
 /** El ticket: para quién es. Cada renglón llena el ancho del papel. */

@@ -43,7 +43,7 @@ La primera de la lista es la obvia, y es la que pidió Alex. Deja de serlo por t
 - **Gesto:** girar alrededor de algo y caer al centro. En chico, la canica en el riel del botón; en mediano, la luz que le da la vuelta a la O del logo; en grande, el anillo alrededor del planeta.
 - **Momento fuerte:** alguien escribe «ya hay» y amanece.
 - **Mensaje:** «mira esta página, entras y dice que no hay sistema».
-- **Cierre:** en la lista de giros falta uno, el de quien está leyendo. Escribe el nombre de su negocio, se le imprime su ticket y de ahí se va al diagnóstico o a ver su sistema. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
+- **Cierre:** en la lista de giros falta uno, el de quien está leyendo. Escribe el nombre de su negocio, se le imprime su ticket y de ahí se va al diagnóstico, que contesta qué sistema le toca. El WhatsApp ya va escrito: «Soma, tenemos un problema:».
 - **Los dos puntos de «sistema.»:** el de la i es la luna, con la misma luz que el planeta, y le crece al amanecer. El del final es azul, es el punto de la O de Soma, y es el apagador: se le pica y otra vez no hay sistema. Al pasarle encima se le cierra el aro.
 - **La letra:** a mano, con la tinta dispareja (Homemade Apple), nada más en la portada: «ya hay» y «de memoria.». A Alex no le gusta la letra pegada para explicar. Todo lo demás va en Soma Orbita, y el contraste lo da el orden: lo que preocupa flota suelto y chueco, y lo que hace el sistema queda derecho y en renglones. Lo que dice el dueño va entre «comillas» naranjas.
 
@@ -100,13 +100,13 @@ De ahí sale el ritmo: **espacio de foto, color plano, espacio de foto, color pl
 | Noche | La cámara cae por la O. Eclipse, celulares apagados. «No hay» se funde como mecha, de derecha a izquierda, y donde llega la brasa empieza la tinta | No hay sistema. |
 | Portada | Amanece, se prenden los 24 celulares | ya hay sistema. Para negocios que todavía se llevan de memoria |
 | La libreta | La cámara se mete a un celular y del otro lado hay papel: un mostrador visto desde arriba, una libreta y una pluma amarrada que escribe sola. El hilo jala la taza, se tira el café y la tinta se corre hasta que lo azul llena la pantalla | Nada más lo que dice la libreta: lo que debe Beto, la cita de las 5, si queda leche |
-| Qué es Soma | Lo azul es la tinta de la libreta, y las tres frases que se borraron se despegan de su renglón. Desde abajo sube un cable y se teje solo hasta que es un cerebro; ellas y lo demás pendiente le dan vueltas, por delante y por detrás. Luego el cable se retira, cae el punto y se le enrolla alrededor: es el aro de Soma, y cada pendiente vuela a su renglón | Todo esto da vueltas en la cabeza de alguien. Soma lo saca de ahí y lo pone en un sistema |
+| Qué es Soma | Lo azul es la tinta de la libreta, y las tres frases que se borraron se despegan de su renglón. Desde abajo sube un cable y se teje solo hasta que es un cerebro; ellas y lo demás pendiente le dan vueltas, por delante y por detrás. Luego el cable se retira, cae el punto y se le enrolla alrededor: es el aro de Soma, y cada pendiente vuela a su renglón y ahí se voltea ya contestado: «la cita de las 5» queda en «cita confirmada» | Todo esto da vueltas en la cabeza de alguien. Soma lo saca de ahí y lo pone en un sistema |
 | Los sistemas | La cámara se aleja y se ve que lo azul era la pantalla de un celular recargado en el servilletero de una taquería. De ahí se entra en su pantalla y se sale por la de otro: una barbería, una tienda, una caja, el buró del dueño a las 10:30. Cada lugar de un solo color. Primero pasa lo de hoy, sin letrero: el celular se cae de la mesa de tantos mensajes, se baja la espuma y nadie llegó, queda un huevo. Luego, en el mismo lugar, cómo queda | La queja, tal cual la dice el dueño, y qué hace el sistema. «Me pasa» la imprime y la anota |
 | Para quién | Letras amarillas que respiran. Se baja, la cámara se aleja y era un ticket saliendo de una impresora, en un mostrador con algo de cada giro | Ya hay para taquerías, bares, barberías… el que sigue. Falta uno. |
-| El suyo | El nombre se imprime conforme se escribe; se corta, el ticket se da la vuelta en el aire y atrás trae el nombre y lo que marcó con «Me pasa» | Ya no falta ninguno. Falta a qué WhatsApp se contesta |
-| Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel: lo de «sí me pasa» en gordo, lo de «a veces» en delgado, lo que más pesa en azul. Al final se corta | Las mismas preguntas de Studio |
+| El suyo | El nombre se imprime conforme se escribe; se corta, el ticket se da la vuelta en el aire y atrás trae el nombre y lo que marcó con «Me pasa» | Ya no falta ninguno. Con unas preguntas sale qué sistema le toca |
+| Diagnóstico | La misma impresora. Cada respuesta se imprime en letras que llenan el papel, y lo que más pesa, en azul. Al final se corta, ese pedazo se arranca y se queda arriba; lo demás lo tapa la hoja negra, que trae la respuesta y un celular con el sistema andando | ¿Qué pasa ahí? ¿Cuál pesa más? Y contesta igual que la portada: ya hay agenda en línea. |
 | Cómo se hace | El ticket se corta y cae; la cámara baja con él y aterriza junto al 1. Una pared violeta y tres números de focos que prenden foco por foco, 1, 2 y 3, cada uno con lo suyo: dos cafés, un celular que dice «Su negocio» y una lista palomeada. En teléfono, cada uno en su repisa y los tres en una sola pantalla | Se platica · Se ve funcionando · Se queda instalado |
-| Estos ya tienen el suyo | Se pasa a la pared de junto (en teléfono, para abajo). La luz del 3 se va con uno y prende el primer hueco de una vitrina; de ahí prenden los demás, cada uno del color de una marca, con sus cosas y su página andando en el celular. Encima, una guirnalda de focos y un teléfono sembrado en una lata de chiles | Los cuatro nombres, y el botón del portafolio |
+| También páginas | Se pasa a la pared de junto (en teléfono, para abajo). La luz del 3 se va con uno y prende el primer hueco de una vitrina; de ahí prenden los demás, cada uno del color de una marca, con sus cosas y su página andando en el celular. Encima, una guirnalda de focos y un teléfono sembrado en una lata de chiles | Los cuatro nombres, y el botón del portafolio |
 | El portafolio (opcional) | Al tocar un hueco la cámara se mete en su pantalla. Color plano, uno por trabajo: la página en grande y su versión de celular enfrente, en video (en teléfono, el puro celular). Al final, la lista de todos | Qué es cada uno y el enlace a su página. «Regresar» devuelve al mismo lugar |
 | Cómo se paga | El papel blanco sube y tapa todo. Encima caen los recibos de tres meses con su clip, y unas llaves con la O de Soma de llavero. Le da la sombra de una palma | Por mes, o de una sola vez |
 | El mismo mostrador | Donde estaba la libreta está el celular. Se tira el café otra vez y no pasa nada | Se sigue vendiendo igual, lo que cambia es la libreta |
@@ -268,6 +268,49 @@ Doce cuadros por segundo, sin manos: las cosas se mueven solas, como de plastili
 `scripts/pagina.cjs` trae cuatro pruebas más: `mudanza` detiene las fotos en el camino y revisa que ninguna parada se vea vacía, `copia` y `tiesa` cuidan los otros dos bugs, `recado` hace un diagnóstico falso y revisa lo que se mandaría (con un servidor de mentiras, el CRM no se toca), y `cuadros` recorre la página con su resorte buscando cuadros en negro y letras encimadas, a 390×664 y a 1536×730. A «nada se encima» se le agregó el iPad acostado y que ningún renglón caiga sobre lo que hay en la mesa.
 
 De todo esto salió también un video parado de treinta segundos, para mandarlo por WhatsApp: la libreta, los cinco lugares, el segundo café y el teléfono. No vive en el repo; se graba de la página misma, cuadro por cuadro.
+
+## La octava vuelta (31 dic)
+
+Alex: «¿qué hace falta pa que se entienda todo mejor y tenga un excelente gusto? Quiero que todo se entienda en la web y puedas hacer el diagnóstico de Soma Studio».
+
+**Qué hacía falta**
+
+1. **El diagnóstico preguntaba mucho y no contestaba nada.** Eran 31 pantallas, el contador subía de 21 a 23 y al final decía «el equipo lo va a leer». En persona es al revés: dos preguntas y se enseña cómo se arregla.
+2. **Nunca se decía qué es un sistema.** Se veía hasta la quinta pantalla.
+3. **En teléfono la portada no decía qué hace Soma.** Ese renglón nada más salía en laptop.
+4. **Los «Me pasa» no parecían contar.** Nadie veía que se iban juntando.
+
+**El diagnóstico contesta**
+
+La portada dice «ya hay sistema.» y el diagnóstico contesta cuál: «ya hay agenda en línea.», con la misma letra a mano y el mismo punto azul. Es la frase de la página con el hueco lleno.
+
+- **De 31 pantallas a cinco.** El nombre, de qué es (casi siempre se adivina y nada más pregunta si sí), qué pasa ahí, cuál pesa más y una o dos cosas de esa. Qué pasa se escoge todo junto, de una lista con lo que más se oye en ese giro. Lo que ya se dijo en la página no se vuelve a preguntar.
+- **La regla es la de Studio.** `propuesta.js` escoge la misma solución que saldría en la visita y la misma que ve el equipo en el CRM: la primera que no choca con lo que se contestó. Se revisaron las 668 combinaciones que se pueden contestar en los 22 giros y todas tienen salida.
+- **Se lee de corrido.** Veinte soluciones tienen otro nombre nada más para esto, porque el suyo dice el problema: «Clientes que no han vuelto» sale como «ya hay aviso de quién no ha vuelto».
+- **El sistema sale andando,** en un celular, con el nombre del negocio, y se puede usar ahí mismo. Se va cargando durante las últimas preguntas. Con ahorro de datos, mala señal o un teléfono modesto sale su foto y se abre al picarle.
+- **El WhatsApp se pide al final,** ya que se vio para qué. Quien prefiera escribir tiene el mensaje hecho, con lo que contestó. Mientras nadie deje su número, nada sale del teléfono.
+- **Lo que no hay, se dice.** Lo escrito con sus palabras sale en «Esto se platica», y si fue lo único: «ya hay con quién platicarlo.»
+- **Lo demás es opcional** y va después de mandar: cada cuánto pasa, con qué se lleva hoy, cuántos son, quién decide y a qué hora escribirles. Cada toque se guarda solo.
+- **Un expediente por negocio.** En una visita se hacen varios en el mismo teléfono, y el segundo se encimaba en el primero. Al final está «Hacer el de otro negocio», y con otro nombre también se abre uno nuevo; un dedazo corregido no cuenta. Si el de antes no había salido por falta de señal, se aparta y se manda después.
+- **En el CRM** el expediente dice con cuál se quedó, y «Contestarle» ya lo menciona.
+
+El momento es el pedazo del ticket: lo que más pesa se arranca de donde estaba impreso y vuela a su lugar mientras la hoja negra tapa lo demás. `tira.js` sabe dónde quedó cada renglón (`T.pedazo`), así que sale del punto exacto.
+
+**La página**
+
+- **Qué es un sistema, sin explicarlo.** Lo que da vueltas en la cabeza llega a su renglón como pregunta y se voltea ya contestado: «si queda leche» queda en «quedan 6 leches». Los dos textos se cambian desde el panel, un renglón por línea y en el mismo orden.
+- **La portada en teléfono** ya dice «Pedidos, citas, caja e inventario en el celular que ya traen».
+- **Los «Me pasa» se cuentan** en el mismo botón, donde rodaba la canica, y en compu también en el menú, en un talón de papel junto a Diagnóstico.
+- **Después del nombre, un solo botón:** el diagnóstico. Quien tenga prisa deja su WhatsApp y ya hay expediente, como antes.
+- **«También páginas.»** La vitrina decía «Estos ya tienen el suyo», y los cuatro trabajos son páginas y tiendas, no sistemas.
+
+**De paso, en Studio**
+
+- Las demos de tableta, en un teléfono, ya llenan la pantalla: antes salían con un letrero encima y las esquinas en negro.
+- La tienda en línea no cabía en un teléfono. Ahora trae su acomodo: productos de dos en dos y el carrito abajo.
+- En «Así se ve su página» los cuadros lisos ya son los dibujos de la tienda (`demos/arte.js`).
+
+`scripts/pagina.cjs` recorre el diagnóstico completo en cuatro tamaños (que quepa, que conteste lo que pesa más, que el sistema ande, que no mande nada antes de tiempo), `scripts/validar.mjs` revisa que toda respuesta posible tenga solución y `scripts/cajon.mjs` lo sigue hasta el CRM. Además se le picó a todo al azar en cuatro pantallas, más de tres mil toques: de ahí salieron el doble toque en la última respuesta y el envío que llegaba tarde al expediente equivocado.
 
 ## Las luces
 

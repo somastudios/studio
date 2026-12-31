@@ -89,9 +89,9 @@ const guardaTrabajos = (l) => guardaPagina({ trabajos: l })
 
 const GRUPOS = [
   ['La entrada', ['portada.d', 'portada.d2', 'portada.si', 'portada.no', 'sigue', 'quieta.mueve']],
-  ['Qué es Soma', ['que.2', 'que.3', 'que.vueltas']],
+  ['Qué es Soma', ['que.2', 'que.3', 'que.vueltas', 'que.orden']],
   ['Los lugares', ['sistemas.mepasa', 'sistemas.anotado', 'sistemas.probar', 'sistemas.todos']],
-  ['El ticket con su negocio', ['muro.t', 'falta.sigue', 'falta.t', 'falta.d', 'falta.va', 'falta.van', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.tel', 'falta.tel.si', 'falta.llego', 'falta.llego.d', 'falta.preguntas']],
+  ['El ticket con su negocio', ['muro.t', 'falta.sigue', 'falta.t', 'falta.d', 'falta.va', 'falta.van', 'falta.si', 'falta.ya', 'falta.ya.d', 'falta.tel', 'falta.preguntas', 'falta.deja', 'falta.deja.t', 'falta.deja.d', 'falta.tel.si', 'falta.llego', 'falta.llego.d', 'falta.listo', 'falta.listo.d']],
   ['Cómo se hace', ['pasos.t', 'pasos.1.t', 'pasos.1.d', 'pasos.2.t', 'pasos.2.d', 'pasos.3.t', 'pasos.3.d']],
   ['Los trabajos', ['hechos.t', 'hechos.si', 'trabajos.abrir', 'trabajos.todos']],
   ['Cómo se paga', ['luego.pago.t', 'luego.pago.mes.t', 'luego.pago.mes.d', 'luego.pago.todo.t', 'luego.pago.todo.d', 'luego.pago.nota']],
@@ -260,7 +260,7 @@ export function vistaWeb() {
 
 // ───────────────────────── Uno ─────────────────────────
 
-const EXTRAS = [['hoy', 'Se lleva con'], ['gente', 'Trabajan ahí'], ['decide', 'Decide'], ['hora', 'Conviene escribirle']]
+const EXTRAS = [['quiere', 'Quiere'], ['hoy', 'Se lleva con'], ['gente', 'Trabajan ahí'], ['decide', 'Decide'], ['hora', 'Conviene escribirle']]
 const DICE = { cuaderno: 'cuaderno', whatsapp: 'WhatsApp', excel: 'Excel', sistema: 'un sistema', memoria: 'la memoria', 1: 'una persona', '2-5': 'de 2 a 5', '6-15': 'de 6 a 15', 16: 'más de 15', yo: 'quien contestó', varios: 'entre varios', otro: 'alguien más', mañana: 'en la mañana', tarde: 'en la tarde', noche: 'en la noche', igual: 'a cualquier hora' }
 
 /** Pasa el expediente a prospectos: el negocio, su diagnóstico y lo que marcó, sin volver a capturar nada. */
@@ -295,7 +295,7 @@ export function vistaExpedienteWeb({ id }) {
     const d = x.datos || {}, dichos = loQueConto(x), p = x.prospecto_id && store.uno('prospectos', x.prospecto_id)
     const no = nichoDe(x).problemas.filter((q) => d.respuestas?.[q.id] === 'no'), va = Object.keys(VA), k = Math.max(0, va.indexOf(x.va))
     const demos = [...new Map(dichos.map(solucionDe).filter(Boolean).map((r) => SOL[r.sol]).filter((s) => s.demo && hayDemo(s.demo.modulo, s.demo.vista)).map((s) => [s.nombre, s])).values()].slice(0, 4)
-    const hola = `Hola${x.contacto ? `, ${x.contacto.split(' ')[0]}` : ''}. ${sesion.nombre ? `Soy ${sesion.nombre}, de Soma. ` : 'Escribo de Soma. '}Ya leí lo que contó de ${x.negocio}${dichos[0] ? `, sobre todo lo de «${dichos[0].t.toLowerCase()}»` : ''}.`
+    const hola = `Hola${x.contacto ? `, ${x.contacto.split(' ')[0]}` : ''}. ${sesion.nombre ? `Soy ${sesion.nombre}, de Soma. ` : 'Escribo de Soma. '}Ya leí lo que contó de ${x.negocio}${dichos[0] ? `, sobre todo lo de «${dichos[0].t.toLowerCase()}»` : ''}.${d.extras?.quiere ? ` Vi que quiere ver «${d.extras.quiere}» funcionando.` : ''}`
     main.innerHTML = `
       ${cab({
         k: `<a class="a-enlace" href="#/crm/web">Web</a> / llegó ${esc(relativo(x.creado))}`,

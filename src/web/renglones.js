@@ -18,12 +18,12 @@ function reparte(p, n, ancho) {
   return mejor.r
 }
 
-/** Lo que lleva el papel: `{ t, c, peso, tope }` por texto. Devuelve los renglones y cuánto miden de largo. */
+/** Lo que lleva el papel: `{ t, c, peso, tope }` por texto. Devuelve los renglones, de dónde a dónde va cada texto y el largo. */
 export function acomoda(bloques, letra, { arriba = ARRIBA, abajo = 0.06, renglones = 5 } = {}) {
-  const ancho = (t) => [...t].reduce((q, c) => q + (letra(c) ? mide(letra(c), media) + AIRE : ESPACIO), 0), cabe = 1 - 2 * M, filas = []
+  const ancho = (t) => [...t].reduce((q, c) => q + (letra(c) ? mide(letra(c), media) + AIRE : ESPACIO), 0), cabe = 1 - 2 * M, filas = [], tramos = []
   let y = arriba, n = 0
   for (const { t, c = TINTA, peso = 1, tope = 0.22 } of bloques) {
-    const p = t.trim().split(/\s+/)
+    const p = t.trim().split(/\s+/), de = y
     let mejor = null
     for (let k = 1; k <= min(renglones, p.length); k++) {
       const r = reparte(p, k, ancho), s = min(...r.map((q) => cabe / ancho(q)))
@@ -34,9 +34,10 @@ export function acomoda(bloques, letra, { arriba = ARRIBA, abajo = 0.06, renglon
       y += s * 0.84
       filas.push({ y: y - s * 0.12, s, llena: s < tope, c, peso, j: n++, l: [...r].map((q) => (q === ' ' ? null : letra(q))) })
     }
+    tramos.push([de, y])
     y += SEPARA
   }
-  return { filas, largo: filas.length ? y - SEPARA + SEPARA + abajo : 0 }
+  return { filas, tramos, largo: filas.length ? y - SEPARA + SEPARA + abajo : 0 }
 }
 
 /** Los dibuja en `x`, con el papel empezando en (iz, y0) y `an` de ancho. `h`: los segundos que llevan respirando las letras. */

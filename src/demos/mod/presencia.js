@@ -1,5 +1,6 @@
-import { esc, dinero, toca, tono, iniciales } from '../kit.js'
+import { esc, dinero, toca, iniciales } from '../kit.js'
 import { fotosPara, fotoLugar, img } from '../fotos.js'
+import { arte } from '../arte.js'
 
 // Presencia.
 //   google  — teléfono: cómo aparece el negocio cuando lo buscan, y lo que le falta a su ficha.
@@ -21,13 +22,13 @@ export default {
 
 const estrellas = (n, t = 15) => `<span style="letter-spacing:1px;font-size:${t}px;color:#e0a100">${'★'.repeat(Math.round(n))}<span style="color:var(--dk-linea)">${'★'.repeat(5 - Math.round(n))}</span></span>`
 /**
- * Un recuadro con una foto (del producto o del lugar), o con el color del producto si no hay.
+ * Un recuadro con una foto (del producto o del lugar), o con el dibujo del producto si no hay.
  * Con foto el recuadro mide tres por dos: más chaparro y del platillo solo se ve una franja.
  */
 const cuadro = (p, alto, radio, foto) =>
   foto
     ? `<span class="dk-mosaico dk-mosaico--foto" style="width:auto;height:auto;aspect-ratio:3/2;border-radius:${radio}px">${img(foto)}</span>`
-    : `<span class="dk-mosaico" style="width:auto;height:${alto}px;border-radius:${radio}px;background:${tono(p.nombre)}"></span>`
+    : arte(p.nombre, '', null, `height:${alto}px;border-radius:${radio}px`)
 const accion = (v) => (v.cita === 'reservación' ? 'Reservar' : ['cita', 'consulta', 'turno'].includes(v.cita) ? 'Agendar' : 'Pedir')
 
 function google(el, { negocio, m, v, nicho }) {

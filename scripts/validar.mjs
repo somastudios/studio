@@ -199,9 +199,28 @@ const enApp = claves('visita1/local-giros.js', /^ {2}(\w+)(?::|,$)/gm)
 const enPagina = claves('para/locales.js', /^ {2}(\w+):/gm)
 if (enApp !== enPagina) E('locales', `la app tiene ${enApp} y la página del dueño ${enPagina}`)
 
+// ── El diagnóstico de la web ──
+// Se conteste lo que se conteste, tiene que salir una solución que se lea bien después de «ya hay» y que tenga su foto
+// (public/web/pantallas.json), que es lo que se ve con mala señal.
+const { propuesta } = await importar('web/propuesta.js')
+const fotosWeb = new Set(JSON.parse(readFileSync(join(raiz, '..', 'public', 'web', 'pantallas.json'), 'utf8')).map((q) => q.ruta))
+let respuestas = 0
+for (const [, n] of nichos)
+  for (const p of n.problemas || []) {
+    const z = p.matices || []
+    for (let b = 0; b < 1 << z.length; b++) {
+      respuestas++
+      const r = propuesta(p, Object.fromEntries(z.map((q, i) => [q.id, !!((b >> i) & 1)])), n), donde = `web, ${n.id}/${p.id}`
+      if (!r) E(donde, 'no hay solución para lo que se contestó')
+      else if (/[{}]|undefined/.test([r.ya, r.para, ...r.pasos].join(' '))) E(donde, `se cuela una palabra sin cambiar en «${r.id}»`)
+      else if (!/^[a-záéíóúñ]/.test(r.ya) || r.ya.length > 40) E(donde, `«ya hay ${r.ya}» no se lee bien`)
+      else if (!fotosWeb.has(r.ruta)) E(donde, `falta la foto de ${r.ruta}`)
+    }
+  }
+
 // ── Resumen ──
 const totalProblemas = nichos.reduce((s, [, n]) => s + (n.problemas?.length || 0), 0)
-console.log(`${nichos.length} nichos · ${totalProblemas} problemas · ${totalProblemas * 4} rutas · ${SOLUCIONES.length} soluciones · ${Object.keys(mods).length} módulos de demo`)
+console.log(`${nichos.length} nichos · ${totalProblemas} problemas · ${totalProblemas * 4} rutas · ${SOLUCIONES.length} soluciones · ${Object.keys(mods).length} módulos de demo · ${respuestas} respuestas del diagnóstico`)
 if (avisos.length) console.log('\nAvisos\n' + avisos.join('\n'))
 if (errores.length) {
   console.log('\nErrores\n' + errores.join('\n'))

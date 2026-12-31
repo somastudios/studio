@@ -73,25 +73,38 @@ try {
   await visita.goto(`${U}web/`)
   await visita.waitForFunction(() => !document.querySelector('#carga'))
   await visita.evaluate(() => document.querySelector('#contacto [data-diagnostico]').click())
-  await visita.waitForSelector('.di-q')
-  let mitad = null
-  for (let i = 0; i < 70; i++) {
-    const q = await visita.evaluate(() => document.querySelector('.di-q')?.className.match(/di-q--(\w+)/)?.[1] || 'fin')
-    if (q === 'fin') break
-    // se sabe que ya cambió de pregunta por lo que dice, no por cómo se ve
-    const DICE = () => (document.querySelector('.di-q h2')?.textContent || '') + (document.querySelector('.cuanto')?.textContent || '') + document.querySelectorAll('.dichas li').length
-    const antes = await visita.evaluate(DICE)
-    if (mitad === 'ya') mitad = await espera(() => uno('select completo, telefono from public.web_expedientes'), 4000)
-    if (q === 'negocio') await visita.fill('.di-q input', 'Tacos El Güero'), await visita.click('.di-q form .boton')
-    else if (q === 'wa') await visita.fill('.di-q [name=tel]', '341 123 4567'), await visita.fill('.di-q [name=nombre]', 'Beto Ramírez'), await visita.click('.di-q form .boton'), (mitad = 'ya')
-    else if (q === 'otra' && !(await visita.$('.dichas'))) await visita.fill('.di-q input', 'El refri no enfría y nadie avisa'), await visita.keyboard.press('Enter')
-    else if (q === 'otra' || q === 'hoy') await (q === 'hoy' && visita.click('.op >> nth=0')), await visita.click('.di-q [data-sigue]')
-    else await visita.click(`.di-q .op >> nth=${q === 'c' ? [0, 2, 1][i % 3] : 0}`)
-    await visita.waitForFunction((h) => (document.querySelector('.di-q h2')?.textContent || '') + (document.querySelector('.cuanto')?.textContent || '') + document.querySelectorAll('.dichas li').length !== h && !document.querySelector('.di-q.va'), antes, { timeout: 2500 }).catch(() => {})
+  await visita.waitForSelector('.di-q--negocio')
+  await visita.fill('.di-q input', 'Tacos El Güero')
+  await visita.keyboard.press('Enter')
+  await visita.waitForSelector('.di-q--giro:not(.va)')
+  cierto(/taquería/.test(await visita.textContent('.di-q h2')), 'por el nombre ya supone de qué es, y nada más pregunta si sí')
+  await visita.click('.di-q .op')
+  await visita.waitForSelector('.di-q--pasa')
+  for (const i of [0, 1, 3]) await visita.click(`.ops--quejas .op >> nth=${i}`)
+  await visita.click('[data-otra]')
+  await visita.fill('.otra input', 'El refri no enfría y nadie avisa')
+  await visita.keyboard.press('Enter')
+  await visita.click('.di-q [data-sigue]')
+  await visita.waitForSelector('.di-q--pesa:not(.va)')
+  await visita.click('.di-q .op >> nth=1')
+  const dichas = []
+  for (;;) {
+    const q = await (await visita.waitForFunction((l) => (document.querySelector('.con-res') ? 'ya' : ((t) => t && !l.includes(t) && t)(document.querySelector('.di-q--m:not(.va) h2')?.textContent)), dichas)).jsonValue()
+    if (q === 'ya') break
+    dichas.push(q)
+    await visita.click('.di-q .op >> nth=0')
   }
-  cierto(mitad && !mitad.completo && mitad.telefono === '3411234567', 'desde que deja su WhatsApp ya existe su expediente, aunque no termine')
-  await visita.waitForSelector('.di--ticket')
-  cierto((await uno('select completo from public.web_expedientes')).completo, 'al terminar sale su ticket, cuando de veras llegó')
+  cierto((await visita.textContent('.res-h')).length > 5 && !(await uno('select count(*)::int n from public.web_expedientes')).n, 'el diagnóstico contesta antes de pedir nada, y sin WhatsApp no se guarda nada')
+  await foto(visita, '0-respuesta')
+  await visita.click('[data-quiero]:visible')
+  await visita.fill('.res-va [name=tel]', '341 123 4567')
+  await visita.fill('.res-va [name=nombre]', 'Beto Ramírez')
+  await visita.press('.res-va [name=nombre]', 'Enter')
+  await visita.waitForSelector('.res-va fieldset')
+  cierto((await uno('select completo from public.web_expedientes')).completo, 'con el WhatsApp llega completo, y se le dice cuando de veras llegó')
+  await visita.click('.res-va [data-q="hoy"] .op >> nth=0')
+  await visita.click('.res-va [data-q="frecuencia"] .op >> nth=0')
+  cierto(await espera(async () => (await uno('select datos from public.web_expedientes')).datos.frecuencia === 'diario'), 'y lo que agrega después también')
 
   // ── el equipo lo encuentra ──
   const sincroniza = () => equipo.evaluate(async () => {
@@ -112,7 +125,7 @@ try {
   await equipo.click('a.pend-tx[href^="#/crm/web/"]')
   await equipo.waitForSelector('.web-dichos')
   const dicho = await equipo.textContent('.crm-main')
-  cierto(/Beto Ramírez/.test(dicho) && /341 123 4567/.test(dicho) && /El refri no enfría/.test(dicho) && /Lo que más pesa/.test(dicho), 'adentro está lo que contó, con sus palabras y lo que más pesa')
+  cierto(/Beto Ramírez/.test(dicho) && /341 123 4567/.test(dicho) && /El refri no enfría/.test(dicho) && /Lo que más pesa/.test(dicho) && /Quiere/.test(dicho), 'adentro está lo que contó, con sus palabras, lo que más pesa y con qué sistema se quedó')
   await sincroniza()
   cierto((await espera(async () => (await uno('select va from public.web_expedientes')).va === 'leido')), 'al abrirlo queda como leído')
   await foto(equipo, '3-uno')
@@ -173,6 +186,7 @@ try {
   for (const l of ['barberia', 'caja']) await otra.click(`[data-mepasa="${l}"]`)
   await otra.fill('form.falta input', 'Barbería Don Chuy')
   await otra.click('form.falta button[type="submit"]')
+  await otra.click('[data-deja]')
   await otra.fill('.falta--ya input', '341 765 4321')
   await otra.click('.falta--ya button[type="submit"]')
   await otra.waitForSelector('.falta--ya.con-tel')

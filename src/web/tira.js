@@ -51,7 +51,7 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
 
   /** Lo que lleva el ticket: `{ t, c, peso, tope }`. Cada texto se parte en los renglones que lo hagan verse grande. */
   T.pon = (bloques) => {
-    Object.assign(T, acomoda(bloques, letra))
+    Object.assign(T, { bloques }, acomoda(bloques, letra))
     if (quieto) (T.sale = T.largo), T.pinta(0)
   }
 
@@ -79,6 +79,27 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
     d.addColorStop(1, 'rgb(255 255 255 / 0)')
     x.fillStyle = d
     x.fillRect(iz, y0, an, an * 0.12)
+  }
+
+  /** Cómo va el ticket desde que se corta hasta que queda enfrente: su centro, su ancho y su giro. */
+  const pose = () => {
+    const { W, H, f } = T, y1 = f.oy + f.y * f.h * f.s, iz = f.papel[0] * f.w * f.s, an = f.an
+    const q = quieto ? 1 : entre((T.reloj - T.corte - 0.08) / 0.98), e = q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2
+    const an2 = T.alta ? min(W * 0.62, (T.hueco * 0.862) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo)
+    return {
+      e,
+      a: mezcla(an, an2, e) * (1 + 0.06 * sin(PI * q)),
+      cx: mezcla(iz + an / 2, T.alta ? W * 0.5 : W * 0.24, e),
+      cy: mezcla(y1 - (T.largo * an) / 2, T.alta ? T.hueco * 0.535 : H * 0.5, e) - sin(PI * q) * H * 0.05,
+      g: (T.alta ? -0.03 : -0.04) * e + sin(PI * q) * 0.1 + (quieto ? 0 : sin(T.reloj * 0.9) * 0.007 * e),
+    }
+  }
+  /** Ya cortado, dónde va el pedazo que dice `t`: su centro y su ancho en pixeles de la ventana, y su giro. De ahí se arranca. */
+  T.pedazo = (t) => {
+    const i = T.corte < 0 || !T.f?.img ? -1 : (T.bloques || []).findIndex((b) => b.t === t)
+    if (i < 0) return null
+    const { a, cx, cy, g } = pose(), y = ((T.tramos[i][0] + T.tramos[i][1] - T.largo) / 2) * a, r = lienzo.getBoundingClientRect()
+    return { x: r.left + cx - y * sin(g), y: r.top + cy + y * Math.cos(g), an: a, giro: g }
   }
 
   T.pinta = (dt) => {
@@ -135,12 +156,10 @@ export async function creaTira(lienzo, base, { quieto = false } = {}) {
       return
     }
     // se corta y viene al frente, completo
-    const q = quieto ? 1 : entre((T.reloj - T.corte - 0.12) / 1.1), e = q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2
-    const an2 = T.alta ? min(W * 0.62, (T.hueco * 0.862) / T.largo) : min(W * 0.31, (H * 0.86) / T.largo), a = mezcla(an, an2, e) * (1 + 0.06 * sin(PI * q))
-    const cx = mezcla(iz + an / 2, T.alta ? W * 0.5 : W * 0.24, e), cy = mezcla(y1 - (T.largo * an) / 2, T.alta ? T.hueco * 0.535 : H * 0.5, e) - sin(PI * q) * H * 0.05
+    const { e, a, cx, cy, g } = pose()
     x.save()
     x.translate(cx, cy)
-    x.rotate((T.alta ? -0.03 : -0.04) * e + sin(PI * q) * 0.1 + (quieto ? 0 : sin(T.reloj * 0.9) * 0.007 * e))
+    x.rotate(g)
     x.shadowColor = `rgb(0 6 50 / ${0.42 + 0.14 * e})`
     x.shadowBlur = mezcla(34, 62, e) * T.d
     x.shadowOffsetX = mezcla(-14, -24, e) * T.d

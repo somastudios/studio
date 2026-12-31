@@ -55,7 +55,7 @@
   border-radius: 36px;
 }
 
-.dv--tableta .dv-pantalla {
+.dv--tableta:not(.dv--plena) .dv-pantalla {
   border-radius: 16px;
 }
 
@@ -88,6 +88,8 @@
   display: none;
 }
 
+/* en el teléfono la barra del navegador es la de verdad */
+.dv[data-parado] .dv-nav,
 .dv[data-parado] .dv-gira {
   display: none !important;
 }
@@ -1340,4 +1342,128 @@ button.dk-fila:active {
 .cd-entra.se-va {
   opacity: 0;
   transform: scale(3.2);
+}
+
+/* ───────────────────────── Un producto sin foto (demos/arte.js) ───────────────────────── */
+
+.ct-arte {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  background: hsl(var(--h) 44% 91%);
+}
+
+.ct-arte i {
+  position: absolute;
+  display: block;
+}
+
+.ct-arte--0 i:nth-child(1) {
+  width: 34%;
+  aspect-ratio: 1;
+  left: 16%;
+  top: 14%;
+  border-radius: 50%;
+  background: hsl(var(--h) 62% 74%);
+}
+
+.ct-arte--0 i:nth-child(2) {
+  width: 130%;
+  height: 70%;
+  left: -42%;
+  top: 58%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) + 28) 40% 66%);
+}
+
+.ct-arte--0 i:nth-child(3) {
+  width: 120%;
+  height: 70%;
+  left: 26%;
+  top: 68%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) + 28) 36% 54%);
+}
+
+.ct-arte--1 i:nth-child(1) {
+  width: 52%;
+  aspect-ratio: 1;
+  left: 10%;
+  top: 16%;
+  border-radius: 50%;
+  background: hsl(var(--h) 52% 72%);
+}
+
+.ct-arte--1 i:nth-child(2) {
+  width: 52%;
+  aspect-ratio: 1;
+  left: 38%;
+  top: 26%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) + 40) 46% 62%);
+  mix-blend-mode: multiply;
+}
+
+.ct-arte--1 i:nth-child(3) {
+  width: 12%;
+  aspect-ratio: 1;
+  right: 10%;
+  top: 12%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) - 30) 60% 60%);
+}
+
+.ct-arte--2 i:nth-child(1) {
+  width: 44%;
+  height: 72%;
+  left: 12%;
+  bottom: 0;
+  border-radius: 999px 999px 0 0;
+  background: hsl(var(--h) 46% 68%);
+}
+
+.ct-arte--2 i:nth-child(2) {
+  width: 30%;
+  height: 46%;
+  left: 50%;
+  bottom: 0;
+  border-radius: 999px 999px 0 0;
+  background: hsl(calc(var(--h) + 36) 42% 58%);
+}
+
+.ct-arte--2 i:nth-child(3) {
+  width: 16%;
+  aspect-ratio: 1;
+  right: 10%;
+  top: 14%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) - 24) 62% 70%);
+}
+
+.ct-arte--3 i:nth-child(1) {
+  width: 150%;
+  height: 30%;
+  left: -25%;
+  top: 12%;
+  transform: rotate(-18deg);
+  background: hsl(var(--h) 50% 78%);
+}
+
+.ct-arte--3 i:nth-child(2) {
+  width: 150%;
+  height: 22%;
+  left: -25%;
+  top: 50%;
+  transform: rotate(-18deg);
+  background: hsl(calc(var(--h) + 30) 44% 66%);
+}
+
+.ct-arte--3 i:nth-child(3) {
+  width: 26%;
+  aspect-ratio: 1;
+  left: 58%;
+  top: 52%;
+  border-radius: 50%;
+  background: hsl(calc(var(--h) - 20) 48% 52%);
 }

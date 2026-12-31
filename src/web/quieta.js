@@ -29,7 +29,7 @@ export async function quieta({ base, trabajos, pasos, mueve, dice }) {
   }
   const aro = Object.assign(document.createElement('div'), { className: 'aroq' }), lista = document.createElement('ul')
   aro.append(foto(`${base}cerebro/aro.webp`), foto(`${base}cerebro/punto.webp`))
-  lista.append(...$$('.vueltas span').map((e) => Object.assign(document.createElement('li'), { textContent: e.textContent })))
+  lista.append(...$$('.vueltas .en-orden').map((e) => Object.assign(document.createElement('li'), { textContent: e.textContent })))
   junto($('.dice--2'), foto(`${base}cerebro/frente.webp`))
   junto($('.dice--3'), aro, lista)
   // y la vitrina, con sus cuatro pantallas prendidas

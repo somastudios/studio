@@ -1,5 +1,6 @@
 import { esc, dinero, toca, relojes, hora, enMin, porGrupo, iniciales } from '../kit.js'
 import { fotosPara, fotoLugar, img } from '../fotos.js'
+import { arte } from '../arte.js'
 
 // Catálogo y venta en línea.
 //   tienda   — escritorio: tienda con carrito lateral y pago en dos pasos hasta "Pedido confirmado".
@@ -10,7 +11,7 @@ export default {
   id: 'catalogo',
   nombre: 'Catálogo',
   vistas: {
-    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio', parado: false, fotos: true },
+    tienda: { titulo: 'Su tienda, abierta a toda hora', dispositivo: 'escritorio', fotos: true },
     whatsapp: { titulo: 'El pedido llega armado a su WhatsApp', dispositivo: 'telefono', fotos: true },
     menu: { titulo: 'Precios al día, sin reimprimir', dispositivo: 'telefono', fotos: true },
   },
@@ -34,19 +35,6 @@ const persona = (m) => m.clientes.find((c) => !TRATO.test(c)) || m.clientes[0]
 /** "Paola Méndez" → "Paola"; "Sra. Elizondo" se queda igual. */
 const dePila = (n) => (TRATO.test(n) ? n : String(n).trim().split(/\s+/)[0])
 
-const matiz = (texto) => {
-  let h = 0
-  for (const c of String(texto)) h = (h * 31 + c.charCodeAt(0)) % 360
-  return h
-}
-
-/** Dibujo abstracto y estable para un producto: cuatro composiciones, color según el nombre. */
-const arte = (nombre, clase = '', foto = null) => {
-  if (foto) return `<span class="ct-arte ct-arte--foto ${clase}" aria-hidden="true">${img(foto)}</span>`
-  const h = matiz(nombre)
-  return `<span class="ct-arte ct-arte--${(h + String(nombre).length) % 4} ${clase}" style="--h:${h}" aria-hidden="true"><i></i><i></i><i></i></span>`
-}
-
 const cantidad = (nombre, n) =>
   `<span class="dk-cant ct-cant"><button class="dk-ico-btn" data-menos="${esc(nombre)}" aria-label="Quitar uno">−</button><span class="ct-cant-n">${n}</span><button class="dk-ico-btn dk-ico-btn--pri" data-mas="${esc(nombre)}" aria-label="Agregar uno">+</button></span>`
 
@@ -56,21 +44,6 @@ const ESTILOS = `<style>
 .ct .dk-ico-btn{font-weight:600;font-size:18px;line-height:1}
 .ct .dk-btn--suave{color:var(--dk-acento)}
 .ct-vista{flex:1;min-height:0;display:flex;flex-direction:column}
-
-.ct-arte{position:relative;display:block;overflow:hidden;border-radius:16px;background:hsl(var(--h) 44% 91%)}
-.ct-arte i{position:absolute;display:block}
-.ct-arte--0 i:nth-child(1){width:34%;aspect-ratio:1;left:16%;top:14%;border-radius:50%;background:hsl(var(--h) 62% 74%)}
-.ct-arte--0 i:nth-child(2){width:130%;height:70%;left:-42%;top:58%;border-radius:50%;background:hsl(calc(var(--h) + 28) 40% 66%)}
-.ct-arte--0 i:nth-child(3){width:120%;height:70%;left:26%;top:68%;border-radius:50%;background:hsl(calc(var(--h) + 28) 36% 54%)}
-.ct-arte--1 i:nth-child(1){width:52%;aspect-ratio:1;left:10%;top:16%;border-radius:50%;background:hsl(var(--h) 52% 72%)}
-.ct-arte--1 i:nth-child(2){width:52%;aspect-ratio:1;left:38%;top:26%;border-radius:50%;background:hsl(calc(var(--h) + 40) 46% 62%);mix-blend-mode:multiply}
-.ct-arte--1 i:nth-child(3){width:12%;aspect-ratio:1;right:10%;top:12%;border-radius:50%;background:hsl(calc(var(--h) - 30) 60% 60%)}
-.ct-arte--2 i:nth-child(1){width:44%;height:72%;left:12%;bottom:0;border-radius:999px 999px 0 0;background:hsl(var(--h) 46% 68%)}
-.ct-arte--2 i:nth-child(2){width:30%;height:46%;left:50%;bottom:0;border-radius:999px 999px 0 0;background:hsl(calc(var(--h) + 36) 42% 58%)}
-.ct-arte--2 i:nth-child(3){width:16%;aspect-ratio:1;right:10%;top:14%;border-radius:50%;background:hsl(calc(var(--h) - 24) 62% 70%)}
-.ct-arte--3 i:nth-child(1){width:150%;height:30%;left:-25%;top:12%;transform:rotate(-18deg);background:hsl(var(--h) 50% 78%)}
-.ct-arte--3 i:nth-child(2){width:150%;height:22%;left:-25%;top:50%;transform:rotate(-18deg);background:hsl(calc(var(--h) + 30) 44% 66%)}
-.ct-arte--3 i:nth-child(3){width:26%;aspect-ratio:1;left:58%;top:52%;border-radius:50%;background:hsl(calc(var(--h) - 20) 48% 52%)}
 
 .ct-cant{gap:8px}
 .ct-cant-n{min-width:16px;text-align:center}
@@ -146,6 +119,26 @@ const ESTILOS = `<style>
 .ct-t-folio{margin-top:6px;font-size:16px}
 .ct-t-avance{width:100%;max-width:440px;margin:22px 0 20px;text-align:left}
 .ct-t-avance .dk-paso:last-child{padding-bottom:0}
+/* en un teléfono: las categorías debajo del nombre, los productos de dos en dos y el carrito, una barra abajo */
+[data-parado] .ct-t-cab{flex-wrap:wrap;height:auto;gap:4px 12px;padding:14px 18px 8px}
+[data-parado] .ct-t-cab>.dk-chip{display:none}
+[data-parado] .ct-t-nav{flex:1 0 100%;margin:0 -8px;overflow-x:auto;scrollbar-width:none}
+[data-parado] .ct-t-cuerpo{display:flex;flex-direction:column}
+[data-parado] .ct-t-main{flex:1;padding:14px 18px 22px}
+[data-parado] .ct-t-hero{grid-template-columns:1fr;gap:16px;padding:14px 14px 20px;margin-bottom:18px}
+[data-parado] .ct-t-hero .ct-arte{order:-1;height:112px}
+[data-parado] .ct-t-hero>div{padding:0 6px}
+[data-parado] .ct-t-h1{font-size:27px}
+[data-parado] .ct-t-rejilla{grid-template-columns:1fr 1fr;gap:12px}
+[data-parado] .ct-t-prod .ct-arte{height:122px}
+[data-parado] .ct-t-lado{border-left:0;border-top:1px solid var(--dk-linea);box-shadow:0 -14px 30px -22px rgb(0 0 0 / .5)}
+[data-parado] .ct-t-lado-cab{padding:12px 18px 0}
+[data-parado] .ct-t-lado-pie{border-top:0;padding:6px 18px 16px}
+[data-parado] :is(.ct-t-lado-c,.ct-t-lado-pie>.dk-entre:nth-child(-n+2),.ct-t-lado-pie>.dk-sep){display:none}
+[data-parado] .ct-t-hoja{padding:18px}
+[data-parado] :is(.ct-t-opc,.ct-t-pago){grid-template-columns:1fr}
+[data-parado] .ct-t-pago .ct-t-campos{margin-top:0}
+[data-parado] .ct-t-acc{flex-direction:column-reverse}
 
 /* Catálogo con pedido por WhatsApp (teléfono) */
 .ct-w-nombre{display:flex;align-items:center;gap:10px;margin-bottom:10px}

@@ -110,11 +110,12 @@ async function viva(b, t) {
   await p.fill('.falta input', 'Tacos El Güero')
   await quieto(p, 'form.falta .boton')
   await p.click('.falta button[type="submit"]')
-  await p.waitForSelector('.falta--ya .liga[data-abrir-suyo]', { state: 'visible', timeout: 45000 })
-  await quieto(p, '.liga[data-abrir-suyo]')
+  await p.waitForSelector('.falta--ya .boton[data-diagnostico]', { state: 'visible', timeout: 45000 })
+  await quieto(p, '.falta--ya .boton[data-diagnostico]')
   await p.foto('4-el-suyo')
-  await p.click('.liga[data-abrir-suyo]')
-  cierto(/b=Tacos/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: con el nombre de su negocio se abre su sistema`)
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  await p.waitForSelector('.di-q--pasa')
+  cierto(/taquerías/.test(await p.textContent('.di-q--pasa > p')), `${n}: con el nombre del negocio, el diagnóstico ya sabe de qué es y arranca en qué pasa`)
   await p.click('dialog [data-cierra]')
   await p.waitForFunction(() => !document.querySelector('dialog').open)
   // cómo se hace: el 1, el 2 y el 3 se prenden con lo que pasa en cada paso
@@ -354,43 +355,114 @@ async function vuelve(b, t) {
   await p.context().close()
 }
 
-/** El diagnóstico completo: sigue al nombre del ticket, no repite preguntas y acaba con su expediente. */
+/**
+ * El diagnóstico, de principio a fin: pocas preguntas, y contesta. Lo que más pesa, con qué se quita y ese sistema andando
+ * con el nombre del negocio. Hasta entonces se pide el WhatsApp.
+ */
 async function diagnostico(b, t) {
-  const p = await abre(b, { ...t, quieta: true }), n = t.nombre
-  await p.route('**/rest/v1/rpc/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }))
+  const p = await abre(b, { ...t, quieta: true }), n = t.nombre, manda = [], cortadas = []
+  await p.route('**/rest/v1/rpc/**', (r) => {
+    if (/web_guarda/.test(r.request().url())) manda.push(JSON.parse(r.request().postData()).p_datos)
+    return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
+  })
   await p.goto(U)
   await p.waitForSelector('.quieta .planeta')
   await p.fill('.falta input', 'Tacos El Güero')
   await p.click('.falta button[type="submit"]')
-  await p.fill('.falta--ya input', '341 123 4567')
-  await p.click('.falta--ya button[type="submit"]')
-  await p.click('.falta--ya [data-diagnostico]')
-  await p.waitForSelector('.di-q--giro')
-  cierto(true, `${n}: el diagnóstico arranca con el nombre que ya se puso`)
-  await p.click('.op[data-v="taqueria"]')
-  const vistas = [], cortadas = []
-  for (let k = 0; k < 420 && !(await p.$('.di--ticket')); k++) {
-    const q = await p.evaluate(() => document.querySelector('.di-q:not(.va)')?.innerText.split('\n').slice(0, 2).join(' '))
-    if (!q || vistas.at(-1) === q || /Mandando/.test(q)) {
-      await p.waitForTimeout(60)
-      continue
-    }
-    vistas.push(q)
-    // completa y con sus botones: las listas largas se recorren solas, lo demás no debe pedir que se baje
-    if (await p.$('.di.larga')) cortadas.push(q)
-    await p.evaluate((k) => {
-      const e = document.querySelector('.di-q'), f = e.querySelector('form'), ops = [...e.querySelectorAll('.op')], s = e.querySelector('[data-sigue]')
-      if (f?.tel) (f.tel.value = '3411234567'), f.requestSubmit()
-      else if (ops.length) ops[k % 3 % ops.length].click(), s?.click()
-      else s?.click() // si ya se está mandando, no hay nada que picar
-    }, vistas.length)
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  // completa y con sus botones: las listas largas se recorren solas, lo demás no debe pedir que se baje
+  const cabe = async (q) => (await p.$('.di.larga')) && cortadas.push(q)
+  await p.waitForSelector('.di-q--pasa')
+  await cabe('qué pasa')
+  await p.click('.di-q [data-sigue]')
+  cierto(/escoger/.test(await p.textContent('.di-q .mal')), `${n}: sin decir qué pasa no se puede seguir, y dice por qué`)
+  for (const i of [0, 1, 2]) await p.click(`.ops--quejas .op >> nth=${i}`)
+  await p.click('.ops--quejas .op >> nth=2') // se vale arrepentirse
+  await p.click('[data-otra]')
+  await p.fill('.otra input', 'El refri no enfría')
+  await p.keyboard.press('Enter')
+  const dichas = await p.$$eval('.ops--quejas .op.es', (l) => l.map((e) => e.textContent))
+  cierto(dichas.length === 3 && dichas[2] === 'El refri no enfría', `${n}: se escogen varias de una vez, y también se vale escribirla`)
+  await p.foto('8-que-pasa')
+  await p.click('.di-q [data-sigue]')
+  await p.waitForSelector('.di-q--pesa:not(.va)')
+  await cabe('cuál pesa más')
+  await p.click('.di-q .op >> nth=1')
+  const preguntas = []
+  for (;;) {
+    const q = await (await p.waitForFunction((l) => document.querySelector('.con-res') ? 'ya' : ((t) => t && !l.includes(t) && t)(document.querySelector('.di-q--m:not(.va) h2')?.textContent), preguntas)).jsonValue()
+    if (q === 'ya') break
+    preguntas.push(q)
+    await cabe(q)
+    await p.click('.di-q .op >> nth=0')
   }
-  if (await p.$('.di--ticket.larga')) cortadas.push('el expediente')
-  cierto(!!(await p.$('.di--ticket')), `${n}: el diagnóstico llega hasta su expediente (${vistas.length} preguntas)`)
-  cierto(new Set(vistas).size === vistas.length, `${n}: ninguna pregunta sale dos veces`)
-  cierto(!vistas.some((q) => /WhatsApp/.test(q)), `${n}: el WhatsApp que ya se dejó en el ticket no se vuelve a pedir`)
+  cierto(preguntas.length <= 3, `${n}: de lo que pesa más pregunta ${preguntas.length}, y ya`)
   cierto(!cortadas.length, `${n}: cada pregunta cabe completa${cortadas.length ? `, menos ${cortadas.join(' | ')}` : ''}`)
+  // la respuesta
+  await p.waitForSelector('.res-p.vivo', { timeout: 45000 })
+  await p.waitForFunction(() => !document.querySelector('dialog').getAnimations({ subtree: true }).some((a) => a.playState === 'running' && a.effect.getTiming().iterations === 1))
+  const r = await p.evaluate(() => {
+    const e = document.querySelector('.res'), ve = (s) => { const q = document.querySelector(s).getBoundingClientRect(); return q.width > 0 && q.top >= 0 && q.top < innerHeight - 30 && q.left >= -1 && q.right <= innerWidth + 1 }
+    return { pesa: document.querySelector('.res-q').textContent, ya: `${document.querySelector('.res-ya .oculto').textContent} ${document.querySelector('.res-h').textContent.replace(/\s+/g, ' ').trim()}`, va: document.querySelector('.res-p iframe').contentWindow.location.href, sobra: e.scrollWidth - e.clientWidth, seVe: ['.res-papel', '.res-ya', '.res-h', '.res-para', '.res-cel'].filter((s) => !ve(s)), boton: [...document.querySelectorAll('[data-quiero]')].filter((q) => { const c = q.getBoundingClientRect(); return c.width && c.bottom <= innerHeight && c.top > 0 }).length }
+  })
+  cierto(r.pesa === dichas[1] && /^ya hay \S+/.test(r.ya) && r.ya.endsWith('.'), `${n}: contesta lo que más pesa: «${r.pesa}», ${r.ya}`)
+  cierto(/n=taqueria/.test(r.va) && /b=Tacos/.test(r.va), `${n}: y su sistema ya está andando, con su nombre`)
+  cierto(!r.seVe.length && r.sobra <= 0 && r.boton === 1, `${n}: la respuesta cabe de un vistazo${r.seVe.length || r.sobra > 0 || r.boton !== 1 ? `, menos ${JSON.stringify(r)}` : ''}`)
   await p.foto('8-diagnostico')
+  // se prueba ahí mismo, y se regresa
+  await p.click('[data-dentro]:visible')
+  await p.waitForSelector('.dentro')
+  const toca = await p.evaluate(() => { const q = document.querySelector('.res-p').getBoundingClientRect(); return document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)?.tagName })
+  cierto(toca === 'IFRAME', `${n}: «Probarlo» deja usar el sistema sin salirse`)
+  await p.click('[data-fuera]')
+  cierto(!(await p.$('.dentro')), `${n}: y con «Regresar» se vuelve al diagnóstico`)
+  // lo que no pesa tanto también tiene lo suyo
+  const demas = await p.$$eval('.res-otros li', (l) => l.map((e) => e.innerText)), platica = await p.$$eval('.res [data-papel]', (l) => l.map((e) => e.dataset.papel))
+  cierto([...demas.join(' ').split('»'), ...platica].some((q) => q.includes(dichas[0])) && platica.includes('El refri no enfría'), `${n}: lo demás que se marcó también sale, y lo que no hay se dice`)
+  await p.click('[data-quiero]:visible')
+  await p.waitForFunction(() => { const q = document.querySelector('.res-va').getBoundingClientRect(); return q.top < innerHeight * 0.6 && q.bottom > 0 })
+  cierto(!manda.length, `${n}: hasta aquí no se ha mandado nada`)
+  const escribe = async () => decodeURIComponent(await p.getAttribute('.res-va a[href*="wa.me"]', 'href'))
+  cierto((await escribe()).includes(`Tacos El Güero. Lo que más pesa: ${dichas[1]}.`), `${n}: a quien prefiere escribir, el mensaje ya le sale con lo que contestó`)
+  // el aviso se lee encima, sin perder la respuesta
+  await p.click('.res-va [data-privacidad]')
+  await p.waitForSelector('.res-aviso h3')
+  await p.keyboard.press('Escape')
+  cierto(!(await p.$('.res-aviso')) && !!(await p.$('.con-res .res-va form')), `${n}: el aviso de privacidad se lee encima, y al cerrarlo la respuesta sigue ahí`)
+  await p.fill('.res-va [name=tel]', '341 12')
+  await p.press('.res-va [name=tel]', 'Enter')
+  cierto(/10/.test(await p.textContent('.res-va .mal')), `${n}: un número incompleto avisa`)
+  await p.fill('.res-va [name=tel]', '+52 1 341 123 4567')
+  await p.fill('.res-va [name=nombre]', 'Beto')
+  await p.press('.res-va [name=nombre]', 'Enter')
+  await p.waitForSelector('.res-va fieldset')
+  const d = manda.at(-1) || {}
+  cierto(d.completo && d.telefono === '3411234567' && d.contacto === 'Beto' && d.giro === 'taqueria' && d.marcados?.[0] === dichas[1] && d.marcados.length === 3 && d.pesa && !!d.extras?.quiere, `${n}: con el WhatsApp se manda completo${d.completo ? '' : `: ${JSON.stringify(d).slice(0, 300)}`}`)
+  await p.click('.res-va [data-q="hoy"] .op >> nth=0')
+  await p.waitForFunction(() => /cuaderno/.test(localStorage.getItem('soma-diagnostico')))
+  await p.waitForTimeout(150)
+  cierto(manda.at(-1)?.extras?.hoy === 'cuaderno', `${n}: lo que se agrega después también llega`)
+  await p.foto('8-mandado')
+  // al regresar, la respuesta sigue ahí
+  await p.click('.res-cierra')
+  await p.waitForFunction(() => !document.querySelector('dialog').open)
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  await p.waitForSelector('.con-res .res-h')
+  cierto((await p.textContent('.res-q')) === dichas[1], `${n}: quien ya lo hizo, al volver a abrirlo ve su respuesta`)
+  await p.click('[data-cambia]')
+  await p.waitForSelector('.di-q--pasa')
+  cierto((await p.$$('.ops--quejas .op.es')).length === 3, `${n}: y puede cambiar lo que pasa sin empezar de cero`)
+  // otro nombre, otro giro: lo de antes ya no cuenta, y si ya se había mandado es otro expediente
+  const id = () => p.evaluate(() => JSON.parse(localStorage.getItem('soma-diagnostico')).id), primero = await id()
+  await p.click('dialog [data-cierra]')
+  await p.waitForFunction(() => !document.querySelector('dialog').open)
+  await p.click('[data-otro]')
+  await p.fill('.falta input', 'Farmacia San José')
+  await p.click('.falta button[type="submit"]')
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  await p.waitForSelector('.di-q--pasa')
+  cierto(/farmacias/.test(await p.textContent('.di-q--pasa > p')) && !(await p.$('.ops--quejas .op.es')), `${n}: con otro nombre de otro giro, las preguntas son las de ese giro`)
+  cierto((await id()) !== primero, `${n}: y es otro expediente, el de antes no se encima`)
   await p.context().close()
 }
 
@@ -425,8 +497,8 @@ async function quieta(b, t) {
   cierto(enfoca, `${n}: la foto del mostrador se enfoca`)
   await p.fill('.falta input', 'Barbería Don Beto')
   await p.click('.falta button[type="submit"]')
-  await p.click('.liga[data-abrir-suyo]')
-  cierto(/b=Barber/.test((await (await p.waitForSelector('dialog iframe')).getAttribute('src')) || ''), `${n}: también abre su sistema`)
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  cierto(/barberías/.test(await p.textContent('.di-q--pasa > p')), `${n}: de ahí se sigue al diagnóstico`)
   await p.foto('9-quieta')
   await p.context().close()
 }
@@ -724,18 +796,21 @@ async function recado(b, t) {
   for (const [i, l] of [[1, 'barberia'], [0, 'taqueria'], [4, 'buro']]) {
     await ve(T[`lugar${i}`][0])
     await boton(l).click()
-    if ((await boton(l).textContent()).trim() !== 'Anotado') mal.push(`${l}: el botón no dice que se anotó`)
+    if ((await boton(l).locator('span').textContent()).trim() !== 'Anotado') mal.push(`${l}: el botón no dice que se anotó`)
     if (!(await p.$('.renglon'))) mal.push(`${l}: no se imprime`)
   }
   await p.foto('9-me-pasa')
+  if ((await p.$$eval('.mandado .cual', (l) => l.map((e) => e.textContent).sort().join(''))) !== '123') mal.push('los botones no cuentan cuántas van')
   await boton('buro').click()
-  if ((await boton('buro').textContent()).trim() !== 'Me pasa') mal.push('no se puede quitar una anotada')
+  if ((await boton('buro').locator('span').textContent()).trim() !== 'Me pasa') mal.push('no se puede quitar una anotada')
   await ve(T.giros[1])
   if (!/2 anotadas/.test(await p.textContent('form.falta p'))) mal.push(`el ticket no dice cuántas van: «${await p.textContent('form.falta p')}»`)
   await p.waitForFunction(() => getComputedStyle(document.querySelector('form.falta')).visibility === 'visible')
   await p.fill('form.falta input', 'Barbería Don Chuy')
   await p.press('form.falta input', 'Enter')
   await p.waitForFunction(() => getComputedStyle(document.querySelector('.falta--ya')).visibility === 'visible')
+  await quieto(p, '[data-deja]')
+  await p.click('[data-deja]')
   await p.fill('.falta--ya input', '341 12')
   await p.press('.falta--ya input', 'Enter')
   if (!/10/.test(await p.textContent('.falta--ya .mal'))) mal.push('un número incompleto no avisa')
@@ -750,8 +825,9 @@ async function recado(b, t) {
   if (d.marcados?.length !== 2) mal.push(`marcados: ${JSON.stringify(d.marcados)}`)
   if (Object.values(d.respuestas || {}).filter((q) => q === 'si').length + (d.propias?.length || 0) !== 2) mal.push(`las quejas no llegaron a sus preguntas: ${JSON.stringify([d.respuestas, d.propias])}`)
   // y si quiere contestar más, sigue desde ahí
-  await p.click('.falta--ya [data-diagnostico]')
-  await p.waitForSelector('dialog .di-q')
+  await p.click('.falta--ya .boton[data-diagnostico]')
+  await p.waitForSelector('dialog .di-q--pasa')
+  if ((await p.$$('.ops--quejas .op.es')).length !== 2) mal.push('las dos que ya dijo no salen marcadas')
   const sigue = await p.evaluate(() => JSON.parse(localStorage.getItem('soma-diagnostico')))
   if (sigue.negocio !== lleva.negocio || sigue.tel !== lleva.telefono) mal.push('el diagnóstico empieza de cero')
   const wa = await p.evaluate(() => { const a = document.querySelector('[data-wa="fin"]'); a.dispatchEvent(new Event('pointerdown')); return decodeURIComponent(a.href) })
@@ -827,7 +903,7 @@ async function cuadros(b, t) {
 /** Una copia fuera de su dirección (la vista previa): la demo es un enlace a la de siempre y el diagnóstico dice que es copia. */
 async function copia(b, t) {
   const p = await abre(b, t), n = t.nombre
-  await p.addInitScript(() => (sessionStorage.setItem('soma-intro', '1'), localStorage.setItem('soma-diagnostico', JSON.stringify({ id: '11111111-2222-4333-8444-555555555555', fecha: Date.now(), negocio: 'Tacos El Güero', giro: 'taqueria', respuestas: {}, propias: ['Se va la luz'], pesa: '', matices: {}, extras: {}, paso: 3, avance: 100, completo: true, v: 1, subido: 0, tel: '3410000000' }))))
+  await p.addInitScript(() => (sessionStorage.setItem('soma-intro', '1'), localStorage.setItem('soma-diagnostico', JSON.stringify({ id: '11111111-2222-4333-8444-555555555555', fecha: Date.now(), negocio: 'Tacos El Güero', giro: 'taqueria', respuestas: { 'fila-hora-fuerte': 'si' }, propias: ['Se va la luz'], pesa: '', matices: {}, extras: {}, paso: 3, avance: 100, completo: true, v: 1, subido: 0, tel: '3410000000' }))))
   let preguntas = 0
   p.on('request', (r) => (preguntas += /\/rest\/v1\/rpc\//.test(r.url())))
   await p.goto(`${U}?fuera`)
@@ -835,8 +911,10 @@ async function copia(b, t) {
   const van = await p.evaluate(() => [...document.querySelectorAll('[data-probar]')].map((a) => a.href))
   cierto(van.length === 5 && van.every((h) => /^https:\/\/somastudios\.github\.io\/studio\/#\/demo\/\w+\/\w+/.test(h)), `${n}: en una copia, «Probarlo» lleva a la demo de siempre`)
   await p.evaluate(() => document.querySelector('[data-diagnostico]').click())
-  await p.waitForSelector('dialog .di--ticket h2', { timeout: 45000 })
-  cierto(/copia/.test(await p.textContent('dialog h2')) && !preguntas, `${n}: en una copia, el diagnóstico dice que es copia y no le echa la culpa al internet`)
+  await p.waitForSelector('.con-res .res-h', { timeout: 45000 })
+  cierto(!!(await p.$('.res-p.foto')) && !(await p.$('.res-p iframe')), `${n}: en una copia, el diagnóstico contesta con la foto del sistema`)
+  await p.waitForSelector('.res-va h3')
+  cierto(/copia/.test(await p.textContent('.res-va h3')) && !preguntas, `${n}: dice que es copia y no le echa la culpa al internet`)
   await p.context().close()
 }
 

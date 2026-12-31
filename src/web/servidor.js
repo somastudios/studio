@@ -54,7 +54,7 @@ export function manda(d, { alTardar, veces = 7 } = {}) {
       try {
         await llama('web_guarda', { p_id: d.id, p_datos: limpio(d) }, 14000 + i * 6000)
         d.subido = v
-        guardaMio(d)
+        if (mio()?.id === d.id) guardaMio(d) // si ya se está haciendo el de otro negocio, ese no se toca
         return true
       } catch (e) {
         if (e.codigo >= 400 && e.codigo < 500 && e.codigo !== 408 && e.codigo !== 429) return false // no lo quiso: insistir no sirve
@@ -66,10 +66,17 @@ export function manda(d, { alTardar, veces = 7 } = {}) {
   }
   return (enviando = intenta())
 }
+/** Va a empezar el de otro negocio en este mismo aparato: si el de antes no ha llegado, se aparta y sale después. */
+const APARTE = 'soma-apartados', falta = (d) => !!d?.tel && (d.subido || 0) < (d.v || 0)
+export const aparta = (d) => falta(d) && guarda(APARTE, [...lee(APARTE, []).filter((q) => q.id !== d.id), d].slice(-6))
 /** Lo que se quedó sin mandar la vez pasada sale solo en cuanto se abre la página. */
-export function pendiente() {
+export async function pendiente() {
   const d = mio()
-  if (d && d.tel && (d.subido || 0) < (d.v || 0)) manda(d, { veces: 4 })
+  if (falta(d)) manda(d, { veces: 4 })
+  for (const q of lee(APARTE, [])) {
+    const ok = await llama('web_guarda', { p_id: q.id, p_datos: limpio(q) }).then(() => true, (e) => e.codigo === 400)
+    if (ok) guarda(APARTE, lee(APARTE, []).filter((x) => x.id !== q.id))
+  }
 }
 addEventListener('online', pendiente)
 

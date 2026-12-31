@@ -135,6 +135,9 @@ html.con-rueda:not(.acercada), html.con-rueda:not(.acercada) :is(body, #cielo, #
 /* el aro de Soma: su punto se prende cuando la cosa ya está en su lugar */
 .vueltas i { position: absolute; right: calc(100% + .5em); top: .33em; width: .72em; height: .72em; border: .12em solid #fff; border-radius: 50%; opacity: var(--n, 0); }
 .vueltas i::after { content: ''; position: absolute; inset: .1em; border-radius: 50%; background: #fff; }
+/* la pregunta por delante y su respuesta por atrás */
+.vueltas b { display: block; font-weight: 400; }
+.vueltas .en-orden { position: absolute; left: 0; top: 0; visibility: hidden; }
 
 /* ── De cerca ── */
 #sistemas { height: calc(100svh + 4 * 78svh); } /* de un lugar al otro, 78 */
@@ -233,11 +236,10 @@ body:not(.viva) .sigue { display: none; }
 .falta { position: absolute; left: var(--orilla); top: var(--menu); display: grid; justify-items: start; gap: .9em; width: min(39vw, 34em); visibility: hidden; }
 .falta[hidden] { display: none; }
 .falta .gigante { font-size: min(7.6vw, 14svh); line-height: .86; margin-bottom: .04em; }
-.falta--ya { width: min(42vw, 40em); gap: .56em; }
-.falta--ya .gigante { font-size: min(5vw, 9.4svh); }
+.falta--ya { width: min(47vw, 44em); gap: .56em; }
+.falta--ya .gigante { font-size: min(4.75vw, 9.4svh); }
 .falta--ya p.sube { max-width: none; }
 .falta--ya input { height: 2.66em; }
-.falta--ya:not(.con-tel) [data-diagnostico] { display: none; } /* una cosa a la vez: primero a dónde se contesta */
 .falta p { font-size: 1.14em; line-height: 1.36; max-width: 21em; text-wrap: pretty; }
 .falta label { width: min(100%, 23em); }
 .falta input { width: 100%; height: 3em; border: 0; border-radius: 99px; padding: 0 1.2em .06em; background: #fff; color: var(--tinta); font: 400 1.36rem/1.3 'Soma Orbita', sans-serif; letter-spacing: -.01em; box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 14px 34px rgb(0 10 70 / .28); outline: none; pointer-events: auto; transition: box-shadow .2s; }
@@ -246,14 +248,22 @@ body:not(.viva) .sigue { display: none; }
 .falta.no label { animation: no .4s; }
 @keyframes no { 25% { transform: translateX(-9px); } 60% { transform: translateX(7px); } }
 
-/* a dónde se contesta: ya con eso el botón grande es el de su sistema */
+/* una cosa a la vez: lo que sigue es el diagnóstico, y quien tenga prisa deja su WhatsApp */
 .tel { display: flex; flex-wrap: wrap; align-items: center; gap: .6em .8em; width: 100%; }
 .tel label { flex: 1 1 11em; }
 .tel .mal { flex: 1 0 100%; font-size: 1em; font-weight: 600; }
 .tel .mal:empty { display: none; }
-.falta--ya:is(.con-tel, .mandando) .tel, .falta--ya:not(.con-tel) .boton[data-abrir-suyo], .falta--ya.con-tel .liga[data-abrir-suyo] { display: none; }
+.falta--ya:not(.pide) .tel, .falta--ya.pide .boton[data-diagnostico], .falta--ya:not(.pide) .liga[data-diagnostico], .falta--ya:is(.pide, .con-tel) [data-deja], .falta--ya.pide [data-otro], .falta--ya.mandando .botones { display: none; }
 .falta--ya.no label { animation: no .4s; }
 .falta--ya .botones { gap: .3em 1.4em; }
+
+/* cuántas van: en el mismo botón, donde rodaba la canica, y en el menú, en su talón de papel */
+.cual { position: absolute; left: calc(var(--h) * .56); top: 50%; translate: -50% -52%; font: 400 1em/1 'Soma Orbita', sans-serif; color: var(--tinta); scale: 0; transition: scale .45s var(--llega); pointer-events: none; }
+.mandado .cual { scale: 1; }
+.mandado .canica { opacity: .28; }
+.nav nav [data-diagnostico] { position: relative; }
+.van { position: absolute; left: calc(100% + .5em); bottom: -.5em; width: 1.62em; height: 6em; display: grid; place-items: end center; padding-bottom: .74em; background: linear-gradient(#ffc629, #ffd257); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4px), 90% 100%, 80% calc(100% - 4px), 70% 100%, 60% calc(100% - 4px), 50% 100%, 40% calc(100% - 4px), 30% 100%, 20% calc(100% - 4px), 10% 100%, 0 calc(100% - 4px)); color: var(--tinta); font: 400 1.02em/1 'Soma Orbita', sans-serif; text-shadow: none; transform: translateY(-102%); visibility: hidden; transition: transform .6s var(--llega), visibility 0s .6s; }
+.van.si { transform: none; visibility: inherit; transition: transform .6s var(--llega); }
 
 /* ── «Me pasa»: lo que se imprime encima de la queja, se corta y cae (anota.js) ── */
 .renglon { position: fixed; z-index: 14; pointer-events: none; filter: drop-shadow(-4px 10px 14px rgb(20 6 0 / .38)); will-change: transform, clip-path; }
@@ -319,7 +329,7 @@ main footer > :not(.liga) { opacity: .82; }
   .portada-pie .botones { gap: .1em 1.4em; }
   .dice { font-size: min(11.6vw, 7svh); max-width: calc(100% - 2 * var(--orilla)); top: calc(max(14px, env(safe-area-inset-top)) + 4rem); translate: none; }
   :is(.vueltas, .cabeza) span { font-size: min(4.7vw, 2.4svh); }
-  .lema2 { display: none; } /* aquí lo dicen los celulares */
+  .portada-pie .lema2 { font-size: min(4.3vw, 2.5svh); max-width: 21em; text-wrap: balance; }
   .falta { top: auto; bottom: max(min(18px, 2svh), env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: min(.72em, 1.5svh); }
   .falta .gigante { font-size: min(12vw, 6.2svh); }
   .falta--ya { width: calc(100% - 2 * var(--orilla)); }
@@ -329,6 +339,7 @@ main footer > :not(.liga) { opacity: .82; }
   .falta--ya p:not(.mal) { min-height: 2.8em; }
   .tel { flex-wrap: nowrap; }
   .tel label { flex: 1 1 0; min-width: 0; }
+  .tel input { padding: 0 .95em .06em; font-size: 1.2rem; }
   .tel .mal { position: absolute; translate: 0 -2.4em; }
   form.falta p:not(.van) { display: none; } /* el título y la caja se explican solos, y abajo no hay más lugar */
   .falta label, .falta input { width: 100%; }
@@ -401,3 +412,5 @@ main footer > :not(.liga) { opacity: .82; }
 @media (prefers-reduced-motion: reduce) {
   html:not(.mueve) .aro::after { animation: none; transform: none; }
 }
+/* en los más angostos, el botón va debajo de su caja */
+@media (max-width: 340px) and (max-aspect-ratio: 1/1) { .tel { flex-wrap: wrap; } .tel label { flex: 1 0 100%; } }

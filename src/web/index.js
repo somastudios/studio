@@ -442,18 +442,19 @@ const dice2 = letrero(dice[0]), dice3 = letrero(dice[1]), azul = $('#que .fijo')
 // del lienzo, así que el cerebro la tapa cuando pasa por allá
 const enVueltas = $('.vueltas'), detras = el('<div class="cabeza" aria-hidden="true"><div></div></div>')
 $('.atras').append(detras)
+const ORDEN = TX['que.orden'].split('\n')
 const vueltas = TX['que.vueltas'].split('\n').map((t, i, l) => {
-  const e = el(`<span><i></i>${t}</span>`), b = el(`<span>${t}</span>`)
+  const e = el(`<span><i></i><b>${t}</b><b class="en-orden">${ORDEN[i] || t}</b></span>`), b = el(`<span>${t}</span>`)
   enVueltas.firstElementChild.append(e)
   detras.firstElementChild.append(b)
   // van en dos órbitas cruzadas, para que nunca se encimen
-  return { e, b, i, t, esc: 1, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1, r: azar(i * 2.7 + 5) * 11 }
+  return { e, b, i, t, caras: e.querySelectorAll('b'), esc: 1, a: (Math.floor(i / 2) / Math.ceil(l.length / 2) + (i % 2) * 0.08) * VUELTA, de: i % 2 ? -1 : 1, r: azar(i * 2.7 + 5) * 11 }
 })
 /** Dónde va el cerebro, dónde el aro y en qué renglón queda cada cosa. Todo en el hueco que dejan las frases. */
 function acomodaCabeza() {
   const alta = innerHeight > innerWidth, W = innerWidth, H = vh, orilla = parseFloat(getComputedStyle(dice3.e).left), n = vueltas.length, fil = Math.ceil(n / 2)
   const pie = (e) => e.offsetTop + e.offsetHeight, q = {}
-  const em = parseFloat(getComputedStyle(vueltas[0].e).fontSize), an = [0, 1].map((c) => Math.max(1, ...vueltas.filter((s) => Math.floor(s.i / fil) === c).map((s) => s.e.offsetWidth)))
+  const em = parseFloat(getComputedStyle(vueltas[0].e).fontSize), an = [0, 1].map((c) => Math.max(1, ...vueltas.filter((s) => Math.floor(s.i / fil) === c).map((s) => Math.max(s.e.offsetWidth, s.caras[1].offsetWidth))))
   if (alta) {
     const a = pie(dice2.e) + H * 0.02
     q.w = Math.min(W * 0.84, (H - a) * 0.86)
@@ -519,6 +520,9 @@ function gira(k) {
     // al llegar a su renglón se le prende su punto
     const n = prende((q - 0.72) * 0.5)
     if (s.n !== n) s.e.style.setProperty('--n', (s.n = n).toFixed(3))
+    // y se voltea, como letrero de terminal: lo que era pendiente ya trae su respuesta
+    const v = entre((q - 0.62) / 0.3)
+    if (s.v !== v) (s.v = v), s.caras.forEach((c, j) => ((c.style.transform = `scaleY(${Math.max(0, Math.cos(v * Math.PI) * (j ? -1 : 1)).toFixed(3)})`), (c.style.visibility = v < 0.5 === !j ? 'inherit' : 'hidden')))
   }
 }
 /**
@@ -914,10 +918,10 @@ function sigueAbajo(z, dt) {
   L.yAntes = y
   if (y > vh * 0.5) L.yaBajo = true
   // en el muro ya lo dice el papel, y en el último lugar ahí va un enlace
-  const estorba = (z === 'giros' && (G.aleja < 0.5 || (L.suya === undefined && (K?.nombre || document.activeElement?.form === formulario)))) || (E.alta && z === 'sistemas' && G.paso === sistemas.length - 1) || y > L.paradas.at(-1) - 9
+  const estorba = (z === 'giros' && (G.aleja < 0.5 || (L.suya === undefined ? K?.nombre || document.activeElement?.form === formulario : reloj - L.suya < 3.4 || yaEsta.classList.contains('pide')))) || (E.alta && z === 'sistemas' && G.paso === sistemas.length - 1) || y > L.paradas.at(-1) - 9
   const quiere = !estorba && !L.apagado && t > TIEMPOS.listo + 0.5 && L.espera > (L.yaBajo ? 1.1 : 0.4)
   L.cabeF = quiere ? L.cabeF ?? !ocupado('svg') : null
-  const si = !!L.cabeF, quisiera = si && E.alta && !G.modo && (!L.yaBajo || (L.espera > 7 && dt < 0.5))
+  const si = !!L.cabeF, quisiera = si && E.alta && !G.modo && z !== 'giros' && (!L.yaBajo || (L.espera > 7 && dt < 0.5))
   L.cabeL = quisiera ? L.cabeL ?? !ocupado('span') : null
   const dice = !!L.cabeL
   if (L.sigue !== si) sigueB.classList.toggle('si', (L.sigue = si))
@@ -1207,7 +1211,7 @@ function abreGiro(giro, t) {
 const enCelular = (e) => !!E.lugar && G.pega < 0.3 && E.foto.toca(sistemas[G.paso].lugares[E.alta ? 'alta' : 'ancha'], E.lugar, e.clientX * E.d, e.clientY * E.d)
 const abreCerca = (i) => abreSistema({ ruta: sistemas[i].ruta, giro: sistemas[i].giro, titulo: E?.P.find((p) => p.ruta === sistemas[i].ruta)?.t || '' })
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-mepasa],[data-probar],[data-giro],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-diagnostico],[data-obras],[data-regresa]')
+  const b = e.target.closest('[data-mepasa],[data-probar],[data-giro],[data-pared],[data-privacidad],[data-abrir-suyo],[data-otro],[data-deja],[data-diagnostico],[data-obras],[data-regresa]')
   if (!b) return
   if (b.dataset.mepasa) mePasa(b)
   else if (b.dataset.probar) FUERA || e.ctrlKey || e.metaKey || (e.preventDefault(), abreCerca(+b.dataset.probar))
@@ -1216,6 +1220,7 @@ document.addEventListener('click', (e) => {
   else if ('privacidad' in b.dataset) abrePrivacidad()
   else if ('abrirSuyo' in b.dataset) abreSuyo()
   else if ('otro' in b.dataset) otroNombre()
+  else if ('deja' in b.dataset) pregunta('deja'), $('input', yaEsta).focus({ preventScroll: true })
   else if ('diagnostico' in b.dataset) diagnostico({ negocio: L.nombre })
   else if ('obras' in b.dataset) e.preventDefault(), abreObras(+b.dataset.obras || 0, b.dataset.hueco ? +b.dataset.hueco : -1)
   else if ('regresa' in b.dataset) regresa()
@@ -1233,30 +1238,45 @@ function mePasa(b) {
     imprime(q.queja, $('.queja', b.closest('.paso')), BASE)
   }
   marcaQuejas()
+  comoVa()
 }
 /** Cada botón dice si ya se anotó, y en el ticket, cuántas van. */
 function marcaQuejas() {
-  const van = anotadas()
+  const van = anotadas(), orden = mio()?.pasa || []
   for (const b of $$('[data-mepasa]')) {
     const si = van.some((q) => q.lugar === b.dataset.mepasa)
     b.setAttribute('aria-pressed', String(si))
     b.classList.toggle('mandado', si)
     ;($('span', b) || b).textContent = TX[si ? 'sistemas.anotado' : 'sistemas.mepasa']
+    if (!$('.cual', b)) b.append(el('<b class="cual" aria-hidden="true"></b>'))
+    if (si) $('.cual', b).textContent = orden.indexOf(b.dataset.mepasa) + 1
   }
+  const talon = $('.van')
+  talon.classList.toggle('si', !!van.length)
+  if (van.length) talon.textContent = van.length
   const p = $('p', formulario)
   p.textContent = van.length ? pon(TX[van.length > 1 ? 'falta.van' : 'falta.va'], { n: van.length }) : TX['falta.d']
   p.classList.toggle('van', !!van.length)
 }
 const alCerrar = () => {
   if (/^#(expediente|diagnostico)/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search)
+  marcaQuejas()
   comoVa()
+  // si el nombre se puso allá, su ticket ya sale en «Falta uno.» y su celular, en el anillo
+  const d = mio()
+  if (d?.negocio && (L.suya === undefined || L.nombre !== d.negocio)) lanza(d.negocio, true)
+  else if (L.suya !== undefined) pregunta(d?.tel ? 'tel' : '')
 }
 const diagnostico = (o) => import('./diagnostico.js').then((m) => m.abreDiagnostico({ ...o, alCerrar })).catch(() => (location.href = wa(MENSAJE.problema)))
 /** A quien ya lo empezó o ya lo mandó, los botones le dicen por dónde va. */
 function comoVa() {
-  const m = mio(), k = m?.completo ? 'ya' : m?.tel || m?.paso > 2 ? 'sigue' : ''
-  if (!k) return
-  for (const b of $$('button[data-diagnostico]')) if (!b.closest('.falta')) ($('span', b) || b).textContent = TX[`diagnostico.${k}${b.closest('.nav') ? '' : '.largo'}`]
+  const m = mio(), k = m?.completo ? 'ya' : m?.tel || m?.paso >= 2 || m?.pasa?.length ? 'sigue' : ''
+  for (const b of $$('button[data-diagnostico]')) {
+    if (b.closest('.falta')) continue
+    const e = $('span', b) || b
+    b.dataset.dice ||= e.textContent
+    e.textContent = k ? TX[`diagnostico.${k}${b.closest('.nav') ? '' : '.largo'}`] : b.dataset.dice
+  }
 }
 if (mio()) queueMicrotask(comoVa)
 queueMicrotask(marcaQuejas)
@@ -1270,32 +1290,38 @@ document.addEventListener('click', (e) => {
 const traeAdivina = () => import('../content/adivina.js')
 /** Qué sistema se le enseña a cada giro y qué dice el botón de su pantalla. */
 const SUYO = { restaurante: ['pedidos/cliente', 'Ver el menú'], bar: ['comandero/mesas', 'Pedir otra ronda'], cafeteria: ['pedidos/cliente', 'Pedir para llevar'], taqueria: ['pedidos/cliente', 'Pedir aquí'], barberia: ['agenda/reservar', 'Apartar mi hora'], salon: ['agenda/reservar', 'Apartar mi cita'], spa: ['agenda/reservar', 'Apartar mi cita'], dentista: ['agenda/reservar', 'Agendar mi cita'], consultorio: ['agenda/reservar', 'Agendar mi cita'], veterinaria: ['agenda/reservar', 'Agendar su cita'], optica: ['agenda/reservar', 'Agendar mi examen'], gimnasio: ['mensualidades/acceso', 'Entrar'], escuela: ['mensualidades/control', 'Ver mi grupo'], hotel: ['agenda/anticipo', 'Reservar'], eventos: ['cotizador/cotizar', 'Cotizar mi evento'], ropa: ['catalogo/tienda', 'Ver la tienda'], abarrotes: ['caja/venta', 'Ver lo que hay'], ferreteria: ['cotizador/cotizar', 'Cotizar material'], papeleria: ['catalogo/whatsapp', 'Ver el catálogo'], farmacia: ['inventario/caducidades', 'Ver lo que hay'], carniceria: ['pedidos/mostrador', 'Pedir para recoger'] }
-async function lanza(nombre) {
-  const giro = (await traeAdivina().catch(() => null))?.adivinaGiro(nombre) || 'general', [ruta, que] = SUYO[giro] || ['tablero/hoy', 'Entrar']
+/** `callado`: el nombre se puso en el diagnóstico, aquí nada más se acomoda. */
+async function lanza(nombre, callado) {
+  const giro = (callado && mio()?.giro) || (await traeAdivina().catch(() => null))?.adivinaGiro(nombre) || 'general', [ruta, que] = SUYO[giro] || ['tablero/hoy', 'Entrar']
   L.nombre = nombre
   L.su = { ruta, giro }
   L.suya = reloj
-  const d = seLlama(nombre, giro), van = anotadas()
-  yaEsta.classList.toggle('con-tel', !!d.tel)
+  const d = callado ? mio() : seLlama(nombre, giro), van = d.completo && d.marcados?.length ? d.marcados.slice(0, 5) : anotadas().map((q) => q.queja)
   pregunta(d.tel ? 'tel' : '')
   sessionStorage.setItem('soma-negocio', nombre)
-  cuenta('suyo')
+  if (!callado) cuenta('suyo')
   if (E) pintaSuya(E.gl, E.suya.tex, nombre, que)
   // si dijo que le pasa algo, el ticket sale con eso; si no, con la lista de giros y su nombre al final
   if (K) K.abajo = yaEsta.offsetTop
-  if (K) K.mio = van.length ? [{ t: nombre, c: '#0a4bff', tope: 0.3 }, ...van.map((q) => ({ t: q.queja })), { t: `folio ${d.id.slice(0, 4).toUpperCase()}`, tope: 0.15, peso: 0 }] : null
+  if (K) K.mio = van.length ? [{ t: nombre, c: '#0a4bff', tope: 0.3 }, ...van.map((q) => ({ t: q })), { t: `folio ${d.id.slice(0, 4).toUpperCase()}`, tope: 0.15, peso: 0 }] : null
   if (K) (K.nombre = nombre), (K.corte = reloj)
-  pulso([7, 153, 7, 153, 7, 153, 7, 153, 7, 293, 24]) // los jalones de la impresora, y el corte
+  if (!callado) pulso([7, 153, 7, 153, 7, 153, 7, 153, 7, 293, 24]) // los jalones de la impresora, y el corte
   if (!E) return alTerminar()
-  if (!dedo) setTimeout(() => L.suya !== undefined && G.zona === 'giros' && (d.tel ? $('.boton[data-abrir-suyo]', yaEsta) : $('input', yaEsta)).focus({ preventScroll: true }), 2600)
+  if (!dedo && !callado) setTimeout(() => L.suya !== undefined && G.zona === 'giros' && $('.boton[data-diagnostico]', yaEsta).focus({ preventScroll: true }), 2600)
 }
-/** Lo que se lee debajo de «Ya no falta ninguno.»: '' falta el WhatsApp, 'va' se está mandando, 'tel' ya llegó, 'no' no hay señal. */
+/**
+ * Lo que sigue después del nombre: '' el diagnóstico, 'deja' se pide el WhatsApp, 'va' se está mandando, 'tel' ya llegó,
+ * 'no' no hay señal. Siempre una sola cosa que hacer.
+ */
 function pregunta(como) {
-  const van = anotadas().length, [t, d] = como === 'tel' ? ['falta.llego', 'falta.llego.d'] : como === 'va' ? ['falta.va.t', ''] : como === 'no' ? ['falta.luego', 'falta.luego.d'] : como === 'copia' ? ['falta.copia', 'falta.copia.d'] : ['falta.ya', van ? 'falta.tel' : 'falta.ya.d']
-  yaEsta.classList.toggle('con-tel', como !== '' && como !== 'va')
+  const van = anotadas().length, listo = !!mio()?.completo
+  const [t, d] = { deja: ['falta.deja.t', 'falta.deja.d'], va: ['falta.va.t', ''], tel: ['falta.llego', listo ? 'falta.listo.d' : 'falta.llego.d'], no: ['falta.luego', 'falta.luego.d'], copia: ['falta.copia', 'falta.copia.d'] }[como] || ['falta.ya', listo ? 'falta.listo' : van ? 'falta.tel' : 'falta.ya.d']
+  yaEsta.classList.toggle('pide', como === 'deja')
+  yaEsta.classList.toggle('con-tel', ['tel', 'no', 'copia'].includes(como))
   yaEsta.classList.toggle('mandando', como === 'va')
   $('h2', yaEsta).textContent = TX[t]
   $('p', yaEsta).textContent = d ? pon(TX[d], { negocio: L.nombre || '' }) : ''
+  for (const b of $$('[data-diagnostico]', yaEsta)) ($('span', b) || b).textContent = TX[listo ? 'diagnostico.ya.largo' : 'falta.preguntas']
 }
 const abreSuyo = () => L.su && abreSistema({ ...L.su, titulo: L.nombre, negocio: L.nombre })
 function otroNombre() {

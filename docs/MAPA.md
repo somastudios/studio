@@ -31,12 +31,12 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 
 ## Código (`src/`)
 
-### src/app · 12 archivos, 1135 líneas
+### src/app · 12 archivos, 1137 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `capas.js` | 154 | Capas que se abren encima de todo: diálogos, avisos breves y la capa de las demos | capas, abrirCapa, dialogo, confirmar, aviso, leerCampos |
-| `galerias.js` | 99 | Una demo suelta (la que el cliente abre en su teléfono), los créditos de sus fotos y la galería de iconos | vistaDemoSuelta, vistaCreditos, vistaIconos |
+| `galerias.js` | 101 | Una demo suelta (la que el cliente abre en su teléfono), los créditos de sus fotos y la galería de iconos | vistaDemoSuelta, vistaCreditos, vistaIconos |
 | `instala.js` | 69 | Que Soma abra aunque no haya señal y se pueda instalar como app: los datos para el teléfono y la copia que se queda guardada (pub… | preparaInstalacion |
 | `mapa.js` | 70 | Dónde está cada negocio y cómo llegar | distancia, metros, tieneLugar, comoLlegar, rutaPorVarios, enOrden, yaDioPermiso, dondeEstoy, PORQUE |
 | `pdf.js` | 125 | Un PDF de puro texto en hoja carta, sin librerías: lo justo para un acuerdo de una página | renglones, pdf |
@@ -161,6 +161,19 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `general.js` | 23 | La presentación general: las diez escenas originales, para cuando no hubo tiempo de preparar una visita o se quiere contar qué es… | vistaGeneral |
 | `montar.js` | 193 | Monta una presentación con la lista de escenas que se le pase y devuelve cómo desmontarla | montarDeck |
 
+### src/demos · 8 archivos, 1123 líneas
+
+| Archivo | Líneas | Qué es | Exporta |
+|---|---|---|---|
+| `arte.js` | 18 | La foto de un producto, o el dibujo que va en su lugar mientras no la hay | arte |
+| `fotos.js` | 148 | Fotos de muestra para las demos que ve el cliente del negocio (menú, tienda, catálogo, pedido desde la mesa, página y ficha de Go… | clavesDe, fotoDe, fotosPara, fotoLugar, img, CREDITOS, hayFotos |
+| `host.js` | 298 | Anfitrión de demos: dibuja el dispositivo (teléfono, tableta o escritorio), escala la pantalla para que quepa y monta el módulo | DISPOSITIVOS, medidaDe, aparatoDe, preparaDemo, montarDemo, tituloDemo, llevaFotos, abrirDemo |
+| `index.js` | 12 | Registro de módulos de demo | MODS, hayDemo |
+| `kit.js` | 121 | Herramientas compartidas por todas las demos | esc, dinero, toca, toast, hoja, iniciales, hora, haceMin, enMin, relojes, cuenta, tono, … (13) |
+| `muestra.js` | 56 | Datos de muestra para las demos | muestra |
+| `piso-vistas.js` | 349 | Cuatro pantallas de piso que viven dentro de otros módulos (comandero, caja y tareas) | cuenta, propinas, cierre, reconocimientos |
+| `piso.js` | 121 | Datos de muestra para las demos de piso (cocina, salón, cuentas, propinas, cierre) | mesaDe, meseros, deEstacion, ordenesDeMuestra, insumosDe, salonDeMuestra, cuentasDeMuestra |
+
 ### src/demos/escenas · 7 archivos, 1961 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
@@ -173,25 +186,13 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `salon.js` | 276 | El salón de noche, en maqueta |  |
 | `set.js` | 693 | Un set en 3D: la foto que renderizó Blender, los pedazos que cambian (cuadro por cuadro) y lo que se escribe encima en vivo | haySet, preparaSet, todoLo3D, montarSet |
 
-### src/demos · 7 archivos, 1105 líneas
-
-| Archivo | Líneas | Qué es | Exporta |
-|---|---|---|---|
-| `fotos.js` | 148 | Fotos de muestra para las demos que ve el cliente del negocio (menú, tienda, catálogo, pedido desde la mesa, página y ficha de Go… | clavesDe, fotoDe, fotosPara, fotoLugar, img, CREDITOS, hayFotos |
-| `host.js` | 298 | Anfitrión de demos: dibuja el dispositivo (teléfono, tableta o escritorio), escala la pantalla para que quepa y monta el módulo | DISPOSITIVOS, medidaDe, aparatoDe, preparaDemo, montarDemo, tituloDemo, llevaFotos, abrirDemo |
-| `index.js` | 12 | Registro de módulos de demo | MODS, hayDemo |
-| `kit.js` | 121 | Herramientas compartidas por todas las demos | esc, dinero, toca, toast, hoja, iniciales, hora, haceMin, enMin, relojes, cuenta, tono, … (13) |
-| `muestra.js` | 56 | Datos de muestra para las demos | muestra |
-| `piso-vistas.js` | 349 | Cuatro pantallas de piso que viven dentro de otros módulos (comandero, caja y tareas) | cuenta, propinas, cierre, reconocimientos |
-| `piso.js` | 121 | Datos de muestra para las demos de piso (cocina, salón, cuentas, propinas, cierre) | mesaDe, meseros, deEstacion, ordenesDeMuestra, insumosDe, salonDeMuestra, cuentasDeMuestra |
-
-### src/demos/mod · 21 archivos, 7609 líneas
+### src/demos/mod · 21 archivos, 7603 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
 | `agenda.js` | 915 | Agenda |  |
 | `caja.js` | 412 | Caja y cobro | SALIDA, CORTE |
-| `catalogo.js` | 784 | Catálogo y venta en línea |  |
+| `catalogo.js` | 777 | Catálogo y venta en línea |  |
 | `cocina.js` | 394 | Preparación |  |
 | `comandero.js` | 686 | Demo: comandero |  |
 | `costos.js` | 78 | Costo real y margen | costosDe |
@@ -204,7 +205,7 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `mensualidades.js` | 130 | Mensualidades |  |
 | `ordenes.js` | 69 | Órdenes de servicio |  |
 | `pedidos.js` | 238 | Demo ejemplar: pedidos |  |
-| `presencia.js` | 150 | Presencia |  |
+| `presencia.js` | 151 | Presencia |  |
 | `salon.js` | 330 | El salón |  |
 | `seguimiento.js` | 105 | Clientes y seguimiento |  |
 | `tablero.js` | 747 | Demo: tablero | sieteDias |
@@ -342,35 +343,37 @@ Lo escribe `node scripts/mapa.mjs` a partir del repo. No se edita a mano: se vue
 | `precio.js` | 515 | «Cómo se paga»: de día, en la azotea de su negocio | ENTRA, montaPrecio |
 | `sistema.js` | 400 | «Su sistema»: una pieza a la vez, en su propio local y de noche | sistema |
 
-### src/web · 27 archivos, 4965 líneas
+### src/web · 29 archivos, 5495 líneas
 
 | Archivo | Líneas | Qué es | Exporta |
 |---|---|---|---|
-| `anota.js` | 48 | Al decir «Me pasa», esa queja se imprime: sale en papel amarillo encima de donde se lee, a jalones, se corta y cae hacia el ticke… | imprime |
+| `anota.js` | 60 | Al decir «Me pasa», esa queja se imprime: sale en papel amarillo encima de donde se lee, a jalones, se corta y cae hacia el ticke… | papelito, aJalones, imprime |
 | `avance.js` | 49 | Cuánto falta del diagnóstico: el mismo cable del cerebro, que se va enrollando con cada respuesta hasta cerrar el aro de Soma | creaAvance |
 | `boton.js` | 97 | Los botones: porcelana de Blender (herramientas/anillo/boton.py) con un riel donde rueda una canica de luz | viste |
 | `cinetica.js` | 49 | Letras que se estiran: Archivo en seis versiones (angosta, normal y ancha, por delgada y gorda), con los mismos puntos en el mism… | AMARILLO, AIRE, mezclas, media, mide, traza, traeLetras |
 | `cortos.js` | 115 | Lo que pasa en cada lugar, en video: primero cómo es hoy y luego cómo queda (herramientas/3d/lugares.py y libreta.py) | creaCorto |
-| `diagnostico.js` | 307 | El diagnóstico desde la página: las mismas preguntas de la visita en persona, una por pantalla | abreDiagnostico |
+| `diagnostico.js` | 453 | El diagnóstico desde la página, como en la visita en persona: se dice qué pasa, se escoge lo que pesa más, una o dos preguntas pa… | abreDiagnostico |
 | `escena.js` | 420 | El cielo de la página: un solo lienzo de principio a fin, con el planeta, su anillo de pantallas y la cámara que va de una a otra | entre, mezcla, suave, frena, VUELTA, N, entrePosturas, LOGO, TIEMPOS, AZUL_LUZ, creaEscena |
 | `escribe.js` | 94 | Lo escrito a mano | aMano |
-| `expediente.js` | 67 | El expediente de quien visita | nuevo, anotadas, acomoda, anota, titulos, seLlama, digitos, dejaWhatsApp |
+| `expediente.js` | 88 | El expediente de quien visita | nuevo, anotadas, acomoda, anota, titulos, deOtro, seLlama, digitos, dejaWhatsApp |
 | `fila.js` | 40 | Subir una foto a la tarjeta de video ocupa a la página unos milisegundos | turno, semueve, atiende, quePasen, archivo, abreFoto, adelanta |
 | `foco.js` | 36 | Cómo prende y cómo se apaga una luz de verdad | foco, prende, titubea, amago, funde, brasa |
 | `guion.js` | 263 | A dónde va la cámara conforme se baja | AZUL, AMARILLO, hex, creaGuion |
-| `index.js` | 1617 | La web de Soma, de la pantalla que carga al WhatsApp |  |
+| `index.js` | 1643 | La web de Soma, de la pantalla que carga al WhatsApp |  |
 | `logo.js` | 8 | Sale de herramientas/anillo/logo.py | CAJA, TRAZO, logo, MAPA |
 | `minis.js` | 57 | La miniatura borrosa de cada foto (herramientas/3d/minis.py) | mini |
 | `movimiento.js` | 32 | ¿La página se mueve o va quieta? Va quieta si el aparato pide menos movimiento (en muchos Android el ahorro de batería lo prende… | MUEVE, CALMA, QUIETA, echaAAndar, detente |
 | `perspectiva.js` | 17 | Pone algo plano de la página (un texto, una hoja) en un plano que se ve en perspectiva | homografia, cae, enCss |
 | `privacidad.js` | 20 | El aviso de privacidad de la web | aviso |
+| `propuesta.js` | 58 | Lo que contesta el diagnóstico: con qué se quita cada cosa que le pasa | yaHay, propuesta, receta |
 | `quieta.js` | 91 | Acomoda la página cuando no hay 3D: pone las fotos del planeta y de las pantallas donde irían vivas | quieta |
-| `renglones.js` | 60 | Letras que llenan el papel: cada texto se parte en los renglones que lo hagan verse más grande, y cada letra toma el ancho que ha… | M, acomoda, pinta |
+| `renglones.js` | 61 | Letras que llenan el papel: cada texto se parte en los renglones que lo hagan verse más grande, y cada letra toma el ancho que ha… | M, acomoda, pinta |
+| `resultado.js` | 232 | El resultado del diagnóstico | REGRESA, dos, creaResultado |
 | `rueda.js` | 125 | Cómo se mueve la página | resorte, creaRueda |
-| `servidor.js` | 111 | Lo que la web le pregunta y le manda al servidor | FUERA, mio, guardaMio, manda, pendiente, ver, cuenta, panel, traePanel |
-| `textos.js` | 159 | Todo lo que dice la web de Soma | CONTACTO, T, MENSAJE, MURO, CUANTOS, DE_CERCA, TRABAJOS, pon, wa |
+| `servidor.js` | 118 | Lo que la web le pregunta y le manda al servidor | FUERA, mio, guardaMio, manda, aparta, pendiente, ver, cuenta, panel, traePanel |
+| `textos.js` | 167 | Todo lo que dice la web de Soma | CONTACTO, T, MENSAJE, MURO, CUANTOS, DE_CERCA, TRABAJOS, pon, wa |
 | `ticket.js` | 534 | El ticket: empieza siendo un muro amarillo de letras que se estiran, la cámara se aleja y resulta que es papel saliendo de una im… | creaTicket |
-| `tira.js` | 176 | La tira del diagnóstico: cada cosa que se contesta se imprime en el ticket, en letras que llenan el ancho del papel | creaTira |
+| `tira.js` | 195 | La tira del diagnóstico: cada cosa que se contesta se imprime en el ticket, en letras que llenan el ancho del papel | creaTira |
 | `ventana.js` | 73 | Lo que se abre encima de la página: un sistema funcionando, la pared con todos y el aviso de privacidad | demo, ventana, barra, seguro, abreSistema, abrePared, abrePrivacidad |
 | `vivas.js` | 300 | Las pantallas que trabajan: conforme se baja, en cada una pasa lo que el sistema hace | creaViva, BARRA, pintaBarra, pintaSuya |
 
@@ -412,7 +415,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `demo-escenas.css` | 1709 | Las escenas en 3D de las demos | `es-` `mo-` `ck-` `sl-` `pz-` `dv-` |
 | `demo-piso.css` | 176 | Las demos de piso (cocina, salón, cuentas, propinas, cierre) | `pi-` `dk-` |
 | `demo-soma.css` | 787 | UI Soma en las demos · una sola hoja para las 52 pantallas | `dk-` |
-| `demo.css` | 1344 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `iv-` `cd-` `es-` `capa-` |
+| `demo.css` | 1470 | Demos: el dispositivo y el kit de interfaz | `dk-` `dv-` `iv-` `cd-` `ct-` `es-` `capa-` |
 | `hoy.css` | 639 | «Hoy»: la pantalla que se ve primero | `hoy-` `ficha-` `sd-` `rj-` `crm-` `a-` `emb-` |
 | `interno.css` | 929 | Acceso, presala y cierre de visita | `ps-` `en-` `a-` `c-` |
 | `main.css` | 703 |  | `hud-` `menu-` `rbtn-` `is-` `t-` |
