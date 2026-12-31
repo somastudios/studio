@@ -91,7 +91,7 @@ else:
     c.calculadora(-4.95, 0.75, 7, 0.86, '3,650'); calc = c.grupos['g-calc'][0]
     c.plastico(calc, (3.05, 4.05), (0, 0, 0.52)); c.cinta((0, 1.98, 0.56), (0, 0, 3), 1.9, 0.5, semilla=6, color=(222, 190, 120)).parent = calc
     c.moneda(-3.62, -2.62, 0, 0.9, (0, 0, 20), True, True); c.moneda(-4.32, -2.32, 0, 0.9, (0, 0, 130), True, True); c.moneda(-3.97, -2.47, 0.10, 0.78, (4, 8, 60), False, True)
-    c.rollo(5.35, -1.55, (90, 0, 28), 0.9, z=0.47)
+    c.rollo(5.10, 0.30, (90, 0, 28), 0.9, z=0.47)
     c.cinta((4.25, 3.05, 0.012), (0, 0, 40), 1.35, 0.46, semilla=3)
 if LIB:  # donde va el texto no hay nada
     c.aro_cafe(-1.75 if A else -2.75, -2.95 if A else 2.35, 0.86, 0.75, (74, 26, 6), semilla=9)
