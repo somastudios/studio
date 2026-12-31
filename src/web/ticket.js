@@ -328,7 +328,7 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
    * Pinta. `o.aleja` mueve la cámara (de 0, pegada al papel, a 1); `o.hace` son los segundos que lleva el muro a la vista
    * y `o.reloj`, los que llevan andando las letras. Si ya se cortó, `T.corte` es desde cuándo.
    */
-  T.pinta = ({ aleja = 1, reloj = 0, tiempo = reloj, hace = 0 }) => {
+  T.pinta = ({ aleja = 1, reloj = 0, tiempo = reloj, hace = 0, sinTicket = false }) => {
     if (!T.listo) return
     acomoda(hace, T.corte >= 0 ? 1 : aleja)
     const f = T.f, c = camara(0, aleja), { s, ox, oy } = c, [x0, y0, x1, , x2, y2, x3] = f.papel
@@ -336,16 +336,29 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     x.setTransform(T.d, 0, 0, T.d, 0, 0)
     x.imageSmoothingQuality = 'medium'
     const q = T.corte >= 0 ? tiempo - T.corte : -1
+    if (sinTicket) {
+      // ya se cortó y va cayendo: la impresora, sin papel
+      if (T.donde === 'sin' && f.img) return
+      T.donde = f.img && f.vacia ? 'sin' : ''
+      x.fillStyle = PARED
+      x.fillRect(0, 0, T.W, T.H)
+      if (f.img || f.chica) x.drawImage(f.img || f.chica, ox, oy, f.w * s, f.h * s)
+      const [a, b, w1, h1] = f.sin
+      if (f.vacia) x.drawImage(f.vacia, ox + a * s, oy + b * s, w1 * s, h1 * s)
+      return
+    }
     // con la cámara quieta solo se vuelve a pintar el pedazo que cambia: el papel y su foquito, o el ticket ya enfrente
     const llego = q > 2.4 || (q >= 0 && T.quieto), donde = q < 0 || llego ? `${s}|${ox}|${oy}|${llego}` : '', quieta = donde && donde === T.donde
     T.donde = donde
     x.save()
+    // el pedazo que se vuelve a pintar va en pixeles enteros: a medio pixel, en la orilla se iba juntando una rayita
+    const pedazo = (a, b, w, h) => { const r = (v) => Math.round(v * T.d) / T.d; x.rect(r(a), r(b), r(a + w) - r(a), r(b + h) - r(b)) }
     if (quieta) {
       x.beginPath()
       if (llego) {
         const z = enfrente(), al = z.largo * z.an, g = Math.abs(z.g) + 0.02, a = (z.an + al * g) / 2 + 100, b = (al + z.an * g) / 2 + 110
-        x.rect(z.x - a, z.y - b, a * 2, b * 2)
-      } else x.rect(ox + x3 * s - 60, oy + y0 * s - 8, (x1 - x3) * s + 120, (y2 - y0) * s + 60 * s + 16)
+        pedazo(z.x - a, z.y - b, a * 2, b * 2)
+      } else pedazo(ox + x3 * s - 60, oy + y0 * s - 8, (x1 - x3) * s + 120, (y2 - y0) * s + 60 * s + 16)
       x.clip()
     }
     // a lo ancho no siempre hay foto: la pared sigue del mismo azul
@@ -453,6 +466,38 @@ export async function creaTicket(lienzo, base, filas, frase = 'el que sigue', ca
     }
     x.restore()
     x.restore()
+  }
+
+  /** Dónde está el ticket ahorita: en la impresora, o ya enfrente si se cortó. Centro, ancho, largo y ladeo. */
+  T.donde1 = () => {
+    if (T.corte >= 0) return enfrente()
+    const f = T.f, c = camara(0, 1), [x0, y0, x1, , x2, y2, x3] = f.papel, an = ((x1 - x0 + x2 - x3) / 2) * c.s
+    return { x: c.ox + ((x0 + x1) / 2) * c.s, y: c.oy + ((y0 + y2) / 2) * c.s, an, largo: f.V, g: 0 }
+  }
+  /** El ticket recortado, en su propio lienzo y de `an` de ancho: es el que cae hasta la repisa del 1. */
+  T.recorta = (an) => {
+    const d = T.d, q = T.corte >= 0 ? suyo() : null, largo = q ? q.largo : T.corte >= 0 ? T.f.V + 0.2 : T.f.V, al = largo * an, t = 0.022 * an
+    const c = Object.assign(document.createElement('canvas'), { width: Math.ceil(an * d), height: Math.ceil((al + t) * d) }), z = c.getContext('2d')
+    z.scale(d, d)
+    const g = z.createLinearGradient(0, 0, an * 0.3, al)
+    g.addColorStop(0, '#ffcf45')
+    g.addColorStop(0.35, AMARILLO)
+    g.addColorStop(1, '#f9bd1d')
+    z.fillStyle = g
+    z.beginPath()
+    z.moveTo(0, 0)
+    z.lineTo(an, 0)
+    z.lineTo(an, al)
+    for (let i = 22; i > 0; i--) z.lineTo(((i - 0.5) / 22) * an, al + t), z.lineTo(((i - 1) / 22) * an, al)
+    z.closePath()
+    z.fill()
+    const o = T.toca2
+    T.toca2 = null
+    if (q) pintaLetras(z, q.filas, 0, 0, an, 3)
+    else for (const f of [...T.filas, ...(T.nombre ? [] : [T.sigue])]) renglon(z, f, 0, an, f.y * an, 3)
+    T.toca2 = o
+    c.largo = largo
+    return c
   }
 
   /** Una hoja de papel: amarilla, con su sombra a lo largo y el doblez de arriba. */

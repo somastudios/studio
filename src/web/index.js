@@ -429,6 +429,9 @@ const cae = (c, dt) => {
   c.foto.style.opacity = c.t < 0 ? 0 : Math.min(1, c.t * 9)
   c.foto.style.transform = k === 1 ? '' : `translate(${(c.de[0] * (1 - k)).toFixed(2)}%,${(-16 * (1 - k)).toFixed(2)}%) rotate(${(c.de[1] * (1 - k)).toFixed(2)}deg) scale(${(1 + 0.12 * (1 - k)).toFixed(4)})`
 }
+// y lo que se lee en ese papel: al subir se desvanece antes de llegar al menú, para no cruzarse con él
+const enPapel = $$('#pago h2, #pago h3, #pago p, #pago .modo img').map((e) => ({ e: e.matches('img') ? e.parentNode.insertBefore(Object.assign(document.createElement('div'), { className: 'foto-modo' }), e) : e, img: e.matches('img') && e, y: 0, o: 1 }))
+for (const q of enPapel) if (q.img) q.e.append(q.img)
 const dichos = $$('.cuenta li'), luego = letrero($('#luego .gigante')), fin = letrero($('#contacto .gigante')), hechos = letrero($('#hechos .gigante')), otra = letrero($('#otra .gigante'))
 // lo que dice el dueño: llega suelto y se endereza
 const quejas = $$('.queja').map((e, i) => sueltas(e, 40 + i * 9))
@@ -761,6 +764,7 @@ function mide() {
     })
     dichos[0].parentNode.style.setProperty('--w', `${((Q.numeros[1][0] - Q.numeros[0][0]) * Q.w * c.s - 34).toFixed(1)}px`)
   }
+  for (const q of enPapel) q.y = q.e.getBoundingClientRect().top + scrollY
   for (const c of caen) c.y = c.e.getBoundingClientRect().top + scrollY
 }
 /**
@@ -785,11 +789,16 @@ const traeTicket = () => (L.trae ||= creaTicket(lienzoT, BASE, MURO, TX['falta.s
 }
 /** El muro de letras y su ticket: solo se pinta mientras se ve. */
 function ticket(z) {
-  const si = !!K?.listo && z === 'giros'
+  const cae = z === 'luego' && G.cae < 1, si = !!K?.listo && (z === 'giros' || cae)
   if (L.ticket !== si) lienzoT.style.visibility = (L.ticket = si) ? 'visible' : 'hidden'
+  // al seguir, el ticket se corta y la cámara baja con él: el mostrador se va para arriba y de abajo viene la pared del 1
+  const p = cae ? G.cae : 0, v = p ? `translate3d(0,${(-p * vh).toFixed(1)}px,0)` : ''
+  if (L.sube !== v) (lienzoT.style.transform = L.sube = v), (lienzoT.style.clipPath = p ? `inset(0 0 ${Math.max(0, lienzoT.clientHeight - vh)}px 0)` : ''), (lienzo.style.transform = p ? `translate3d(0,${((1 - p) * vh).toFixed(1)}px,0)` : ''), (cantoM.style.transform = `translate3d(0,${((1 - p) * vh).toFixed(1)}px,0)`), (cantoM.style.visibility = p ? 'visible' : 'hidden')
+  suelto(z)
   if (!si) return
-  // las letras salen de la pantalla amarilla en la que se acaba de entrar; al irse, se apaga la luz del mostrador
-  const o = +(suave(G.nace) * (1 - suave(G.noche))).toFixed(3)
+  if (cae) return K.pinta({ reloj, sinTicket: true })
+  // las letras salen de la pantalla amarilla en la que se acaba de entrar
+  const o = +suave(G.nace).toFixed(3)
   if (L.noche !== o) lienzoT.style.opacity = L.noche = o
   // ya quieto, en el teléfono las letras se mueven un cuadro sí y uno no
   const ya = K.corte < 0 && (G.aleja === 1 || (G.aleja === 0 && E.fuerza > 30))
@@ -797,6 +806,27 @@ function ticket(z) {
   L.ticketYa = ya
   K.mouse = dedo || !E.meta ? null : [((E.meta.x + 1) / 2) * innerWidth, ((E.meta.y + 1) / 2) * innerHeight]
   K.pinta({ aleja: G.aleja, reloj, hace: G.hace })
+}
+
+/** El ticket suelto: se corta de la impresora, cae dando vueltas y aterriza junto al 1. De ahí se va con los números. */
+const cantoM = el('<div class="canto-m" aria-hidden="true"></div>'), papelito = el('<div class="papelito" aria-hidden="true"></div>')
+lienzoT.after(cantoM, papelito)
+function suelto(z) {
+  const si = !!K?.listo && z !== 'giros' && (z === 'luego' || (z === 'hechos' && G.pasa < 1)) && L.pasos
+  if (!si) {
+    if (papelito.firstChild) papelito.replaceChildren(), (papelito.style.visibility = 'hidden')
+    return
+  }
+  const de = (L.sueltoDe = papelito.firstChild ? L.sueltoDe : K.donde1())
+  if (!papelito.firstChild) papelito.append(Object.assign(K.recorta(de.an), { style: `width:${de.an}px` })), (papelito.style.visibility = 'visible')
+  // dónde aterriza: recargado en el pie del 1
+  const Q = L.pasos, c = E.foto.camaraFocos(Q, innerWidth, vh, L.orilla, L.bajo), [, x1, y0, y1] = Q.numeros[0], largo = papelito.firstChild.largo, al = (y1 - y0) * Q.h * c.s * (E.alta ? 0.56 : 0.5), an = Math.min(al / largo, (E.alta ? 0.09 : 0.08) * innerWidth)
+  const a = { x: x1 * Q.w * c.s + c.ox + an * (E.alta ? 0.02 : 0.34), y: y1 * Q.h * c.s + c.oy - (an * largo) / 2 + 1, an, g: 0.075 }
+  const k = G.cae, e = suave((k - 0.08) / 0.92), vuela = Math.sin(Math.PI * Math.min(1, k * 1.04)), w = Math.exp(mezcla(Math.log(de.an), Math.log(a.an), suave((k - 0.2) / 0.78)))
+  const [dx, dy] = E.alta ? [0, -G.pasa * vh] : [-G.pasa * innerWidth, 0]
+  const x = mezcla(de.x, a.x, e) + Math.sin(k * 9) * innerWidth * 0.05 * vuela + dx, yy = mezcla(de.y, a.y, e) + vuela * vh * 0.03 + dy, g = mezcla(de.g, a.g, e) + Math.sin(k * 7.4) * 0.5 * vuela, cara = 1 - 0.34 * vuela * (0.5 - 0.5 * Math.cos(k * 14))
+  papelito.style.transform = `translate3d(${x.toFixed(1)}px,${yy.toFixed(1)}px,0) rotate(${g.toFixed(4)}rad) scale(${((w / de.an) * cara).toFixed(4)},${(w / de.an).toFixed(4)}) translate(-50%,-50%)`
+  papelito.classList.toggle('cayendo', k < 0.985)
 }
 
 /** El celular de quien visita: ya que se sabe cómo se llama su negocio, va en el anillo con los demás. */
@@ -816,12 +846,13 @@ const enHex = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)
 const hayV = HUECO.map((i) => i >= 0), luzV = [0, 0, 0, 0]
 if (E) muelle(pieV, 0, 9)
 function vitrina(z, dt, o) {
-  const aqui = z === 'hechos'
+  const aqui = z === 'hechos' || (z === 'luego' && G.pasa > 0)
+  o.pasa = G.pasa
   if (!aqui && !L.enVitrina) return
   L.enVitrina = aqui
   const m = L.mete, quieta = aqui && !m && Math.abs(y - G.s.hechos.a) < vh * 0.03
   const hayFoto = !!L.vitrina.L.si, tarde = !!L.vitrina.L.tarde
-  L.tv = aqui && G.prenden ? (dt > 0.5 ? 1.5 : (L.tv || 0) + dt) : 0
+  L.tv = z === 'hechos' && G.prenden ? (dt > 0.5 ? 1.5 : (L.tv || 0) + dt) : 0
   const vivos = [0, 1, 2, 3].filter((k) => hayV[k]), turno = L.tv > 2 && vivos.length ? vivos[Math.floor((L.tv - 2) / 3.6) % vivos.length] : -1
   const presenta = m ? m.k : L.sobre ?? turno
   for (let k = 0; k < 4; k++) {
@@ -841,7 +872,20 @@ function vitrina(z, dt, o) {
     if (m.v === 0 && m.va < 0) L.mete = null
   }
   const q = m ? m.v : 0
-  o.vitrina = { ...L.vitrina, cel: HUECO.map((i) => E.obras[Math.max(0, i)].cel), luces: luzV, liso, asoma: G.asoma, cual: m?.k, mete: q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2 }
+  o.vitrina = { ...L.vitrina, cel: HUECO.map((i) => E.obras[Math.max(0, i)].cel), luces: luzV, liso, asoma: 1, cual: m?.k, mete: q < 0.5 ? 4 * q ** 3 : 1 - (-2 * q + 2) ** 3 / 2 }
+}
+
+/** La luz del 3 se pasa al primer hueco de la vitrina: ella casi no se mueve, lo que se recorre es lo demás. Entre una pared y la otra, la esquina. */
+const luzP = el('<div class="luz-que-pasa" aria-hidden="true"></div>'), esquina = el('<div class="esquina" aria-hidden="true"></div>')
+lienzoT.after(esquina, luzP)
+function pasaLaLuz(z) {
+  const p = z === 'luego' || z === 'hechos' ? G.pasa : 0, si = p > 0 && p < 1, o = si ? suave(p / 0.2) * (1 - suave((p - 0.74) / 0.25)) : 0
+  if (si || L.luzP !== undefined) (luzP.style.opacity = +o.toFixed(3)), (esquina.style.visibility = si ? 'visible' : 'hidden'), (L.luzP = si ? o : undefined)
+  if (!si) return
+  esquina.style.transform = E.alta ? `translate3d(0,${(vh * (1 - p)).toFixed(1)}px,0)` : `translate3d(${(innerWidth * (1 - p)).toFixed(1)}px,0,0)`
+  const Q = L.pasos, c = E.foto.camaraFocos(Q, innerWidth, vh, L.orilla, L.bajo), [x0, x1, y0, y1] = Q.numeros[2], h = huecosV[0], q = suave((p - 0.26) / 0.5), [cx, cy] = E.alta ? [0, vh] : [innerWidth, 0]
+  const de = [((x0 + x1) / 2) * Q.w * c.s + c.ox - p * cx, ((y0 + y1) / 2) * Q.h * c.s + c.oy - p * cy], a = [h.offsetLeft + h.offsetWidth / 2 + (1 - p) * cx, h.offsetTop + h.offsetHeight / 2 + (1 - p) * cy]
+  luzP.style.transform = `translate3d(${mezcla(de[0], a[0], q).toFixed(1)}px,${mezcla(de[1], a[1], q).toFixed(1)}px,0) scale(${(1 + 0.35 * Math.sin(Math.PI * q)).toFixed(3)})`
 }
 
 // ── «Sigue abajo» ──
@@ -968,30 +1012,37 @@ function cuadro(dt) {
   if (z === 'trabajos' || (z !== 'hechos' && E.obras.some((q) => q.cel.video || q.placa?.video))) videos(z === 'trabajos' ? G.obra : -1)
   // ── el ticket ──
   ticket(z)
-  const enfrente = z === 'giros' && G.aleja > 0.86 && y < G.s.giros.b + vh * (E.alta ? 0.02 : 0.1), hace = L.suya === undefined ? -1 : reloj - L.suya
+  const enfrente = z === 'giros' && G.aleja > 0.86 && y < G.s.giros.b + vh * 0.02, hace = L.suya === undefined ? -1 : reloj - L.suya
   muelle(formulario, enfrente && hace < 0 ? 1 : 0, dt)
   muelle(yaEsta, enfrente && hace > 1.7 ? 1 : 0, dt)
   // ── lo demás ──
   if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const c of caen) cae(c, dt)
+  if (!G.modo && y + vh > G.s.pago.a && y < G.s.pago.a + G.s.pago.alto) for (const q of enPapel) {
+    const o = Math.round(suave((q.y - y - L.techo / E.d) / (vh * 0.075)) * 50) / 50
+    if (q.o !== o) q.e.style.opacity = q.o = o
+  }
   if (L.enPago !== (z === 'pago')) document.body.classList.toggle('en-pago', (L.enPago = z === 'pago')) // la sombra se mece nada más si se ve
   // ── cómo se hace: se prende un número y con él lo que dice ──
   entraLetrero(luego, z === 'luego' && G.prenden, dt)
-  if (z === 'luego' || z0 === 'luego') {
-    const dl = z === 'luego' ? dt : 9, { van, fuerza } = prendidos // si ya se fue, de una vez
-    L.cuenta = z === 'luego' && G.prenden ? (dl > 0.5 ? 9 : (L.cuenta || 0) + dl) : 0
+  const siguen = z === 'luego' || (z === 'hechos' && G.pasa < 1) // mientras pasa a la vitrina todavía se ven
+  if (siguen || z0 === 'luego') {
+    const dl = siguen ? dt : 9, { van, fuerza } = prendidos // si ya se fue, de una vez
+    const pasando = G.pasa > 0 || (z === 'luego' && y > G.s.luego.b) // al irse a la vitrina se van prendidos, y si se regresa ya están
+    L.cuenta = pasando ? 9 : z === 'luego' && G.prenden ? (dl > 0.5 ? 9 : (L.cuenta || 0) + dl) : 0
     const Q = cuentas[E.alta ? 'alta' : 'ancha']
     for (let i = 0; i < 3; i++) {
-      const si = L.cuenta > 0.1 + i * 0.95 // uno tras otro
+      const si = L.cuenta > 0.1 + i * 0.95 && !(i === 2 && G.pasa > 0.42) // uno tras otro; al irse, el 3 le pasa su luz a la vitrina
       van[i] = si ? (dl > 0.5 ? 9 : van[i] + dl) : fuerza[i] ? van[i] : 0
       fuerza[i] = si ? 1 : dl > 0.5 ? 0 : Math.max(0, fuerza[i] - dl / 0.22)
-      muelle(dichos[i], si ? 1 : 0, dl, 5)
+      muelle(dichos[i], si && !(G.pasa > 0) && z === 'luego' && G.prenden ? 1 : 0, dl, 5)
       if (!Q.foto && L.cuenta) (van[i] = 9), (fuerza[i] = 1) // si la foto viene tarde, cuando llegue ya va prendida
     }
-    if (z === 'luego') o.focos = { L: Q, iz: L.orilla * E.d, bajo: L.bajo * E.d, van, fuerza, luz: G.luz }
+    if (siguen) o.focos = { L: Q, iz: L.orilla * E.d, bajo: L.bajo * E.d, van, fuerza, luz: 1 }
   }
   // ── la vitrina y el final ──
-  entraLetrero(hechos, z === 'hechos' && !L.mete && y > G.s.hechos.a - vh * 0.16 && y < G.s.hechos.a + vh * 0.96, dt)
+  entraLetrero(hechos, z === 'hechos' && !L.mete && y > G.s.hechos.a - vh * 0.1 && y < G.s.hechos.a + vh * 0.96, dt)
   vitrina(z, dt, o)
+  pasaLaLuz(z)
   entraLetrero(otra, z === 'otra' && y > G.s.otra.a - vh * 0.12 && G.mete < 0.1, dt, 1.1)
   const cierra = z === 'contacto' && y > G.s.contacto.a - vh * 0.34 && y < G.s.contacto.b + vh * 0.012
   entraLetrero(fin, cierra, dt)
@@ -1005,7 +1056,7 @@ function cuadro(dt) {
   document.body.classList.toggle('boton-negro', enPago) // el de arriba es blanco siempre: nada más se cambia sobre el papel blanco
   document.body.classList.toggle('en-papel', enPago && y > G.s.pago.a + 40 && y + 120 < G.s.pago.a + G.s.pago.alto - curva)
   if (z === 'trabajos') indice.forEach((e, i) => e.classList.toggle('es', i === (G.u > 0.86 ? G.obra + 1 : G.obra)))
-  document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'libreta' && G.riega >= 0.42) || (z === 'giros' && G.aleja > 0.5 && G.noche < 0.5))
+  document.body.classList.toggle('sobre-azul', z === 'que' || (z === 'libreta' && G.riega >= 0.42) || (z === 'giros' && G.aleja > 0.5) || (z === 'luego' && G.cae < 0.5))
   deArriba(z, dt)
   sigueAbajo(z, dt)
   clava()

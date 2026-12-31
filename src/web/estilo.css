@@ -100,9 +100,6 @@ html.con-rueda:not(.acercada), html.con-rueda:not(.acercada) :is(body, #cielo, #
 .nav nav { display: flex; gap: 2.1em; font-weight: 500; }
 .nav nav > * { padding: .7em 0; }
 .nav nav > *:hover { text-decoration: underline; text-decoration-thickness: .09em; text-underline-offset: .3em; }
-/* en lo blanco, lo que sube se desvanece antes de llegar al menú */
-.nav::before { content: ''; position: absolute; inset: 0 0 -46px; z-index: -1; pointer-events: none; background: linear-gradient(var(--blanco) 46%, rgb(244 246 251 / 0)); opacity: 0; transition: opacity .3s; }
-.en-papel .nav::before { opacity: 1; }
 .claro .nav { color: var(--tinta); }
 .boton-negro .boton--nav { --b: var(--tinta); --t: #fff; --p: #6f97ff; box-shadow: 0 3px 0 rgb(0 0 0 / .28); }
 .sobre-azul .marca .lo-punto { fill: #fff; }
@@ -192,6 +189,14 @@ html:not(.en-obras) #trabajos, .en-obras main > section:not(#trabajos) { display
 /* ── El ticket: un muro amarillo de letras que resulta ser papel saliendo de una impresora (ticket.js) ── */
 #ticket { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; visibility: hidden; touch-action: pan-y; }
 #giros { height: 190svh; }
+/* al seguir, el ticket se corta y cae: el canto del mostrador, el papel suelto, y la luz que se pasa del 3 a la vitrina */
+.canto-m { position: fixed; z-index: 1; left: 0; right: 0; top: -13px; height: 15px; visibility: hidden; pointer-events: none; background: linear-gradient(#2a62c8, #0a2c86 45%, #051a5c); box-shadow: 0 26px 44px rgb(10 0 30 / .55); }
+.papelito { position: fixed; z-index: 1; left: 0; top: 0; visibility: hidden; pointer-events: none; transform-origin: 0 0; will-change: transform; filter: drop-shadow(-3px 4px 5px rgb(20 0 50 / .45)); }
+.papelito.cayendo { filter: none; }
+.papelito canvas { display: block; }
+.esquina { position: fixed; z-index: 1; left: 0; top: 0; visibility: hidden; pointer-events: none; width: 120px; height: 100lvh; margin-left: -60px; background: linear-gradient(90deg, transparent, rgb(4 1 8 / .5) 49.4%, rgb(255 214 170 / .16) 49.6% 50.4%, rgb(4 1 8 / .62) 50.6%, transparent); will-change: transform; }
+@media (orientation: portrait) { .esquina { width: 100vw; height: 120px; margin: -60px 0 0; background: linear-gradient(transparent, rgb(4 1 8 / .5) 49.4%, rgb(255 214 170 / .16) 49.6% 50.4%, rgb(4 1 8 / .62) 50.6%, transparent); } }
+.luz-que-pasa { position: fixed; z-index: 1; left: 0; top: 0; width: 86vmin; height: 86vmin; margin: -43vmin; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(closest-side, rgb(255 178 92 / .62), rgb(255 134 48 / .30) 38%, rgb(255 110 30 / .09) 68%, transparent); mix-blend-mode: screen; will-change: transform, opacity; }
 
 /* ── La bola: el punto final de «sistema.» prende y apaga todo ── */
 .bola { --r: calc(.0972 * var(--f)); position: absolute; left: calc(50% + 1.879 * var(--f) - var(--r)); top: calc(var(--ft) + .657 * var(--f) - var(--r)); width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%; background: var(--c, var(--azul)); box-shadow: inset 0 calc(-.1 * var(--r)) 0 rgb(0 0 0 / .24), inset 0 calc(.05 * var(--r)) 0 rgb(255 255 255 / .3); pointer-events: auto; }
@@ -228,7 +233,11 @@ body:not(.viva) .sigue { display: none; }
 .falta { position: absolute; left: var(--orilla); top: var(--menu); display: grid; justify-items: start; gap: .9em; width: min(39vw, 34em); visibility: hidden; }
 .falta[hidden] { display: none; }
 .falta .gigante { font-size: min(7.6vw, 14svh); line-height: .86; margin-bottom: .04em; }
-.falta--ya .gigante { font-size: min(6.6vw, 12.4svh); }
+.falta--ya { width: min(42vw, 40em); gap: .56em; }
+.falta--ya .gigante { font-size: min(5vw, 9.4svh); }
+.falta--ya p.sube { max-width: none; }
+.falta--ya input { height: 2.66em; }
+.falta--ya:not(.con-tel) [data-diagnostico] { display: none; } /* una cosa a la vez: primero a dónde se contesta */
 .falta p { font-size: 1.14em; line-height: 1.36; max-width: 21em; text-wrap: pretty; }
 .falta label { width: min(100%, 23em); }
 .falta input { width: 100%; height: 3em; border: 0; border-radius: 99px; padding: 0 1.2em .06em; background: #fff; color: var(--tinta); font: 400 1.36rem/1.3 'Soma Orbita', sans-serif; letter-spacing: -.01em; box-shadow: inset 0 2px 5px rgb(0 10 60 / .22), 0 14px 34px rgb(0 10 70 / .28); outline: none; pointer-events: auto; transition: box-shadow .2s; }
@@ -271,7 +280,8 @@ body:not(.viva) .sigue { display: none; }
 .en-pago .palma { animation-play-state: running; }
 @keyframes sopla { from { transform: rotate(-1.3deg); } to { transform: rotate(1.2deg) skewX(.9deg); } }
 /* los recibos y la llave (herramientas/3d/pago.py) caen en el papel y se acomodan */
-.modo img { display: block; width: min(38vw, 57svh, 26vw + 4svh); height: auto; margin: -2svh 0 .2svh -2vw; }
+.modo .foto-modo { width: min(38vw, 57svh, 26vw + 4svh); margin: -2svh 0 .2svh -2vw; }
+.modo img { display: block; width: 100%; height: auto; }
 
 /* ── Otro café: la frase va donde no hay nada, abajo en el teléfono y a la izquierda en compu ── */
 #otra { height: 100svh; }
@@ -312,6 +322,8 @@ main footer > :not(.liga) { opacity: .82; }
   .lema2 { display: none; } /* aquí lo dicen los celulares */
   .falta { top: auto; bottom: max(min(18px, 2svh), env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--orilla)); gap: min(.72em, 1.5svh); }
   .falta .gigante { font-size: min(12vw, 6.2svh); }
+  .falta--ya { width: calc(100% - 2 * var(--orilla)); }
+  .falta--ya::before { content: ''; position: absolute; z-index: -1; inset: -2.2em calc(-1 * var(--orilla)) -30svh; background: linear-gradient(rgb(9 74 182 / 0), rgb(9 74 182 / .94) 4.6em); } /* que lo que se lee no se cruce con el limón */
   .falta--ya .gigante { font-size: min(9vw, 5svh); white-space: nowrap; }
   .falta p { font-size: 1em; max-width: none; }
   .falta--ya p:not(.mal) { min-height: 2.8em; }
@@ -342,7 +354,7 @@ main footer > :not(.liga) { opacity: .82; }
   .palma { width: 118vw; top: 8vw; }
   .palma + .palma { width: 140vw; right: -30vw; top: 44svh; }
   .modo { display: grid; grid-template-columns: 43% 1fr; column-gap: 1em; align-content: center; }
-  .modo img { grid-row: 1 / 3; width: 122%; margin: 0 -4% 0 -16%; align-self: center; }
+  .modo .foto-modo { grid-row: 1 / 3; width: 122%; margin: 0 -4% 0 -16%; align-self: center; }
   .modo h3 { align-self: end; }
   #pago h3 { font-size: min(6.6vw, 3.8svh); }
   #pago p { font-size: min(1.04em, 2.6svh); }

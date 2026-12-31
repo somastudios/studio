@@ -284,19 +284,30 @@ export async function creaEscena(lienzo, base, { chico = false, sobrio = chico, 
         foto.pinta(L, W, H, { ...o.lugar, cam: E.lugar, plano: o.plano || [0, 0, 0, 0], corre, reloj })
         return
       }
+      // de los números a la vitrina: mientras pasa, se ven las dos. `pasa` es cuánto lleva; `lado`, qué pedazo le toca a cada una
+      const pasa = o.focos && o.vitrina ? o.pasa : 0, lado = (x, y, w, h) => (gl.enable(gl.SCISSOR_TEST), gl.scissor(Math.round(x), Math.round(H - y - h), Math.ceil(w), Math.ceil(h)))
+      const corrida = (k) => (E.alta ? [0, k * E.V] : [k * W, 0])
       if (o.focos) {
         E.ven = []
         E.cam = null
-        foto.focos(o.focos.L, W, H, { ...o.focos, V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
-        return
+        if (pasa) E.alta ? lado(0, 0, W, E.V * (1 - pasa)) : lado(0, 0, W * (1 - pasa), H)
+        foto.focos(o.focos.L, W, H, { ...o.focos, corrida: corrida(-pasa), V: E.V, reloj, corre: [E.mira.x * 0.0055 + sin(reloj * 0.41) * 0.0014, E.mira.y * 0.0035 + sin(reloj * 0.33 + 1) * 0.001] })
+        if (!pasa) return
       }
       if (o.vitrina) {
         E.ven = []
         E.cam = null
         const { L, a, b, mete = 0, cual = 0 } = o.vitrina, m = 1 - mete
         const c = E.camaraVitrina({ L, a, b })
+        if (pasa) {
+          const [dx, dy] = corrida(1 - pasa)
+          c.ox += dx
+          c.oy += dy
+          E.alta ? lado(0, E.V * (1 - pasa), W, H) : lado(W * (1 - pasa), 0, W, H)
+        }
         E.vitrina = mete > 0 ? vitrina.mete(c, L, cual, W, H, mete) : c
         vitrina.pinta(L, W, H, { ...o.vitrina, reloj, cam: E.vitrina, corre: [(E.mira.x * 0.006 + sin(reloj * 0.41) * 0.0016) * m, (E.mira.y * 0.004 + sin(reloj * 0.33 + 1) * 0.0011) * m] })
+        gl.disable(gl.SCISSOR_TEST)
         return
       }
       if (o.nada || o.plano?.[3] >= 1) {

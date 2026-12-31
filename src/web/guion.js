@@ -26,7 +26,7 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
   const giroDe = (i, a = 0) => a - (i / N) * VUELTA
   /** El giro que se busca, por el camino que quede más cerca de donde ya se va. */
   const cercano = (g, de) => g + Math.round((de - g) / VUELTA) * VUELTA
-  const G = { s: {}, v: 1, zona: 'portada', paso: -1, u: 0, obra: -1, libre: -0.44, hueco, ult: {} }
+  const G = { cae: 0, pasa: 0, s: {}, v: 1, zona: 'portada', paso: -1, u: 0, obra: -1, libre: -0.44, hueco, ult: {} }
 
   G.mide = (v) => {
     G.v = v
@@ -118,19 +118,19 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
       G.idea = y < mezcla(s.que.a, s.que.b, 0.5) ? 1 : 2
       o.nada = true // el azul lo pone la página: así lo que da vueltas pasa por atrás del cerebro
       E.gira = G.libre
-    } else if (y < s.sistemas.b + 0.7 * v) {
+    } else if (y < s.sistemas.b + 0.76 * v) {
       // ── los sistemas, cada uno en su lugar ──
       // Se entra en la pantalla de un celular y se sale por la de otro: en medio todo es del color de la pantalla.
       G.zona = 'sistemas'
       const n = cerca.length, x = entre(((y - s.sistemas.a) / (s.sistemas.b - s.sistemas.a)) * (n - 1), 0, n - 1), i = min(n - 1, floor(x + 1e-4)), u = max(0, x - i)
       const sale = tr(s.que.b + 0.08 * v, s.sistemas.a - 0.04 * v)
-      const entra = tr(s.sistemas.b + 0.04 * v, s.sistemas.b + 0.7 * v)
-      const cambio = i < n - 1 ? entre((u - 0.1) / 0.8) : 0, ya = cambio >= 0.5 ? i + 1 : i
+      const entra = tr(s.sistemas.b + 0.2 * v, s.sistemas.b + 0.76 * v)
+      const cambio = i < n - 1 ? entre((u - 0.2) / 0.74) : 0, ya = cambio >= 0.5 ? i + 1 : i
       G.cambio = cambio
       G.sale = sale
       G.entra = entra
       G.paso = ya
-      G.activo = entra > 0.04 ? -1 : cambio < 0.05 ? i : cambio > 0.84 ? i + 1 : -1 // de cuál se está leyendo
+      G.activo = y > s.sistemas.b + 0.05 * v ? -1 : u < 0.05 ? i : u > 0.9 ? i + 1 : -1 // de cuál se está leyendo: la frase se quita antes de que el celular se mueva
       const tono = (q) => (q.apagado ? [0.016, 0.018, 0.024] : hex(q.fondo)) // de qué color está su pantalla ahorita
       const c = cerca[ya], pasa = (a, b, k) => a.map((q, j) => mezcla(q, b[j], k))
       let pega = 0, liso = [0, 0, 0, 0]
@@ -143,40 +143,34 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
       o.lugar = { L: c.lugares[E.alta ? 'alta' : 'ancha'], pega, liso, viva: c.tex, u: sale < 1 ? 0.3 : 0.3 + x - ya }
       E.gira = G.libre
       o.plano = entra > 0 ? [...AMARILLO, suave((entra - 0.8) / 0.16)] : [...AZUL, 1 - suave(sale / 0.1)]
-    } else if (y < s.giros.b + 0.42 * v) {
+    } else if (y < s.giros.b + 0.03 * v) {
       // ── el ticket: tiene su propio lienzo, así que este descansa ──
       // La última pantalla era un muro de letras; se recorre solo, y al seguir la cámara se aleja y es un ticket.
       G.zona = 'giros'
       o.nada = true
-      G.nace = tr(s.sistemas.b + 0.7 * v, s.giros.a - 0.04 * v)
+      G.nace = tr(s.sistemas.b + 0.76 * v, s.giros.a - 0.03 * v)
       // el papel avanza solo, renglón por renglón (ticket.js)
       if (antes !== 'giros') desde = reloj
       G.hace = reloj - desde
       G.aleja = vaiven(tr(s.giros.a + 0.05 * v, s.giros.b - 0.03 * v))
-      // al irse, se apaga la luz del mostrador
-      G.noche = tr(s.giros.b + 0.04 * v, s.giros.b + 0.42 * v)
-      o.negro = G.noche > 0
-      E.gira = G.libre
-    } else if (y < s.luego.b + 0.46 * v) {
-      // ── cómo se hace: tres números de focos que se prenden uno por uno ──
-      G.zona = 'luego'
-      G.prenden = y > s.luego.a - 0.14 * v && y < s.luego.b + 0.08 * v
-      G.luz = suave(tr(s.giros.b + 0.4 * v, s.luego.a - 0.12 * v)) * (1 - suave(tr(s.luego.b + 0.1 * v, s.luego.b + 0.44 * v)))
       E.gira = G.libre
     } else if (y < s.pago.a + esq) {
-      // ── estos ya tienen el suyo: la vitrina sale de lo oscuro y sus huecos prenden uno por uno ──
-      G.zona = 'hechos'
-      G.asoma = suave(tr(s.luego.b + 0.46 * v, s.hechos.a - 0.16 * v))
-      G.prenden = y > s.hechos.a - 0.24 * v
+      // ── cómo se hace: el ticket se corta y cae, la cámara baja con él y donde aterriza está el 1. Prenden uno por uno ──
+      // ── y de ahí a la vitrina se pasa de lado (en teléfono, para abajo): la luz del 3 se va al primer hueco y lo prende ──
+      const pasa = tr(s.luego.b + 0.2 * v, s.hechos.a - 0.02 * v)
+      G.zona = pasa < 0.5 ? 'luego' : 'hechos'
+      G.cae = vaiven(tr(s.giros.b + 0.03 * v, s.luego.a - 0.03 * v))
+      G.pasa = vaiven(pasa)
+      G.prenden = G.zona === 'luego' ? y > s.luego.a - 0.08 * v && y < s.luego.b + 0.015 * v : true
       E.gira = G.libre
     } else if (y < s.otra.a - v - esq) {
       // el papel tapa todo: la cámara descansa
       G.zona = 'pago'
       G.duerme = o.nada = o.negro = true
-    } else if (y < s.contacto.a - 0.46 * v) {
+    } else if (y < s.contacto.a - 0.42 * v) {
       // ── otro café: el mismo mostrador, con el celular donde estaba la libreta. No pasa nada, y la cámara se mete en él ──
       G.zona = 'otra'
-      const mete = tr(s.otra.a + 0.05 * v, s.contacto.a - 0.46 * v)
+      const mete = tr(s.otra.a + 0.17 * v, s.contacto.a - 0.42 * v)
       G.mete = mete
       o.lugar = { L: E.libreta.cel[E.alta ? 'alta' : 'ancha'], pega: vaiven(mete) ** 1.2, liso: [0, 0, 0, suave((mete - 0.34) / 0.4)], u: 0.3, pantalla: 0 }
       o.plano = [0, 0, 0, suave((mete - 0.86) / 0.12)]
@@ -184,7 +178,7 @@ export function creaGuion(E, { cerca, trabajos, papel }) {
     } else {
       // ── de regreso al logo ──
       G.zona = 'contacto'
-      const k = tr(s.contacto.a - 0.46 * v, s.contacto.a - 0.02 * v)
+      const k = tr(s.contacto.a - 0.42 * v, s.contacto.a - 0.02 * v)
       G.k = k
       if (k < 0.4) o.plano = [0, 0, 0, 1 - suave(k / 0.36)] // se sale del celular a lo oscuro, y de ahí amanece el anillo
       const q = vaiven(k)

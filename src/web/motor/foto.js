@@ -168,8 +168,10 @@ export function creaFoto(gl) {
       return { s, ox: W / 2 - Math.min(L.w - a + (V > W ? 0 : L.w * 0.12), Math.max(a, x)) * s, oy: Math.max(V / 2 - (L.h / 2) * s, bajo - L.numeros[0][2] * L.h * s) }
     },
     /** Los números de focos. `van`: cuántos segundos lleva prendido cada uno. */
-    focos(L, W, H, { iz, bajo, van, fuerza, luz, corre, reloj, V = H }) {
+    focos(L, W, H, { iz, bajo, van, fuerza, luz, corre, reloj, V = H, corrida = [0, 0] }) {
       const cam = F.camaraFocos(L, W, V, iz, bajo)
+      cam.ox += corrida[0]
+      cam.oy += corrida[1]
       gl.useProgram(p)
       gl.activeTexture(gl.TEXTURE3)
       gl.bindTexture(gl.TEXTURE_2D, L.orden)
