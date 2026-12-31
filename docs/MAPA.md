@@ -432,6 +432,7 @@ Los prefijos dicen en qué hoja vive una clase: `.s0-…` es la portada, `.vk-�
 | `cajon.mjs` | De la página pública al CRM y de regreso, con un Postgres de verdad (scripts/lib/nube.mjs) | de planta |
 | `cambio.cjs` | Cambio: qué pantallas se ven distinto ahora que en el último commit | de planta |
 | `celulares.cjs` | De cerca, toda mano que sostiene un celular: en los problemas y en los resueltos de «Por dentro», en los 22 giros | suelto |
+| `compilada.cjs` | ¿La página ya compilada se ve igual que la de desarrollo? Las demás pruebas abren la de desarrollo, y al compilar los estilos cam… | de planta |
 | `configurador.cjs` | Prueba el configurador de operación del CRM de punta a punta, en un navegador: llena mesas, arrastra una, la renombra, agrega equ… | de planta |
 | `cortina.cjs` | node scripts/cortina.cjs <puerto> <carpeta> [ancho] [alto] Fotos de la cortina entre secciones: de Hoy a Prospectos, cada 70 ms | suelto |
 | `cortos.cjs` | Fotografía los cortos de portada de todas las familias en varios instantes | suelto |

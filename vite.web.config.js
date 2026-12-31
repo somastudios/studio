@@ -16,8 +16,22 @@ const yaEscrito = {
       .replace('<div class="giros oculto"></div>', `<div class="giros oculto">${MURO.flat().map(([, t]) => `<span>${limpio(t)}</span>`).join(', ')}</div>`),
 }
 
+// Lo que se abre encima (ventana.css) va después de la página (estilo.css): cuando empatan, gana la ventana. Al compilar
+// quedan al revés, porque la pieza que comparten las ventanas se enlaza antes que la página.
+const enOrden = {
+  name: 'estilos-en-orden',
+  transformIndexHtml: {
+    order: 'post',
+    handler(h) {
+      const l = h.match(/\s*<link rel="stylesheet"[^>]*>/g) || [], pagina = l.filter((e) => /\/web-[^/]*\.css/.test(e))
+      if (l.length < 2 || pagina.length !== 1) return h
+      return l.reduce((s, e) => s.replace(e, ''), h).replace('</head>', `${[...pagina, ...l.filter((e) => e !== pagina[0])].join('')}\n  </head>`)
+    },
+  },
+}
+
 export default defineConfig({
-  plugins: [yaEscrito],
+  plugins: [yaEscrito, enOrden],
   base: './',
   publicDir: false,
   build: {

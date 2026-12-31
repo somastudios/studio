@@ -154,6 +154,7 @@ if (grupos.includes('crm') || grupos.includes('web')) conNavegador.push(() => co
 // la página pública, como la usa la gente, y el camino completo de ahí al CRM
 if (grupos.includes('web')) for (const t of ['laptop', 'telefono', 'quieta', 'scroll', 'compu', 'senal', 'recado', 'cuadros']) conNavegador.push(() => corre(`web · la página, ${t}`, 'node', ['scripts/pagina.cjs', P, t]))
 if (grupos.includes('web')) conNavegador.push(() => corre('web · de la página al CRM', 'node', ['scripts/cajon.mjs', P]))
+if (grupos.includes('web')) conNavegador.push(() => corre('web · ya compilada', 'node', ['scripts/compilada.cjs', P]))
 if (grupos.includes('web')) conNavegador.push(() => corre('web · el buzón', 'node', ['scripts/web.mjs']))
 
 let servidor = null

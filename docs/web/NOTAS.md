@@ -304,6 +304,10 @@ El momento es el pedazo del ticket: lo que más pesa se arranca de donde estaba 
 - **Después del nombre, un solo botón:** el diagnóstico. Quien tenga prisa deja su WhatsApp y ya hay expediente, como antes.
 - **«También páginas.»** La vitrina decía «Estos ya tienen el suyo», y los cuatro trabajos son páginas y tiendas, no sistemas.
 
+**El bug que nada más salía publicado**
+
+Al compilar, los estilos de las ventanas quedaban antes que los de la página y perdían los empates: en teléfono la respuesta salía con sus dos botones repetidos, y desde antes el aro de carga de los sistemas no quedaba centrado. `vite.web.config.js` ya los pone en orden y `scripts/compilada.cjs` compara la página compilada con la de desarrollo, elemento por elemento, en la página y en sus diez ventanas.
+
 **De paso, en Studio**
 
 - Las demos de tableta, en un teléfono, ya llenan la pantalla: antes salían con un letrero encima y las esquinas en negro.

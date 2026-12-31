@@ -187,7 +187,7 @@ html:not(.en-obras) #trabajos, .en-obras main > section:not(#trabajos) { display
 #obras .pie-obra p { max-width: 19em; }
 #obras .pie-obra .boton { margin-right: 3.1rem; } /* a su derecha va la flecha */
 #obras .pie-obra b { font-weight: 600; display: block; }
-.obra .boton { --b: var(--c); --t: var(--f); --p: var(--f); box-shadow: 0 3px 0 color-mix(in srgb, var(--c) 45%, transparent); }
+.obra .boton { --b: var(--c); --t: var(--f); --p: var(--f); }
 
 /* ── El ticket: un muro amarillo de letras que resulta ser papel saliendo de una impresora (ticket.js) ── */
 #ticket { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 1; visibility: hidden; touch-action: pan-y; }
