@@ -557,10 +557,9 @@ def utileria(S, r):
         for j in range(ny + 1):
             for i in range(nx + 1):
                 u, w = i / q, j / q
-                z = 0.34 + 0.30 * math.cos(2 * math.pi * u) * 0.5 + 0.30 * math.cos(2 * math.pi * w) * 0.5
-                z = 0.30 + 0.33 * math.tanh((z - 0.34) * 5.2)
+                hoyo = 0.30 + 0.33 * math.tanh((0.30 * math.cos(2 * math.pi * u) * 0.5 + 0.30 * math.cos(2 * math.pi * w) * 0.5) * 5.2)
                 o_ = min(i, nx - i, j, ny - j) / q
-                v.append(((u - col / 2) * P, (w - fil / 2) * P, z if o_ > 0.02 else 0.42))
+                v.append(((u - col / 2) * P, (w - fil / 2) * P, hoyo if o_ > 0.02 else 0.42))
         me = bpy.data.meshes.new('charola'); me.from_pydata(v, [], [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)])
         for p in me.polygons: p.use_smooth = True
         c = S._pon('charola', me, carton); m = c.modifiers.new('g', 'SOLIDIFY'); m.thickness = 0.05

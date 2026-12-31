@@ -84,14 +84,15 @@ elif CUAL == 'barberia':
 elif CUAL == 'abarrotes':
     if A:
         QUEDAN = [(1, 1)] + [(i, j) for j in range(3, -1, -1) for i in range(3) if (i, j) != (1, 1)]
-        S.plano('huevo', c.charola(-1.98, 0.62, (40, 0, -5), QUEDAN, 0.60, fil=4, col=3, z=0.90)); c.leche(-1.55, 2.75, 6, dice='')
+        S.plano('huevo', c.charola(-1.98, 0.62, (40, 0, -5), QUEDAN, 0.60, fil=4, col=3, z=0.6021)); c.leche(-1.55, 2.75, 6, dice='')
         c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.72, (-1.95, 1.46, 2.80), (-7, 4, -4), alto=1.72)
         c.bolsa(1.72, 1.9, -14); c.jitomate(1.62, -0.30, (24, -12, 20), 0.66)
     else:
-        QUEDAN = [(3, 1)] + [(i, j) for j in range(3, -1, -1) for i in range(5) if (i, j) != (3, 1)]
-        S.plano('huevo', c.charola(-3.15, 0.55, (30, 0, -9), QUEDAN, 0.74, fil=4, col=5, z=0.86)); c.leche(-1.25, 2.6, 9, dice='')
+        # media cartera, quince: con la completa los de arriba quedaban debajo de «Probarlo»
+        QUEDAN = [(3, 1)] + [(i, j) for j in range(2, -1, -1) for i in range(5) if (i, j) != (3, 1)]
+        S.plano('huevo', c.charola(-2.72, 0.42, (30, 0, -9), QUEDAN, 0.68, fil=3, col=5, z=0.41)); c.leche(-1.25, 2.6, 9, dice='')
         c.cartulina(['Hoy no', 'fío,', 'mañana sí'], 1.66, (-1.72, 1.32, 3.02), (-7, 5, 4), alto=1.66)
-        c.bolsa(2.35, 1.9, -16); c.jitomate(-5.35, -0.9, (24, -10, 30), 0.90); c.jitomate(-4.55, -1.85, (30, 12, 90), 0.82); c.lata(2.75, -0.55, 0, (0.62, 0.02, 0.03), 0.80); c.aro_cafe(-1.2, -1.9, 0.5, 0.42, (120, 46, 60), semilla=6)
+        c.bolsa(2.35, 1.9, -16); c.jitomate(-5.02, -0.55, (24, -10, 30), 0.88); c.jitomate(-4.22, -1.55, (30, 12, 90), 0.80); c.lata(2.75, -0.55, 0, (0.62, 0.02, 0.03), 0.80); c.aro_cafe(-1.2, -1.9, 0.5, 0.42, (120, 46, 60), semilla=6)
 elif CUAL == 'caja':
     verde = S.mat('cajita', (0.03, 0.036, 0.034), metal=0.55, rug=0.36, relieve=(11, 0.35))
     x0 = -0.55 if A else 0.35
@@ -101,8 +102,9 @@ elif CUAL == 'caja':
     if A:
         c.calculadora(-1.84, 0.34, 5, 0.62, parada=66); c.clavo(2.0, 2.2, 0.80); c.pila(1.45, -0.05, 7, 0.86); c.pila(-2.42, -0.62, 5, 0.78); c.pila(-1.62, -0.72, 3, 0.78); c.moneda(-0.95, -0.55, 0, 0.78)
     else:
-        c.calculadora(-3.05, 0.20, 11, 0.90, parada=40); S.caja('calc-atras', (1.6, 0.9, 1.7), (-3.25, 1.35, 0.85), verde, radio=0.08); c.clavo(2.98, 1.5, 0.92); c.pila(-1.35, -1.0, 9); c.pila(-2.05, -2.0, 5); c.pila(-0.75, -2.1, 3); c.moneda(-3.2, -2.35, 0)
-        c.rollo(-4.95, -1.05, (90, 0, 58), 1.0, z=0.52); c.pluma(2.05, -1.75, (90, 0, -34), 0.9)
+        # la calculadora cabe entre el texto y el celular; el dinero, abajo del texto
+        c.calculadora(-1.70, 0.34, 6, 0.64, parada=64); S.caja('calc-atras', (1.1, 0.4, 1.5), (-1.90, 1.35, 0.75), verde, radio=0.08); c.grupos['g-calc'][0].location.z -= 0.08; c.clavo(3.02, 1.5, 0.80); c.pila(-3.55, -0.40, 8, 0.92); c.pila(-2.75, -1.35, 4, 0.92); c.pila(-3.95, -1.75, 2, 0.92); c.moneda(-1.70, -1.75, 0, 0.92)
+        c.rollo(-5.95, -0.75, (90, 0, 58), 0.96, z=0.50); c.pluma(2.05, -1.75, (90, 0, -34), 0.9)
         c.alambre('estambre', [(2.22, -1.55, 0.16), (2.6, -1.2, 0.05), (2.4, -0.6, 0.04), (2.9, 0.2, 0.04), (3.4, 0.5, 0.05), (4.4, 1.4, 0.05)], 0.035, S.mat('estambre', (0.86, 0.84, 0.78), rug=0.95, relieve=(50, 0.6)))
         c.aro_cafe(0.85, -1.75, 0.52, 0.65, (40, 26, 8), semilla=7); c.cinta((1.62, 0.832, 1.50), (90, 0, 2), 0.95, 0.30, 'feria', semilla=2)
     calc = c.grupos['g-calc'][0]
