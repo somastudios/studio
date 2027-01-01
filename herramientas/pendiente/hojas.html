@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf8">
+<style>
+@font-face{font-family:Anton;src:url(letras/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Abril;src:url(letras/node_modules/@fontsource/abril-fatface/files/abril-fatface-latin-400-normal.woff2)}
+@font-face{font-family:Alfa;src:url(letras/node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2)}
+@font-face{font-family:Gothic;src:url(letras/node_modules/@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2)}
+@font-face{font-family:Playfair;font-weight:900;src:url(letras/node_modules/@fontsource/playfair-display/files/playfair-display-latin-900-normal.woff2)}
+@font-face{font-family:Vieja;font-weight:400;src:url(letras/node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2)}
+@font-face{font-family:Vieja;font-weight:700;src:url(letras/node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2)}
+@font-face{font-family:Gotica;src:url(letras/node_modules/@fontsource/unifrakturcook/files/unifrakturcook-latin-700-normal.woff2)}
+@font-face{font-family:Serif;font-weight:400;src:url(letras/node_modules/@fontsource/pt-serif/files/pt-serif-latin-400-normal.woff2)}
+@font-face{font-family:Serif;font-weight:700;src:url(letras/node_modules/@fontsource/pt-serif/files/pt-serif-latin-700-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:#000;width:1800px}
+/* solo tinta negra sobre blanco: el papel lo pone el material */
+.hoja{position:relative;width:1800px;height:2440px;padding:54px 60px 70px;overflow:hidden;background:#fff;font:400 17.5px/1.28 Serif;text-align:justify;hyphens:auto;display:flex;flex-direction:column}
+.orejas{display:grid;grid-template-columns:200px 1fr 200px;align-items:center;gap:20px;text-align:center;font:400 17px/1.25 Serif}
+.orejas>div{border:2px solid #000;padding:12px 8px}.orejas b{font-size:21px}
+h1{font:700 176px/.9 Gotica;letter-spacing:-.01em;text-align:center}
+.folio{display:flex;justify-content:space-between;border-block:3px double #000;margin:14px 0 18px;padding:7px 2px;font:700 18px Serif}
+.ocho{font:400 430px/.84 Anton;text-align:center;letter-spacing:-.012em;white-space:nowrap}
+.ocho.fila{font-size:300px}
+.cabeza{text-align:left;line-height:.94;margin-bottom:12px}
+.cabeza.a{font:400 148px/.9 Gothic;text-transform:uppercase}.cabeza.b{font:400 118px/.96 Abril}.cabeza.c{font:400 92px/1 Alfa}.cabeza.d{font:900 116px/.95 Playfair}
+.sumario{font:700 30px/1.24 Vieja;border-bottom:2px solid #000;padding:10px 0 16px;margin-bottom:16px;text-align:left}
+.cuerpo{flex:1;display:flex;min-height:0;overflow:hidden}
+.col{flex:1;min-width:0;padding:0 13px;border-left:1.5px solid #000;overflow:hidden}
+.col:first-child{border:0;padding-left:0}.col:last-child{padding-right:0}
+.nota{margin-bottom:17px}.nota h3{font:700 27px/1.06 Vieja;text-align:left;margin-bottom:6px;hyphens:none}
+.nota.grande h3{font:400 46px/.96 Gothic;text-transform:uppercase}
+.avisos{border:3px solid #000;padding:9px 11px;margin-bottom:17px}.aviso{margin-bottom:8px;font-size:16.5px;line-height:1.2;text-align:left}
+.aviso b{font:400 19px/1 Anton;letter-spacing:.01em}
+.llama{font:700 15px Serif;text-align:right;margin:-8px 0 14px}
+.clasif .aviso{font-size:15px;line-height:1.16;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:6px}.clasif .aviso b{font-size:17px}
+figure{margin-bottom:17px}figure img{width:100%;display:block}figcaption{font:700 14.5px/1.2 Serif;padding-top:6px;text-align:left}
+.registro{position:absolute;right:64px;bottom:24px;display:flex;gap:12px}.registro i{width:19px;height:19px;border-radius:50%}
+</style>
+<body lang="es"></body>
+<script src="pendiente.js"></script>
+<script>
+const q = new URLSearchParams(location.search)
+document.body.innerHTML = hoja(q.get('tipo'), +q.get('s') || 1, { titular: q.get('t'), sumario: q.get('d'), letra: q.get('l') })
+</script>

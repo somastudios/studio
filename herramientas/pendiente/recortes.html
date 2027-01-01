@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf8">
+<style>
+@font-face{font-family:Anton;src:url(letras/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:Abril;src:url(letras/node_modules/@fontsource/abril-fatface/files/abril-fatface-latin-400-normal.woff2)}
+@font-face{font-family:Alfa;src:url(letras/node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2)}
+@font-face{font-family:Gothic;src:url(letras/node_modules/@fontsource/league-gothic/files/league-gothic-latin-400-normal.woff2)}
+@font-face{font-family:Bowlby;src:url(letras/node_modules/@fontsource/bowlby-one/files/bowlby-one-latin-400-normal.woff2)}
+@font-face{font-family:Playfair;font-weight:900;src:url(letras/node_modules/@fontsource/playfair-display/files/playfair-display-latin-900-normal.woff2)}
+@font-face{font-family:Ultra;src:url(letras/node_modules/@fontsource/ultra/files/ultra-latin-400-normal.woff2)}
+@font-face{font-family:Vieja;font-weight:400;src:url(letras/node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-400-normal.woff2)}
+@font-face{font-family:Vieja;font-weight:700;src:url(letras/node_modules/@fontsource/old-standard-tt/files/old-standard-tt-latin-700-normal.woff2)}
+@font-face{font-family:Mano;src:url(letras/node_modules/@fontsource/homemade-apple/files/homemade-apple-latin-400-normal.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff}
+#r{position:relative;overflow:hidden;background:#fff;color:#000;text-align:justify;hyphens:auto}
+#r.neg{background:#000;color:#fff}
+#r.neg .avisos,#r.neg .col{border-color:#fff}
+.w{position:absolute;white-space:nowrap;line-height:1;transform-origin:0 0}
+.cols{position:absolute;display:flex;overflow:hidden;font-family:'Times New Roman',serif}
+.col{flex:1;min-width:0;padding:0 .8em;border-left:.09em solid #000;overflow:hidden}
+.col:first-child{border:0}
+.nota{margin-bottom:1em}.nota h3{font:700 1.55em/1.06 Vieja;text-align:left;margin-bottom:.35em;hyphens:none}
+.nota.grande h3{font:400 2.6em/.96 Gothic;text-transform:uppercase}
+.avisos{border:.17em solid #000;padding:.5em .6em;margin-bottom:1em}.aviso{margin-bottom:.45em;line-height:1.2;text-align:left}
+.aviso b{font:400 1.1em/1 Anton}
+.llama{display:none}figure{margin-bottom:1em}figure img{width:100%;display:block}figcaption{font-weight:700;font-size:.84em;padding-top:.3em;text-align:left}
+</style>
+<body lang="es"><div id="r"></div></body>
+<script src="pendiente.js"></script>
+<script>
+// pinta(spec): la letra que manda, con lo que traía alrededor en su periódico
+// { w, h (px), palabra, i (cuál letra), f (fuente), alto (alto de la letra, 0..1 de h), x, y (dónde empieza, 0..1), neg, color, texto: tamaño del texto, cols, s }
+async function pinta(o) {
+  const r = document.getElementById('r')
+  r.className = o.neg ? 'neg' : ''
+  r.style.width = o.w + 'px'; r.style.height = o.h + 'px'; r.innerHTML = ''
+  await document.fonts.load(`100px ${o.f}`)
+  const c = document.createElement('canvas').getContext('2d')
+  const fs = 1000; c.font = `${o.f === 'Playfair' ? 900 : 400} ${fs}px ${o.f}`
+  const L = o.palabra[o.i || 0], m = c.measureText(L), alto = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+  const k = (o.alto * o.h) / alto, antes = c.measureText(o.palabra.slice(0, o.i || 0)).width
+  const ancho = m.actualBoundingBoxRight + m.actualBoundingBoxLeft
+  const sx = o.ancho ? (o.ancho * o.w) / (ancho * k) : 1 // cuánto se aprieta la letra para caber
+  const X = o.x * o.w - (antes - m.actualBoundingBoxLeft) * k * sx, base = o.y * o.h + m.actualBoundingBoxAscent * k
+  const cv = document.createElement('canvas'); cv.width = o.w; cv.height = o.h
+  const q = cv.getContext('2d'); q.fillStyle = o.color || (o.neg ? '#fff' : '#000')
+  q.setTransform(sx, 0, 0, 1, X, 0); q.font = `${o.f === 'Playfair' ? 900 : 400} ${fs * k}px ${o.f}`
+  q.fillText(o.palabra, 0, base)
+  cv.style.cssText = 'position:absolute;inset:0'
+  r.append(cv)
+  const abajo = (o.y + o.alto) * o.h, t = o.texto || 15
+  const pon = (y0, y1, s) => {
+    if (y1 - y0 < t * 1.5) return
+    const d = document.createElement('div'); d.className = 'cols'
+    d.style.cssText = `left:${-0.03 * o.w}px;right:${-0.03 * o.w}px;top:${y0}px;height:${y1 - y0}px;font-size:${t}px;line-height:1.26;${o.neg ? 'border-top:.2em solid #fff' : 'border-top:.2em solid #000'};padding-top:.7em`
+    d.innerHTML = columnas(o.cols || 3, azar((o.s + s) * 7919 + 13), 0, o.fotos ?? 0.4)
+    r.append(d)
+  }
+  pon(abajo + 0.035 * o.h, o.h, 1)
+  if (o.y * o.h > t * 3) { const d = document.createElement('div'); d.className = 'cols'; d.style.cssText = `left:${-0.03 * o.w}px;right:${-0.03 * o.w}px;top:${-t * 9}px;height:${o.y * o.h + t * 9 - 0.035 * o.h}px;font-size:${t}px;line-height:1.26;border-bottom:.2em solid ${o.neg ? '#fff' : '#000'}`; d.innerHTML = columnas(o.cols || 3, azar((o.s + 5) * 7919 + 13), 0, 0); r.prepend(d) }
+  if (o.tapa) { const d = document.createElement('div'); d.style.cssText = `position:absolute;${o.tapa}`; r.append(d) }
+  await Promise.all([...r.querySelectorAll('img')].map((i) => i.decode().catch(() => 0)))
+}
+async function mano(o) { // lo escrito a mano: negro sobre blanco, el color lo pone el material
+  const r = document.getElementById('r'); r.className = ''; r.style.width = o.w + 'px'; r.style.height = o.h + 'px'
+  await document.fonts.load('100px Mano')
+  r.innerHTML = `<div class="w" style="font:400 ${o.fs}px/1 Mano;left:${o.x}px;top:${o.y}px;transform:rotate(${o.r || 0}deg);-webkit-text-stroke:${o.g || 0}px #000">${o.t}</div>`
+}
+</script>

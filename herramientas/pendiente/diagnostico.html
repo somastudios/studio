@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf8"><style>
+@font-face{font-family:Orbita;src:url(../../src/web/letra/soma-orbita.woff2)}
+@font-face{font-family:Jost;font-weight:100 900;src:url(../../node_modules/@fontsource-variable/jost/files/jost-latin-wght-normal.woff2)}
+*{box-sizing:border-box;margin:0}body{width:390px;height:844px;overflow:hidden;position:relative;font:600 18px/1.25 Jost;color:#fff;background:#1a0805;-webkit-font-smoothing:antialiased}
+.f{position:absolute;inset:0;background-size:cover;background-position:50% 50%}
+.v{position:absolute;inset:0}
+header{position:absolute;left:20px;right:16px;top:13px;height:42px;display:flex;align-items:center;justify-content:space-between;z-index:3}header svg{width:106px;overflow:visible}.lo-punto{fill:#1c68ff}
+h1{position:absolute;left:20px;right:20px;top:72px;font:400 43px/.98 Orbita;letter-spacing:-.03em;z-index:3}
+.b{display:flex;align-items:center;justify-content:center;border-radius:99px;background:#1c68ff;color:#fff;font-weight:600;white-space:nowrap;box-shadow:0 3px 0 #0b3fb0,inset 0 1px 0 rgb(255 255 255/.32)}
+.e{position:absolute;z-index:4;background:#fbf7ee;color:#1b1715;font-weight:700;font-size:17.5px;line-height:1;padding:12px 14px 13px 30px;white-space:nowrap;clip-path:polygon(0 50%,13px 0,100% 3%,99% 52%,100% 97%,13px 100%);}
+.e::before{content:'';position:absolute;left:13px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#7c2a1c}
+.w{position:absolute;z-index:4;filter:drop-shadow(0 5px 6px rgb(0 0 0/.55))}.e.s{background:#1c68ff;color:#fff;padding-right:38px}.e.s::before{background:#0b3fb0}.e.s::after{content:'';position:absolute;right:17px;top:11px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(40deg)}
+.h{position:absolute;left:0;right:0;bottom:0;z-index:5;height:248px;color:#1b1715}.h>svg{position:absolute;inset:-16px 0 0;width:100%;height:calc(100% + 16px);filter:drop-shadow(0 -6px 10px rgb(0 0 0/.4))}.h>div{position:absolute;inset:0;padding:20px 20px 0}
+.q{font-weight:600;font-size:22px;line-height:1.16;letter-spacing:-.01em;height:82px}.q b{font-weight:700;color:#1c5df0}
+.h .b{height:60px;font-size:21px;margin-top:10px}.dos{display:flex;gap:10px}.dos .b{flex:1.65;height:72px;font-size:24px;margin:0}.dos .n{flex:1;height:72px;display:flex;align-items:center;justify-content:center;border-radius:99px;font-size:24px;background:#fffdf8;box-shadow:0 3px 0 #c9bb9c,inset 0 0 0 1.5px #d8ccb0}.o{display:flex;justify-content:space-between;margin-top:17px;font-size:17px;font-weight:600}.o span{display:flex;gap:7px;align-items:center}.o svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style><body></body><script>
+const q=new URLSearchParams(location.search),P=JSON.parse(q.get('p'))
+let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647
+const orilla=(y,a)=>{let d=`M0 ${y+r()*a}`;for(let x=6;x<=390;x+=3+r()*9)d+=`L${x.toFixed(1)} ${(y+r()*a+Math.sin(x/47)*3).toFixed(1)}`;return d+`L390 ${y+r()*a}V270H0Z`}
+const ic={mic:'<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',oye:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>'}
+document.body.innerHTML=`<div class="f" style="background-image:url(sale/${P.f}.png);${P.est||''}"></div><div class="v" style="background:${P.velo}"></div><header>${q.get('logo')}<a class="b" style="height:38px;padding:0 16px;font-size:15.5px">Mejorar mi negocio</a></header><h1>${P.t}</h1>${(P.e||[]).map(([x,y,t,c,g])=>`<div class="w" style="left:${x}px;top:${y}px;transform:rotate(${g||0}deg)"><div class="e ${c||''}">${t}</div></div>`).join('')}<div class="h" style="height:${P.alto||248}px"><svg viewBox="0 0 390 264" preserveAspectRatio="none"><path d="${orilla(1,6)}" fill="#fffdf8"/><path d="${orilla(8,6)}" fill="#efe6d2"/></svg><div>${P.q?`<p class="q" style="${P.qe||''}">${P.q}</p>`:''}${P.dos?'<div class="dos"><a class="n">No</a><a class="b">Sí, me pasa</a></div>':''}${P.b?`<a class="b">${P.b}</a>`:''}<div class="o"><span>${ic.mic}Mejor te lo platico</span><span>${ic.oye}Escuchar</span></div></div></div>`
+</script>
