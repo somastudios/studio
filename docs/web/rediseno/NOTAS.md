@@ -686,7 +686,7 @@ Primero las junté en un mostrador verde con la pared morada, y dijiste: **«est
 
 Así que regresé a la tienda de la 16 y las metí ahí:
 
-![La tienda del señor con todo adentro: reloj de plato, foco, la lata de galletas y la veladora en la repisa, el letrero, él con sus llaves, el celular con guantes y la cobija de tigre colgada de la barra](la-tienda.webp)
+![La tienda del señor con todo adentro: reloj de plato, foco, la lata de galletas y la veladora en la repisa, el letrero, él con sus llaves, el gato dormido en la repisa sobre tres billetes, el celular con guantes y la cobija de tigre colgada de la barra](la-tienda.webp)
 
 La cobija cuelga de la barra, como las cuelgan en el tianguis, y llena lo que antes era un hueco negro. La veladora, la tarjeta y la lata tomaron el lugar de las cuatro latas que decían nomás la palabra. El celular ya trae a su familia en la pantalla, con la silla vacía.
 
@@ -712,7 +712,9 @@ Cómo está hecho, en `herramientas/cosas/3d/`:
 
 - `gato_forma.py` son los contornos y las poses de la pata; `gato3d.py` los infla como hojas abombadas y les pega el pelo.
 - Respira, mece la cola, mueve las orejas, abre un ojo y estira la pata. También se le pueden parar los pelos (`eriza`), que va a servir cuando se venga la avalancha.
-- Todo se arma con `haz.sh gato`, y ya es el gato de la tienda (`haz.sh tienda`).
+- La foto sale con `haz.sh gato` y el corto completo con `haz.sh corto 0.56 7`. Ya es el gato de la tienda (`haz.sh tienda`).
+
+Falta su veredicto, el sonido y que conteste al dedo.
 
 ### Lo que dirían juntas
 
