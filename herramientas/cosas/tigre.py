@@ -28,6 +28,10 @@ class Lienzo:
     def __init__(s):
         s.X = np.zeros((H, W, 3), np.float32)
 
+    def ovalo_(s, x, y, a, b, c, borde=3.0, al=1.0):
+        t = np.linspace(0, 2 * math.pi, 30, endpoint=False)
+        s.mancha(np.c_[x + a * np.cos(t), y + b * np.sin(t)], c, borde, al, curva=False)
+
     def mancha(s, p, c, borde=3.0, a=1.0, curva=True):
         """Una mancha de color con la orilla despeinada, como sale en el pelo."""
         m = np.zeros((H, W), np.uint8)
@@ -134,7 +138,8 @@ def ojo(s, abierto):
             raya([(x + k, CY - 104), (x + k * 1.25, CY - 62)], 14)
     else:  # bien pelón, para que se vea hasta atrás
         L.mancha([(x - 138, CY - 118), (x - 64, CY - 208), (x + 56, CY - 214), (x + 140, CY - 146), (x + 64, CY - 52), (x - 60, CY - 46)], NEG, 3)
-        L.mancha([(x - 104, CY - 122), (x - 48, CY - 184), (x + 46, CY - 188), (x + 106, CY - 142), (x + 50, CY - 72), (x - 48, CY - 68)], (255, 240, 120), 3)
+        L.mancha([(x - 104, CY - 122), (x - 48, CY - 184), (x + 46, CY - 188), (x + 106, CY - 142), (x + 50, CY - 72), (x - 48, CY - 68)], (34, 112, 255), 3)
+        L.ovalo_(x + 2, CY - 128, 34, 30, (150, 200, 255), 8, 0.55)
         L.mancha([(x - 36, CY - 128), (x + 2, CY - 180), (x + 40, CY - 130), (x + 2, CY - 76)], NEG, 2)
         L.mancha([(x - 40, CY - 168), (x - 10, CY - 168), (x - 10, CY - 140), (x - 40, CY - 140)], (255, 255, 250), 2)
 

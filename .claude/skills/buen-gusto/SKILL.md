@@ -29,6 +29,8 @@ Esto pasó con el tigre y no había pasado con los cuatro anteriores:
 - Le sigo poniendo cosas para que se vea trabajado.
 - Lo recomiendo con argumentos.
 - Me imagino el mismo cartel con el nombre de otra marca y queda perfecto.
+- Me emociona que haya cabido todo, o que haya salido a la primera. **Mi emoción no es prueba:** la escena morada también me emocionó y Alex dijo «está bien culero bro, antes estaba mejor».
+- Las cosas parecen estampitas pegadas en una pared vacía.
 
 Si me cacho en cualquiera de estas, todavía no lo enseño.
 
@@ -43,6 +45,15 @@ Si me cacho en cualquiera de estas, todavía no lo enseño.
 | 5 | **La cobija de tigre** | **«Me encanta»**, menos la letra | Nuestra de arriba a abajo |
 | | La misma, con la palabra escrita por la cola | «Sí puedes tener buen gusto» | Ya no quedaba nada sacado de un cajón |
 
+### Y luego, ya en escena
+
+| Qué era | Qué dijo | Por qué |
+|---|---|---|
+| Las cuatro cosas y el celular en un mostrador verde con pared morada, sin nada más | «Está bien culero bro XD antes estaba mejor» | Cambié la tienda del señor por un set vacío para lucir los objetos. Todo quedó chiquito, oscuro y sin lugar |
+| Las mismas cosas adentro de la tienda de antes: pared de periódico, foco, mosaicos, él despierto con sus llaves y la cobija colgada de la barra | Falta su veredicto | Ahí las cosas viven, no posan |
+
+**Todo vive en la tienda del señor.** Una cosa sola en su mostrador sirve para verla de cerca. Cuando van juntas, van en su casa, con su luz calientita y su desorden de siempre.
+
 Del 2 al 4 subió muchísimo la calidad técnica y no cambió nada. **El salto no estuvo en el render, estuvo en la idea.**
 
 ## La prueba
@@ -56,6 +67,7 @@ Antes de enseñar algo, contesta. Una sola respuesta floja y se regresa a la ide
 5. ¿La palabra es una fuente bajada? Entonces falta: que la escriba algo de la escena, de una sola línea (`herramientas/cosas/cursiva.py`).
 6. ¿Da risa, ternura o antojo con el puro dibujo plano?
 7. ¿Sale el señor, aunque nomás se le vea el sombrero?
+8. ¿Está en un lugar o en un fondo? Si es un fondo, falta la tienda.
 
 ## Cómo se llega
 

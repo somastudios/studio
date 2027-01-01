@@ -680,6 +680,18 @@ Es el mismo mostrador y la misma cámara en las cuatro. En la página se puede r
 
 Nada lleva nombres ni logos de marcas de verdad. La santa es él mismo, con su bigote; no es ninguna santa de la iglesia.
 
+### Ya en escena
+
+Primero las junté en un mostrador verde con la pared morada, y dijiste: **«está bien culero bro XD antes estaba mejor»**. Tenías razón. Había quitado la tienda para lucir las cosas, y se volvieron estampitas.
+
+Así que regresé a la tienda de la 16 y las metí ahí:
+
+![La tienda del señor con todo adentro: reloj de plato, foco, la lata de galletas y la veladora en la repisa, el letrero, él con sus llaves, el celular con guantes y la cobija de tigre colgada de la barra](la-tienda.webp)
+
+La cobija cuelga de la barra, como las cuelgan en el tianguis, y llena lo que antes era un hueco negro. La veladora, la tarjeta y la lata tomaron el lugar de las cuatro latas que decían nomás la palabra. El celular ya trae a su familia en la pantalla, con la silla vacía.
+
+Quedó pendiente una idea para el final, cuando ya no puede más y se duerme: suena el celular, él ni se entera, y **el tigre abre un ojo, azul Soma,** y contesta. Sería lo único azul en toda la tienda. Hace lo mismo que la canica, pero con alguien que ya conoces.
+
 ### Lo que dirían juntas
 
 Esto es propuesta mía, falta que me digas:
