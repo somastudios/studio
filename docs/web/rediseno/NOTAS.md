@@ -4,7 +4,7 @@ Empecé a pensar el 31 de diciembre a las 18:33, hora de Jalisco. La hora en que
 
 Aquí no hay código de la página. Es lo que se pensó antes de tocarla.
 
-**Si nomás vas a leer una cosa, lee la 14.** Es a donde llegamos con los mensajes que me fuiste mandando. De la 1 a la 12 está lo que pensé antes de eso.
+**Si nomás vas a leer dos cosas, lee la 16 y la 17.** La 16 es la historia como va quedando y la 17, la regla de buen gusto que salió de la cobija de tigre. En la 14 y la 15 está de dónde salió todo, y de la 1 a la 12 lo que pensé antes.
 
 | 1. Arráncalo | 2. Asómate | 3. Pégale |
 |---|---|---|
@@ -24,8 +24,10 @@ Aquí no hay código de la página. Es lo que se pensó antes de tocarla.
 11. Donde te llevo la contraria
 12. Lo que vi en el código
 13. El reloj
-14. **El pueblito de periódico**
-15. **El diagnóstico, para quien sea**
+14. El pueblito de periódico
+15. El diagnóstico, para quien sea
+16. **La historia: ya te ibas**
+17. **Cada cosa, su arte**
 
 ---
 
@@ -580,3 +582,106 @@ Para que lo haga cualquiera:
 - **Se puede mandar.** La sobrina se lo pasa a la tía con un enlace que cae directo en «¿Qué tienes?».
 
 Las preguntas de adentro son las mismas de Studio, con las mismas respuestas, y llegan al mismo cajón del CRM. Lo que falta escribir son cinco o seis para quien trae una idea. No pregunta de dinero.
+
+---
+
+## 16. La historia: ya te ibas
+
+Escogiste al señor hecho bolas y te gustaron las siluetas para otras cosas. Con eso le cambié la historia, porque le faltaba lo principal: **el señor no quería nada.** Nomás estaba ahí, preocupado.
+
+> Un señor que nada más quiere cerrar e irse a cenar, y no lo dejan.
+
+Eso lo entiende cualquiera que tenga un negocio, sin que se lo expliquen. Y «¿siempre hay trabas al querer avanzar?» deja de ser una frase: se ve a alguien que quiere avanzar hacia la puerta y algo lo regresa.
+
+### No te hagas bolas
+
+«Hecho bolas» es el estilo del muñeco y también es como se dice cuando uno ya no puede con todo. Entonces cada pendiente es una bola de papel que le cae encima, y cuando llega Soma lo que le dice es **«No te hagas bolas.»** Es la frase que alguien se llevaría puesta de la página.
+
+Va en singular a propósito. «No se hagan bolas», en plural, es una frase de política de 1994 que la gente mayor todavía ubica.
+
+### Quién es quién
+
+- **Los de bolas** son los de la historia. Tienen cara, se cansan y se les alisa la cabeza.
+- **Las siluetas** son tú. Como no traen cara, le quedan a cualquiera. Salen cuando la página te habla de tu negocio, y al final en las ventanas, cenando.
+- **La canica azul** es Soma. Es el mismo planeta de la entrada, cada vez más chico: primero planeta, luego luna, luego canica.
+
+### Pantalla por pantalla
+
+| | Se lee | Lo que pasa | Lo que se queda vivo |
+|---|---|---|---|
+| **1** | ya hay solución. | El planeta, tal cual | Lo de hoy |
+| | Ya cerraron todos. | El planeta se queda de luna. En el pueblo se van apagando las ventanas, una por una | La única ventana prendida: el que trae una idea |
+| | Menos tú. | Bajamos por la calle hasta tu letrero | Un gato se asoma por atrás del rótulo y mueve la cola |
+| | Tu barbería. Tu taller. Tu veterinaria. Tu gimnasio. Tu idea. | El edit de siluetas, una por golpe | Las tijeras cortan, la cola del perro se mueve, el foco parpadea |
+| | Ya te ibas. | 8:05. Se pone el sombrero, agarra las llaves y se va a saltitos | Las llaves |
+| | Pero te escribieron. | Suena el celular, se asoma por la orilla y le cae la primera bola | El dedo de «ahorita» |
+| | Pero no cuadró la caja. | Brinca la calculadora con −300. Segunda bola | Se rasca la cabeza |
+| | Pero llegó alguien. | Ella sale de abajo con los brazos cruzados. Él voltea a verte. Tercera bola | Ella no deja de verlo |
+| | Y te hiciste bolas. | La avalancha. Nada más le quedan afuera los ojos y las llaves | Parpadea, y algo azul se asoma por la orilla |
+| **2** | ¿Siempre hay trabas al querer avanzar? | Él, entre las bolas | |
+| | No te hagas bolas. | La luna baja rodando por la calle, entra como canica y le pega en el sombrero | La luz azul en su cara |
+| | Sea lo que sea, lo resolvemos. | Las bolas se desdoblan solas y cada una es una pantalla: contestado, cuadrada, atendida | Los sistemas andando |
+| | Ahora sí, vete a cenar. | 8:05 otra vez. Baja la cortina | El gato se va con él |
+| | ya fluye. | El pueblo prendido. En cada ventana, siluetas cenando, y en una se sienta él, con su sombrero | La cena |
+| **3** | La calle: los giros, cómo trabajamos, se renta o se vende, los que ya abrieron | Cada casa se prende cuando pasas | |
+| **4** | ¿Qué tienes? | El diagnóstico, en el mismo mostrador | |
+
+### Los letreros
+
+Cada frase es un renglón recortado, con la letra de Soma, que se pega de golpe encima del anterior. «Pero» siempre va en rojo. Se enciman y se hacen un cochinero, igual que los pendientes, y la avalancha los tumba. Nunca hay más de cinco palabras a la vez.
+
+### Cómo se recorre
+
+Un dedazo es una escena. Si sueltas a medias, termina sola a su ritmo, para que el chiste no dependa de qué tan rápido deslizas. Cuando descansas, lo que se repite son los mismos cuadros de Blender, de tres a doce, con el reloj de verdad.
+
+## 17. Cada cosa, su arte
+
+Lo pediste así: pararse enfrente de **una** cosa, trabajarla hasta que quede y luego pasar a la que sigue. Sin embarrarle el mismo adornito a todas.
+
+### Lo que dijiste al ver cada una
+
+| Qué viste | Qué dijiste | Qué aprendí |
+|---|---|---|
+| El señor hecho bolas | Te gustó mucho | El estilo es también la frase |
+| Las siluetas | Te gustaron para muchas cosas | |
+| El letrero «Hoy no se fía, mañana sí» | «Me gustó tu letrero» | Oficio de rotulista, con su chiste atrás: «Hoy sí.» |
+| **El contorno de papel en todo** | **«Me gusta, déjalo. Anótalo que me gustó.»** | **Se queda en todo.** Limpio, cortado con tijera y nomás por fuera |
+| El primer celular | «Está bueno, pero se confunde un poco» | Traía doce apps y nadie te decía qué hacer. Ahora tiene un solo botón |
+| «Sueño» como lata de borregos | «Muy raras, como muy saturado de cosas» | Nueve adornos peleándose. Una pieza lleva una idea |
+| «Sueño» en almohadas, en caja de luz y en globos | «No me gusta mucho ninguna, las siento genéricas» | Bonitas y de cualquiera. Son lo primero que sale en Pinterest |
+| **La cobija de tigre** | **«Me encanta el puto tigre de mierda», pero «la tipografía no»** | Lo que pega es lo que solo conoce quien creció aquí. Y una fuente bajada se nota: la palabra la hace la escena |
+| La palabra escrita con la cola | «Ya ves que cuando quieres sí puedes tener buen gusto» | **Es la vara** |
+
+### La regla, para todo lo que sigue
+
+Está completa, con los cinco intentos y la prueba, en la skill `buen-gusto` (`.claude/skills/buen-gusto/`). En corto:
+
+1. **Que nomás pueda ser nuestra.** Si le queda a otra marca, se tira. Se busca en la casa de tu abuelita, en la tiendita y en el mercado, no en Pinterest.
+2. **Una sola idea por cosa**, y que dé risa sin explicarla.
+3. **La palabra no es una fuente.** La escribe algo de la escena.
+4. **Sale el señor**, aunque nomás se le vea el sombrero.
+5. **3D de verdad, con tu contorno de papel.** Materiales y luz de Blender, sin efectos encima que lo aplasten.
+6. **Algo se mueve solo y algo responde.** El tigre respira, y si suena el celular abre un ojo.
+
+### Lo que le falta al señor, como lo venden en la tiendita
+
+| | Qué es | Qué pasa si lo tocas |
+|---|---|---|
+| **Sueño** | La cobija de tigre. Él está debajo, dormido en su mostrador | El tigre abre un ojo |
+| **Paciencia** | La veladora de Santa Paciencia | Le soplas y se vuelve a prender |
+| **Tiempo** | La tarjeta de tiempo aire | Se raspa con el dedo. Agotado |
+| **Domingos** | La lata de galletas | La abres y trae hilos |
+
+Nada lleva nombres ni logos de marcas de verdad.
+
+### El celular
+
+Es el mismo que brinca en su mostrador, y sirve. Trae un solo botón, **«Irme»**, y cada vez que lo picas le sale algo, con las mismas frases de la historia:
+
+> Irme → **Pero te escribieron.** → Irme → **Pero no cuadró la caja.** → Irme → **Pero llegó alguien.** → Irme → cae la app que faltaba
+
+Abres Soma y te dice qué resolvió: los mensajes, la caja, los fiados, los pendientes y la cena. El botón ahora dice «Vete a cenar», la pantalla se apaga y ahí está él, en la silla que estaba vacía.
+
+Mientras tanto corre el reloj y se enfría la cena: 62° a las 8:05, 30° a las 10:09. La calculadora, le piques lo que le piques, da −300. Su aura es luz: late, se pone roja cuando suena y azul cuando llega Soma.
+
+Está en `docs/web/rediseno/celular/`, y los guiones de todo esto en `herramientas/cosas/`.

@@ -1,0 +1,73 @@
+---
+name: buen-gusto
+description: Qué quiere decir Alex con «buen gusto», con el ejemplo que lo definió (la cobija de tigre) y la prueba para saber si ya está. Úsala siempre que Alex o Dalí digan «buen gusto», «genérico», «no me hace sentir nada», «no me gusta mucho», «dale arte», «métele coco», «que te la saques» o «otro nivel», y antes de enseñar cualquier pieza visual, animación, letrero, ilustración o escena 3D de Soma.
+---
+
+# Buen gusto
+
+Cuando Alex dice «buen gusto» no está pidiendo que quede más bonito. Está pidiendo que aparezca algo como esto:
+
+![El señor de Soma dormido en su mostrador, con el sombrero en la cara, tapado con una cobija de tigre. El tigre también duerme y su cola escribe la palabra Sueño](tigre.webp)
+
+**La cobija de tigre** (31 de diciembre de 2026). Había que dibujar la palabra «Sueño». El señor está dormido en el mostrador de su tienda, tapado con la cobija peluda que hubo en todas las casas. El tigre también duerme, y sube y baja con la panza de él. La palabra la escribe el tigre con la cola. Suena el celular y el que abre el ojo es el tigre.
+
+Alex: «Me encanta el puto tigre de mierda». Y luego: «Ya ves que cuando quieres sí puedes tener buen gusto». Pidió que quedara anotado como el ejemplo.
+
+## Cómo se siente cuando ya está
+
+Esto pasó con el tigre y no había pasado con los cuatro anteriores:
+
+- **Dio risa antes de terminarlo.** Con el puro dibujo plano, sin luz ni pelo, ya funcionaba.
+- **Se contaba por lo que pasa**, no por cómo está hecho: «suena el cel y el que abre el ojo es el tigre».
+- **No hubo que defenderlo.** Salió un «no mames qué bueno» en vez de tres razones.
+- **Daban ganas de enseñarlo ya**, aunque estuviera a medias.
+- **Cualquiera puede decir «en mi casa había una».**
+
+## Cómo se siente cuando no
+
+- Lo describo por su técnica: «física de tela», «luz de ventana», «capas de papel».
+- Le sigo poniendo cosas para que se vea trabajado.
+- Lo recomiendo con argumentos.
+- Me imagino el mismo cartel con el nombre de otra marca y queda perfecto.
+
+Si me cacho en cualquiera de estas, todavía no lo enseño.
+
+## Los cinco intentos
+
+| | Qué era | Qué dijo | Por qué |
+|---|---|---|---|
+| 1 | Una lata de sardinas, pero de borregos, con colcha, pijamas, pluma, pie y tres letreros | «Muy raras, como muy saturado de cosas» | Buena ocurrencia, ahogada en nueve adornos |
+| 2 | Letras de almohada con un gato, sol de ventana | «No me gusta demasiado» | Muy bien hecha y de nadie |
+| 3 | Caja de luz de papel con el atardecer | «Las siento genéricas» | Lo que sale si buscas «papercut» |
+| 4 | Globos metálicos desinflándose | «Las siento genéricas» | La idea se entendía, pero el mundo era prestado |
+| 5 | **La cobija de tigre** | **«Me encanta»**, menos la letra | Nuestra de arriba a abajo |
+| | La misma, con la palabra escrita por la cola | «Sí puedes tener buen gusto» | Ya no quedaba nada sacado de un cajón |
+
+Del 2 al 4 subió muchísimo la calidad técnica y no cambió nada. **El salto no estuvo en el render, estuvo en la idea.**
+
+## La prueba
+
+Antes de enseñar algo, contesta. Una sola respuesta floja y se regresa a la idea, no al render.
+
+1. ¿Le quedaría a otra marca? Si sí, se tira.
+2. ¿Quién creció aquí lo reconoce en un segundo?
+3. ¿Qué pasa? En una frase y sin decir cómo está hecho.
+4. ¿Cuántas ideas trae? Tiene que ser una. Lo demás se quita.
+5. ¿La palabra es una fuente bajada? Entonces falta: que la escriba algo de la escena.
+6. ¿Da risa, ternura o antojo con el puro dibujo plano?
+7. ¿Sale el señor, aunque nomás se le vea el sombrero?
+
+## Cómo se llega
+
+1. **Escribe las primeras ideas y táchalas.** Son las que le salen a cualquiera.
+2. **Pregunta dónde vive esa palabra en una casa de aquí.** «Sueño» no vive en una luna ni en una almohada: vive en una cobija.
+3. **Dale un segundo sentido.** El que cuida es el tigre. «Domingos» es una lata de galletas que trae hilos.
+4. **Haz el dibujo plano primero** y enséñalo. Cuesta minutos y ahí se sabe todo.
+5. **Hasta entonces, Blender.** Con una sola idea adentro, el 3D sí se luce: pelo, tela, peso y luz.
+6. **Ciérralo con su contorno de papel**, limpio, cortado con tijera y nomás por fuera. A Alex le gusta en todo.
+
+## Dónde buscar
+
+La casa de la abuelita, la tiendita, el mercado, el tianguis, el camión, las fiestas, los dichos y los letreros escritos a mano. Por ejemplo, y sin usar todavía: la veladora de Santa Paciencia, la tarjeta de tiempo aire que se raspa, la lata de galletas con hilos, el mantel de hule, el calendario de la carnicería, la bolsa de las bolsas y la silla de plástico apartando lugar.
+
+Dos cuidados: nada de marcas ni logos de verdad, y nada de postal (papel picado, lotería, calaveras), porque eso también es genérico.
