@@ -692,6 +692,10 @@ La cobija cuelga de la barra, como las cuelgan en el tianguis, y llena lo que an
 
 Quedó pendiente una idea para el final, cuando ya no puede más y se duerme: suena el celular, él ni se entera, y **el tigre abre un ojo, azul Soma,** y contesta. Sería lo único azul en toda la tienda. Hace lo mismo que la canica, pero con alguien que ya conoces.
 
+Para volver a armarla: `BLENDER=<python con bpy> bash herramientas/cosas/haz.sh tienda 0.55 12 24`. El último número es el cuadro (del 0 al 47 se pone el sombrero y se va). El ojo azul sale con `OJO=azul python3 herramientas/cosas/tigre.py`; sin eso sale amarillo, que es el que te gustó.
+
+Lo que le falta a la tienda: que la cobija se meza, que la flama y el celular se muevan, y que las cosas contesten al dedo.
+
 ### Lo que dirían juntas
 
 Esto es propuesta mía, falta que me digas:

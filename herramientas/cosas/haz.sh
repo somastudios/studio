@@ -1,5 +1,5 @@
 #!/bin/bash
-# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular [escala] [muestras]
+# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular|tienda [escala] [muestras]
 # (0.3 y 6 para un boceto; 1 y 32 para la buena). BLENDER: el python que trae bpy. Las letras son libres (OFL).
 set -e
 cd "$(dirname "$0")"; QUE=${1:-tigre}; E=${2:-0.3}; M=${3:-6}; B=${BLENDER:-python3}; export PYTHONDONTWRITEBYTECODE=1
@@ -29,5 +29,16 @@ case "$QUE" in
   tiempo)     python3 tiempo.py; foto tarjeta3d tiempo vivo ;;
   domingos)   python3 domingos.py; python3 lado.py; foto galletas3d domingos vivo ;;
   celular)    $B 3d/celular3d.py cuerpo "$E" "$M" "${4:-0,8}"; $B 3d/celular3d.py fondo "$E" "$M" ;;
+  tienda)     # todo junto, en el local del señor: la cobija cuelga de la barra. El 4.º dato son los cuadros (0 a 47: se va)
+    [ -f 3d/deco/cobija-0.png ] || python3 tigre.py
+    python3 -c "
+import glob,os
+import numpy as np
+from PIL import Image
+if not os.path.exists('hoja-neg.png'): Image.fromarray(255-(np.asarray(Image.open('hoja-i2.png').convert('L'))*0.9).astype(np.uint8)).convert('RGB').save('hoja-neg.png')
+for f in glob.glob('recortes/*.webp'):
+    n=os.path.basename(f)[:-5]; Image.open(f).save(('3d/' if n.startswith('pantalla') else '3d/deco/')+n+'.png')"
+    C="${4:-24}"; PELOS=${PELOS:-90000} $B 3d/gag4.py capas "$E" "$M" tienda "$C"
+    for f in ${C//,/ }; do python3 tienda2d.py "3d/sale/tienda-$(printf %03d "$f")" 1170 "tienda-$(printf %03d "$f").png"; done ;;
   *) echo "no conozco «$QUE»"; exit 1 ;;
 esac
