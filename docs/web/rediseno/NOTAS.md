@@ -500,7 +500,7 @@ Se arregla con la frase a medias, con ejemplos de giros revueltos y cambiando qu
 | 18:47 | 19:10 | Bocetos chiquitos de las tres ideas, y la segunda pelea ya con ellos enfrente |
 | 19:10 | 19:27 | Los tres pósters en grande |
 | 19:27 | 19:44 | La primera historia que se mueve, y el pueblo, con lo que me ibas diciendo |
-| 19:44 | 20:30, más o menos | La gente en tres estilos, el negocio por dentro, el diagnóstico y la película |
+| 19:44 | 20:15 | La gente en tres estilos, el negocio por dentro, el diagnóstico y la película |
 
 La hora completa con las manos quietas no la hice: a los 14 minutos ya estaba haciendo bocetos. Me sirvió, porque dos de las ideas se cayeron en cuanto las vi dibujadas.
 
@@ -511,6 +511,8 @@ La hora completa con las manos quietas no la hice: a los 14 minutos ya estaba ha
 Salió de tres cosas que dijiste: que fuera una historia donde pasan muchas cosas, que se entendiera con imágenes y que no fuera tan abstracto.
 
 > Caes del planeta a un pueblo de periódico donde nada más hay un negocio prendido, y es el tuyo.
+
+![La historia en ocho cuadros: el planeta, el pueblo de noche con una luz, la fachada, la cara, la clienta enojada, todo lo que estorba, lo mismo ya resuelto y el pueblo prendido](historia.webp)
 
 El periódico ya no es un adorno. **El pueblo entero está hecho de sus pendientes**, y por eso se arruga, se junta y estorba.
 
@@ -524,13 +526,17 @@ El periódico ya no es un adorno. **El pueblo entero está hecho de sus pendient
 | 6. La calle | Sale por la cortina y el pueblo está prendido | ya fluye. | Aquí siguen los giros, cómo trabajamos, las dos formas de pago y las páginas |
 | 7. El final | Todo el pueblo prendido y el planeta arriba | Mejorar mi negocio, y el diagnóstico | |
 
-**Lo que hace que se entienda:** el antes y el después son el mismo cuadro. No se explica qué hace Soma, se ve qué dejó de estorbar.
+**Lo que hace que se entienda:** el antes y el después son el mismo cuadro. No se explica qué hace Soma, se ve qué dejó de estorbar. Hasta los números lo cuentan: 23 sin contestar se vuelve 0, y el −300 de la calculadora también.
+
+**Una sola toma.** El último cuadro de afuera es la cara del señor, y el primero de adentro también. Por eso no se siente el corte.
 
 **La calle le da lugar a todo lo demás.** Cada giro es una casa que se prende cuando pasas. SE RENTA y SE VENDE son dos letreros de la misma cuadra. Las páginas son los vecinos que ya abrieron, cada uno con su celular en la ventana. Así las secciones son distintas y siguen siendo del mismo pueblo.
 
 **Lo que se queda de los pósters:** el papel, el rojo, el planeta adentro de las cosas y la mano azul. «Arráncale el NO» puede vivir en el acercamiento a cada traba.
 
 ### La gente
+
+![El mismo señor en tres estilos: doblado, hecho bolas y silueta](gente.webp)
 
 Los primeros los dibujé como caricatura, narizones, y dijiste que estaban bien feos. Tenías razón. Lo que sí te gustó es que fueran de periódico, y eso se quedó. Busqué cómo lo han resuelto otros y salió una regla que se repite: **con papel, menos cara y más gesto.**
 
@@ -544,13 +550,19 @@ Todos llevan ojos de chinche, sin nariz, y se reconocen por una cosa: el bigote 
 
 Como lo pediste. Lo que se mueve con el scroll son cuadros ya hechos en Blender: bajar del planeta, entrar, abrir, cerrar, salir y subir. En vivo solo corre lo que respira mientras te quedas viendo: que parpadee, que se rasque la cabeza, que entre otro mensaje, que se mezan la ropa y el foco. Van en doses, como stop motion, que es como se mueve el papel.
 
-Lo que pesa se mide antes de armar la sección, en un teléfono sencillo. Quien pide menos movimiento ve las mismas siete tomas, quietas.
+Medí las fotos del borrador: a 540 px de ancho, cada una pesa entre 31 y 55 KB. Con unos 90 cuadros la historia completa andaría por los 4 MB, que se bajan por partes: primero uno de cada ocho y luego los de en medio. Eso es una cuenta, todavía no una prueba en un teléfono sencillo.
+
+Quien pide menos movimiento ve las mismas siete tomas, quietas.
+
+Todo se hace con lo que está en `herramientas/pendiente`: `haz.sh` saca las hojas del periódico y los pósters, y `pueblo.sh` el pueblo, la tienda y la película.
 
 ---
 
 ## 15. El diagnóstico, para quien sea
 
 El de Studio funciona porque alguien se sienta contigo y te enseña tu negocio por dentro. En la web no hay nadie al lado, así que **el negocio de la historia es el diagnóstico**. No se abre un formulario: te quedas en el mismo mostrador y tocas.
+
+![Tres pantallas: ¿Qué tienes?, ¿Se te juntan los mensajes? y Ya hay solución](diagnostico.webp)
 
 1. **¿Qué tienes?** Un negocio o una idea. Se toca la tienda prendida, o la ventana donde alguien sigue despierto.
 2. **Una cosa a la vez.** La cámara se acerca a los mensajes y pregunta «¿Se te juntan los mensajes?». Hay dos botones: «Sí, me pasa» y «No». Luego a la caja, a la gente, a la hora. Es lo mismo que hace Studio cuando entra a cada cuarto, pero con las imágenes de la historia.

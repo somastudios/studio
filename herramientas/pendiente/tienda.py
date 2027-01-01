@@ -220,15 +220,17 @@ if not YA:
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.36, location=(0.9, -0.6, 9.45), segments=32, ring_count=16)
     bpy.context.object.data.materials.append(S.brilla('bulbo', lineal(255, 206, 130), 14))
     S.luz('pasillo', (-6, -19, 9), (-0.6, -3, -1.5), 5, 4300, lineal(255, 150, 112))
-    S.luz('su-cara', (-3.6, -15, -2.6), (-3.05, -6, -0.9), 3, 520, lineal(255, 205, 170), abre=60)
+    S.luz('su-cara', (-3.6, -15, -2.6), (-3.05, -6, -0.9), 2.6, 100, lineal(255, 196, 156), abre=60)
     S.luz('reloj', (-3, -8, 15), (-4.5, 3, 13), 2, 420, lineal(255, 176, 130), abre=50)
 else:
-    for i in range(4):
-        c.pila(-2.0 + i * 0.72, BY - 0.55, 6, 0.64)
+    for i in range(3):
+        c.pila(-2.45 + i * 0.74, BY - 0.55, 6, 0.64)
+    c.calculadora(0.15, BY - 0.55, -7, 0.46, '0', 64)
     celular(3.55, BY + 0.1, BZ, 1.0, -9)
-    calca('globo-ya', 2.55, -1.9, 5.65, 5.3, (0, 3, 0))
+    celular(-3.95, BY + 0.4, BZ, 0.78, 10, 'pantalla-mensajes-ya.png', 1.0)
+    calca('globo-ya', -2.45, -1.6, 4.55, 5.0, (0, -3, 0))
     for i in range(7):
-        S.caja('hojas', (1.5, 1.1, 0.07), (-4.6, BY - 0.1, BZ + 0.04 + i * 0.075), G.pap(['i1', 'i3', 'c1'][i % 3], (0, 0.1, 0.5, 0.4), tono=1.08), radio=0.01, pasos=1, giro=(0, 0, r.uniform(-4, 4)))
+        S.caja('hojas', (1.5, 1.1, 0.07), (-6.2, BY - 0.1, BZ + 0.04 + i * 0.075), G.pap(['i1', 'i3', 'c1'][i % 3], (0, 0.1, 0.5, 0.4), tono=1.08), radio=0.01, pasos=1, giro=(0, 0, r.uniform(-4, 4)))
     planeta(S, 1.25, (0.6, 0.2, 11.3), 0.75, (0.35, 0.3, 1.0), azul=(4, 40, 215), orilla=(120, 180, 255))
     S.cilindro('cabl', 0.03, 9, (0.6, 0.2, 12.5), G.negro, bisel=0.002, pasos=8)
     S.foco('planeta-luz', (0.6, -1.4, 10.6), 620, lineal(150, 195, 255), 0.9)
@@ -241,8 +243,9 @@ if SALE.startswith('@'):
     q = 'ya' if YA else 'no'
     cx = 0.92 if YA else 1.37
     CARA = ((cx, -8.53, 2.81), (cx, 1.07, 2.97), 50)
-    tel = ((3.1, -19.5, 3.3), (3.1, -1.8, 2.9), 50) if YA else ((-3.05, -18.0, 4.3), (-3.05, -1.5, 3.9), 50)
-    corre(S, {f'k-{q}-todo': TODO, f'k-{q}-mensajes': tel, f'k-{q}-caja': ((-0.75, -10.4, 4.5), (-0.75, -2.3, 0.95), 50), f'k-{q}-gente': ((-3.05, -16.2, -1.5), (-3.05, -5.3, -1.75), 50),
+    tx = -2.5 if YA else -3.05  # la respuesta es más larga que las preguntas
+    tel = ((tx, -18.0, 4.3), (tx, -1.5, 3.9), 50)
+    corre(S, {f'k-{q}-todo': TODO, f'k-{q}-mensajes': tel, f'k-{q}-caja': ((-0.42, -10.7, 4.5), (-0.42, -2.3, 0.95), 50), f'k-{q}-gente': ((-3.05, -16.2, -1.5), (-3.05, -5.3, -1.75), 50),
               f'k-{q}-hora': ((-4.3, -11.2, 12.4), (-4.3, 3.1, 12.9), 50), 'abre': (CARA, TODO, 8, suave), 'cierra': (TODO, CARA, 7, suave)}, SALE[1:])
 else:
     S.camara(*TODO)
