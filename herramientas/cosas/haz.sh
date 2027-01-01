@@ -4,6 +4,7 @@
 set -e
 cd "$(dirname "$0")"; QUE=${1:-tigre}; E=${2:-0.3}; M=${3:-6}; B=${BLENDER:-python3}; export PYTHONDONTWRITEBYTECODE=1
 mkdir -p 3d/deco 3d/tela 3d/sale letras
+python3 -c 'import fontTools, brotli, cv2, OpenEXR, PIL, numpy' 2>/dev/null || python3 -m pip install -q fonttools brotli opencv-python-headless OpenEXR pillow numpy  # lo que usa el python de afuera de Blender
 [ -d letras/node_modules/@fontsource/diplomata-sc ] || npm i --silent --no-audit --no-fund --prefix letras @fontsource/{anton,abril-fatface,alfa-slab-one,old-standard-tt,bowlby-one,homemade-apple,shrikhand,rubik-dirt,diplomata-sc,pinyon-script,archivo-black}
 if [ ! -f hoja-c2.png ]; then  # el periódico sale del otro juego de guiones
   (cd ../pendiente && mkdir -p letras sale && { [ -d letras/node_modules ] || cp -r ../cosas/letras/node_modules letras/; } && { [ -d letras/node_modules/@fontsource/ultra ] || npm i --silent --no-audit --no-fund --prefix letras @fontsource/{playfair-display,league-gothic,ultra,unifrakturcook,pt-serif}; } && python3 fotos.py && node hojas.cjs)

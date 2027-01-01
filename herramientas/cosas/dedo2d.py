@@ -15,13 +15,14 @@ import revelado as R
 D = AQUI_R
 E = D + '3d/dedo/'
 W = int(sys.argv[1])
-B, BU = Q.lee(E + 'base-000.exr')
+PRE, BASE = os.environ.get('PRE', 'd'), os.environ.get('BASE', 'base')
+B, BU = Q.lee(E + BASE + '-000.exr')
 h0 = B['Z'].shape[0]
 for f in map(int, sys.argv[2].split(',')):
     sal = D + f'dedo/g/{f:03d}.webp'
     if os.environ.get('SIGUE') and os.path.exists(sal):
         continue
-    r = E + f'd-{f:03d}' if f >= 0 else E + 'base-000'
+    r = E + f'{PRE}-{f:03d}' if f >= 0 else E + BASE + '-000'
     d = json.load(open(r + '.json'))
     k, uv = Q.lee(r + '.exr')
     y0 = round(h0 * d['recorte']) if 'recorte' in d else 0
