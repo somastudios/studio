@@ -696,6 +696,24 @@ Para volver a armarla: `BLENDER=<python con bpy> bash herramientas/cosas/haz.sh 
 
 Lo que le falta a la tienda: que la cobija se meza, que la flama y el celular se muevan, y que las cosas contesten al dedo.
 
+Dijiste **«Perfecto»**, y luego pediste trabajar al gato: «me gusta su estilo artístico actual pero que se vea mejor».
+
+### El gato
+
+![El gato de la tienda, de papel ciruela con corte claro, dormido en la repisa con una pata y la cola colgando. Abajo de la panza se le asoman tres billetes de cien con la cara del señor](gato.webp)
+
+Era una silueta sin cara. Se queda el estilo, que es lo que te gustaba: papel ciruela y corte claro de tijera. Lo nuevo es todo lo demás: cara, patas, bigotes, rayas de tigre (ciruela sobre ciruela, primo del de la cobija), una oreja mordida y el pelo cortado mechón por mechón.
+
+**La idea:** en la historia no cuadra la caja, faltan 300. Los trae él abajo de la panza. Son tres de cien del Banco de la Esquina («cien pesos, y ya no hay más»), con la cara del señor.
+
+**El corto, «Ya, ya»** (10 segundos, empata con su principio): el señor pasa agachado buscando, y nomás se le ve el sombrero. El gato abre un ojo, mete los billetes con la pata, uno por uno. El señor se endereza y se le queda viendo. El gato cierra el ojo y le da tres palmaditas en el sombrero. El señor se va, y los billetes se vuelven a salir.
+
+Cómo está hecho, en `herramientas/cosas/3d/`:
+
+- `gato_forma.py` son los contornos y las poses de la pata; `gato3d.py` los infla como hojas abombadas y les pega el pelo.
+- Respira, mece la cola, mueve las orejas, abre un ojo y estira la pata. También se le pueden parar los pelos (`eriza`), que va a servir cuando se venga la avalancha.
+- Todo se arma con `haz.sh gato`, y ya es el gato de la tienda (`haz.sh tienda`).
+
 ### Lo que dirían juntas
 
 Esto es propuesta mía, falta que me digas:

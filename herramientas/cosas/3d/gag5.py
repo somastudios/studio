@@ -23,12 +23,15 @@ from muneco import TINTAS, Senor, en, revol, vacio
 from npc import Gente, H
 from objetos import caja_chueca, casita, dona, lamina, patas, plato
 from tela3d import Cobija
+from gato3d import Gato
+from gato_forma import BRAZO
 from papel import HOJAS, campo, lineal, malla, papel
 
 MODO = sys.argv[1]
 base.ESCALA = float(sys.argv[2])
 MU = int(sys.argv[3])
-S = base.Set('gag', 1170, 2532, MU, fondo=(0.30, 0.10, 0.22), luz_fondo=0.34, look='AgX - Medium High Contrast')
+CERCA = MODO == 'gato'  # de cerquita, en la repisa
+S = base.Set('gag', *((1080, 1350) if CERCA else (1170, 2532)), MU, fondo=(0.30, 0.10, 0.22), luz_fondo=0.34, look='AgX - Medium High Contrast')
 S.s.cycles.transparent_max_bounces = 24
 S.s.cycles.seed = 7
 S.dir = os.environ['SOMA_3D']
@@ -125,18 +128,18 @@ def caja_de(n, x, z, w, tinta, y=3.35):
     lamina(S, n, w * 0.94, (x, y - 0.47, z + h * 0.02), h=h * 0.93, alfa=False, onda=0)
 
 
-GATO = lamina(S, 'dormido', 2.05, (-1.62, 3.05, Z1 - 0.10))
+GATO = Gato(S, G, (-3.08, 2.93, Z1), 0.246)  # dormido sobre los 300 que le faltan a la caja
+S.luz('gato-c', (-0.9, 3.5, 6.3), (-2.0, 3.0, 4.9), 0.7, 46, lineal(255, 214, 150), abre=130)  # le dibuja el lomo
 GATO2 = lamina(S, 'despierto', 2.05, (-1.62, 3.05, Z1 - 0.10))
-lata(-2.92, Z1, 0.36, 1.05, 2)
-TAR_ = lamina(S, 'tarjeta-chica', 1.62, (0.22, 3.30, Z1 - 0.02), onda=0)
-lamina(S, 'familia', 1.45, (1.52, 3.1, Z1 - 0.02), (0, 2, 0))
+TAR_ = lamina(S, 'tarjeta-chica', 1.56, (0.30, 3.30, Z1 - 0.02), onda=0)
+lamina(S, 'familia', 1.45, (1.60, 3.1, Z1 - 0.02), (0, 2, 0))
 VEL_ = lamina(S, 'veladora-chica', 1.02, (3.06, 3.20, Z1 - 0.02), onda=0)
 GAL_ = lamina(S, 'galletas-chica', 2.86, (2.86, 3.20, Z2 - 0.03), onda=0)
 lamina(S, 'sabila', 0.98, (0.92, 3.15, Z2 - 0.05))
 COBIJA = Cobija(S, 4.55, 0.62, -3.25, 0.0, N=int(os.environ.get('PELOS', 90000)))  # colgada, como en el tianguis
 S.luz('cobija-l', (-3.2, -13, 2.6), (0.6, -3.3, -1.75), 1.6, 640, lineal(255, 222, 176), abre=24)
 NUEVO = []
-lamina(S, 'rotulo-chico', 1.95, (-1.93, 3.9, 1.42), (0, -3, 0), onda=0)
+lamina(S, 'rotulo-chico', 1.95, (-1.98, 3.9, 0.92), (0, -3, 0), onda=0)
 lamina(S, 'calendario', 0.98, (2.30, 3.95, 2.30), (0, 3, 0))
 
 # el reloj: un plato de peltre, con tenedor y cuchillo
@@ -416,7 +419,11 @@ def escena(f):
     CARTU.scale, CARTU.rotation_euler, CARTU.location.z = (w, w, w), (0, rad(-5 + (1 - min(1, w)) * 60), 0), 5.05 + ELLA.v.location.z + 3.45
     for o in CARTU_O.son:
         o.hide_render = not 13 <= g < 44
-    GATO.hide_render, GATO2.hide_render = f >= E0 + 7, f < E0 + 7
+    GATO2.hide_render = f < E0 + 7
+    for o in GATO.E.children_recursive:
+        o.hide_render = f >= E0 + 7
+    if f < E0 + 7:
+        GATO.pon()
     if 4 <= g < 48:
         cajas.append((-3.4, 1.9, -7, 6.6 if g >= 13 else 4.8))
     # las tres que le pegan
@@ -470,11 +477,36 @@ def capas():
                 n.pass_index = k
     for i, o in enumerate(BOL):
         o.pass_index = 10 + i
-    for k, o in ((6, COBIJA.piso), (6, COBIJA.pelo), (7, TAR_), (8, VEL_), (9, GAL_)):
+    for k, o in ((6, COBIJA.piso), (6, COBIJA.pelo), (7, TAR_), (7, VEL_), (7, GAL_)):
         o.pass_index = k
+    for o in GATO.E.children_recursive:
+        o.pass_index = 9 if o.name.startswith('billete') else 8
 
 
-S.camara((0.6, -22, 4.7), (0.6, 0, 2.34), 55)
+if CERCA:
+    S.camara((-1.35, -22, 5.5), (-1.86, 3, 4.78), 225)
+else:
+    S.camara((0.6, -22, 4.7), (0.6, 0, 2.34), 55)
+
+
+def corto(f, N=116):
+    """«Ya, ya»: él anda buscando sus 300 y el gato los trae abajo de la panza. 12 por segundo; el último cuadro empata con el primero."""
+    escena(47)
+    w, B, g = 2 * math.pi * f / N, BRAZO, f - 12
+    # él pasa agachado, busca, se endereza, se le queda viendo, y se va
+    camina = 13 < g < 31 or 72 < g < 90
+    x = K(g, (13, 2.9), (31, -1.74, frena), (72, -1.74), (90, -6.8, acel))
+    bob = K(g, (45, -0.86), (51, -0.10, frena), (70, -0.10), (75, -0.86)) + (0.10 * abs(math.sin(g * 1.05)) if camina else 0) - sum(0.10 * math.exp(-((g - c) / 0.9) ** 2) for c in (59, 63, 67))
+    Z.pon(x=x, bob=bob, lean=K(g, (14, -4), (29, -5), (32, 2), (34, 0), (70, 0), (74, -5), (90, -7)), sombrero='cabeza', lentes='ojos', boca='sonrisa',
+          cab=(K(g, (31, 0), (33, -5), (37, 5), (41, -5), (45, 0)), K(g, (45, 10), (50, -13, frena), (57, -13), (59, 3), (70, 4), (74, 10)), K(g, (31, -12), (33, -30), (36, -30), (39, 28), (42, 28), (45, 0), (72, 0), (75, -14))),
+          ojos=K(g, (45, (0, -0.6)), (49, (0, 1)), (57, (0, 1)), (60, (0, -0.7))), abre=0.12 if g in (47, 54, 61, 62) else 1, cejas=K(g, (54, (2, 0.12)), (59, (-14, 0.04))))
+    # el gato
+    d = lambda a, b, c: B['cuelga'] + np.array([(0, 0), (0, 0), (0, 0), a, b, c], float)
+    brazo = np.array(K(g, (30, B['cuelga']), (33, B['toca']), (34, B['toca']), (37, B['empuja'], acel), (38, B['empuja']), (40, B['alcanza']), (41, B['alcanza']), (44, B['remata'], acel), (47, B['arriba']), (57, B['arriba']), (59, B['sombrero'], acel),
+                       (61, B['arriba']), (63, B['sombrero'], acel), (65, B['arriba']), (67, B['sombrero'], acel), (71, B['sombrero']), (74, d((-0.1, 0), (-0.3, 0), (-0.5, 0.1))), (77, d((0.1, 0), (0.2, 0), (0.3, 0))), (80, B['cuelga'])))
+    sale = lambda a, b, c: K(g, (a, 0), (a + 3, b, acel), *(((41, b), (44, 1, acel)) if b < 1 else ()), (c, 1), (c + 2, -0.10, frena), (c + 4, 0))
+    GATO.pon(aire=math.sin(3 * w), mece=0.34 * math.sin(2 * w) + K(g, (26, 0), (30, 0.5), (34, -0.5), (38, 0.5), (42, -0.5), (46, 0.4), (50, 0)), ojo=27 <= g < 57, brazo=brazo, lejos=K(g, (44, 0), (50, 11.5), (70, 11.5), (74, 0)),
+             orejas=(K(g, (24, 0), (26, -9), (52, -9), (56, 0)), K(g, (1, 0), (2, 13), (4, 0), (5, 9), (7, 0), (23, 0), (25, 15), (52, 15), (56, 0))), mete=(sale(34, 1, 88), sale(34, 0.5, 92), sale(41, 1, 96)), hierve=f // 3, cab=K(g, (26, 0), (29, -2.5), (54, -2.5), (59, 0)))
 
 
 def region(cajas, m=10):
@@ -484,11 +516,16 @@ def region(cajas, m=10):
     return [x0, y0, x1, y1]
 
 
-if MODO == 'capas':  # gag.py capas <escala> <muestras> <salida> f1,f2,…
+if os.environ.get('PEDAZO'):  # en movimiento: menos rebotes y una limpiada rápida
+    S.s.cycles.max_bounces, S.s.cycles.diffuse_bounces = 3, 2
+    S.s.cycles.denoising_prefilter, S.s.cycles.denoising_quality = 'FAST', 'FAST'
+if MODO in ('capas', 'gato'):  # gag.py capas <escala> <muestras> <salida> f1,f2,…
     capas()
     for f in map(int, sys.argv[5].split(',')):
-        escena(f)
-        S._render(os.path.join(S.dir, f'{sys.argv[4]}-{f:03d}.exr'), MU)
+        if os.path.exists(os.path.join(S.dir, f'{sys.argv[4]}-{f:03d}.exr')) and os.environ.get('SIGUE'):
+            continue
+        (corto if CERCA else escena)(f)
+        S._render(os.path.join(S.dir, f'{sys.argv[4]}-{f:03d}.exr'), MU, [0, round(S.H * 0.285), S.W, S.H] if CERCA and os.environ.get('PEDAZO') == '1' else None)
     print('capas listas', flush=True)
 elif MODO == 'fotos':
     for f in map(int, sys.argv[5].split(',')):

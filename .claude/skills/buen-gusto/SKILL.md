@@ -50,7 +50,9 @@ Si me cacho en cualquiera de estas, todavía no lo enseño.
 | Qué era | Qué dijo | Por qué |
 |---|---|---|
 | Las cuatro cosas y el celular en un mostrador verde con pared morada, sin nada más | «Está bien culero bro XD antes estaba mejor» | Cambié la tienda del señor por un set vacío para lucir los objetos. Todo quedó chiquito, oscuro y sin lugar |
-| Las mismas cosas adentro de la tienda de antes: pared de periódico, foco, mosaicos, él despierto con sus llaves y la cobija colgada de la barra | Falta su veredicto | Ahí las cosas viven, no posan |
+| Las mismas cosas adentro de la tienda de antes: pared de periódico, foco, mosaicos, él despierto con sus llaves y la cobija colgada de la barra | «Perfecto» | Ahí las cosas viven, no posan |
+
+**Cuando pida que algo «se vea mejor» y diga que le gusta su estilo, el estilo no se toca.** Se queda lo que ya reconoce (en el gato, la silueta ciruela y el corte claro de tijera) y se le da cara, cuerpo, pelo, luz y algo que hacer. Lo que hace sale de la historia, no de un adorno: el gato está dormido sobre los 300 que le faltan a la caja.
 
 **Todo vive en la tienda del señor.** Una cosa sola en su mostrador sirve para verla de cerca. Cuando van juntas, van en su casa, con su luz calientita y su desorden de siempre.
 
