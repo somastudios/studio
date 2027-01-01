@@ -375,12 +375,16 @@ class Gato:
         # el ojo, por si lo cachan
         s.abiertos = []
         antes = set(bpy.data.objects)
+        go = Grupo('ojo-g', (1.40, 0, 1.66))
+        go.__enter__()
         oj = Hoja(F.OJO, lambda q: ca.y(q) - 0.01, 0.10)
         s.hoja('ojo', oj, s.S.mat('gato-ojo', lineal(250, 196, 60), rug=0.25), 0.07, 0.05, 0.0)
-        s.raya('pupila', oj, [(1.55, 1.22), (1.56, 1.50), (1.54, 1.78)], 0.20, s.S.mat('gato-pupila', lineal(30, 10, 28), rug=0.3), 0.02, 0.5)
+        s.pupila = s.raya('pupila', oj, [(1.55, 1.22), (1.56, 1.50), (1.54, 1.78)], 0.20, s.S.mat('gato-pupila', lineal(30, 10, 28), rug=0.3), 0.02, 0.5)
         s.raya('parpado-alto', ca, [(0.76, 1.80), (1.38, 1.86), (2.00, 1.68)], 0.15, s.crema, 0.07)
         s.raya('brillo', oj, [(1.26, 1.60), (1.32, 1.62)], 0.09, s.crema, 0.04, 0.7)
         s.abiertos = list(set(bpy.data.objects) - antes)
+        go.__exit__()
+        s.ojo_g = go.v
         gc.__exit__()
         s.cabeza = gc.v
         # los tres que le faltan a la caja
@@ -420,7 +424,7 @@ class Gato:
         o.data.vertices.foreach_set('co', np.dstack([X, y, Z]).astype(np.float32).ravel())
         o.data.update()
 
-    def pon(s, aire=0.0, mece=0.0, ojo=0, brazo=None, lejos=0.0, orejas=(0, 0), mete=(0, 0, 0), eriza=0.0, hierve=0, cab=0.0):
+    def pon(s, aire=0.0, mece=0.0, ojo=0, brazo=None, lejos=0.0, orejas=(0, 0), mete=(0, 0, 0), eriza=0.0, hierve=0, cab=0.0, pupila=(0.0, 0.0), billetes=True):
         """`aire` -1 a 1, la respiración; `mece`, la cola; `ojo`, si lo cacharon; `brazo`, su eje; `mete`, cuánto escondió de cada
         billete; `eriza`, los pelos de punta; `hierve` 0-2, cuál de los tres peinados."""
         s.lejos = lejos
@@ -445,7 +449,9 @@ class Gato:
             o.hide_render = bool(ojo)
         for o in s.abiertos:
             o.hide_render = not ojo
+        s.ojo_g.scale = (1, 1, 0.42 if ojo == 1 and ojo is not True else 1)
+        s.pupila.location = (pupila[0], 0, pupila[1])
         s.oreja_izq.rotation_euler = (0, math.radians(orejas[0]), 0)
         s.oreja_der.rotation_euler = (0, math.radians(orejas[1]), 0)
-        for b, m in zip(s.bill, mete):
+        for b, m in zip(s.bill, mete if billetes else ()):
             s.pon_billete(b, m, aire * 1.2)

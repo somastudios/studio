@@ -714,7 +714,43 @@ Cómo está hecho, en `herramientas/cosas/3d/`:
 - Respira, mece la cola, mueve las orejas, abre un ojo y estira la pata. También se le pueden parar los pelos (`eriza`), que va a servir cuando se venga la avalancha.
 - La foto sale con `haz.sh gato` y el corto completo con `haz.sh corto 0.56 7`. Ya es el gato de la tienda (`haz.sh tienda`).
 
-Falta su veredicto, el sonido y que conteste al dedo.
+Tu veredicto: **«el gato se queda, me gusta… el gato me cae bien, ratero y todo»**. Y pediste dos cosas: billetes con arte de billete de verdad y mejor movimiento.
+
+### El billete de cien
+
+![El billete de cien del Banco de la Esquina por los dos lados: por delante el señor grabado a buril con su halo de guilloches, el cien que cambia de color y un holograma del gato; por atrás el gato dormido sobre tres billetes, con el sombrero del señor asomándose abajo](billete.webp)
+
+**No es una copia del real, y no puede serlo.** El artículo 17 de la Ley Monetaria prohíbe imitar o reproducir billetes, completos o en parte, en anuncios «o en cualquier otra forma», salvo permiso de Hacienda. Así que es nuestro, pero hecho con el mismo oficio:
+
+| Lo que trae uno de verdad | El nuestro |
+|---|---|
+| Retrato a buril | El señor. Sale del modelo 3D: cada línea es una rebanada de su cara, por eso se la rodea. El bigote va pelo por pelo |
+| Reverso | El gato dormido sobre los billetes, y el señor abajo viendo para otro lado. En cada billetito hay otro billete |
+| Marca de agua | El ratero, con un ojo abierto. Solo se ve a contraluz |
+| Holograma | El gato: derecho duerme, ladeado abre el ojo |
+| Tinta que cambia | El 100, de cobre a verde |
+| Microtexto | «¿Ya buscó abajo del gato?», «Faltan trescientos», «Aquí no hay nada», «Siga buscando» |
+| Ventana transparente | Una casita, la que él no alcanza |
+| Firmas | El cajero firma «Yo mero». La tesorería firma con la pata |
+| Leyenda | «Pagará a la vista cien pesos al portador, cuando aparezcan.» Atrás: «El que busca encuentra, menos aquí.» |
+| Folio | G0300001, 2 y 3. Crece de izquierda a derecha |
+
+Se imprime con `haz.sh billete`. El grabador es `buril.py`: le das la forma, la luz y el color de cualquier cosa de Blender y la vuelve líneas.
+
+### «El ratero», el corto
+
+13.5 segundos, cuatro tomas a 24 cuadros. El reloj está en `ratero_tiempo.py`, sin Blender: las llaves dicen a dónde va cada cosa y un resorte decide cómo llega.
+
+1. **La repisa.** Pasa el señor buscando. El gato abre un ojo y mete los billetes de un manotazo. Uno se le escapa.
+2. **El vuelo.** Cae planeando, enseña el reverso enfrente del gato de verdad, se viene a la cámara y el retrato le queda encima de la cara al señor. Se despega y él lo cacha con un aplauso.
+3. **A contraluz.** Lo pone contra el foco. Sale el gato, y guiña.
+4. **Ya, ya.** Voltea enojado a ver al gato, que está dormidísimo. Dos palmaditas en el sombrero, y de paso le quita el billete.
+
+El billete no se renderiza en Blender: de ahí sale nomás dónde está cada punto de la hoja, y el grabado se pone después a tamaño completo (`ratero2d.py`). Por eso las líneas salen nítidas aunque la hoja venga doblada. Se hace con `haz.sh ratero 0.52 4`.
+
+### Que conteste al dedo
+
+La página está en `docs/web/rediseno/ratero/`. Tocas al gato, abre el ojo y los esconde; si lo dejas en paz, se duerme y se le vuelven a salir. Si jalas un billete lo traes en la mano, y **tu dedo es el foco**: la luz pasa por donde lo pongas, y cuando llega al óvalo sale el ratero. Un dedazo de lado lo voltea.
 
 ### Lo que dirían juntas
 

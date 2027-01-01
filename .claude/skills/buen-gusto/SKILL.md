@@ -54,6 +54,10 @@ Si me cacho en cualquiera de estas, todavía no lo enseño.
 
 **Cuando pida que algo «se vea mejor» y diga que le gusta su estilo, el estilo no se toca.** Se queda lo que ya reconoce (en el gato, la silueta ciruela y el corte claro de tijera) y se le da cara, cuerpo, pelo, luz y algo que hacer. Lo que hace sale de la historia, no de un adorno: el gato está dormido sobre los 300 que le faltan a la caja.
 
+**Cuando pida que algo sea «de a deveras», se copia el oficio, no el objeto.** Le gustó el gato y rechazó sus billetes: «billete de monopoly TAMPOCO». No pedía más detalle, pedía que se notara cómo se hace un billete. Salió bien cuando primero busqué con qué se hacen (buril, guilloches, microtexto, folio, hilo, marca de agua) y luego puse en cada truco algo de nuestra historia: el prócer es el señor, la marca de agua es el ratero y el microtexto pregunta «¿ya buscó abajo del gato?». Así cada detalle aguanta que lo vean con lupa, y de paso da risa.
+
+**Arte bueno con movimiento malo no sirve, y al revés tampoco.** Lo dijo así: «van de la manita las dos».
+
 **Todo vive en la tienda del señor.** Una cosa sola en su mostrador sirve para verla de cerca. Cuando van juntas, van en su casa, con su luz calientita y su desorden de siempre.
 
 Del 2 al 4 subió muchísimo la calidad técnica y no cambió nada. **El salto no estuvo en el render, estuvo en la idea.**
