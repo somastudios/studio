@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El gato ratero</title>
+<meta name="claude:search" content="Una tiendita de papel con un gato dormido en la repisa, encima de tres billetes de cien del Banco de la Esquina. Si tocas al gato abre un ojo y esconde los billetes. Si jalas un billete lo tienes en la mano: se ladea, se voltea, y a contraluz enseña su marca de agua. Juguete interactivo con billete ficticio, ilustración y WebGL.">
+<link rel="preload" as="image" href="g/tienda.webp">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="todo">
+  <h1 class="oculto">El gato ratero</h1>
+  <div id="tienda" role="img" aria-label="Un gato de papel dormido en la repisa de una tiendita, encima de tres billetes de cien">
+    <img src="g/tienda.webp" alt="" width="780" height="1560">
+    <canvas id="gato" aria-hidden="true"></canvas>
+  </div>
+  <button id="b-gato" class="zona" aria-label="Tocar al gato"></button>
+  <button id="b-billete" class="zona" aria-label="Jalar un billete"></button>
+  <div id="noche" aria-hidden="true"></div>
+  <canvas id="billete" aria-label="Un billete de cien del Banco de la Esquina"></canvas>
+  <p id="dice" aria-live="polite"><span>No lo vayas a despertar.</span></p>
+  <nav id="manos">
+    <button id="b-voltea">Voltéalo</button>
+    <button id="b-regresa">Devuélveselo</button>
+  </nav>
+</main>
+<script src="ratero.js"></script>
+</body>
+</html>

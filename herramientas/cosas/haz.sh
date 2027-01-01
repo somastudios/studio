@@ -57,6 +57,7 @@ case "$QUE" in
     prepara; mkdir -p 3d/grabado entrega; SOMA_3D="$PWD/3d/grabado" $B 3d/retrato3d.py 1.2 24; $B 3d/gatoretrato.py
     python3 grabados.py senor gato pillo; python3 billete.py; python3 billete-muestra.py ;;
   ratero)     # «El ratero» completo: 324 cuadros a 24 por segundo. Con 0.52 y 4, unos 20 minutos en 4 núcleos
+              # OJO: las capas pesan 28 MB por cuadro, o sea 9 GB el corto. Borra las de la vuelta anterior antes de empezar otra
     prepara; [ -f 3d/deco/bill/luz-guino.png ] || bash haz.sh billete
     C="${4:-$(seq -s, 0 323)}"; mkdir -p rf; SIGUE=1 $B 3d/ratero3d.py "$E" "$M" rf "$C"; SIGUE=1 python3 ratero2d.py 3d/ratero/rf rf/rf 1080 "$C"
     [ -n "$4" ] || junta rf/rf-%03d.png el-ratero.mp4 ;;
