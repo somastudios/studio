@@ -18,13 +18,14 @@ import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
 
+import modelo as MO
 import ratero_tiempo as RT
 from papel import lineal, malla
 
 S, Z, GATO, G, col, lamina = g['S'], g['Z'], g['GATO'], g['G'], g['col'], g['lamina']
 SALE = ARG[3]
 TT = {k: f() for k, f in RT.TOMA.items()}
-LB, WB, KG, OG = 2.97, 1.463, GATO.E.scale.x, Vector(GATO.E.location)
+LB, WB, KG, OG = MO.LB, MO.WB, GATO.E.scale.x, Vector(GATO.E.location)
 gris = S.mat('billete-gris', (0.80, 0.80, 0.80), rug=0.6)
 for b in GATO.bill:
     b[0].hide_render = True
@@ -59,7 +60,39 @@ def colgado(k, x, fuera, arruga, gira, curva):
     return np.dstack([X, Y, Zz]) * KG + np.array(OG)
 
 
-def suelto(cen, giro, cabeceo, vuelta, curva, torcido, k=1.35, onda=0.0, fase=0.0):
+def separa(Ps, aire=0.035):
+    """Los papeles no se atraviesan: cada uno empuja al que trae enfrente. Del de hasta atrás al de hasta adelante."""
+    sale = [Ps[0]]
+    for P in Ps[1:]:
+        Q = P.copy()
+        for _ in range(3):
+            tope = np.full(Q.shape[:2], np.inf)
+            for A in sale:
+                fino = np.stack([np.stack([np.interp(np.linspace(0, NW - 1, 40), np.arange(NW), r) for r in np.stack([np.interp(np.linspace(0, NL - 1, 140), np.arange(NL), A[:, c, e]) for c in range(NW)], 1)]) for e in range(3)], -1).reshape(-1, 3)
+                d = (Q[..., 0].reshape(-1, 1) - fino[None, :, 0]) ** 2 + (Q[..., 2].reshape(-1, 1) - fino[None, :, 2]) ** 2
+                i = np.argmin(d, 1)
+                cae = d[np.arange(len(i)), i] < 0.0022
+                tope = np.minimum(tope, np.where(cae, fino[i, 1], np.inf).reshape(tope.shape))
+            e = np.maximum(0, Q[..., 1] - (tope - aire))
+            if e.max() < 1e-4:
+                break
+            m = e.copy()
+            for _ in range(3):  # que se abombe, no que se quiebre
+                b = np.pad(m, 1, mode='edge')
+                m = np.maximum(e, (b[:-2, 1:-1] + b[2:, 1:-1] + b[1:-1, :-2] + b[1:-1, 2:] + 2 * m) / 6)
+            Q[..., 1] -= m
+        sale.append(Q)
+    return sale
+
+
+def cuelgan(datos):
+    """Los que asoman debajo del gato, ya sin atravesarse. datos: (cuál, x, cuánto, arruga, ladeo, curva)"""
+    d = [q for q in datos if q[2] > 0.02]
+    for q, P in zip(d, separa([colgado(q[0], q[1], min(q[2], LB - 0.01), *q[3:]) for q in d]) if d else ()):
+        pon_malla(BIL[q[0]], P)
+
+
+def suelto(cen, giro, cabeceo, vuelta, curva, torcido, k=1.0, onda=0.0, fase=0.0):
     """El papel en el aire: se dobla parejo a lo largo (no se estira), y se tuerce. `curva` en vueltas de radián por hoja."""
     L, w = LB * KG * k, WB * KG * k
     l = np.linspace(-0.5, 0.5, NL)
@@ -94,7 +127,7 @@ XC = 60.0
 antes = set(bpy.data.objects)
 S.camara((XC, -30, 0), (XC, 0, 0), 205)
 CC = S.cam
-muro = malla('muro-c', np.array([[(XC - 9, 9, 8), (XC + 9, 9, 8)], [(XC - 9, 9, -8), (XC + 9, 9, -8)]], float), G.pap('i2', (0.0, 0.1, 0.55, 0.65), tono=1.0, color=lineal(150, 74, 58), clara=0.2), col)
+muro = malla('muro-c', np.array([[(XC - 9, 9, 8), (XC + 9, 9, 8)], [(XC - 9, 9, -8), (XC + 9, 9, -8)]], float), G.pap('i2', (0.0, 0.1, 0.55, 0.65), tono=1.0, color=lineal(150, 88, 84), clara=0.25), col)
 LAM = Vector((XC + 0.50, 4.5, 1.62))
 S.cilindro('cable-c', 0.045, 8, (LAM.x, LAM.y, LAM.z + 5.2), G.negro, bisel=0.002, pasos=10)
 S.cilindro('rosca-c', 0.36, 0.62, (LAM.x, LAM.y, LAM.z + 0.98), G.negro, bisel=0.08, pasos=28)
@@ -122,7 +155,7 @@ for s in (-1, 1):
         o.parent = v
     MC.append(v)
 S.luz('c-frente', (XC - 6, -16, 4), (XC, 0, -0.6), 4, 3400, lineal(255, 214, 184))
-S.foco('c-pared', (LAM.x, LAM.y + 1.6, LAM.z), 900, lineal(255, 176, 96), 0.5)
+S.foco('c-pared', (LAM.x, LAM.y + 1.6, LAM.z), 420, lineal(255, 176, 96), 0.5)
 S.foco('c-foco', (LAM.x, LAM.y - 1.4, LAM.z), 700, lineal(255, 200, 130), 0.5)
 SET_C = [o for o in bpy.data.objects if o not in antes]
 SET_A = [o for o in antes if o.type in ('MESH', 'CURVE', 'CURVES', 'LIGHT')]
@@ -143,12 +176,27 @@ S.s.cycles.denoising_prefilter, S.s.cycles.denoising_quality = 'FAST', 'FAST'
 g['escena'](47)
 FIJOS = {o.name: o.hide_render or o.name.split('.')[0] == 'billete' for o in SET_A}
 SENOR = None
-XS = (5.42, 6.42, 7.34)
+XS = (5.62, 6.55, 7.42)
 IZQ0 = (-1.02, -1.32, 0.95)
 
 
-def gato(T, i, f, ej, lejos):
-    GATO.pon(aire=float(T['aire'][i]), mece=T['cola'][i], ojo=int(T['ojo'][i]), brazo=ej, lejos=float(lejos), orejas=tuple(float(v) for v in T['orejas'][i]), eriza=float(T['eriza'][i]), hierve=f // 4, cab=float(T['cabg'][i]),
+def en_gato(p):
+    """Dónde cae un punto del cuarto, visto desde la cámara, en las medidas del gato."""
+    c, p = np.array(S.cam.location), np.array(p, float)
+    q = c + (p - c) * ((OG.y - c[1]) / (p[1] - c[1]))
+    return (q - np.array(OG)) / KG
+
+
+def de_gato(x, z, y):
+    """Y al revés: un punto del gato, puesto a la profundidad `y` del cuarto sin que se mueva en la pantalla."""
+    c, p = np.array(S.cam.location), np.array((x, 0, z)) * KG + np.array(OG)
+    return c + (p - c) * ((y - c[1]) / (p[1] - c[1]))
+
+
+def gato(T, i, f, ej, lejos, cola=None, lejosc=0.0):
+    if cola is None:  # el mismo vaivén de siempre, pero sin que la cola cambie de largo
+        cola = MO.cola(MO.angulos(RT.F.eje_cola(tuple(T['cola'][i]))))
+    GATO.pon(camara=S.cam.location, cola=cola, lejosc=float(lejosc), aire=float(T['aire'][i]), mece=T['cola'][i], ojo=int(T['ojo'][i]), brazo=ej, lejos=float(lejos), orejas=tuple(float(v) for v in T['orejas'][i]), eriza=float(T['eriza'][i]), hierve=f // 4, cab=float(T['cabg'][i]),
              pupila=tuple(float(v) for v in T['pupila'][i]), billetes=False)
 
 
@@ -210,10 +258,7 @@ def cuadro(f):
         mira(CA, 0.010 * u, -0.012 * u, 1 + 0.035 * u, 222)
         Z.pon(**q)
         gato(T, i, f, RT.brazo(*T['mano'][i]), T['lejos'][i])
-        for k in range(3):
-            fu, ar, gi, cu = (float(v) for v in T['bil'][i, k])
-            if fu > 0.02:
-                pon_malla(BIL[k], colgado(k, XS[k], min(fu, 2.96), ar, gi, cu))
+        cuelgan([(k, XS[k], *(float(v) for v in T['bil'][i, k])) for k in range(3)])
         d['holo'] = [0.3 + 0.01 * float(T['bil'][i, k, 2]) + 0.2 * float(T['bil'][i, k, 3]) for k in range(3)]
         return d
     camara(CB)
@@ -221,20 +266,21 @@ def cuadro(f):
     bx = float(T['hx'][i])
     if t == 'B':
         ab, mz = (float(v) for v in T['manos'][i])
+        ab -= 0.085
         q['manos'] = ((bx - ab, -0.55, mz, 1), (bx + ab, -0.55, mz, 1))
         Z.pon(**q)
         gato(T, i, f, RT.brazo(*T['mano'][i]), T['lejos'][i])
         x, zz, ce, gi, cb, vu, cu, to = (float(v) for v in T['vuelo'][i])
-        D0, D1, Dr = 24.4, 4.05, 23.0
+        D0, D1, Dr = 24.4, 3.30, 23.0  # mide lo mismo siempre: si se ve más grande es porque está más cerca
         D = 1 / ((1 - ce) / D0 + ce / D1)
         C = np.array(CB0)
         ref = np.array((x, 1.0, zz))
         cen = C + (ref - C) * (D / Dr)
         pr = float(T['prende'][i])
         te = float(T['tiembla'][i])
-        P = suelto(cen, gi, cb, vu, cu, to, 1.0 + 0.9 * RT.sua(min(1, i / 11)), 0.10 * (1 - pr) * math.sin(f * 0.8), f * 0.9)
+        P = suelto(cen, gi, cb, vu, cu, to, 1, 0.10 * (1 - pr) * math.sin(f * 0.8), f * 0.9)
         if pr > 0:
-            en = suelto((bx, -0.60, mz + 0.16), float(T['lean'][i]) * 0.6, 4, 360, 0.10 + 0.55 * te, 3 * te, 1.9, 0.05 * te, f)
+            en = suelto((bx, -0.60, mz + 0.16), float(T['lean'][i]) * 0.6, 4, 360, 0.10 + 0.55 * te, 3 * te, 1, 0.05 * te, f)
             P = mezcla(P, en, pr)
         pon_malla(BIL[2], P)
         d['holo'] = [0, 0, 0.5 + 0.012 * gi + 0.012 * cb + 0.10 * te]
@@ -242,37 +288,34 @@ def cuadro(f):
         return d
     # ── ya, ya ──
     K = RT.K
-    to, va, ja, su = (float(T[n][i]) for n in ('toque', 'va', 'jala', 'suelta'))
-    h = np.array(RT.CUELGA)
-    m = K(np.array(to), (0, h), (0.5, (4.90, -1.10, -40, 0.14)), (0.84, (5.45, -0.02, 20, 0.18)), (1.0, (5.72, -1.28, -22, 0.16)))
+    to, ja, tr = (float(T[n][i]) for n in ('toque', 'jala', 'traga'))
+    m = K(np.array(to), (0, np.array(RT.CUELGA)), (0.5, (4.90, -1.10, -40, 0.14)), (0.84, (5.45, -0.02, 20, 0.18)), (1.0, (5.72, -1.28, -22, 0.16)))
+    lj = float(K(np.array(to), (0, 0.0), (0.45, 4.0), (0.84, 11.5), (1, 11.5)))
     dh, zh = (float(v) for v in T['manod'][i])
-    dh -= 0.05
-    hand = np.array((bx + dh - 0.30, -0.62, zh))
-    gan = np.array(((hand[0] + 0.05 - OG.x) / KG, (zh + 0.86 - OG.z) / KG, -28, 0.16))  # donde engancha el billete
-    m = K(np.array(va), (0, m), (0.5, ((m[0] + gan[0]) / 2, max(m[1], gan[1]) + 0.9, 0, 0.2)), (1, gan))
-    met = np.array((6.95, -0.22, 32, 0.20))
-    m = m + (met - gan) * ja if va >= 1 else m
-    m = m * (1 - su) + h * su
-    lj = K(np.array(to), (0, 0.0), (0.45, 4.0), (0.84, 11.5), (1, 11.5)) * (1 - va) + 13.6 * va
-    lj = float(lj * (1 - max(0, min(1, ja)) ** 0.8)) if va >= 1 else float(lj)
+    hand = np.array((bx + dh - 0.35, -0.62, zh))
     q['manos'] = ((bx - 1.35, 0.1, -0.9, 1), (*hand, 1))
     Z.pon(**q)
-    gato(T, i, f, RT.brazo(*m), lj)
-    if ja < 0.98:
-        a = 0.0 if ja <= 0 else ja
-        cen = np.array((hand[0] - 0.02, -0.66, zh + 0.52))
-        punta = np.array((m[0] * KG + OG.x, 0, m[1] * KG + OG.z))
-        arr = np.array((punta[0] - 0.02, -0.66 + (2.8 + 0.66) * a ** 0.8, punta[2] - 0.45 + 0.1 * a))
-        w = 0 if ja <= 0 else min(1, a * 3)
-        P = suelto(cen * (1 - w) + arr * w, 7 - 20 * w * (1 - a), 5 + 26 * w * (1 - a), 0, 0.12 + 1.5 * w * (1 - a), 5 + 18 * w * (1 - a), 1.75 - 0.75 * a, 0.03 * math.sin(f * 0.7), f * 0.5)
-        pon_malla(BIL[2], P)
-        d['holo'] = [0, 0, 0.45 + 0.5 * w]
+    eje = MO.cola(T['colaj'][i])
+    gato(T, i, f, RT.brazo(*m), lj, eje, 15.9 * float(T['colac'][i]))
+    onda = 0.03 * math.sin(f * 0.7)
+    if ja <= 0:  # en su mano
+        pon_malla(BIL[2], suelto((hand[0] - 0.02, -0.66, zh + 0.45), 7, 5, 0, 0.12, 5, 1, onda, f * 0.5))
+        d['holo'] = [0, 0, 0.45]
+    elif tr < 1:  # colgado de la punta de la cola, y de ahí a la panza
+        pu = (eje[-1] + eje[-2]) / 2
+        y = min(OG.y - 0.14, OG.y - 15.9 * KG * float(T['colac'][i]) + 0.26)  # siempre detrasito de la cola
+        pu = de_gato(pu[0], pu[1], y)
+        ag = math.exp(-((i - 54) / 1.8) ** 2) - 0.55 * math.exp(-((i - 58) / 1.8) ** 2) + 0.9 * math.exp(-((i - 64) / 1.6) ** 2)  # se columpia
+        gi = 7 - 46 * ag
+        L2 = LB * KG / 2 - 0.14
+        P = suelto((pu[0] + L2 * math.sin(math.radians(-gi)) * 1.0, y, pu[2] - L2 * math.cos(math.radians(gi))), gi, 5 + 24 * abs(ag), 0, 0.12 + 0.9 * ag, 5 + 18 * ag, 1, onda + 0.08 * ag, f * 0.9)
+        C = colgado(2, 7.55, max(0.03, (LB - 0.5) * (1 - tr)), 0.10 * math.sin(math.pi * tr), 16 - 10 * tr, 0.15 + 0.5 * math.sin(3 * math.pi * tr))
+        w = float(np.clip((i - 64.5) / 2, 0, 1))
+        pon_malla(BIL[2], mezcla(P, C, RT.sua(w)))
+        d['holo'] = [0, 0, 0.45 + 0.4 * ag]
     else:
         d['holo'] = [0.3, 0.3, 0.3]
-        for k in range(3):
-            fu, ar, gi, cu = (float(v) for v in T['bil'][i, k])
-            if fu > 0.02:
-                pon_malla(BIL[k], colgado(k, XS[k], min(fu, 2.96), 0, gi, cu))
+        cuelgan([(k, XS[k], float(T['bil'][i, k, 0]), 0.0, float(T['bil'][i, k, 2]), float(T['bil'][i, k, 3])) for k in range(3)])
     return d
 
 

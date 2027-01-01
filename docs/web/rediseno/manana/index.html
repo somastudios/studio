@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mañana</title>
+<meta name="claude:search" content="Un cuadro al estilo de la estampa japonesa, en rojo, negro y papel. El sol es un papalote atorado en un árbol y el hilo, de tan enredado, dice mañana. Si le jalas al hilo la palabra se desteje, el sol se sale del marco, el árbol florece y el hilo escribe hoy. Juguete interactivo en WebGL.">
+<link rel="preload" as="font" type="font/woff2" href="l/abril.woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="todo">
+  <h1 class="oculto">Mañana</h1>
+  <canvas id="lienzo" role="img" aria-label="Un cuadro colgado en la pared: el sol es un papalote que se atoró en un árbol, un gato duerme en la rama, y un señor de sombrero cuelga del hilo, que de tan enredado dice mañana"></canvas>
+  <button id="b-jala" class="salta">Jálale al hilo</button>
+  <p id="dice" aria-live="polite"><span>Se atoró. Jálale al hilo.</span></p>
+  <button id="b-otra" hidden>Otra vez</button>
+</main>
+<script src="manana.js"></script>
+</body>
+</html>

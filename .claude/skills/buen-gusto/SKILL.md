@@ -58,6 +58,18 @@ Si me cacho en cualquiera de estas, todavía no lo enseño.
 
 **Arte bueno con movimiento malo no sirve, y al revés tampoco.** Lo dijo así: «van de la manita las dos».
 
+Su veredicto del gato y los billetes: **«me encantó. El del gato? ME ENCANTÓ»**. Y él mismo dijo por qué cree que está saliendo: «nos estamos centrando en una cosa a la vez». Se agarra una, se le da intención, se le da personalidad, y hasta que queda se pasa a la otra.
+
+**Tres miradas.** A la primera, lo que pidió, tal cual lo imaginó. A la segunda, el chiste. Con lupa, el oficio. En el cuadro de «mañana»: primero es un árbol negro contra un sol rojo; luego te cae el veinte de que el sol es un papalote atorado; y de cerca están la veta de la tabla, el viento prensado sin tinta y la pata del gato de sello. Lo de la segunda y la tercera nunca le quita a la primera.
+
+**El problema y la solución son la misma cosa.** El hilo enredado dice «mañana» y el mismo hilo, desenredado, dice «hoy». Cuando pasa eso ya no hay que explicar qué hace Soma.
+
+**Nadie cambia de medidas.** «¿No crees que la mano del gato de repente se estira mucho?» Lo que da coherencia de estudio es una hoja de modelo: largos fijos en todas las tomas, y que el código se detenga si alguien se pasa. Casi siempre la limitante mejora el chiste: como el brazo no llegaba, ahora roba con la cola.
+
+**Revisa de cerca por si salió otra cosa.** Los renglones de la camisa parecían costillas y los lentes cuencas: el señor había salido calavera. Se ve a la primera en un acercamiento y nunca en el código.
+
+**La física decide la pose.** Si el hilo baja casi derecho nadie jala para atrás: se cuelga. La pose correcta también era la más chistosa.
+
 **Todo vive en la tienda del señor.** Una cosa sola en su mostrador sirve para verla de cerca. Cuando van juntas, van en su casa, con su luz calientita y su desorden de siempre.
 
 Del 2 al 4 subió muchísimo la calidad técnica y no cambió nada. **El salto no estuvo en el render, estuvo en la idea.**
@@ -87,5 +99,22 @@ Antes de enseñar algo, contesta. Una sola respuesta floja y se regresa a la ide
 ## Dónde buscar
 
 La casa de la abuelita, la tiendita, el mercado, el tianguis, el camión, las fiestas, los dichos y los letreros escritos a mano. Ya salieron de ahí la cobija de tigre, la veladora de Santa Paciencia, la tarjeta de tiempo aire que se raspa y la lata de galletas que trae hilos. Siguen sin usarse el mantel de hule, el calendario de la carnicería, la bolsa de las bolsas y la silla de plástico apartando lugar.
+
+## Si te la llevas a otro proyecto
+
+Lo que funcionó aquí y no depende de Soma:
+
+1. **Busca el objeto que ya trae adentro la palabra.** No se ilustra la palabra: se encuentra dónde vive en la vida de esa gente.
+2. **Investiga cómo se hace de verdad** (un billete, una estampa, un marco) y mete tu historia en cada truco del oficio.
+3. **Una sola idea, tres miradas:** lo que esperaban, el chiste, el oficio.
+4. **Que el problema y la solución sean el mismo objeto.**
+5. **Pocos colores, y que cada uno signifique algo.** En el cuadro, el negro traba, el rojo es mañana y el blanco es papel.
+6. **Que la letra la escriba alguien de la escena,** de una sola línea.
+7. **Que el dedo haga lo mismo que el personaje.** Él jala el hilo, tú jalas el hilo.
+8. **Que algo se salga de su marco** una vez, y en el momento que importa.
+9. **Siempre algo vivo:** tres o cuatro movimientos chiquitos que no piden atención.
+10. **Primero el dibujo plano.** Si no da risa, ternura o antojo ahí, no lo salva el render.
+11. **Hoja de modelo y un mismo revelado** para todo: así diez cosas distintas parecen de la misma película.
+12. **Lo que se toca va en vivo, lo que nomás se mira va precargado.** El cuadro entero pesa 1.6 MB porque son capas y no video.
 
 Dos cuidados: nada de marcas ni logos de verdad, y nada de postal (papel picado, lotería, calaveras), porque eso también es genérico.

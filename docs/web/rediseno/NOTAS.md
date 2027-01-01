@@ -744,13 +744,55 @@ Se imprime con `haz.sh billete`. El grabador es `buril.py`: le das la forma, la 
 1. **La repisa.** Pasa el señor buscando. El gato abre un ojo y mete los billetes de un manotazo. Uno se le escapa.
 2. **El vuelo.** Cae planeando, enseña el reverso enfrente del gato de verdad, se viene a la cámara y el retrato le queda encima de la cara al señor. Se despega y él lo cacha con un aplauso.
 3. **A contraluz.** Lo pone contra el foco. Sale el gato, y guiña.
-4. **Ya, ya.** Voltea enojado a ver al gato, que está dormidísimo. Dos palmaditas en el sombrero, y de paso le quita el billete.
+4. **Ya, ya.** Voltea enojado a ver al gato, que está dormidísimo. Con la pata le da palmaditas en el sombrero y con la cola le roba el billete. Se lo pasea enfrente de los lentes y él ni en cuenta.
+
+En la primera versión el ladrón era el brazo, y dijiste: **«¿no crees que la mano del gato de repente se estira mucho?»** Se estiraba hasta el triple. También viste que **los billetes se traspasaban**, y pediste que se sintiera como animación de estudio. Así quedó:
+
+- **Hoja de modelo** (`3d/modelo.py`). El brazo, la cola y el billete miden lo mismo en todas las tomas. Si algo queda lejos no se estira: no llega, o se usa otra parte. Si un cuadro se sale de medida, el render se detiene y avisa.
+- **Los papeles se empujan** en vez de atravesarse (`separa`, en `ratero3d.py`).
+- **Nada crece por pasar enfrente.** Lo que se acerca a la cámara se ve del mismo tamaño en la pantalla.
 
 El billete no se renderiza en Blender: de ahí sale nomás dónde está cada punto de la hoja, y el grabado se pone después a tamaño completo (`ratero2d.py`). Por eso las líneas salen nítidas aunque la hoja venga doblada. Se hace con `haz.sh ratero 0.52 4`.
 
 ### Que conteste al dedo
 
 La página está en `docs/web/rediseno/ratero/`. Tocas al gato, abre el ojo y los esconde; si lo dejas en paz, se duerme y se le vuelven a salir. Si jalas un billete lo traes en la mano, y **tu dedo es el foco**: la luz pasa por donde lo pongas, y cuando llega al óvalo sale el ratero. Un dedazo de lado lo voltea.
+
+### El cuadro de «mañana»
+
+![Estampa al estilo japonés en rojo, negro y papel: un sol rojo atorado en un árbol negro, un gato dormido en la rama, el hilo del papalote que dice mañana, un señor de sombrero colgado del hilo y dos volcanes al fondo](manana.webp)
+
+Pediste un cuadro japonés en vez del letrero: árbol negro muy bien dibujado, sol atrás, y tres colores nada más.
+
+**La idea:** el sol es un papalote que se atoró en el árbol. El señor le jala colgado, y el hilo, de tan enredado, dice «mañana». Cuando se desenreda, el mismo hilo dice **«hoy»**.
+
+Tu instinto tenía historia. En japonés «este», por donde sale el sol, se escribe 東, y la explicación de siempre es un sol atrás de un árbol (los estudios de ahora dicen que empezó siendo un costal amarrado, pero la imagen se quedó). El primer amanecer del año es tema viejo de estampas. Y el 🎴 que mandaste es la carta de agosto del hanafuda: luna blanca, cielo rojo, cerro negro.
+
+Lo que trae una estampa de verdad, y lo que le pusimos:
+
+| Oficio | El nuestro |
+|---|---|
+| Tres tintas | El negro es lo que traba, el rojo es mañana, y lo blanco es puro papel sin imprimir |
+| El Fuji al fondo | El Nevado y el Volcán de Colima, con su fumarola |
+| Sello del artista | La pata del gato |
+| Bokashi, el degradado a mano | Arriba y en el horizonte |
+| Veta de la tabla | En todo lo rojo; se ve en el sol |
+| Karazuri, prensar sin tinta | El viento. Solo sale con la luz de lado, y es lo que le falta al papalote para volar |
+| Registro corrido | El rojo entra un pelo movido |
+| La tilde de la ñ | La cola del gato, dormido en la rama |
+| Marco de laca negoro | Negra sobre roja, gastada en los filos |
+
+![El cuadro enmarcado en laca negra con filos rojos, parado en la repisa de la tienda junto al gato](manana-marco.webp)
+
+**La página** (`docs/web/rediseno/manana/`, 1.6 MB). Le jalas al hilo con el dedo y «mañana» se va destejiendo letra por letra. Al tercer jalón truena: el sol se sale del marco, se lleva al señor, el árbol florece y el hilo escribe «hoy». Él queda colgado de la cola de la «y». Todo es WebGL en vivo, así que nunca se queda quieto: ramas, pasto, cola, moños, pétalos. Si el teléfono no alcanza los 60, baja el detalle solo.
+
+Para el sonido, la página avisa con un evento `manana`: `{ que: 'letra', n: 5…0 }` cada vez que se suelta una letra y `{ que: 'truena' }` al final. Son seis letras, o sea seis notas que toca quien jala.
+
+En la historia sirve dos veces: al principio, en la repisa, dice «mañana». Cuando Soma ya entró, el mismo cuadro dice «hoy», sin que nadie lo señale.
+
+Se hace con `haz.sh manana` (dibujo e impresión), `haz.sh manana-foto 1.25 70` y `haz.sh manana-pagina 1 7`. El árbol está en `manana/arbol.py`: las ramas gruesas van puestas a mano y las demás crecen buscando su hueco, por eso ninguna se encima.
+
+Sin veredicto todavía.
 
 ### Lo que dirían juntas
 

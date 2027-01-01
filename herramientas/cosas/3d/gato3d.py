@@ -84,13 +84,15 @@ class Cinta:
     """Un tubo aplastado que sigue un eje: la cola y el brazo. Se puede volver a trazar en cada cuadro."""
     def __init__(s, eje, anchos, fondo, alto):
         s.anchos, s.fondo, s.alto = np.asarray(anchos, float), fondo, alto
-        s.L = None
+        s.L = s.cerca = None
         s.traza(eje)
 
     def traza(s, eje):
         t = np.vstack([F.tramo(eje, 16), np.array(eje[-1], float)])
         d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(t, axis=0), axis=1))]
         s.L = s.L or d[-1]
+        if d[-1] > s.L * 1.12:
+            raise ValueError(f'fuera de modelo: mide {d[-1] / s.L:.2f} veces su largo')
         u = np.linspace(0, d[-1], 140)
         s.T = np.c_[np.interp(u, d, t[:, 0]), np.interp(u, d, t[:, 1])]
         g = gaussian_filter(np.gradient(s.T, axis=0), (3, 0))
@@ -107,7 +109,11 @@ class Cinta:
         p = e(s.T) + e(s.M) * q[:, 1][:, None] + e(s.D) * (np.maximum(u - 1, 0) * s.L)[:, None]
         w = np.maximum(s.w(np.clip(u, 0, 1)), 0.03)
         h = s.alto * w * np.sqrt(np.clip(1 - (q[:, 1] / w) ** 2, 0, 1)) * (u < 1)
-        return np.c_[p[:, 0], s.fondo(p) - h - alza, p[:, 1]]
+        v = np.c_[p[:, 0], s.fondo(p) - h - alza, p[:, 1]]
+        if s.cerca is not None:  # pasa enfrente de algo sin verse más grande: se viene derecho a la cámara
+            c, k = s.cerca
+            v = v + (c - v) * k(p, np.clip(u, 0, 1))[:, None]
+        return v
 
     def puntos(s, paso, r, margen=0.05):
         g = []
@@ -314,7 +320,7 @@ class Gato:
         s.panza = (gp.v, g2.v)
         # el brazo cuelga
         frente = lambda p: np.interp(p[:, 1], (-4, -0.35, 0.0, 0.32, 2), (-0.24, -0.22, -0.05, 0.72, 1.0))
-        br = s.brazo = Cinta(F.BRAZO['cuelga'], F.ANCHO_BRAZO, lambda p: frente(p) - s.lejos * np.clip((0.30 - p[:, 1]) / 0.55, 0, 1), 0.85)
+        br = s.brazo = Cinta(F.BRAZO['cuelga'], F.ANCHO_BRAZO, frente, 0.85)
         s.cinta('brazo', br, s.mats[2])
         q = br.puntos(D * 0.88, r)
         q = q[q[:, 0] < br.L - 0.62]
@@ -424,11 +430,14 @@ class Gato:
         o.data.vertices.foreach_set('co', np.dstack([X, y, Z]).astype(np.float32).ravel())
         o.data.update()
 
-    def pon(s, aire=0.0, mece=0.0, ojo=0, brazo=None, lejos=0.0, orejas=(0, 0), mete=(0, 0, 0), eriza=0.0, hierve=0, cab=0.0, pupila=(0.0, 0.0), billetes=True):
+    def pon(s, aire=0.0, mece=0.0, ojo=0, brazo=None, lejos=0.0, orejas=(0, 0), mete=(0, 0, 0), eriza=0.0, hierve=0, cab=0.0, pupila=(0.0, 0.0), billetes=True, camara=None, cola=None, lejosc=0.0):
         """`aire` -1 a 1, la respiración; `mece`, la cola; `ojo`, si lo cacharon; `brazo`, su eje; `mete`, cuánto escondió de cada
         billete; `eriza`, los pelos de punta; `hierve` 0-2, cuál de los tres peinados."""
-        s.lejos = lejos
-        s.cola.traza(F.eje_cola(mece))
+        ojo_ = Vector(camara) if camara is not None else Vector((0, -25, 0))
+        c = np.array((ojo_ - s.E.location) / s.E.scale.x)
+        s.brazo.cerca = (c, lambda p, u: lejos / abs(c[1]) * np.clip((0.30 - p[:, 1]) / 0.55, 0, 1)) if lejos else None
+        s.cola.cerca = (c, lambda p, u: lejosc / abs(c[1]) * np.clip((u - 0.60) / 0.16, 0, 1)) if lejosc else None
+        s.cola.traza(F.eje_cola(mece) if cola is None else cola)
         s.brazo.traza(F.BRAZO['cuelga'] if brazo is None else brazo)
         for me, sup, q, al, plana in s.vivos:
             p = sup.a3(q, 0 if plana else al)

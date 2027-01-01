@@ -115,7 +115,7 @@ def botella(x, z, k, tinta, y=3.35):
 for i, (z, x0, x1) in enumerate(((4.3, -8, 8), (6.75, 0.30, 8))):
     S.caja(f'rep{i}', (x1 - x0, 1.1, 0.18), ((x0 + x1) / 2, 3.55, z), mad, radio=0.03)
     S.caja(f'rep-c{i}', (x1 - x0, 0.05, 0.08), ((x0 + x1) / 2, 2.98, z), canto, radio=0.015, pasos=2)
-    for x in ((-2.6, 2.55) if i == 0 else (0.62, 3.3)):
+    for x in ((-2.6, 2.55) if i == 0 else (1.24, 3.3)):
         S.caja('mens', (0.14, 0.9, 0.42), (x, 3.62, z - 0.28), mad, radio=0.05)
 Z1, Z2 = 4.39, 6.84
 
@@ -131,8 +131,9 @@ def caja_de(n, x, z, w, tinta, y=3.35):
 GATO = Gato(S, G, (-3.08, 2.93, Z1), 0.246)  # dormido sobre los 300 que le faltan a la caja
 S.luz('gato-c', (-0.9, 3.5, 6.3), (-2.0, 3.0, 4.9), 0.7, 46, lineal(255, 214, 150), abre=130)  # le dibuja el lomo
 GATO2 = lamina(S, 'despierto', 2.05, (-1.62, 3.05, Z1 - 0.10))
-TAR_ = lamina(S, 'tarjeta-chica', 1.56, (0.30, 3.30, Z1 - 0.02), onda=0)
-lamina(S, 'familia', 1.45, (1.60, 3.1, Z1 - 0.02), (0, 2, 0))
+import manana3d
+CUADRO_, CUAD_T, TAR_, _ = manana3d.enmarca(S, 0.20, 3.42, Z1, 1.50, recarga=5)  # mañana
+lamina(S, 'familia', 1.45, (1.70, 3.1, Z1 - 0.02), (0, 2, 0))
 VEL_ = lamina(S, 'veladora-chica', 1.02, (3.06, 3.20, Z1 - 0.02), onda=0)
 GAL_ = lamina(S, 'galletas-chica', 2.86, (2.86, 3.20, Z2 - 0.03), onda=0)
 lamina(S, 'sabila', 0.98, (0.92, 3.15, Z2 - 0.05))
@@ -477,7 +478,7 @@ def capas():
                 n.pass_index = k
     for i, o in enumerate(BOL):
         o.pass_index = 10 + i
-    for k, o in ((6, COBIJA.piso), (6, COBIJA.pelo), (7, TAR_), (7, VEL_), (7, GAL_)):
+    for k, o in ((6, COBIJA.piso), (6, COBIJA.pelo), (7, VEL_), (7, GAL_), *((7, q) for q in CUAD_T)):
         o.pass_index = k
     for o in GATO.E.children_recursive:
         o.pass_index = 9 if o.name.startswith('billete') else 8

@@ -46,7 +46,7 @@ def reloj():
     T['lejos'] = K(a, (2, 0), (6, 2.0), (30, 2.0), (54, 1.5), (62, 0))
     T['eriza'] = quieto(K(a, (0, 0), (3, 0.5, RT.fre), (14, 0.1), (20, 0)), 6, 0.5)
     B = np.zeros((n, 3, 4))
-    for k, (l, g0, c, s) in enumerate(((1.95, -5, 11.5, 64), (1.84, 9, 12.5, 71), (1.60, 21, 22.5, 78))):
+    for k, (l, g0, c, s) in enumerate(((RT.ASOMA[0], -5, 11.5, 64), (RT.ASOMA[1], 9, 12.5, 71), (RT.ASOMA[2], 21, 22.5, 78))):
         B[:, k, 0] = K(a, (c, l), (c + 2, l * 0.72, RT.lin), (c + 5, 0, RT.fre), (s, 0), (s + 4, l * 1.10, RT.ace), (s + 7, l))
         B[:, k, 1] = gol(a, (c + 2, 0.30), largo=1.7)
         B[:, k, 2] = quieto(g0 + 9 * ((a > c) & (a < c + 4)) + 8 * ((a > s + 1) & (a < s + 5)), 2.6, 0.22)
@@ -69,10 +69,7 @@ def cuadro(f):
     g3['camara'](g3['CA'])
     g3['mira'](g3['CA'], 0, 0.02, 1, 277.5)
     g3['gato'](T, f, f // 2, RT.brazo(*T['mano'][f]), T['lejos'][f])
-    for k in range(3):
-        fu, ar, gi, cu = (float(v) for v in T['bil'][f, k])
-        if fu > 0.02:
-            g3['pon_malla'](BIL[k], g3['colgado'](k, g3['XS'][k], min(fu, 2.96), ar, gi, cu))
+    g3['cuelgan']([(k, g3['XS'][k], *(float(v) for v in T['bil'][f, k])) for k in range(3)])
     return dict(toma='E', i=f, holo=[0.3 + 0.01 * float(T['bil'][f, k, 2]) + 0.2 * float(T['bil'][f, k, 3]) for k in range(3)])
 
 

@@ -1,5 +1,5 @@
 #!/bin/bash
-# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular|tienda|gato|corto|billete|ratero|dedo [escala] [muestras]
+# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular|tienda|gato|corto|billete|ratero|dedo|manana|manana-foto|manana-pagina [escala] [muestras]
 # (0.3 y 6 para un boceto; 1 y 32 para la buena). BLENDER: el python que trae bpy, numpy, pillow y scipy. Las letras son libres (OFL).
 set -e
 cd "$(dirname "$0")"; QUE=${1:-tigre}; E=${2:-0.3}; M=${3:-6}; B=${BLENDER:-python3}; export PYTHONDONTWRITEBYTECODE=1
@@ -29,6 +29,7 @@ from PIL import Image
 if not os.path.exists('hoja-neg.png'): Image.fromarray(255-(np.asarray(Image.open('hoja-i2.png').convert('L'))*0.9).astype(np.uint8)).convert('RGB').save('hoja-neg.png')
 for f in glob.glob('recortes/*.webp'):
     n=os.path.basename(f)[:-5]; Image.open(f).save(('3d/' if n.startswith('pantalla') else '3d/deco/')+n+'.png')"
+    [ -f 3d/deco/manana.png ] || (mkdir -p entrega; cd manana && python3 capas.py 2 && python3 estampa.py 2 && python3 hoja3d.py)  # el cuadro de la repisa
     [ -f 3d/deco/billete.png ] || python3 -c "from PIL import Image; Image.new('RGBA',(560,1137),(246,196,172,255)).save('3d/deco/billete.png')"  # en lo que se imprime el bueno
 }
 junta(){ ffmpeg -v error -y -framerate 24 -i "$1" -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -movflags +faststart "$2"; }
@@ -62,5 +63,13 @@ case "$QUE" in
     prepara; [ -f 3d/deco/bill/luz-guino.png ] || bash haz.sh billete
     C="${4:-$(seq -s, 0 2 61),$(seq -s, 62 101),$(seq -s, 102 2 149)}"; mkdir -p dedo/g; ENTERO=1 $B 3d/dedo3d.py "$E" "$M" base 0; $B 3d/dedo3d.py "$E" "$M" d "$C"
     python3 dedo2d.py 780 -1; python3 dedo2d.py 780 "$C" ;;
+  manana)     # el cuadro: se dibuja, se cortan las dos planchas y se imprime. Un minuto
+    mkdir -p entrega 3d/deco; cd manana && python3 capas.py 2 && python3 estampa.py 2 && python3 hojas.py && python3 hoja3d.py ;;
+  manana-foto) # enmarcado, en la repisa. Con 1.25 y 70
+    prepara; [ -f 3d/deco/manana.png ] || bash haz.sh manana; $B 3d/manana_foto.py "$E" "$M" "$PWD/manana-en-su-marco.png" ;;
+  manana-pagina) # las piezas de la página donde le jalas al hilo; quedan en manana/web
+    prepara; [ -f 3d/deco/blanca.png ] || bash haz.sh manana; mkdir -p manana/web/i 3d/sale
+    (cd manana; for p in tintas figuras datos; do python3 piezas.py $p; done)
+    for m in alta ancha; do SOMA_3D="$PWD/3d/sale" DONDE=2.9,3 $B 3d/pared3d.py "$E" "$M" $m; done; python3 pared2d.py alta 1800; python3 pared2d.py ancha 3200 ;;
   *) echo "no conozco «$QUE»"; exit 1 ;;
 esac

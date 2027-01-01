@@ -4,6 +4,10 @@ import math
 
 import numpy as np
 
+import gato_forma as F
+import modelo as MO
+from modelo import brazo  # noqa: F401 · los brazos salen de la hoja de modelo
+
 TOMAS = (('A', 76), ('B', 68), ('C', 72), ('D', 108))
 N = sum(n for _, n in TOMAS)
 INI = dict(zip((t for t, _ in TOMAS), np.cumsum([0] + [n for _, n in TOMAS])[:-1]))
@@ -47,18 +51,8 @@ def golpes(f, *g, largo=2.0):
     return sum(a * np.exp(-((f - c) / largo) ** 2) for c, a in g)
 
 
-def brazo(px, pz, an, comba=0.05):
-    """El eje del brazo del gato, desde la punta de la mano: sale de la repisa y se dobla solo."""
-    a = math.radians(an)
-    m = np.array((px, pz)) - 0.85 * np.array((math.cos(a), math.sin(a)))
-    h = np.array((4.14 + 0.03 * (px - 4), 0.02 + 0.03 * max(0, pz + 1)))
-    d = m - h
-    n = np.array((-d[1], d[0])) / (np.linalg.norm(d) + 1e-6)
-    c = (h + m) / 2 + n * comba * np.linalg.norm(d)
-    return np.array([(3.05, 1.5), (3.92, 0.74), h, c, m, (px, pz)])
-
-
 CUELGA = (4.0, -2.62, -90.0, 0.05)
+ASOMA = (2.50, 2.34, 2.05)  # cuánto cuelga cada billete
 
 
 def toma_a():
@@ -93,9 +87,9 @@ def toma_a():
     # los billetes: [cuánto asoma, cuánto se arruga al empujarlo, ladeo, curva]
     B = np.zeros((76, 3, 4))
     ola = lambda k: 0.10 * np.sin(2 * math.pi * f / 47 + k * 1.9)
-    B[:, 0, 0] = K(f, (53, 1.95), (55, 1.50, lin), (58, 0.0, fre))
-    B[:, 1, 0] = K(f, (54, 1.84), (56, 1.35, lin), (59, 0.0, fre))
-    B[:, 2, 0] = K(f, (55, 1.60), (57, 1.25, lin), (59, 1.42), (64, 1.9, ace), (67, 2.97, ace))
+    B[:, 0, 0] = K(f, (52, ASOMA[0]), (55, 1.62, lin), (58, 0.0, fre))
+    B[:, 1, 0] = K(f, (53, ASOMA[1]), (56, 1.45, lin), (59, 0.0, fre))
+    B[:, 2, 0] = K(f, (54, ASOMA[2]), (57, 1.35, lin), (59, 1.60), (64, 2.5, ace), (67, MO.LB - 0.02, ace))
     B[:, 0, 1] = golpes(f, (55, 0.30), largo=1.7)
     B[:, 1, 1] = golpes(f, (56, 0.32), largo=1.7)
     B[:, 2, 1] = golpes(f, (56.5, 0.24), largo=1.8)
@@ -174,30 +168,42 @@ def toma_d():
     f = np.arange(108)
     T = {}
     T['hx'] = np.full(108, -1.74)
-    T['hz'] = resorte(K(f, (0, -0.24), (70, -0.24), (84, -0.24), (96, -1.1), (104, -2.6, ace)) - golpes(f, (27, 0.14), (35, 0.14), largo=1.4), 5, 0.45)
+    T['hz'] = resorte(K(f, (0, -0.24), (70, -0.24), (84, -0.24), (96, -1.1), (104, -2.6, ace)) - golpes(f, (27, 0.14), (35, 0.14), (46, 0.12), largo=1.4), 5, 0.45)
     T['lean'] = resorte(K(f, (0, -1), (52, -1), (57, 3), (64, 0), (92, 0)), 3, 0.35)
     T['cab'] = np.c_[resorte(K(f, (0, -3), (52, -3), (58, 6), (72, 6), (82, 0)), 3, 0.45), resorte(K(f, (0, -15), (10, -15), (14, 8), (19, 8), (23, -15), (26, -6), (52, -4), (60, 6), (88, 12)) + golpes(f, (27, 9), (35, 9), largo=1.6), 4, 0.4), resorte(K(f, (0, -6), (10, -6), (14, 16), (19, 16), (23, -6), (50, -4), (57, 13), (74, 13), (82, 0)), 4, 0.5)]
-    T['ojos'] = resorte(K(f, (0, (-0.15, 1.0)), (9, (-0.15, 1.0)), (12, (0.85, -0.2)), (18, (0.85, -0.2)), (21, (-0.15, 1.0)), (44, (0, 0.9)), (50, (0.6, 0.4)), (54, (0.9, 0.9)), (62, (0.9, -0.2)), (74, (0.9, -0.2)), (79, (0, 0)), (90, (0, -0.5))), 8, 0.7)
-    T['abre'] = np.where(np.isin(f, (27, 28, 35, 36, 66, 67, 72, 73, 82, 83)), 0.12, K(f, (54, 1), (58, 1.25), (78, 1.2), (86, 0.85)))
+    T['ojos'] = resorte(K(f, (0, (-0.15, 1.0)), (9, (-0.15, 1.0)), (12, (0.85, -0.2)), (18, (0.85, -0.2)), (21, (-0.15, 1.0)), (44, (0, 0.9)), (50, (0.6, 0.4)), (54, (0.9, 0.3)), (58, (0.35, 0.0)), (61, (0.2, 0.15)), (64, (0.1, 0.9)), (69, (0.9, -0.2)), (77, (0.9, -0.2)), (81, (0, 0)), (90, (0, -0.5))), 8, 0.7)
+    T['abre'] = np.where(np.isin(f, (27, 28, 35, 36, 46, 47, 71, 72, 76, 77, 84, 85)), 0.12, K(f, (54, 1), (58, 1.25), (78, 1.2), (86, 0.85)))
     T['cejas'] = resorte(K(f, (0, (-9, 0.02)), (20, (-12, 0.0)), (27, (0, 0.10)), (54, (2, 0.10)), (58, (4, 0.24)), (78, (4, 0.2)), (86, (12, 0.10))), 5, 0.45)
     # su mano con el billete, del lado derecho
-    T['manod'] = np.c_[resorte(K(f, (0, 1.36), (52, 1.36), (57, 1.86, fre), (90, 1.70)), 4, 0.5), resorte(K(f, (0, 2.72), (52, 2.72), (55, 2.88, fre), (62, 2.34), (76, 2.30), (88, 1.5)), 5, 0.35)]
+    T['manod'] = np.c_[resorte(K(f, (0, 1.36), (52, 1.36), (57, 1.86, fre), (90, 1.70)), 4, 0.5), resorte(K(f, (0, 2.84), (30, 2.84), (42, 2.98), (52, 2.98), (55, 3.06, fre), (60, 3.0), (69, 2.46), (78, 2.40), (90, 1.5)), 5, 0.35)]
     # el gato: dormidísimo
     T['aire'] = 1.35 * np.sin(2 * math.pi * (f - 4) / 46) * K(f, (0, 1), (46, 1), (52, 0.4), (70, 0.6), (80, 1))
-    T['ojo'] = np.select([(f >= 47) & (f < 49), (f >= 49) & (f < 61), (f >= 61) & (f < 63)], [1, 2, 1], 0)
+    T['ojo'] = np.select([(f >= 47) & (f < 49), (f >= 49) & (f < 67), (f >= 67) & (f < 69)], [1, 2, 1], 0)
     T['pupila'] = resorte(K(f, (46, (0.10, -0.1)), (50, (0.24, -0.12)), (58, (0.16, -0.06))), 7, 0.7)
     T['orejas'] = np.c_[resorte(K(f, (44, 0), (48, -10), (60, -10), (66, 0)), 5, 0.35), resorte(K(f, (44, 0), (47, 16), (58, 16), (64, 0)), 5, 0.35)]
     T['cabg'] = resorte(K(f, (20, 0), (27, 1.2), (31, 0), (35, 1.2), (44, -2), (55, -3.5), (62, 2), (68, 0)), 4, 0.4)
-    me = 0.30 * np.sin(2 * math.pi * f / 56) + K(f, (40, 0), (47, 0.7), (53, -0.7), (59, 0.8), (70, 0))
-    T['cola'] = np.stack([resorte(me, 4.0 - 0.5 * k, 0.40) for k in range(5)], 1)
+    T['cola'] = np.zeros((108, 5))
+    # la cola se asoma por arriba del billete, lo engancha y se lo lleva a la panza. Cada coyuntura llega tantito después
+    cuelga = np.stack([MO.angulos(F.eje_cola(tuple(0.30 * np.sin(2 * math.pi * (i - 3 * k) / 56) for k in range(5)))) for i in f])
+    asoma, gancho, mete, ya = (np.array(v, float) for v in ((-40, -64, -128, -176, -196, -150), (-64, -78, -122, -160, -104, -22), (-84, -138, -186, -228, -258, -196), (-88, -112, -112, -84, -44, 0)))
+    w = lambda *p: np.stack([K(f - 0.7 * k, *p) for k in range(6)], 1)
+    a = cuelga + (asoma - cuelga) * w((26, 0), (41, 1))
+    a = a + (gancho - a) * w((41, 0), (47, 1, fre))
+    a = a + np.array((3, 5, 4, 0, -6, -10)) * w((49, 0), (52, 1), (54, 0))  # aprieta y toma vuelo
+    pasea = np.array((-75, -98, -133, -165, -110, -30), float) + np.array((0, -2, -4, -6, -4, 4)) * (np.clip(f - 56, 0, 6) / 6)[:, None]  # se lo pasa por enfrente de los lentes
+    a = a + (pasea - a) * w((52, 0), (56.5, 1))
+    a = a + (mete - a) * w((61, 0), (65, 1, ace))
+    a = a + (ya - a) * w((72, 0), (79, 1))
+    a = a + (cuelga - a) * w((77, 0), (91, 1))
+    T['colaj'] = np.stack([resorte(a[:, k], 8.5 - 0.6 * k, 0.55) for k in range(6)], 1)
+    T['colac'] = K(f, (39, 0), (41, 1), (64.2, 1), (66, 0))  # ya por enfrente del billete
     # ya, ya: dos palmaditas; luego la mano se va resbalando hasta el billete, lo engancha y se lo lleva
-    T['toque'] = K(f, (14, 0), (20, 0.55), (23, 0.85), (27, 1.0, ace), (30, 0.82, fre), (32, 0.84), (35, 1.0, ace), (39, 1.0), (44, 1.0))  # 0 cuelga, 1 en el sombrero
-    T['va'] = K(f, (40, 0), (50, 1.0))  # del sombrero al billete
-    T['jala'] = K(f, (52, 0), (54, -0.10), (59, 1.0, ace))  # del billete a la panza
-    T['suelta'] = K(f, (62, 0), (74, 1))  # y otra vez colgada
+    T['toque'] = K(f, (14, 0), (20, 0.55), (23, 0.85), (27, 1.0, ace), (30, 0.82, fre), (32, 0.84), (35, 1.0, ace), (38, 0.86, fre), (42, 0.84), (46, 1.0, ace), (50, 1.0), (57, 0.84), (61, 0.55), (68, 0))  # 0 cuelga, 1 en el sombrero. La tercera es para que no volteé
+    T['jala'] = K(f, (52, 0), (57, 0.5, fre), (60.5, 0.6), (65, 1.0, ace))  # de su mano, por enfrente de él, a la panza
+    T['traga'] = K(f, (67, 0), (74, 1, sua))  # y para adentro, como boleto
     T['eriza'] = np.zeros(108)
     B = np.zeros((108, 3, 4))
-    for k, (c, l, g0) in enumerate(((80, 1.95, -5), (87, 1.84, 9), (95, 1.60, 21))):  # se le vuelven a salir
+    for k, (c, l, g0) in enumerate(((84, ASOMA[0], -5), (90, ASOMA[1], 9), (97, ASOMA[2], 21))):  # se le vuelven a salir
         B[:, k, 0] = resorte(K(f, (c, 0), (c + 4, l * 1.10, ace), (c + 7, l)), 7, 0.45)
         B[:, k, 2] = resorte(K(f, (c, g0), (c + 4, g0 + 8), (c + 8, g0)), 2.6, 0.2)
         B[:, k, 3] = resorte(0.10 + golpes(f, (c + 4, 1.3), largo=2), 2.6, 0.2)
