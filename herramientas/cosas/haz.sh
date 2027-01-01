@@ -1,5 +1,5 @@
 #!/bin/bash
-# «Cada cosa, su arte»: la cobija de tigre y el celular del señor. bash haz.sh tigre|celular [escala] [muestras]
+# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular [escala] [muestras]
 # (0.3 y 6 para un boceto; 1 y 32 para la buena). BLENDER: el python que trae bpy. Las letras son libres (OFL).
 set -e
 cd "$(dirname "$0")"; QUE=${1:-tigre}; E=${2:-0.3}; M=${3:-6}; B=${BLENDER:-python3}; export PYTHONDONTWRITEBYTECODE=1
@@ -10,12 +10,24 @@ if [ ! -f hoja-c2.png ]; then  # el periódico sale del otro juego de guiones
   cp ../pendiente/sale/hoja-*.png .
 fi
 [ -f 3d/deco/pij-S.png ] || { python3 decorado.py; python3 decorado3.py; }
-if [ "$QUE" = tigre ]; then
-  [ -f 3d/deco/cobija-0.png ] || python3 tigre.py        # el dibujo: dormido y con un ojo abierto
-  [ -f 3d/tela/cobija.npz ] || $B 3d/cobija_sim.py 60    # la cobija cae sobre él
-  PELOS=${PELOS:-60000} $B 3d/cobija3d.py capas "$E" "$M" tigre "${4:-0}"
-  python3 recorta.py 3d/sale/tigre-000 1080 sueno.png 1.0 naranja
-else
-  $B 3d/celular3d.py cuerpo "$E" "$M" "${4:-0,8}"        # 0-5 esperando, 6-11 sonando
-  $B 3d/celular3d.py fondo "$E" "$M"
-fi
+foto(){ # guion salida efectos…
+  $B 3d/$1.py capas "$E" "$M" "$2" 0; python3 recorta.py "3d/sale/$2-000" 1080 "$2.png" 1.0 "${@:3}"
+}
+[ -f 3d/deco/peltre.png ] || python3 -c "
+import numpy as np
+from PIL import Image, ImageDraw
+q=np.random.default_rng(5); im=Image.new('RGB',(900,1800),(34,104,88)); d=ImageDraw.Draw(im)
+for _ in range(5200):
+    x,y,t=q.uniform(0,900),q.uniform(0,1800),q.choice([1,1.6,2.4,3.6,5.5],p=[.4,.28,.18,.1,.04]); d.ellipse((x-t,y-t*q.uniform(.7,1.3),x+t,y+t),fill=(250,242,222))
+im.save('3d/deco/peltre.png')"
+case "$QUE" in
+  tigre)      # la cobija: el dibujo, la caída de la tela y la foto
+    [ -f 3d/deco/cobija-0.png ] || python3 tigre.py
+    [ -f 3d/tela/cobija.npz ] || $B 3d/cobija_sim.py 60
+    PELOS=${PELOS:-60000} foto cobija3d sueno naranja ;;
+  paciencia)  python3 paciencia.py; foto veladora3d paciencia flama vivo ;;
+  tiempo)     python3 tiempo.py; foto tarjeta3d tiempo vivo ;;
+  domingos)   python3 domingos.py; python3 lado.py; foto galletas3d domingos vivo ;;
+  celular)    $B 3d/celular3d.py cuerpo "$E" "$M" "${4:-0,8}"; $B 3d/celular3d.py fondo "$E" "$M" ;;
+  *) echo "no conozco «$QUE»"; exit 1 ;;
+esac

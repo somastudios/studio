@@ -53,7 +53,7 @@ Antes de enseñar algo, contesta. Una sola respuesta floja y se regresa a la ide
 2. ¿Quién creció aquí lo reconoce en un segundo?
 3. ¿Qué pasa? En una frase y sin decir cómo está hecho.
 4. ¿Cuántas ideas trae? Tiene que ser una. Lo demás se quita.
-5. ¿La palabra es una fuente bajada? Entonces falta: que la escriba algo de la escena.
+5. ¿La palabra es una fuente bajada? Entonces falta: que la escriba algo de la escena, de una sola línea (`herramientas/cosas/cursiva.py`).
 6. ¿Da risa, ternura o antojo con el puro dibujo plano?
 7. ¿Sale el señor, aunque nomás se le vea el sombrero?
 
@@ -68,6 +68,6 @@ Antes de enseñar algo, contesta. Una sola respuesta floja y se regresa a la ide
 
 ## Dónde buscar
 
-La casa de la abuelita, la tiendita, el mercado, el tianguis, el camión, las fiestas, los dichos y los letreros escritos a mano. Por ejemplo, y sin usar todavía: la veladora de Santa Paciencia, la tarjeta de tiempo aire que se raspa, la lata de galletas con hilos, el mantel de hule, el calendario de la carnicería, la bolsa de las bolsas y la silla de plástico apartando lugar.
+La casa de la abuelita, la tiendita, el mercado, el tianguis, el camión, las fiestas, los dichos y los letreros escritos a mano. Ya salieron de ahí la cobija de tigre, la veladora de Santa Paciencia, la tarjeta de tiempo aire que se raspa y la lata de galletas que trae hilos. Siguen sin usarse el mantel de hule, el calendario de la carnicería, la bolsa de las bolsas y la silla de plástico apartando lugar.
 
 Dos cuidados: nada de marcas ni logos de verdad, y nada de postal (papel picado, lotería, calaveras), porque eso también es genérico.

@@ -42,6 +42,15 @@ def resplandor(X, a=1.0):
     return 1 - (1 - X) * (1 - np.clip(g[..., None] * a * np.array((1.0, 0.52, 0.20), np.float32), 0, 0.85))
 
 
+def vivo(X, ids, k=1.26):
+    """La luz deslava lo impreso: se le regresa el color, nomás a las cosas."""
+    l = R.oklab(X.astype(np.float32))
+    w = cv2.GaussianBlur((ids > 0).astype(np.float32), (0, 0), 1.0)[..., None]
+    l[..., 1:] *= 1 + (k - 1) * w
+    l[..., :1] -= 0.045 * w * np.sin(np.clip(l[..., :1], 0, 1) * np.pi)
+    return R.rgb(l).clip(0, 1)
+
+
 def naranja(X, ids, de=1):
     """La luz se lleva el naranja a salmón; se regresa, nomás en la pieza `de`."""
     l = R.oklab(X.astype(np.float32))
@@ -63,6 +72,8 @@ if __name__ == '__main__':
     que = sys.argv[5:] 
     if 'naranja' in que:
         X = naranja(X, ids)
+    if 'vivo' in que:
+        X = vivo(X, ids)
     Y = orilla(X, ids, float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
     if 'flama' in que:
         y0, y1, x0, x1 = int(0.10 * H), int(0.42 * H), int(0.34 * W), int(0.68 * W)

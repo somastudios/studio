@@ -665,14 +665,30 @@ Está completa, con los cinco intentos y la prueba, en la skill `buen-gusto` (`.
 
 ### Lo que le falta al señor, como lo venden en la tiendita
 
-| | Qué es | Qué pasa si lo tocas |
-|---|---|---|
-| **Sueño** | La cobija de tigre. Él está debajo, dormido en su mostrador | El tigre abre un ojo |
-| **Paciencia** | La veladora de Santa Paciencia | Le soplas y se vuelve a prender |
-| **Tiempo** | La tarjeta de tiempo aire | Se raspa con el dedo. Agotado |
-| **Domingos** | La lata de galletas | La abres y trae hilos |
+![Cuatro fotos del mismo mostrador verde: la cobija de tigre, la veladora de Santa Paciencia, la tarjeta de tiempo aire y la lata de galletas con hilos. Cada cosa escribe su palabra](los-cuatro.webp)
 
-Nada lleva nombres ni logos de marcas de verdad.
+| | Qué es | Quién escribe la palabra | Qué pasa si lo tocas |
+|---|---|---|---|
+| **Sueño** | La cobija de tigre, y él abajo, dormido | El tigre, con la cola | El tigre abre un ojo |
+| **Paciencia** | La veladora de Santa Paciencia: lo tienen en la línea de espera y hace la seña de «tantito». Su aureola es el reloj | El cable del teléfono, que se sale del dibujo | Le soplas y se vuelve a prender sola |
+| **Tiempo** | La tarjeta de tiempo aire: él, en el aire, colgado de puros relojes | La moneda, que se siguió de largo y raspó el mostrador | La raspas y dice «mañana» |
+| **Domingos** | La lata de galletas. En la tapa flota en su cámara de llanta, con jamaica y calcetines. Adentro hay hilos | El estambre, con todo y aguja. El punto de la «i» es un botón | La abres y ahí está la decepción |
+
+**La letra de la casa es una sola línea.** Nunca se despega, siempre sale de la cosa y siempre es de lo que es la cosa. Está en `herramientas/cosas/cursiva.py` y ya sabe escribir las cuatro palabras y otras con esas letras.
+
+Es el mismo mostrador y la misma cámara en las cuatro. En la página se puede recorrer de lado, de una cosa a la otra.
+
+Nada lleva nombres ni logos de marcas de verdad. La santa es él mismo, con su bigote; no es ninguna santa de la iglesia.
+
+### Lo que dirían juntas
+
+Esto es propuesta mía, falta que me digas:
+
+> **Lo que te hace falta no se vende.**
+> Sueño. Paciencia. Tiempo. Domingos.
+> **Te lo regresamos.**
+
+Hasta ahora la página decía qué hace Soma: contesta, cobra, cuadra. Esto dice para qué. A un dueño no le falta un sistema, le faltan los domingos. Y le queda a cualquier negocio, que es lo que pediste.
 
 ### El celular
 
