@@ -614,7 +614,7 @@ Va en singular a propósito. «No se hagan bolas», en plural, es una frase de p
 | | Menos tú. | Bajamos por la calle hasta tu letrero | Un gato se asoma por atrás del rótulo y mueve la cola |
 | | Tu barbería. Tu taller. Tu veterinaria. Tu gimnasio. Tu idea. | El edit de siluetas, una por golpe | Las tijeras cortan, la cola del perro se mueve, el foco parpadea |
 | | Ya te ibas. | 8:05. Se pone el sombrero, agarra las llaves y se va a saltitos | Las llaves |
-| | Pero te escribieron. | Suena el celular, se asoma por la orilla y le cae la primera bola | El dedo de «ahorita» |
+| | Pero te escribieron. | Suena el celular y los mensajes se le pegan en la pared. Entre más tarda, más picos les salen. Ya se juega: ver «Los mensajes» en la 17 | Los picos, el señor asomado y la hoja de la niña |
 | | Pero no cuadró la caja. | Brinca la calculadora con −300. Segunda bola | Se rasca la cabeza |
 | | Pero llegó alguien. | Ella sale de abajo con los brazos cruzados. Él voltea a verte. Tercera bola | Ella no deja de verlo |
 | | Y te hiciste bolas. | La avalancha. Nada más le quedan afuera los ojos y las llaves | Parpadea, y algo azul se asoma por la orilla |
@@ -791,6 +791,64 @@ Para el sonido, la página avisa con un evento `manana`: `{ que: 'letra', n: 5�
 En la historia sirve dos veces: al principio, en la repisa, dice «mañana». Cuando Soma ya entró, el mismo cuadro dice «hoy», sin que nadie lo señale.
 
 Se hace con `haz.sh manana` (dibujo e impresión), `haz.sh manana-foto 1.25 70` y `haz.sh manana-pagina 1 7`. El árbol está en `manana/arbol.py`: las ramas gruesas van puestas a mano y las demás crecen buscando su hueco, por eso ninguna se encima.
+
+Sin veredicto todavía.
+
+### Los mensajes, y de ahí toda la interfaz
+
+Pediste buen gusto para los letreros de «¿hola?» y «¿siguen abiertos?», y una UI con personalidad: **«cajas de texto de muchos lados»**. Resultó ser lo mismo.
+
+![Siete momentos: ya te ibas, pero te escribieron, uno menos, ya son 23, la pregunta, la canica azul contestando y el señor con sus llaves](mensajes.webp)
+
+**La idea:** entre más te tardas en contestar, más picos le salen al mensaje. Las cajas de muchos lados ya existen en cualquier tiendita: son las cartulinas fosforescentes cortadas en estrella.
+
+- **Nadie contesta.** «¿hola?» llega calmadito, en una cartulina sin picos. Lo ignoras y se esponja como pez globo: «¿HOLA?», «¿HOOOLA?», «¿HOOOOOOLA?».
+- **Alguien contesta.** Los mismos picos se doblan para adentro, la cartulina se voltea y atrás, en lo blanco, va la respuesta. El problema y la solución son el mismo papel.
+- **La niña.** Es la única que no escribió en cartulina, porque anda preguntando si tienen cartulina. No le salen picos ni grita: la hoja se va despegando. La que no insiste es la que se te va.
+- **El señor.** Mientras más trae encima, más se hunde atrás del mostrador. Y el gato ni se entera.
+
+Se juega así: los tocas y contestas, y por cada uno llega otro. Cuando ya son 23 sale la pregunta del diagnóstico, **«¿Se te juntan los mensajes?»**, y ya no hay que explicarla. Si dices que sí, la canica azul sale del celular, va primero con la niña y los contesta todos.
+
+#### Las cajas
+
+![La hoja de la interfaz: cuatro cajas que van sacando picos, tres que se doblan y se voltean, quién habla en cada una, y la pregunta con sus dos botones](cajas.webp)
+
+| Qué se ve | Qué quiere decir |
+|---|---|
+| Picos | Te están esperando. Más picos, más urge |
+| Sin picos | Calmado, o ya quedó |
+| Fosforescente | Habla un cliente |
+| Papel blanco y plumón negro | Hablas tú, o te pregunta la página |
+| Papel blanco y plumón azul, con punto | Contestó Soma. El punto lo deja la canica |
+| Hoja de cuaderno | La que no grita |
+| La letra no cabe | Quien grita no mide. Soma sí mide |
+
+Los botones son las mismas cajas: «Sí, me pasa» trae picos y «No» no. Con esto se arma lo que sigue: las demás preguntas del diagnóstico, los avisos y los errores.
+
+**La letra es de plumón y es nuestra.** No es una fuente: son los trazos que da la mano, pintados con punta cuadrada, así que ninguna letra sale igual dos veces y se ve cómo se escribe. Trae todo el abecedario, con acentos y ñ.
+
+De cerca: el doblez despintado, las rayas de lápiz que nadie borró, el plumón que se va secando de tanto gritar y el contorno de papel de siempre.
+
+#### Cómo está hecho
+
+La tienda va precargada (una foto y 23 pedacitos del señor y el celular) y las cartulinas van en vivo, cada pico con su propio doblez. Pesa 3.3 MB, y un celular baja 3.1. En `docs/web/rediseno/mensajes/`:
+
+- `letra.js` es el plumón, `caja.js` la caja y `escena.js` la historia. Las dos primeras no saben nada de la tienda: se pueden usar en cualquier pantalla.
+- Las fotos se hacen con `haz.sh mensajes 0.72 10`. Las poses están en `3d/picos3d.py`.
+- Se prueba con `prueba-mensajes.cjs <ancho> <alto>`, y la hoja de la interfaz sale con `hoja-mensajes.cjs <sale.png>`.
+
+Para el sonido, avisa con un evento `picos`. Trae qué pasó y un número:
+
+| `que` | Cuándo | `n` |
+|---|---|---|
+| `llega`, `pega` | Sale del celular, se pega en la pared | cuántos van |
+| `pico` | Le salen picos | 1 a 3, del menos al más desesperado |
+| `dobla` | Lo contestas: los picos se cierran uno tras otro | cuántos lados trae |
+| `cae` | Se despega y se va | |
+| `despega` | A la hoja de la niña se le suelta una esquina | |
+| `pregunta`, `si`, `no` | La pregunta y lo que escogen | |
+| `canica`, `punto` | Sale del celular, contesta uno | cuál va, de cuántos |
+| `final` | Ya se contestan solos | |
 
 Sin veredicto todavía.
 

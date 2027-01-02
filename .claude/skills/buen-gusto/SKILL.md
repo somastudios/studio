@@ -64,6 +64,12 @@ Su veredicto del gato y los billetes: **«me encantó. El del gato? ME ENCANTÓ�
 
 **El problema y la solución son la misma cosa.** El hilo enredado dice «mañana» y el mismo hilo, desenredado, dice «hoy». Cuando pasa eso ya no hay que explicar qué hace Soma.
 
+**La interfaz también vive en la tienda.** Pidió «cajas de texto de muchos lados» y «una UI con personalidad». No se diseña una caja bonita: se busca qué cosa de ese mundo ya es una caja de muchos lados (la cartulina fosforescente de las ofertas) y se le da una regla que se entienda sin leer: entre más urge, más picos. Lo que dice el estado es la forma, no un color ni un iconito. Falta su veredicto.
+
+**Uno que haga lo contrario.** Si todos gritan en cartulina, la que no grita escribe en su cuaderno, y es la que te da ternura. La regla se entiende mejor con alguien que no la sigue.
+
+**Que le pase algo a alguien.** El número 23 no se siente. El señor hundiéndose atrás del mostrador, sí.
+
 **Nadie cambia de medidas.** «¿No crees que la mano del gato de repente se estira mucho?» Lo que da coherencia de estudio es una hoja de modelo: largos fijos en todas las tomas, y que el código se detenga si alguien se pasa. Casi siempre la limitante mejora el chiste: como el brazo no llegaba, ahora roba con la cola.
 
 **Revisa de cerca por si salió otra cosa.** Los renglones de la camisa parecían costillas y los lentes cuencas: el señor había salido calavera. Se ve a la primera en un acercamiento y nunca en el código.
@@ -115,6 +121,8 @@ Lo que funcionó aquí y no depende de Soma:
 9. **Siempre algo vivo:** tres o cuatro movimientos chiquitos que no piden atención.
 10. **Primero el dibujo plano.** Si no da risa, ternura o antojo ahí, no lo salva el render.
 11. **Hoja de modelo y un mismo revelado** para todo: así diez cosas distintas parecen de la misma película.
-12. **Lo que se toca va en vivo, lo que nomás se mira va precargado.** El cuadro entero pesa 1.6 MB porque son capas y no video.
+12. **Que la interfaz sea una cosa de ese lugar,** y que su forma diga cómo está: abierta, cerrada, esponjada, vencida.
+13. **Alguien que no siga la regla,** para que se note la regla.
+14. **Lo que se toca va en vivo, lo que nomás se mira va precargado.** El cuadro entero pesa 1.6 MB porque son capas y no video.
 
 Dos cuidados: nada de marcas ni logos de verdad, y nada de postal (papel picado, lotería, calaveras), porque eso también es genérico.

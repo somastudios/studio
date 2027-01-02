@@ -88,11 +88,13 @@ TINTAS = [oklab(C_(*c)[None, None])[0, 0] for c in ((214, 54, 30), (232, 166, 54
 RAMPA = [((0.45, 0.30, 0.40), (0.86, 0.74, 0.64), (1.08, 1.04, 0.94), (1.0, 0.93, 0.70)), ((0.45, 0.28, 0.38), (0.88, 0.72, 0.60), (1.09, 1.03, 0.90), (1.0, 0.88, 0.60)), ((0.45, 0.25, 0.36), (0.90, 0.68, 0.56), (1.11, 1.01, 0.86), (1.0, 0.80, 0.50)), ((0.43, 0.21, 0.33), (0.90, 0.62, 0.52), (1.13, 1.0, 0.83), (1.0, 0.76, 0.46))]
 
 
-def revela(k, est, pasos=TODOS, foco=(0.47, 0.095), ref=1.35, vin=1.0, halo=0.0):
+def revela(k, est, pasos=TODOS, foco=(0.47, 0.095), ref=1.35, vin=1.0, halo=0.0, marco=None):
+    """`marco`: (ancho, alto, x, y) de la foto completa, cuando lo que se revela es nomás un pedazo de ella."""
     C, A, E, N, Z, ID = (k[n] for n in 'C A E N Z ID'.split())
     H, W = Z.shape
     P = _P.setdefault((W, H), Papel(W, H)) if (W, H) in _P else _P.setdefault((W, H), Papel(W, H))
-    e = W / 585
+    MW, MH, MX, MY = marco or (W, H, 0, 0)
+    e = MW / 585
     emi = np.clip(lum(E) * 3, 0, 1)[..., None]
     # cuánta luz le llega a cada punto, sin su color
     L = lum(np.maximum(C - E, 0)) / (lum(A) + 0.02)
@@ -177,7 +179,7 @@ def revela(k, est, pasos=TODOS, foco=(0.47, 0.095), ref=1.35, vin=1.0, halo=0.0)
         # nunca hay negro: lo más oscuro es ciruela; nunca hay blanco: lo más claro es papel
         w = (1 - X.max(2, keepdims=True)) ** 1.7
         X = X * PAPEL + CIRUELA * 0.95 * w
-        vx, vy = (P.x / W - 0.5) * 1.05, (P.y / H - 0.44) * 1.55
+        vx, vy = ((P.x - MX) / MW - 0.5) * 1.05, ((P.y - MY) / MH - 0.44) * 1.55
         v = su(0.42, 1.10, np.hypot(vx, vy) * 1.15)[..., None]
         X = X * mez(1.0, np.array((0.58, 0.38, 0.48), np.float32) if est else np.array((0.68, 0.50, 0.56), np.float32), v * vin)
         # la tinta nunca cae exacta
@@ -196,9 +198,9 @@ def revela(k, est, pasos=TODOS, foco=(0.47, 0.095), ref=1.35, vin=1.0, halo=0.0)
             foco, apaga = (0.5, 0.0), 0.0
         else:
             apaga = 1.0
-        fx, fy = foco[0] * W, foco[1] * H
-        dy = np.maximum(P.y - fy, 0) / H
-        cono = np.exp(-((P.x - fx) / (W * (0.16 + 0.95 * dy))) ** 2 * 2.0) * np.exp(-dy * 3.2) * (P.y > fy)
+        fx, fy = foco[0] * MW + MX, foco[1] * MH + MY
+        dy = np.maximum(P.y - fy, 0) / MH
+        cono = np.exp(-((P.x - fx) / (MW * (0.16 + 0.95 * dy))) ** 2 * 2.0) * np.exp(-dy * 3.2) * (P.y > fy)
         X = 1 - (1 - X) * (1 - (cono * 0.17 * apaga)[..., None] * np.array((1.0, 0.78, 0.48), np.float32))
     if 'grano' in pasos:
         X = X * (1 + 0.36 * P.relieve[..., None]) * (1 + 0.016 * P.fibra[..., None] + 0.030 * P.fino[..., None])

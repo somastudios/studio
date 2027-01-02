@@ -1,5 +1,5 @@
 #!/bin/bash
-# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular|tienda|gato|corto|billete|ratero|dedo|manana|manana-foto|manana-pagina [escala] [muestras]
+# «Cada cosa, su arte». bash haz.sh tigre|paciencia|tiempo|domingos|celular|tienda|gato|corto|billete|ratero|dedo|manana|manana-foto|manana-pagina|mensajes [escala] [muestras]
 # (0.3 y 6 para un boceto; 1 y 32 para la buena). BLENDER: el python que trae bpy, numpy, pillow y scipy. Las letras son libres (OFL).
 set -e
 cd "$(dirname "$0")"; QUE=${1:-tigre}; E=${2:-0.3}; M=${3:-6}; B=${BLENDER:-python3}; export PYTHONDONTWRITEBYTECODE=1
@@ -73,5 +73,9 @@ case "$QUE" in
     prepara; [ -f 3d/deco/blanca.png ] || bash haz.sh manana; mkdir -p manana/web/i 3d/sale
     (cd manana; for p in tintas figuras datos; do python3 piezas.py $p; done)
     for m in alta ancha; do SOMA_3D="$PWD/3d/sale" DONDE=2.9,3 $B 3d/pared3d.py "$E" "$M" $m; done; python3 pared2d.py alta 1800; python3 pared2d.py ancha 3200 ;;
+  mensajes)   # la tienda y los cuadros del señor para «Pero te escribieron»; quedan en picos/web/g. Con 0.72 y 10, unos 5 minutos en 4 núcleos
+    prepara; mkdir -p 3d/picos picos/web/g; export SOMA_3D="$PWD/3d/picos" ANCHO=1.36; $B 3d/picos3d.py "$E" "$M" base va0
+    P=va0,va1,va2,va3,a0,a1,a2,b0,b1,b2,c0,c1,c2,d0,d1,d2,f0,f1,f2,f3; PEDAZO=s $B 3d/picos3d.py "$E" "$M" s $P; PEDAZO=t $B 3d/picos3d.py "$E" "$M" t t0,t1,t2
+    for q in grano base s:$P t:t0,t1,t2; do python3 picos2d.py $q; done ;;
   *) echo "no conozco «$QUE»"; exit 1 ;;
 esac
