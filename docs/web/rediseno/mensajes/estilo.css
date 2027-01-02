@@ -1,32 +1,16 @@
-@font-face { font-family: Abril; src: url(l/abril.woff2) format('woff2'); font-display: swap }
-@font-face { font-family: Jost; src: url(l/jost.woff2) format('woff2'); font-display: swap }
-
-:root { color-scheme: dark; --ciruela: #2c112a; --papel: #f8ecd2; --abajo: env(safe-area-inset-bottom) }
+:root { color-scheme: dark }
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100%; margin: 0; background: #6d3a2c; overflow: hidden; overscroll-behavior: none }
-body { font: 500 17px/1.4 Jost, system-ui, sans-serif; color: var(--ciruela); -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none }
-.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+body { font: 500 17px/1.4 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0 }
 
-#todo { position: relative; height: 100dvh; overflow: hidden; touch-action: manipulation }
+#todo { position: relative; height: 100dvh; overflow: hidden; touch-action: manipulation; padding-bottom: env(safe-area-inset-bottom) }
 #lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .5s }
 .lista #lienzo { opacity: 1 }
 
-/* el botón de a deveras va encima de cada cartulina; lo que se ve es la cartulina */
+/* el botón de a deveras va encima de cada papel; lo que se ve es el papel */
 #toca button { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; color: transparent; font-size: 1px; cursor: pointer; border-radius: 18px; touch-action: manipulation }
-#toca button:focus-visible { outline: 4px solid #fff6e0; outline-offset: 2px; box-shadow: 0 0 0 9px var(--ciruela) }
-
-#dice { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 26px); margin: 0; text-align: center; pointer-events: none; transition: opacity .14s, transform .4s cubic-bezier(.16, 1, .3, 1) }
-#dice span { display: inline-block; padding: 9px 20px 12px; background: var(--papel); font: 400 clamp(21px, 6vw, 28px)/1.1 Abril, Georgia, serif; clip-path: polygon(1% 9%, 24% 2%, 55% 6%, 99% 0, 98% 52%, 100% 93%, 66% 97%, 31% 94%, 2% 100%, 0 46%); rotate: -1.2deg }
-#dice.cambia { opacity: 0; transform: translateY(10px) }
-
-#cierre { position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 16px); translate: -50% 0; width: min(100% - 24px, 440px); padding: 20px 24px 22px; background: var(--papel); text-align: center; clip-path: polygon(2% 5%, 20% 1%, 47% 3%, 78% 0, 98% 4%, 100% 38%, 98.5% 72%, 99% 96%, 70% 99%, 38% 97.5%, 12% 100%, 1% 95%, 0 60%, 1.4% 30%); animation: sube .55s cubic-bezier(.16, 1, .3, 1) }
-#cierre[hidden] { display: none }
-#cierre h2 { margin: 0; font: 400 clamp(27px, 8vw, 36px)/1.05 Abril, Georgia, serif; text-wrap: balance }
-#cierre p { margin: 8px 0 14px; text-wrap: pretty }
-#cierre button { min-height: 46px; padding: 0 24px; border: 2px solid var(--ciruela); border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform .14s cubic-bezier(.16, 1, .3, 1) }
-#cierre button:active { transform: scale(.96) }
-#cierre button:focus-visible { outline: 3px solid #1f5cff; outline-offset: 3px }
-#sin { position: absolute; inset: auto 24px 40px; text-align: center; color: var(--papel) }
+#toca button:focus-visible { outline: 4px solid #fff6e0; outline-offset: 2px; box-shadow: 0 0 0 9px #2c112a }
+#sin { position: absolute; inset: auto 24px 40px; text-align: center; color: #f8ecd2 }
 #sin[hidden] { display: none }
-@keyframes sube { from { opacity: 0; transform: translateY(24px) } }
-@media (prefers-reduced-motion: reduce) { #lienzo, #dice { transition: none } #cierre { animation: none } }
+@media (prefers-reduced-motion: reduce) { #lienzo { transition: none } }

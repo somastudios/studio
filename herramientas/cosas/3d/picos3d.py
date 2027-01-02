@@ -49,11 +49,22 @@ P = {
     'd0': dict(cab=(0, -6, 12), ojos=(0.9, 1), cejas=(20, 0.13), bob=-2.66, manos=MESA(), nivel=3, llaves=None, gestos=('abierta', 'abierta')),
     'd1': dict(cab=(0, -6, -12), ojos=(-0.9, 1), cejas=(20, 0.13), bob=-2.70, manos=MESA(), nivel=3, llaves=None, gestos=('abierta', 'abierta')),
     'd2': dict(cab=(0, 0, 0), ojos=(0, 0.5), cejas=(22, 0.08), bob=-3.02, manos=MESA(z=-0.30), nivel=3, llaves=None, gestos=('abierta', 'abierta'), abre=0.1),
+    'e1': dict(cab=(0, 3, 10), ojos=(0.75, -0.8), cejas=(-4, 0.16), bob=-2.58, manos=MESA(), nivel=2, llaves=None, gestos=('abierta', 'abierta')),  # ve caer el papelito
     # ahora sí: se acomoda el sombrero y se va
     'f0': dict(cab=(3, 2, 4), ojos=(0.1, 0), cejas=(-6, 0.15), lean=2, manos=((-1.50, -1.15, 2.60), (1.12, -0.95, 3.98)), swing=16, boca='sonrisa'),
     'f1': dict(cab=(3, 2, 4), ojos=(0.1, 0), cejas=(-6, 0.17), lean=2, manos=((-1.50, -1.15, 2.60), (1.12, -0.95, 3.98)), swing=-4, boca='sonrisa'),
     'f3': dict(cab=(3, 2, 4), ojos=(0.1, 0), cejas=(-6, 0.17), lean=2, manos=((-1.50, -1.15, 2.60), (1.12, -0.95, 3.98)), swing=-4, boca='sonrisa', abre=0.1),
     'f2': dict(cab=(-3, 2, -6), ojos=(-0.2, 0), cejas=(-6, 0.16), lean=-2, manos=((-1.50, -1.15, 2.60), (1.12, -0.95, 3.98)), swing=-18, boca='sonrisa'),
+}
+GATO = {  # lo despierta el silencio: entreabre, voltea para arriba, sigue al papelito y se vuelve a dormir
+    'g1': dict(ojo=1, pupila=(0.0, 0.02), orejas=(-6, 13)),
+    'g2': dict(ojo=True, pupila=(0.03, 0.13), orejas=(-12, 20)),
+    'g3': dict(ojo=True, pupila=(0.05, 0.0), orejas=(-9, 16)),
+    'g4': dict(ojo=True, pupila=(0.13, -0.15), orejas=(-4, 9)),
+    # habla dormido: nomás mueve las orejas
+    'h1': dict(ojo=0, orejas=(-17, 5)),
+    'h2': dict(ojo=0, orejas=(-5, 21), cab=-1.5),
+    'h3': dict(ojo=0, orejas=(9, -9), cab=1.0),
 }
 TEL = {'t0': (0, 0), 't1': (-7, 0.20), 't2': (6, 0.12)}
 CAJA = {'s': (-2.95, 1.27, -0.35, 5.62), 't': (1.27, 3.90, -0.42, 4.45)}
@@ -81,6 +92,39 @@ def pon(n):
         p['sombrero'] = tuple(Z.S.matrix_world.translation + g5['Vector']((0.05, 0, 0.34)))
         p['sgiro'] = (-14, 8, 0)
     Z.pon(**p)
+    if n in GATO or n == 'noche':
+        g5['GATO'].pon(**GATO.get(n, GATO['g3']))
+    if n in GATO:
+        Z.pon(**{**cuerpo, **P['d0']})
+    if n == 'noche':
+        noche()
+
+
+def noche():
+    """Ya se fue: apagó el foco. Nomás queda la veladora, el celular y lo que entra de la calle."""
+    import bpy
+    Z.ve(False)
+    c = g5['lineal']
+    for l in S.s.objects:
+        if l.type == 'LIGHT':
+            l.data.energy *= {'foquito': 0.0, 'pasillo': 0.055, 'frente-luz': 0.10, 'contra': 0.05, 'contra2': 0.05, 'gato-c': 0.25, 'cobija-l': 0.05}.get(l.name.split('.')[0], 0.05)
+            l.data.color = c(120, 130, 220)
+    for m in bpy.data.materials:  # el vidrio del foco y su pantalla por dentro, apagados
+        if m.name.split('.')[0] in ('bulbo', 'adentro'):
+            for q in m.node_tree.nodes:
+                if q.type == 'EMISSION':
+                    q.inputs['Strength'].default_value = 0.05
+                if q.type == 'BSDF_PRINCIPLED':
+                    q.inputs['Emission Strength'].default_value = 0.05
+    w = S.s.world.node_tree.nodes['Background']
+    w.inputs[1].default_value *= 0.16
+    w.inputs[0].default_value = (*c(90, 90, 190), 1)
+    for x, z, y, e, t, k in ((3.06, 5.35, 2.1, 46, 0.12, (255, 160, 70)), (2.66, 1.55, -2.7, 30, 0.5, (190, 205, 255))):
+        d = bpy.data.lights.new('solita', 'POINT')
+        d.energy, d.color, d.shadow_soft_size = e, c(*k), t
+        o = bpy.data.objects.new('solita', d)
+        o.location = (x, y, z)
+        S.s.collection.objects.link(o)
 
 
 if __name__ == '__main__':
@@ -90,7 +134,10 @@ if __name__ == '__main__':
         if os.environ.get('SIGUE') and os.path.exists(r):
             continue
         pon(n)
-        re = g5['region']([CAJA[pe]], 0) if pe else None
+        re = g5['region']([CAJA[pe]], 0) if pe in CAJA else None
+        if pe == 'g':  # la cabeza del gato, en medidas de la foto del celular
+            e = S.H / 2337
+            re = [round(((S.W / e - 1080) / 2 + v) * e) if i % 2 == 0 else round(v * e) for i, v in enumerate((-60, 640, 250, 880))]
         if re:
             json.dump(dict(r=re, W=S.W, H=S.H), open(os.path.join(S.dir, f'{A[3]}-{pe}.json'), 'w'))
         S._render(r, g5['MU'], re)

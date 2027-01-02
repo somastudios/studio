@@ -28,7 +28,7 @@ g = P.x * 0.7071 + P.y * 0.7071, -P.x * 0.7071 + P.y * 0.7071
 P.trama = 0.5 + 0.25 * (np.cos(2 * np.pi * g[0] / p) + np.cos(2 * np.pi * g[1] / p))
 
 
-def revela(k, v=None):
+def revela(k, v=None, **mas):
     """`v`: la ventana (x0, y0, x1, y1) que se revela, en la foto completa."""
     k = R.crece(k, MW)
     assert k['Z'].shape == (CH, MW), k['Z'].shape
@@ -40,7 +40,7 @@ def revela(k, v=None):
         for n, a in vars(P).items():
             setattr(Q, n, a[y0:y1, x0:x1] if isinstance(a, np.ndarray) else a)
     R._P[(k['Z'].shape[1], k['Z'].shape[0])] = Q
-    return R.revela(k, 0, vin=0.55, marco=(CW, CH, X0, 0))
+    return R.revela(k, 0, vin=0.55, marco=(CW, CH, X0, 0), **mas)
 
 
 def guarda(X, n, q):
@@ -52,15 +52,19 @@ if que == 'base':
     guarda(X[:, X0:X0 + CW], 'base', 84)
     guarda(X[:, :X0], 'izq', 78); guarda(X[:, X0 + CW:X0 + CW + X0], 'der', 78)
     Image.fromarray((np.clip(X, 0, 1) * 255).astype(np.uint8)).resize((MW // 2, CH // 2)).save(D + 'picos/mega.png')
+elif que == 'noche':
+    X = revela(R.lee(E + 'noche-noche.exr'), foco=None, ref=0.27)
+    guarda(X[:, X0:X0 + CW], 'noche', 80)
+    guarda(X[:, :X0], 'noche-izq', 72); guarda(X[:, X0 + CW:X0 + CW + X0], 'noche-der', 72)
 elif que == 'grano':
     a = lambda x, f: np.clip(0.5 + f * x[300:812, 300:812], 0, 1)
     Image.fromarray((np.dstack([a(P.relieve, 1.0), a(P.fino, 0.5), a(P.medio, 0.5)]) * 255).astype(np.uint8)).save(G + 'grano.webp', quality=78, method=6)
     m = json.load(open(G + 'medidas.json')) if os.path.exists(G + 'medidas.json') else {}
-    for c, n in (('s', 'va0 va1 va2 va3 a0 a1 a2 b0 b1 b2 c0 c1 c2 d0 d1 d2 f0 f1 f2 f3'), ('t', 't0 t1 t2')):
+    for c, n in (('s', 'va0 va1 va2 va3 a0 a1 a2 b0 b1 b2 c0 c1 c2 d0 d1 d2 e1 f0 f1 f2 f3'), ('t', 't0 t1 t2'), ('g', 'g1 g2 g3 g4 h1 h2 h3')):
         x0, y0, x1, y1 = (v * CH / h0 for v in json.load(open(E + f'{c}-{c}.json'))['r'])
         r = [int(x0) + 4, int(y0) + 4, int(x1) - 4, int(y1) - 4]
         m[c] = dict(x=r[0] - X0, y=r[1], w=r[2] - r[0], h=r[3] - r[1], n=n.split())
-    m['ala'], m['alaAlto'] = X0, CH
+    m['ala'], m['alaAlto'], m['caras'] = X0, CH, 'ojo lado abajo medio duerme oreja'.split()
     json.dump(m, open(G + 'medidas.json', 'w')); print(m)
 else:
     c, n = que.split(':')

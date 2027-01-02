@@ -73,9 +73,11 @@ case "$QUE" in
     prepara; [ -f 3d/deco/blanca.png ] || bash haz.sh manana; mkdir -p manana/web/i 3d/sale
     (cd manana; for p in tintas figuras datos; do python3 piezas.py $p; done)
     for m in alta ancha; do SOMA_3D="$PWD/3d/sale" DONDE=2.9,3 $B 3d/pared3d.py "$E" "$M" $m; done; python3 pared2d.py alta 1800; python3 pared2d.py ancha 3200 ;;
-  mensajes)   # la tienda y los cuadros del señor para «Pero te escribieron»; quedan en picos/web/g. Con 0.72 y 10, unos 5 minutos en 4 núcleos
-    prepara; mkdir -p 3d/picos picos/web/g; export SOMA_3D="$PWD/3d/picos" ANCHO=1.36; $B 3d/picos3d.py "$E" "$M" base va0
-    P=va0,va1,va2,va3,a0,a1,a2,b0,b1,b2,c0,c1,c2,d0,d1,d2,f0,f1,f2,f3; PEDAZO=s $B 3d/picos3d.py "$E" "$M" s $P; PEDAZO=t $B 3d/picos3d.py "$E" "$M" t t0,t1,t2
-    for q in grano base s:$P t:t0,t1,t2; do python3 picos2d.py $q; done ;;
+  mensajes)   # la tienda, el señor, el celular y el gato de «Pero te escribieron»; quedan en picos/web/g. Con 0.72 y 10, unos 8 minutos en 4 núcleos
+    prepara; mkdir -p 3d/picos 3d/cara picos/web/g; $B 3d/cara3d.py 1.7 14  # el retrato del gato, el que cuenta
+    export SOMA_3D="$PWD/3d/picos" ANCHO=1.36; $B 3d/picos3d.py "$E" "$M" base va0; $B 3d/picos3d.py "$E" "$M" noche noche
+    P=va0,va1,va2,va3,a0,a1,a2,b0,b1,b2,c0,c1,c2,d0,d1,d2,e1,f0,f1,f2,f3; G=g1,g2,g3,g4,h1,h2,h3
+    PEDAZO=s $B 3d/picos3d.py "$E" "$M" s $P; PEDAZO=t $B 3d/picos3d.py "$E" "$M" t t0,t1,t2; PEDAZO=g $B 3d/picos3d.py "$E" "$M" g $G
+    for q in grano base noche s:$P t:t0,t1,t2 g:$G; do python3 picos2d.py $q; done; python3 vida2d.py; python3 cara2d.py 440 ojo,lado,abajo,medio,duerme,oreja ;;
   *) echo "no conozco «$QUE»"; exit 1 ;;
 esac

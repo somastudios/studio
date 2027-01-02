@@ -51,6 +51,7 @@ Si me cacho en cualquiera de estas, todavía no lo enseño.
 |---|---|---|
 | Las cuatro cosas y el celular en un mostrador verde con pared morada, sin nada más | «Está bien culero bro XD antes estaba mejor» | Cambié la tienda del señor por un set vacío para lucir los objetos. Todo quedó chiquito, oscuro y sin lugar |
 | Las mismas cosas adentro de la tienda de antes: pared de periódico, foco, mosaicos, él despierto con sus llaves y la cobija colgada de la barra | «Perfecto» | Ahí las cosas viven, no posan |
+| Un letrero pintado que contaba la historia, colgado enfrente de la cobija de tigre | «Tapa mucho la manta… obviamente no quiero que se tape. Tampoco me encanta la idea» | Nada nuevo se pone encima de algo que ya le encantó. Y lo había escogido a ciegas, leyendo opciones |
 
 **Cuando pida que algo «se vea mejor» y diga que le gusta su estilo, el estilo no se toca.** Se queda lo que ya reconoce (en el gato, la silueta ciruela y el corte claro de tijera) y se le da cara, cuerpo, pelo, luz y algo que hacer. Lo que hace sale de la historia, no de un adorno: el gato está dormido sobre los 300 que le faltan a la caja.
 
@@ -64,11 +65,15 @@ Su veredicto del gato y los billetes: **«me encantó. El del gato? ME ENCANTÓ�
 
 **El problema y la solución son la misma cosa.** El hilo enredado dice «mañana» y el mismo hilo, desenredado, dice «hoy». Cuando pasa eso ya no hay que explicar qué hace Soma.
 
-**La interfaz también vive en la tienda.** Pidió «cajas de texto de muchos lados» y «una UI con personalidad». No se diseña una caja bonita: se busca qué cosa de ese mundo ya es una caja de muchos lados (la cartulina fosforescente de las ofertas) y se le da una regla que se entienda sin leer: entre más urge, más picos. Lo que dice el estado es la forma, no un color ni un iconito. Falta su veredicto.
+**La interfaz también vive en la tienda.** Pidió «cajas de texto de muchos lados» y «una UI con personalidad». No se diseña una caja bonita: se busca qué cosa de ese mundo ya es una caja de muchos lados (la cartulina fosforescente de las ofertas) y se le da una regla que se entienda sin leer: entre más urge, más picos. Lo que dice el estado es la forma, no un color ni un iconito. Su veredicto: «me gusta tu concepto pero púlelo más… pero me gusta ehhh».
 
 **Uno que haga lo contrario.** Si todos gritan en cartulina, la que no grita escribe en su cuaderno, y es la que te da ternura. La regla se entiende mejor con alguien que no la sigue.
 
 **Que le pase algo a alguien.** El número 23 no se siente. El señor hundiéndose atrás del mostrador, sí.
+
+**Lo que se va a ver no se pregunta con palabras.** Escogió un letrero leyendo su descripción y cuando lo vio puesto no le gustó. La segunda vez vio cuatro opciones dibujadas en la tienda de verdad y luego contestó. Primero el boceto en su lugar, aunque sea feo; luego la pregunta.
+
+**El que cuenta la historia también es personaje.** La caja de texto no la dice «la página»: la dice el gato, serio, con un ojo abierto. Y es el que se robó los 300, así que cada cosa que diga tiene segunda intención. Un narrador con algo que esconder da más que uno simpático. Falta su veredicto.
 
 **Nadie cambia de medidas.** «¿No crees que la mano del gato de repente se estira mucho?» Lo que da coherencia de estudio es una hoja de modelo: largos fijos en todas las tomas, y que el código se detenga si alguien se pasa. Casi siempre la limitante mejora el chiste: como el brazo no llegaba, ahora roba con la cola.
 
@@ -123,6 +128,7 @@ Lo que funcionó aquí y no depende de Soma:
 11. **Hoja de modelo y un mismo revelado** para todo: así diez cosas distintas parecen de la misma película.
 12. **Que la interfaz sea una cosa de ese lugar,** y que su forma diga cómo está: abierta, cerrada, esponjada, vencida.
 13. **Alguien que no siga la regla,** para que se note la regla.
-14. **Lo que se toca va en vivo, lo que nomás se mira va precargado.** El cuadro entero pesa 1.6 MB porque son capas y no video.
+14. **Que la cuente alguien de la escena,** de preferencia el que tiene algo que esconder.
+15. **Lo que se toca va en vivo, lo que nomás se mira va precargado.** El cuadro entero pesa 1.6 MB porque son capas y no video.
 
 Dos cuidados: nada de marcas ni logos de verdad, y nada de postal (papel picado, lotería, calaveras), porque eso también es genérico.

@@ -605,6 +605,8 @@ Va en singular a propósito. «No se hagan bolas», en plural, es una frase de p
 - **Las siluetas** son tú. Como no traen cara, le quedan a cualquiera. Salen cuando la página te habla de tu negocio, y al final en las ventanas, cenando.
 - **La canica azul** es Soma. Es el mismo planeta de la entrada, cada vez más chico: primero planeta, luego luna, luego canica.
 
+**El gato** es el que lo cuenta todo, en su caja y sin abrir más que un ojo. Cómo habla está en la 17, en «El gato que cuenta».
+
 ### Pantalla por pantalla
 
 | | Se lee | Lo que pasa | Lo que se queda vivo |
@@ -615,7 +617,7 @@ Va en singular a propósito. «No se hagan bolas», en plural, es una frase de p
 | | Tu barbería. Tu taller. Tu veterinaria. Tu gimnasio. Tu idea. | El edit de siluetas, una por golpe | Las tijeras cortan, la cola del perro se mueve, el foco parpadea |
 | | Ya te ibas. | 8:05. Se pone el sombrero, agarra las llaves y se va a saltitos | Las llaves |
 | | Pero te escribieron. | Suena el celular y los mensajes se le pegan en la pared. Entre más tarda, más picos les salen. Ya se juega: ver «Los mensajes» en la 17 | Los picos, el señor asomado y la hoja de la niña |
-| | Pero no cuadró la caja. | Brinca la calculadora con −300. Segunda bola | Se rasca la cabeza |
+| | Pero no cuadró la caja. | Brinca la calculadora con −300. Segunda bola. Lo va contando el gato, que es el que se los robó: «Qué raro.» | Se rasca la cabeza |
 | | Pero llegó alguien. | Ella sale de abajo con los brazos cruzados. Él voltea a verte. Tercera bola | Ella no deja de verlo |
 | | Y te hiciste bolas. | La avalancha. Nada más le quedan afuera los ojos y las llaves | Parpadea, y algo azul se asoma por la orilla |
 | **2** | ¿Siempre hay trabas al querer avanzar? | Él, entre las bolas | |
@@ -798,59 +800,121 @@ Sin veredicto todavía.
 
 Pediste buen gusto para los letreros de «¿hola?» y «¿siguen abiertos?», y una UI con personalidad: **«cajas de texto de muchos lados»**. Resultó ser lo mismo.
 
-![Siete momentos: ya te ibas, pero te escribieron, uno menos, ya son 23, la pregunta, la canica azul contestando y el señor con sus llaves](mensajes.webp)
+![Ocho momentos: ya te ibas, pero te escribieron, ya son siete, se callan todos, el papelito de la niña, la pregunta, la canica contestando y la tienda de noche](mensajes.webp)
 
 **La idea:** entre más te tardas en contestar, más picos le salen al mensaje. Las cajas de muchos lados ya existen en cualquier tiendita: son las cartulinas fosforescentes cortadas en estrella.
 
 - **Nadie contesta.** «¿hola?» llega calmadito, en una cartulina sin picos. Lo ignoras y se esponja como pez globo: «¿HOLA?», «¿HOOOLA?», «¿HOOOOOOLA?».
 - **Alguien contesta.** Los mismos picos se doblan para adentro, la cartulina se voltea y atrás, en lo blanco, va la respuesta. El problema y la solución son el mismo papel.
 - **La niña.** Es la única que no escribió en cartulina, porque anda preguntando si tienen cartulina. No le salen picos ni grita: la hoja se va despegando. La que no insiste es la que se te va.
-- **El señor.** Mientras más trae encima, más se hunde atrás del mostrador. Y el gato ni se entera.
+- **El señor.** Mientras más trae encima, más se hunde atrás del mostrador.
 
-Se juega así: los tocas y contestas, y por cada uno llega otro. Cuando ya son 23 sale la pregunta del diagnóstico, **«¿Se te juntan los mensajes?»**, y ya no hay que explicarla. Si dices que sí, la canica azul sale del celular, va primero con la niña y los contesta todos.
+A la primera vuelta dijiste: **«Me gusta tu concepto pero púlelo más… más detalle, textura, animación mejor pensada. Pero me gusta ehhh»**. Y pediste tres cosas: que los botones y la pregunta se animaran igual de bien que los mensajes, que el número del celular fuera el de los mensajes que se ven, y que la caja de «Ya te ibas.» tuviera lo suyo y subiera un pelín.
+
+La caja de «Ya te ibas.» primero fue un letrero de Abierto/Cerrado que se volteaba. Lo viste puesto y dijiste: **«tapa mucho la manta de tigre… obviamente no quiero que se tape»** y «tampoco me encanta la idea». Lo habíamos escogido a ciegas, con puras palabras. Así que la segunda vez te mandé cuatro opciones **ya dibujadas en la tienda** y de ahí salió el gato.
+
+![Las cuatro maneras de contar: el gato, los foquitos, recortes de periódico y pintado sin caja](quien-cuenta.webp)
+
+**Lo que se aprendió:** lo que se va a ver no se pregunta con palabras. Se dibuja puesto en su lugar, aunque sea en boceto, y luego se pregunta.
+
+#### El gato que cuenta
+
+El que te cuenta la historia es el gato. Habla en cajas de videojuego, con su cara a un lado, serio y cortito. Está dormido en la repisa y cuando habla nomás mueve las orejas.
+
+Y tiene trampa: **él se robó los 300**. En la escena que sigue, cuando no cuadre la caja, el que va a decir «Qué raro.» es el ratero.
+
+- **Vive en el filo del mostrador**, debajo de la cara del señor y arriba del tigre. Hay una prueba que revisa que ninguna frase toque la cobija, en todos los tamaños.
+- **Sale solo cuando pasa algo.** Brinca, lo teclea letra por letra con su bip, lo lees y se quita.
+- **Nunca abre más de un ojo.** Parpadea, mueve la oreja al empezar y voltea a ver el mensaje o el papelito.
+- **No tiene nombre**, y nunca se dice.
+- **Si lo tocas, contesta:** «Estoy dormido.» Luego «Que estoy dormido.» Y a la tercera: «Yo no fui.»
+- **Si te tardas en la pregunta**, sale: «Nadie te está viendo.»
+
+| Cuándo | Qué dice |
+|---|---|
+| Empieza | Ya te ibas. |
+| Llega el primero | **Pero** te escribieron. |
+| No lo contestas | **Tócalo** y contéstale. |
+| Contestas uno | Uno menos. |
+| Siguen llegando | Y llegó otro. / Y otro. / Y otro. (cada vez más seguido) |
+| Se juntaron | Ya son **siete**. |
+| Se callan todos | Nada. Él también se calla y abre el ojo |
+| Cae el papelito | Ábrelo. |
+| «Sí, me pasa» | Ya no. |
+| «No» | A **él** sí. |
+| Se apaga el foco | Cerrado. … Pero sí contestamos. (y esa se queda) |
+
+#### Lo que escogiste, en seis rondas de preguntas
+
+| | Quedó |
+|---|---|
+| Quién cuenta la historia | El gato, en el filo del mostrador, y solo cuando pasa algo |
+| Cómo habla | Serio y cortito, con bips de videojuego. Avanza solo, con la historia |
+| Su cuerpo | Habla dormido: sigue en la repisa y mueve las orejas |
+| Su nombre | No tiene |
+| Los siete mensajes | ¿hola?, info, ¿siguen abiertos?, la niña, oiga, ¿me fía? y ¿ubicación? (que acaba en «¡YA ESTOY AFUERA!») |
+| El celular | Cada mensaje sale primero en su pantalla y de ahí brinca a la pared. El número siempre es el de los que faltan |
+| El ritmo | De menos a más. Se juntan en unos 14 segundos |
+| Antes de preguntar | Se callan todos de golpe. El silencio despierta al gato, que abre un ojo |
+| La pregunta | Papelito doblado en cuatro, como el de la primaria. Lo escribió la niña y lo abres tú, de a un doblez |
+| «Sí, me pasa» | El botón se dobla, se hace bolita y se vuelve la canica que sale a contestar |
+| «No» | «A él sí.», y se lo resuelven al señor |
+| El final | «Cerrado.» y luego «Pero sí contestamos.» |
+| Textura | Vividas: diurex amarillo, dedos marcados, orillas tantito mordidas |
+| Sonido | Un boceto que ya suene |
+| Lo que sigue | Un papelito por escena. Primero esta, luego la caja |
+
+Lo que puse yo: **la noche**. Él se acomoda el sombrero, apaga el foco y se va. Queda la veladora, el gato con un ojo abierto y el celular. Los mensajes siguen llegando, de a uno, y se contestan solos en lo oscuro. No hay que explicar qué hace Soma.
+
+También las notificaciones: se apilan encima de la foto de su familia cenando, y la séptima tapa el recordatorio de «Cenar en casa, hoy a las 8:30». Conforme se contestan, la familia vuelve a salir.
 
 #### Las cajas
 
-![La hoja de la interfaz: cuatro cajas que van sacando picos, tres que se doblan y se voltean, quién habla en cada una, y la pregunta con sus dos botones](cajas.webp)
+![La hoja de la interfaz: las cajas que van sacando picos, las que se doblan, quién habla en cada una, el gato que cuenta y el papelito que pregunta](cajas.webp)
 
 | Qué se ve | Qué quiere decir |
 |---|---|
 | Picos | Te están esperando. Más picos, más urge |
 | Sin picos | Calmado, o ya quedó |
 | Fosforescente | Habla un cliente |
-| Papel blanco y plumón negro | Hablas tú, o te pregunta la página |
+| Papel blanco y plumón negro | Hablas tú |
 | Papel blanco y plumón azul, con punto | Contestó Soma. El punto lo deja la canica |
-| Hoja de cuaderno | La que no grita |
+| Hoja de cuaderno | La niña: la que no grita, y la que pregunta |
+| Tira oscura, con el gato a un lado | El que cuenta. Lo importante va en amarillo, y en azul si es cosa de Soma |
 | La letra no cabe | Quien grita no mide. Soma sí mide |
 
-Los botones son las mismas cajas: «Sí, me pasa» trae picos y «No» no. Con esto se arma lo que sigue: las demás preguntas del diagnóstico, los avisos y los errores.
+Con esto se arma lo que sigue: las demás preguntas del diagnóstico, los avisos y los errores. Hasta el botón del sonido es una: apagado está liso, prendido saca picos.
 
-**La letra es de plumón y es nuestra.** No es una fuente: son los trazos que da la mano, pintados con punta cuadrada, así que ninguna letra sale igual dos veces y se ve cómo se escribe. Trae todo el abecedario, con acentos y ñ.
-
-De cerca: el doblez despintado, las rayas de lápiz que nadie borró, el plumón que se va secando de tanto gritar y el contorno de papel de siempre.
+**La letra es nuestra.** No hay ninguna fuente en toda la página: son los trazos que da la mano, pintados con punta cuadrada (plumón) o redonda (la pluma de la niña). Trae todo el abecedario, con acentos y ñ.
 
 #### Cómo está hecho
 
-La tienda va precargada (una foto y 23 pedacitos del señor y el celular) y las cartulinas van en vivo, cada pico con su propio doblez. Pesa 3.3 MB, y un celular baja 3.1. En `docs/web/rediseno/mensajes/`:
+La tienda va precargada (de día, de noche, 31 pedacitos del señor, el celular y el gato, y las seis caras del retrato) y todo lo de papel va en vivo. En `docs/web/rediseno/mensajes/`:
 
-- `letra.js` es el plumón, `caja.js` la caja y `escena.js` la historia. Las dos primeras no saben nada de la tienda: se pueden usar en cualquier pantalla.
-- Las fotos se hacen con `haz.sh mensajes 0.72 10`. Las poses están en `3d/picos3d.py`.
-- Se prueba con `prueba-mensajes.cjs <ancho> <alto>`, y la hoja de la interfaz sale con `hoja-mensajes.cjs <sale.png>`.
+- `letra.js` es la mano, `caja.js` las cartulinas, `papelito.js` la hoja que se dobla, `gato.js` el que cuenta, `sonido.js` el boceto y `escena.js` la historia. Las primeras cuatro no saben nada de la tienda: se pueden usar en cualquier pantalla.
+- **Lo que no se mueve no se vuelve a pintar.** A cada cartulina se le toma su foto cuando ya se aquietó, y lo que queda tapado ni se pinta. Con los siete gritando bajó a la mitad lo que cuesta cada cuadro. Falta medirlo en un teléfono sencillo de verdad.
+- Las fotos se hacen con `haz.sh mensajes 0.72 10`. Las poses están en `3d/picos3d.py` y el retrato del gato en `3d/cara3d.py` y `cara2d.py`.
+- Se prueba con `prueba-mensajes.cjs <ancho> <alto>`. Revisa, entre otras cosas, que el celular traiga los mismos que la pared.
+- El video con sonido sale de `graba-mensajes.cjs` y `oye-mensajes.cjs`. La hoja de la interfaz, de `hoja-mensajes.cjs`.
 
-Para el sonido, avisa con un evento `picos`. Trae qué pasó y un número:
+#### El sonido
 
-| `que` | Cuándo | `n` |
-|---|---|---|
-| `llega`, `pega` | Sale del celular, se pega en la pared | cuántos van |
-| `pico` | Le salen picos | 1 a 3, del menos al más desesperado |
-| `dobla` | Lo contestas: los picos se cierran uno tras otro | cuántos lados trae |
-| `cae` | Se despega y se va | |
-| `despega` | A la hoja de la niña se le suelta una esquina | |
-| `pregunta`, `si`, `no` | La pregunta y lo que escogen | |
-| `canica`, `punto` | Sale del celular, contesta uno | cuál va, de cuántos |
-| `final` | Ya se contestan solos | |
+Está apagado hasta que alguien lo prende. Es boceto: papel, plumón, madera, vidrio y el reloj de la pared, que nomás se oye cuando se callan todos. Para cambiarlo por el bueno, cada golpe tiene su nombre en `GOLPES`, dentro de `sonido.js`:
 
-Sin veredicto todavía.
+| Golpe | Cuándo |
+|---|---|
+| `gato`, `letra`, `gato-fuera` | Sale su caja, un bip por cada letra que teclea, y se quita. `fin` avisa que es la última |
+| `vibra`, `brinca`, `pega` | Suena el celular, el mensaje salta y se pega |
+| `pico` | Le salen picos. `n` va de 1 a 3, del menos al más desesperado |
+| `dobla`, `cae`, `despega` | Lo contestas, se cae, o se le suelta una esquina a la niña |
+| `silencio` | Se callan todos |
+| `hoja`, `doblez`, `posa`, `desdobla` | El papelito cae, se dobla, llega y lo abres |
+| `asoma`, `toca`, `no`, `si` | Los dos botones |
+| `aprieta`, `azul`, `canica` | El botón se hace bolita, se pone azul y brinca |
+| `punto` | Uno por mensaje contestado: re mi sol la si re mi. `i` dice cuál va |
+| `guarda`, `apaga` | La canica regresa al celular, y el foco |
+
+Del gato, sin veredicto todavía.
 
 ### Lo que dirían juntas
 

@@ -4,25 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pero te escribieron</title>
-<meta name="claude:search" content="Una tiendita a las 8:05 de la noche. Los mensajes de los clientes llegan en cartulina fosforescente y, entre más se tarda uno en contestar, más picos les salen. Se contestan tocándolos, hasta que son demasiados. Juguete interactivo en WebGL.">
-<link rel="preload" as="font" type="font/woff2" href="l/abril.woff2" crossorigin>
+<meta name="claude:search" content="Una tiendita a las 8:05 de la noche. Los mensajes de los clientes llegan en cartulina fosforescente y, entre más se tarda uno en contestar, más picos les salen. De golpe se callan todos, cae un papelito doblado y hace una pregunta. Juguete interactivo en WebGL, con sonido.">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <main id="todo">
   <h1 class="oculto">Pero te escribieron</h1>
-  <canvas id="lienzo" role="img" aria-label="Una tienda de noche. Un señor de sombrero ya se iba, pero el celular no deja de sonar y los mensajes se le van pegando en la pared"></canvas>
+  <canvas id="lienzo" role="img" aria-label="Una tienda de noche. Un señor de sombrero ya se iba, pero el celular no deja de sonar y los mensajes se le van pegando en la pared. El gato de la repisa lo va contando, sin abrir más que un ojo"></canvas>
   <div id="toca"></div>
-  <p id="dice" aria-live="polite"><span>Ya te ibas.</span></p>
-  <section id="cierre" hidden>
-    <h2>Se contestan solos.</h2>
-    <p>Lo que siempre preguntan lo contesta tu página. A ti te llega lo que sí te necesita.</p>
-    <button id="otra">Otra vez</button>
-  </section>
+  <p id="voz" class="oculto" aria-live="polite"></p>
   <p id="sin" hidden>Este navegador no puede abrir la tienda.</p>
 </main>
 <script src="letra.js"></script>
 <script src="caja.js"></script>
+<script src="papelito.js"></script>
+<script src="gato.js"></script>
+<script src="sonido.js"></script>
 <script src="escena.js"></script>
 </body>
 </html>
